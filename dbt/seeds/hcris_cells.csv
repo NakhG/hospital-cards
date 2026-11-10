@@ -1,0 +1,34 @@
+field,wksht_cd,line_num,clmn_num,include_sublines,worksheet,label
+laundry_linen_cost,A000000,00800,00700,true,Worksheet A line 8 col 7,Laundry and linen service
+central_supply_cost,A000000,01400,00700,true,Worksheet A line 14 col 7,Central services and supply
+pharmacy_cost,A000000,01500,00700,true,Worksheet A line 15 col 7,Pharmacy
+blood_products_cost,A000000,06200,00700,true,Worksheet A line 62 col 7,Whole blood and packed red blood cells
+blood_processing_cost,A000000,06300,00700,true,Worksheet A line 63 col 7,Blood storing processing and transfusion
+med_supplies_cost,A000000,07100,00700,true,Worksheet A line 71 col 7,Medical supplies charged to patients
+implant_cost,A000000,07200,00700,true,Worksheet A line 72 col 7,Implantable devices charged to patients
+drug_cost,A000000,07300,00700,true,Worksheet A line 73 col 7,Drugs charged to patients
+organ_acquisition_cost,A000000,10500,00700,true,Worksheet A line 105 col 7,Kidney acquisition
+organ_acquisition_cost,A000000,10600,00700,true,Worksheet A line 106 col 7,Heart acquisition
+organ_acquisition_cost,A000000,10700,00700,true,Worksheet A line 107 col 7,Liver acquisition
+organ_acquisition_cost,A000000,10800,00700,true,Worksheet A line 108 col 7,Lung acquisition
+organ_acquisition_cost,A000000,10900,00700,true,Worksheet A line 109 col 7,Pancreas acquisition
+organ_acquisition_cost,A000000,11000,00700,true,Worksheet A line 110 col 7,Intestinal acquisition
+organ_acquisition_cost,A000000,11100,00700,true,Worksheet A line 111 col 7,Islet acquisition
+organ_acquisition_cost,A000000,11200,00700,true,Worksheet A line 112 col 7,Other organ acquisition
+movable_equip_begin,A700001,00600,00100,false,Worksheet A-7 Part I line 6 col 1,Movable equipment beginning balance
+movable_equip_purchases,A700001,00600,00200,false,Worksheet A-7 Part I line 6 col 2,Movable equipment purchases
+movable_equip_acquisitions,A700001,00600,00400,false,Worksheet A-7 Part I line 6 col 4,Movable equipment total acquisitions
+movable_equip_disposals,A700001,00600,00500,false,Worksheet A-7 Part I line 6 col 5,Movable equipment disposals and retirements
+movable_equip_end,A700001,00600,00600,false,Worksheet A-7 Part I line 6 col 6,Movable equipment ending balance
+movable_equip_depreciation,A700003,00200,00900,false,Worksheet A-7 Part III line 2 col 9,Depreciation on movable equipment
+movable_equip_lease_cost,A700003,00200,01000,false,Worksheet A-7 Part III line 2 col 10,Capital-related lease cost on movable equipment
+movable_equip_balance_sheet,G000000,02300,00100,false,Worksheet G line 23 col 1,Major movable equipment (general fund)
+movable_equip_balance_sheet,G000000,02300,00200,false,Worksheet G line 23 col 2,Major movable equipment (specific purpose fund)
+movable_equip_balance_sheet,G000000,02300,00300,false,Worksheet G line 23 col 3,Major movable equipment (endowment fund)
+movable_equip_balance_sheet,G000000,02300,00400,false,Worksheet G line 23 col 4,Major movable equipment (plant fund)
+movable_equip_accum_depreciation,G000000,02400,00100,false,Worksheet G line 24 col 1,Accumulated depreciation on major movable equipment (general fund)
+movable_equip_accum_depreciation,G000000,02400,00200,false,Worksheet G line 24 col 2,Accumulated depreciation on major movable equipment (specific purpose fund)
+movable_equip_accum_depreciation,G000000,02400,00300,false,Worksheet G line 24 col 3,Accumulated depreciation on major movable equipment (endowment fund)
+movable_equip_accum_depreciation,G000000,02400,00400,false,Worksheet G line 24 col 4,Accumulated depreciation on major movable equipment (plant fund)
+net_patient_revenue_raw,G300000,00300,00100,false,Worksheet G-3 line 3,Net patient revenue (reconciliation check)
+net_income_raw,G300000,02900,00100,false,Worksheet G-3 line 29,Net income (reconciliation check)

@@ -1,0 +1,237 @@
+# Source registry
+#
+# One entry per dataset the projects depend on. A source may be used in a
+# model only after it reaches status: verified.
+#
+# Review procedure for a new source
+#   1. Find it in a machine-readable federal catalog first, so the URL comes
+#      from the publisher and can be re-resolved later:
+#        CMS      https://data.cms.gov/data.json   (run sources/find_cms.py)
+#        FDA      https://api.fda.gov/download.json
+#        All gov  https://catalog.data.gov
+#   2. Prefer the publisher's own file over mirrors and scrapers.
+#   3. Download, record sha256 and retrieval date, read the data dictionary.
+#   4. Reconcile against a second, independent publication of the same facts.
+#   5. Record known caveats and what the source cannot tell you.
+#
+# status: verified   = downloaded, loaded, reconciled
+#         located    = official URL confirmed, file not yet opened
+#         unverified = believed to exist, URL not confirmed
+
+sources:
+
+  - id: hcris_hosp10_raw
+    name: Hospital cost reports, form 2552-10, raw worksheet data
+    publisher: CMS
+    landing: https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports/cost-reports-fiscal-year
+    file_pattern: https://downloads.cms.gov/FILES/HCRIS/HOSP10FY{year}.ZIP
+    years: 2010-2026
+    cadence: quarterly, files are replaced in place
+    status: verified
+    checked: 2026-11-09
+    sample:
+      file: HOSP10FY2022.ZIP
+      bytes: 136452978
+      last_modified: 2026-10-05
+      sha256: 02b0ba92cb36cf8fc996779e0b8406164d3a74fd15305c515697592f82974415
+      rows: {rpt: 6069, nmrc: 19550452, alpha: 3748484}
+    caveats:
+      - No header rows. Layout is rpt / nmrc / alpha, keyed on report record number.
+      - Line and column numbers are zero-padded 5-character strings ("07100" is line 71).
+      - Data is as filed, unedited. Expect blanks and implausible values.
+      - A provider can have several reports in one year (short periods, amendments).
+      - Includes all hospital types, not only general acute.
+
+  - id: cms_cost_report_summary
+    name: Hospital Provider Cost Report (CMS summary file)
+    publisher: CMS
+    landing: https://data.cms.gov/provider-compliance/cost-reports/hospital-provider-cost-report
+    years: 2011-2024
+    cadence: annual release, all years reissued
+    status: verified
+    checked: 2026-11-09
+    sample:
+      file: CostReport_2022_Final.csv
+      url: https://data.cms.gov/sites/default/files/2026-10/1be4ec08-6d9d-4e05-b871-c4d74fe81089/CostReport_2022_Final.csv
+      sha256: 4633eaa53eed156bb6480ba76c4fad426236a3b4f7a345a77f12bd511c427a4f
+      rows: 6069
+      columns: 117
+    caveats:
+      - One row per report, 117 pre-extracted fields including balance sheet and income statement.
+      - Does not include the supply, implant and drug cost lines. Those need the raw file.
+      - Snapshot differs from the raw file. 349 of 6,069 report record numbers did not match for 2022.
+
+  - id: hospital_chow
+    name: Hospital Change of Ownership, plus owner information
+    publisher: CMS
+    landing: https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-change-of-ownership
+    latest: https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv
+    cadence: quarterly
+    status: located
+    checked: 2026-11-09
+    caveats:
+      - Covers changes on or after 2016-01-01 only.
+
+  - id: pos_hospital
+    name: Provider of Services file, hospitals and other facilities
+    publisher: CMS
+    landing: https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/provider-of-services-file-quality-improvement-and-evaluation-system
+    latest: https://data.cms.gov/sites/default/files/2026-10/e5a8afbb-a1f4-4d3b-bdb9-3968e194da0e/Hospital_and_other.DATA.Q3_2026.csv
+    cadence: quarterly
+    status: located
+    checked: 2026-11-09
+    caveats:
+      - Needed for closure dates. Whether termination fields are usable is not yet confirmed.
+      - A newer iQIES version of this file also exists. Which one covers hospitals going forward needs checking.
+
+  - id: hospital_enrollments
+    name: Hospital Enrollments and Hospital All Owners
+    publisher: CMS
+    landing: https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-enrollments
+    status: located
+    checked: 2026-11-09
+
+  - id: ipps_impact_file
+    name: Inpatient payment rule impact file, wage index and safety-net files
+    publisher: CMS
+    landing: https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2027-ipps-final-rule-home-page
+    cadence: annual, each August
+    status: located
+    checked: 2026-11-09
+
+  - id: medicare_inpatient_by_provider
+    name: Medicare Inpatient Hospitals, by provider and by provider and service
+    publisher: CMS
+    landing: https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider
+    status: located
+    checked: 2026-11-09
+
+  - id: medicare_dme
+    name: Medicare DME, devices and supplies (by supplier, by referring provider, by service)
+    publisher: CMS
+    landing: https://data.cms.gov/provider-summary-by-type-of-service/medicare-durable-medical-equipment-devices-supplies/medicare-durable-medical-equipment-devices-supplies-by-supplier
+    latest: https://data.cms.gov/sites/default/files/2026-07/037d1a55-7ae6-4500-9a6c-f86603705cdd/mup_dme_ry26_p05_v10_dy24_supr.csv
+    years: through data year 2024
+    status: located
+    checked: 2026-11-09
+
+  - id: spending_by_drug
+    name: Medicare Part B, Part D and Medicaid spending by drug (annual and quarterly)
+    publisher: CMS
+    landing: https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-b-spending-by-drug
+    status: located
+    checked: 2026-11-09
+
+  - id: asp_pricing
+    name: Part B average sales price payment limit files
+    publisher: CMS
+    cadence: quarterly
+    status: unverified
+    note: Existence confirmed through CMS transmittals. Direct file URL not yet resolved.
+
+  - id: nadac
+    name: National Average Drug Acquisition Cost
+    publisher: CMS / Medicaid
+    landing: https://www.medicaid.gov/medicaid/prescription-drugs/pharmacy-pricing
+    cadence: weekly
+    status: located
+    checked: 2026-11-09
+
+  - id: va_pharm_prices
+    name: VA National Acquisition Center pharmaceutical price file
+    publisher: VA
+    landing: https://www.va.gov/opal/nac/fss/pharmPrices.asp
+    cadence: twice monthly
+    status: located
+    checked: 2026-11-09
+
+  - id: opais_340b
+    name: 340B covered entity and contract pharmacy daily reports
+    publisher: HRSA
+    landing: https://340bopais.hrsa.gov/Reports
+    cadence: daily
+    status: located
+    checked: 2026-11-09
+    caveats:
+      - Whether the export needs a login is not confirmed.
+
+  - id: openfda_device
+    name: openFDA device recalls, enforcement and adverse events
+    publisher: FDA
+    landing: https://open.fda.gov/apis/
+    status: located
+    checked: 2026-11-09
+    caveats:
+      - Exact recall endpoint names conflicted between secondary sources. Confirm on the official site.
+      - Read the terms of service before redistributing.
+
+  - id: gudid
+    name: Global Unique Device Identification Database
+    publisher: FDA / NLM
+    landing: https://accessgudid.nlm.nih.gov
+    status: located
+    checked: 2026-11-09
+
+  - id: openfda_drug_shortages
+    name: openFDA drug shortages
+    publisher: FDA
+    landing: https://open.fda.gov/apis/drug/drugshortages
+    status: located
+    checked: 2026-11-09
+
+  - id: open_payments
+    name: Open Payments
+    publisher: CMS
+    landing: https://www.cms.gov/OpenPayments
+    years: 2013-2025
+    status: located
+    checked: 2026-11-09
+
+  - id: tic_puf
+    name: Transparency in Coverage public use file (marketplace claim denials)
+    publisher: CMS
+    status: located
+    checked: 2026-11-09
+    caveats:
+      - Sources disagreed on which plan year the latest file covers.
+
+  - id: idr_puf
+    name: Federal surprise-billing arbitration public use files
+    publisher: CMS
+    landing: https://www.cms.gov/nosurprises/policies-and-resources/reports
+    status: located
+    checked: 2026-11-09
+
+  - id: sheps_rural_closures
+    name: Rural hospital closures
+    publisher: UNC Sheps Center
+    landing: https://www.shepscenter.unc.edu/programs-projects/rural-health/rural-hospital-closures/
+    status: located
+    checked: 2026-11-09
+    caveats:
+      - Rural only. Download link and reuse terms not confirmed.
+
+  - id: opo_performance
+    name: Organ procurement organization performance reports
+    publisher: CMS
+    landing: https://qcor.cms.gov
+    status: located
+    checked: 2026-11-09
+
+  - id: hcris_opo
+    name: Organ procurement organization cost reports
+    publisher: CMS
+    landing: https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports/cost-reports-fiscal-year
+    status: located
+    checked: 2026-11-09
+    caveats:
+      - Listed as its own cost report type on the CMS page. File layout not yet opened.
+
+  - id: fda_blood_establishments
+    name: Blood establishment registration database
+    publisher: FDA
+    landing: https://www.fda.gov/vaccines-blood-biologics/biologics-establishment-registration/find-blood-establishment
+    status: located
+    checked: 2026-11-09
+    caveats:
+      - Only a web query tool was found. No bulk file or API confirmed.

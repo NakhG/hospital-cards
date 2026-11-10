@@ -1,0 +1,164 @@
+"""Download CMS hospital cost report data and record what was fetched.
+
+Usage (from the repo root, with the project virtualenv's python):
+    python ingest/fetch.py summary
+    python ingest/fetch.py hcris 2011 2024
+    python ingest/fetch.py convert 2011 2024   # rebuild Parquet from kept zips
+
+Data lands in HC_DATA_DIR (default: ~/hc-data), outside the repo.
+Every file fetched is recorded in sources/manifest.json with its URL,
+size, sha256, server last-modified date and retrieval date.
+
+summary: the CMS "Hospital Provider Cost Report" file, one CSV per year.
+         URLs are resolved from the CMS catalog, so they survive reissues.
+hcris:   raw cost report worksheets. Each year's zip is kept; the report,
+         numeric and text tables are converted to Parquet and the CSVs removed.
+convert: redo the Parquet conversion from zips already on disk, no download.
+"""
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import shutil
+import sys
+import urllib.request
+import zipfile
+
+import duckdb
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+DATA = pathlib.Path(os.environ.get("HC_DATA_DIR", pathlib.Path.home() / "hc-data"))
+MANIFEST = REPO / "sources" / "manifest.json"
+CATALOG_URL = "https://data.cms.gov/data.json"
+HCRIS_URL = "https://downloads.cms.gov/FILES/HCRIS/HOSP10FY{year}.ZIP"
+UA = {"User-Agent": "healthcare-side-projects-fetch/0.1"}
+
+RPT_COLS = [
+    "rpt_rec_num", "prvdr_ctrl_type_cd", "prvdr_num", "npi", "rpt_stus_cd",
+    "fy_bgn_dt", "fy_end_dt", "proc_dt", "initl_rpt_sw", "last_rpt_sw",
+    "trnsmtl_num", "fi_num", "adr_vndr_cd", "fi_creat_dt", "util_cd",
+    "npr_dt", "spec_ind", "fi_rcpt_dt",
+]
+
+
+def load_manifest():
+    if MANIFEST.exists():
+        return json.loads(MANIFEST.read_text(encoding="utf-8"))
+    return {}
+
+
+def save_manifest(m):
+    MANIFEST.write_text(json.dumps(m, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def download(url, dest):
+    """Stream url to dest. Returns manifest metadata for the file."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    sha = hashlib.sha256()
+    size = 0
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req) as r, open(dest, "wb") as f:
+        last_modified = r.headers.get("Last-Modified")
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
+            sha.update(chunk)
+            size += len(chunk)
+    return {
+        "url": url,
+        "bytes": size,
+        "sha256": sha.hexdigest(),
+        "last_modified": last_modified,
+        "retrieved": datetime.date.today().isoformat(),
+    }
+
+
+def fetch_summary():
+    manifest = load_manifest()
+    out_dir = DATA / "raw" / "cost_report_summary"
+    catalog_path = DATA / "raw" / "cms_catalog.json"
+    download(CATALOG_URL, catalog_path)
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+
+    for ds in catalog["dataset"]:
+        if ds.get("title", "").split(" : ")[0] != "Hospital Provider Cost Report":
+            continue
+        year = ds["temporal"].split("/")[0][:4] if isinstance(ds["temporal"], str) \
+            else ds["temporal"][0]["startDate"][:4]
+        urls = [
+            d["downloadURL"] for d in ds.get("distribution", [])
+            if (d.get("downloadURL") or "").endswith(".csv")
+        ]
+        if not urls:
+            print(f"summary {year}: no CSV link in catalog, skipped")
+            continue
+        dest = out_dir / f"cost_report_summary_{year}.csv"
+        meta = download(urls[0], dest)
+        manifest[f"cost_report_summary/{year}"] = meta
+        print(f"summary {year}: {meta['bytes']:,} bytes")
+        save_manifest(manifest)
+
+
+def convert_hcris(year, zip_path):
+    """Unzip one year and write rpt, nmrc and alpha Parquet files. Returns row counts."""
+    out_dir = zip_path.parent
+    tmp = out_dir / f"_tmp_{year}"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    with zipfile.ZipFile(zip_path) as z:
+        z.extractall(tmp)
+    files = {p.name.lower(): p for p in tmp.rglob("*") if p.is_file()}
+    rpt = next(p for n, p in files.items() if n.endswith("_rpt.csv"))
+    nmrc = next(p for n, p in files.items() if n.endswith("_nmrc.csv"))
+    alpha = next(p for n, p in files.items() if n.endswith("_alpha.csv"))
+
+    cell_cols = "'rpt_rec_num':'VARCHAR','wksht_cd':'VARCHAR','line_num':'VARCHAR','clmn_num':'VARCHAR'"
+    jobs = {
+        "rpt": (rpt, f"header=false, all_varchar=true, names={RPT_COLS!r}"),
+        "nmrc": (nmrc, f"header=false, columns={{{cell_cols},'itm_val_num':'DOUBLE'}}"),
+        "alpha": (alpha, f"header=false, columns={{{cell_cols},'itm_txt':'VARCHAR'}}, "
+                         "encoding='latin-1', quote='\"', escape='\"', null_padding=true"),
+    }
+    rows = {}
+    con = duckdb.connect()
+    for name, (src, opts) in jobs.items():
+        out = out_dir / f"{name}_{year}.parquet"
+        con.execute(
+            f"""copy (select *, {year} as file_year from read_csv(?, {opts}))
+                to '{out.as_posix()}' (format parquet, compression zstd)""",
+            [src.as_posix()],
+        )
+        rows[f"rows_{name}"] = con.execute(
+            f"select count(*) from '{out.as_posix()}'").fetchone()[0]
+    con.close()
+    shutil.rmtree(tmp)
+    return rows
+
+
+def fetch_hcris(first, last, download_files=True):
+    manifest = load_manifest()
+    out_dir = DATA / "raw" / "hcris"
+    for year in range(first, last + 1):
+        zip_path = out_dir / f"HOSP10FY{year}.ZIP"
+        key = f"hcris_hosp10/{year}"
+        if download_files:
+            meta = download(HCRIS_URL.format(year=year), zip_path)
+        else:
+            meta = manifest[key]
+        meta.update(convert_hcris(year, zip_path))
+        manifest[key] = meta
+        save_manifest(manifest)
+        print(f"hcris {year}: {meta['bytes']:,} bytes, {meta['rows_rpt']:,} reports, "
+              f"{meta['rows_nmrc']:,} numeric cells, {meta['rows_alpha']:,} text cells",
+              flush=True)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 2 and sys.argv[1] == "summary":
+        fetch_summary()
+    elif len(sys.argv) == 4 and sys.argv[1] == "hcris":
+        fetch_hcris(int(sys.argv[2]), int(sys.argv[3]))
+    elif len(sys.argv) == 4 and sys.argv[1] == "convert":
+        fetch_hcris(int(sys.argv[2]), int(sys.argv[3]), download_files=False)
+    else:
+        sys.exit(__doc__)

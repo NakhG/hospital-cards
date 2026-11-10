@@ -1,0 +1,14 @@
+# Data and environments live outside the repo, in HC_DATA_DIR.
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.zip
+*.ZIP
+.venv/
+__pycache__/
+
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml

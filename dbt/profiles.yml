@@ -1,0 +1,7 @@
+hc_side_projects:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('HC_DATA_DIR') }}/warehouse.duckdb"
+      threads: 4

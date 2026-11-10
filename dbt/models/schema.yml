@@ -1,0 +1,49 @@
+version: 2
+
+seeds:
+  - name: hcris_cells
+    description: Maps each named field to the cost report worksheet cell it is read from.
+    columns:
+      - name: field
+        data_tests: [not_null]
+      - name: line_num
+        data_tests: [not_null]
+
+models:
+  - name: stg_cost_report_summary
+    description: CMS Hospital Provider Cost Report summary file, 2011 onward, one row per filed report.
+    columns:
+      - name: rpt_rec_num
+        data_tests: [not_null]
+      - name: ccn
+        data_tests: [not_null]
+
+  - name: stg_hcris_rpt
+    description: Raw cost report header table, one row per filed report.
+    columns:
+      - name: rpt_rec_num
+        data_tests: [not_null]
+
+  - name: int_hcris_home_office
+    description: Home office (parent organization) details from Worksheet S-2, one row per filed report.
+    columns:
+      - name: rpt_rec_num
+        data_tests: [unique, not_null]
+
+  - name: int_hcris_report_fields
+    description: Fields read from raw worksheets, one row per filed report.
+    columns:
+      - name: rpt_rec_num
+        data_tests: [unique, not_null]
+
+  - name: fct_hospital_year
+    description: One row per hospital and cost report year, with financials, volumes and supply-chain costs.
+    columns:
+      - name: hospital_year_id
+        data_tests: [unique, not_null]
+      - name: ccn
+        data_tests: [not_null]
+      - name: fy_begin_date
+        data_tests: [not_null]
+      - name: fy_end_date
+        data_tests: [not_null]

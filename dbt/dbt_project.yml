@@ -1,0 +1,28 @@
+name: hc_side_projects
+version: "0.1.0"
+profile: hc_side_projects
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+vars:
+  # Folder holding raw/ and the DuckDB file. Lives outside the repo.
+  data_dir: "{{ env_var('HC_DATA_DIR') }}"
+
+models:
+  hc_side_projects:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+
+seeds:
+  hc_side_projects:
+    hcris_cells:
+      +column_types:
+        wksht_cd: varchar
+        line_num: varchar
+        clmn_num: varchar
