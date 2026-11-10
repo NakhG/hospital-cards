@@ -3,5 +3,6 @@ hc_side_projects:
   outputs:
     local:
       type: duckdb
-      path: "{{ env_var('HC_DATA_DIR') }}/warehouse.duckdb"
+      # HC_WAREHOUSE lets a parallel session build into its own file.
+      path: "{{ env_var('HC_WAREHOUSE', env_var('HC_DATA_DIR') ~ '/warehouse.duckdb') }}"
       threads: 4

@@ -53,6 +53,29 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 - Every number says what it is a share of, directly under its label, with no click. The phrase is the `basis` field in each metric's Ossie extension.
 - He wants it engaging and data-dense but professional. Motion should mark a change of state.
 
+## Shared architecture: one of everything, a folder per domain
+
+Every side project (domain) plugs into the same pieces. Nobody creates a second dbt project, Ossie setup, site or warehouse.
+
+| Piece | Shared | Per domain |
+|---|---|---|
+| Ingest | `ingest/fetch.py` (cost reports, provider, DRG) | `ingest/fetch_<domain>.py`, same download/manifest pattern |
+| Sources | `sources/registry.yml`, `sources/manifest.json` | append entries; never rewrite others' |
+| dbt | one project in `dbt/`, one profile | `dbt/models/<domain>/` for staging and marts, `dbt/models/<domain>/<domain>.yml` for tests and docs |
+| Metrics | `metrics/compile.py`, pinned `ossie-schema.json` | `metrics/<domain>.ossie.yaml`; the compiler generates its dbt model |
+| Export | `build.sh` runs every `export/export_*.py` | `export/export_<domain>.py` writing to `site/data/<domain>/` |
+| Site | `site/index.html`, `site/app.js` (home, hospital cards, router), `site/lib.js` (helpers), `site/styles.css` | `site/sections/<domain>.js`, one line in `site/sections/index.js`; styles appended, classes prefixed with the domain |
+| Warehouse | `$HC_DATA_DIR/warehouse.duckdb` | a parallel session sets `HC_WAREHOUSE` to its own file so builds don't lock each other |
+
+Shared keys across domains: hospital `ccn`; manufacturer parent from `probes/manufacturer_parents.csv` (to become a seed); year `file_year`.
+
+Rules for a parallel session:
+- Touch only your domain's files, plus one line in `site/sections/index.js`, appended registry entries, and appended CSS.
+- Need a helper in `lib.js`? Append it; don't change existing ones.
+- Commit on your own branch. Do not push. George merges.
+- A section module exports `{ path, nav, render(app, params) }`. `render` draws into `<main>`; use `chart()` from `lib.js` so charts are disposed on navigation.
+- The site's bar is the hospital benchmark: every page answers a decision question with dollars, a direction, and named comparables, not a display of numbers.
+
 ## Traps in this environment
 
 - Bash heredocs that contain apostrophes fail in this harness. Write a script to the scratchpad and run it.
@@ -87,10 +110,10 @@ Spec:
 - Source: the Medicare inpatient rule impact file (located, not loaded) carries a case mix index per hospital per year. Critical access hospitals are not in it.
 - First test whether it matters: regress supply share and drug share on case mix index within year. If it explains under about 5% of variance, stop and say so on the card.
 - If it matters: keep the raw measures and add "relative to case mix" versions as separate Ossie metrics. Do not replace anything.
-- Then rerun the operations twins and the two checks in `export/site_data.py`.
+- Then rerun the operations twins and the two checks in `export/export_hospitals.py`.
 
 ### 4. Twin lists for hospitals that left before 2022
-Use each one's last full-year report as the query. Small change in `export/site_data.py`. Hahnemann then gets a list.
+Use each one's last full-year report as the query. Small change in `export/export_hospitals.py`. Hahnemann then gets a list.
 
 ### 5. Publishing, when George says go
 - `site/data/` is 35 MB and git-ignored. Recommend an orphan `gh-pages` branch that the build force-pushes, so history does not grow by 35 MB a refresh.

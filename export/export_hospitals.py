@@ -1,6 +1,6 @@
 """Build the static data files the site reads.
 
-    python export/site_data.py
+    python export/export_hospitals.py
 
 Reads the DuckDB warehouse and the Ossie metric definitions; writes JSON
 under site/data/. Every query is ordered and every number rounded, so a
@@ -37,6 +37,7 @@ from compile import card_meta        # noqa: E402
 import benchmark as bm               # noqa: E402
 
 DATA = pathlib.Path(os.environ.get("HC_DATA_DIR", pathlib.Path.home() / "hc-data"))
+WAREHOUSE = pathlib.Path(os.environ.get("HC_WAREHOUSE", DATA / "warehouse.duckdb"))
 OUT = REPO / "site" / "data"
 MIN_PEERS = 30
 INSIGHT_YEAR = 2023          # latest year with near-complete filing
@@ -62,7 +63,7 @@ def main():
     metrics = [m["name"] for m in ds["metrics"]]
     meta = {m["name"]: card_meta(m) for m in ds["metrics"]}
 
-    con = duckdb.connect(str(DATA / "warehouse.duckdb"), read_only=True)
+    con = duckdb.connect(str(WAREHOUSE), read_only=True)
     cols = ", ".join(f"m.{c}" for c in metrics) + ", " + ", ".join(f"m.{c}_implausible" for c in metrics)
     rows = con.sql(f"""
         select m.ccn, m.file_year, m.hospital_name, f.city, m.state, m.facility_type, m.beds,

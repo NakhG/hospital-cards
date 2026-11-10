@@ -1,18 +1,6 @@
-// Hospital Cards. Plain ES module, no build step. Reads the JSON written by export/site_data.py.
-
-const $ = (sel, root = document) => root.querySelector(sel);
-const el = (tag, attrs = {}, ...kids) => {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") n.className = v;
-    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
-    else if (k === "html") n.innerHTML = v;
-    else n.setAttribute(k, v === true ? "" : v);
-  }
-  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) n.append(kid);
-  return n;
-};
+// Hospital Cards. Plain ES modules, no build step. Reads the JSON written by export/export_*.py.
+import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts } from "./lib.js";
+import sections from "./sections/index.js";
 
 const TYPE = {
   STH: "General acute hospital", CAH: "Critical access hospital", PH: "Psychiatric hospital",
@@ -28,42 +16,13 @@ const EXIT = {
 };
 
 const store = { index: null, metrics: null, meta: null, peers: null, insights: null, states: new Map() };
-const view = { ccn: null, card: null, yi: 0, mode: "cmi", charts: [] };
+const view = { ccn: null, card: null, yi: 0, mode: "cmi" };
 
-const getJSON = (path) => fetch(path).then((r) => {
-  if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  return r.json();
-});
 const loadState = (st) => {
   if (!store.states.has(st)) store.states.set(st, getJSON(`data/state/${st}.json`));
   return store.states.get(st);
 };
 
-// Names are filed in capitals. Title-case them for reading.
-const SMALL = new Set(["of", "the", "and", "at", "for", "in", "de", "la"]);
-function titleCase(s) {
-  if (!s) return "";
-  return s.toLowerCase().split(/(\s+|-)/).map((w, i) => {
-    if (/^\s+$|^-$/.test(w)) return w;
-    if (i > 0 && SMALL.has(w)) return w;
-    if (/^(st|mt|dr)\.?$/.test(w)) return w[0].toUpperCase() + w.slice(1);
-    if (/^[a-z]{2,4}$/.test(w) && !/[aeiouy]/.test(w)) return w.toUpperCase();
-    return w.charAt(0).toUpperCase() + w.slice(1);
-  }).join("");
-}
-
-const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const money = (v, digits) => {
-  if (v === null || v === undefined || !isFinite(v)) return "n/a";
-  const a = Math.abs(v), s = v < 0 ? "-" : "";
-  if (a >= 1e9) return `${s}$${(a / 1e9).toFixed(digits ?? 1)}B`;
-  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(digits ?? 1)}M`;
-  if (a >= 1e3) return `${s}$${Math.round(a / 1e3).toLocaleString()}K`;
-  return `${s}$${Math.round(a).toLocaleString()}`;
-};
-const unitMoney = (v) => (v === null || !isFinite(v) ? "n/a" : v >= 100 ? `$${Math.round(v).toLocaleString()}` : `$${v.toFixed(2)}`);
-const pct = (v, d = 0) => (v === null || !isFinite(v) ? "n/a" : `${(v * 100).toFixed(d)}%`);
-const signedPct = (v) => (v === null || !isFinite(v) ? "n/a" : `${v > 0 ? "+" : ""}${Math.round(v * 100)}%`);
 function fmt(m, v) {
   if (v === null || v === undefined) return "not reported";
   if (m.unit === "percent") return (v * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0) + "%";
@@ -76,8 +35,6 @@ const ordinal = (p) => {
   const suf = t >= 11 && t <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th";
   return n + suf;
 };
-const disposeCharts = () => { view.charts.forEach((c) => c.dispose()); view.charts = []; };
-
 // ------------------------------------------------------------- spend math
 // For card year index i, category k: unit cost, peer median, dollar gap, and gap as a share of peer median.
 // "bad" is the dollar amount on the unfavorable side: spend above peers, or reinvestment below them.
@@ -189,11 +146,10 @@ function renderHome() {
     el("p", {}, "Figures are as each hospital filed them on its Medicare cost report, in nominal dollars. A gap is a starting point for a question, not proof of waste."),
     el("p", {}, "Drug spend includes outpatient infusion and oncology, which inpatient case mix does not capture. Hospitals with large programs of that kind will look high on drugs.")));
 
-  const chart = echarts.init($("#trend"));
-  view.charts.push(chart);
+  const trendChart = chart($("#trend"));
   const years = Object.keys(c("supplies").trend_median_unit);
   const palette = [css("--accent"), css("--twin"), css("--good"), css("--muted")];
-  chart.setOption({
+  trendChart.setOption({
     grid: { left: 54, right: 160, top: 16, bottom: 28 },
     tooltip: { trigger: "axis", valueFormatter: (v) => unitMoney(v) },
     xAxis: { type: "category", data: years, axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } } },
@@ -410,9 +366,7 @@ function showDrawer(children, chartFn) {
 }
 
 function lineChart(node, years, series, yi, fmtY) {
-  const chart = echarts.init(node);
-  view.charts.push(chart);
-  chart.setOption({
+  chart(node).setOption({
     grid: { left: 54, right: 12, top: 30, bottom: 24 },
     legend: { top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: css("--muted"), fontSize: 11 } },
     tooltip: { trigger: "axis", valueFormatter: fmtY },
@@ -502,19 +456,29 @@ function renderFooter() {
 // ----------------------------------------------------------------- start
 function route() {
   closeDrawer();
-  const [, ccn, year] = location.hash.split("/");
-  if (ccn) renderCard(ccn, year); else { view.ccn = null; renderHome(); }
+  disposeCharts();
+  const [, first, ...rest] = location.hash.split("/");
+  const section = sections.find((x) => x.path === first);
+  if (section) { view.ccn = null; section.render($("#app"), rest); window.scrollTo({ top: 0 }); return; }
+  if (first) renderCard(first, rest[0]); else { view.ccn = null; renderHome(); }
+}
+
+function renderNav() {
+  const nav = $("#nav");
+  if (!nav) return;
+  nav.replaceChildren(el("a", { href: "#/" }, "Hospitals"), ...sections.map((x) => el("a", { href: `#/${x.path}` }, x.nav)));
 }
 
 async function start() {
   [store.index, store.metrics, store.meta, store.peers, store.insights] = await Promise.all(
     ["index", "metrics", "meta", "peers", "insights"].map((n) => getJSON(`data/${n}.json`)));
   setupSearch();
+  renderNav();
   renderFooter();
   $("#drawer-close").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
   window.addEventListener("hashchange", route);
-  window.addEventListener("resize", () => view.charts.forEach((c) => c.resize()));
+  window.addEventListener("resize", () => charts.forEach((c) => c.resize()));
   route();
 }
 

@@ -20,6 +20,10 @@ version: 0.3.0.dev0
 name: hospital_cards
 description: Financial, payer, labor, supply and capital metrics for US hospitals, from Medicare cost reports.
 
+custom_extensions:
+  - vendor_name: HC_CARDS
+    data: '{"dbt_model":"hospital_card_metrics"}'
+
 datasets:
   - name: hospital_year
     source: main.fct_hospital_year
