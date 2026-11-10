@@ -8,18 +8,16 @@ rebuild on unchanged data produces identical files.
 
 Outputs
   index.json        one entry per hospital, for search
-  metrics.json      metric definitions for the methodology drawer
-  peers.json        quartiles of each metric by facility type and year,
-                    the distribution the percentiles are measured against
+  metrics.json      context metric definitions, and the spend categories
+  peers.json        quartiles of each context metric by facility type and year
+  insights.json     sector findings for the home page
   state/XX.json     full cards for the hospitals in one state
-  meta.json         build date, source vintages, twin-search checks
+  meta.json         build date, source vintages, benchmark checks
 
-Two separate look-alike lists are produced, on purpose:
-  - "runs like it": nearest hospitals on eight operations and supply axes.
-    Descriptive only. Not tested against any outcome.
-  - "how similar hospitals fared": the eleven-axis, 50-nearest set from
-    probes/twins_backtest.py, the only set whose link to leaving Medicare
-    was tested. General acute hospitals only.
+The spend benchmark (export/benchmark.py) is the core of each card: dollars
+above or below structurally similar hospitals, by supply category, with the
+trajectory and, where a hospital is well above peers, how often similar
+hospitals closed such a gap and who did.
 """
 import collections
 import datetime
@@ -31,26 +29,20 @@ import sys
 import duckdb
 import numpy as np
 import yaml
-from sklearn.neighbors import NearestNeighbors
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "probes"))
 sys.path.insert(0, str(REPO / "metrics"))
-import twins_backtest as bt          # noqa: E402
+sys.path.insert(0, str(REPO / "export"))
 from compile import card_meta        # noqa: E402
+import benchmark as bm               # noqa: E402
 
 DATA = pathlib.Path(os.environ.get("HC_DATA_DIR", pathlib.Path.home() / "hc-data"))
 OUT = REPO / "site" / "data"
-OPS_AXES = ["supply_share", "drug_share", "linen_cost_per_adjusted_day", "salary_share",
-            "equipment_reinvestment_rate", "outpatient_revenue_share", "occupancy"]
-TWIN_TYPES = ("STH", "CAH")
-N_TWINS = 6
-LATEST_FROM = 2022          # a card's twins are searched from its latest full-year report, 2022 or later
-MIN_PEERS = 30              # percentiles need at least this many peers of the same type and year
+MIN_PEERS = 30
+INSIGHT_YEAR = 2023          # latest year with near-complete filing
 
 
 def r4(v):
-    """Round for output; None for missing or non-finite."""
     if v is None or not np.isfinite(v):
         return None
     return float(f"{v:.4g}")
@@ -58,15 +50,10 @@ def r4(v):
 
 def write(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, separators=(",", ":"), sort_keys=True, allow_nan=False) + "\n",
+    path.write_text(json.dumps(obj, separators=(",", ":"), sort_keys=True, allow_nan=False,
+                               default=lambda o: o.item() if hasattr(o, "item") else str(o)) + "\n",
                     encoding="utf-8", newline="\n")
     return path.stat().st_size
-
-
-def robust_scale(X):
-    med = np.median(X, axis=0)
-    q75, q25 = np.percentile(X, [75, 25], axis=0)
-    return np.clip((X - med) / np.where(q75 > q25, q75 - q25, 1.0), -3, 3)
 
 
 def main():
@@ -87,153 +74,73 @@ def main():
         join dim_hospital_exit e on e.ccn = m.ccn
         order by m.ccn, m.file_year
     """).fetchall()
+    print("benchmarking...", flush=True)
+    B, R, checks = bm.compute(con)
     con.close()
 
-    n = len(rows)
-    nm = len(metrics)
+    n, nm = len(rows), len(metrics)
     ccn = np.array([r[0] for r in rows])
     year = np.array([r[1] for r in rows])
     ftype = np.array([r[5] for r in rows])
-    beds = np.array([np.nan if r[6] is None else float(r[6]) for r in rows])
     partial = np.array([bool(r[7]) for r in rows])
-    system = np.array([r[9] or "" for r in rows])
     V = np.array([[np.nan if v is None else float(v) for v in r[15:15 + nm]] for r in rows])
     F = np.array([[bool(v) for v in r[15 + nm:15 + 2 * nm]] for r in rows])
+    name_of = {r[0]: r[2] for r in rows}
+    state_of = {r[0]: r[4] for r in rows}
 
-    # ---- percentiles within facility type and year, against full-year, unflagged values
+    # benchmark rows are in the same (ccn, year) order; map them
+    bpos = {(c, int(y)): i for i, (c, y) in enumerate(zip(B["ccn"], B["year"]))}
+    brow = np.array([bpos.get((c, int(y)), -1) for c, y in zip(ccn, year)])
+
+    # ---- percentiles and peer quartiles for context metrics
     P = np.full((n, nm), np.nan)
-    peers = {}                          # type -> metric -> year -> [p25, median, p75, peer count]
+    peers_q = {}
     for t in np.unique(ftype):
         for y in np.unique(year):
             grp = (ftype == t) & (year == y)
-            if not grp.any():
-                continue
             for j in range(nm):
                 ref_mask = grp & ~partial & ~F[:, j] & ~np.isnan(V[:, j])
                 if ref_mask.sum() < MIN_PEERS:
                     continue
                 ref = np.sort(V[ref_mask, j])
                 q25, q50, q75 = np.percentile(ref, [25, 50, 75])
-                peers.setdefault(str(t), {}).setdefault(metrics[j], {})[str(int(y))] = [
-                    r4(q25), r4(q50), r4(q75), int(len(ref))]
+                peers_q.setdefault(str(t), {}).setdefault(metrics[j], {})[str(int(y))] = [r4(q25), r4(q50), r4(q75), int(len(ref))]
                 tgt = grp & ~F[:, j] & ~np.isnan(V[:, j])
-                v = V[tgt, j]
-                lo = np.searchsorted(ref, v, side="left")
-                hi = np.searchsorted(ref, v, side="right")
+                lo = np.searchsorted(ref, V[tgt, j], side="left")
+                hi = np.searchsorted(ref, V[tgt, j], side="right")
                 P[tgt, j] = 100.0 * (lo + hi) / 2 / len(ref)
 
-    # ---- "runs like it": operations twins
-    ax = [metrics.index(a) for a in OPS_AXES]
-    ok_axes = ~np.isnan(V[:, ax]).any(axis=1) & ~F[:, ax].any(axis=1) & ~partial & (beds > 0)
-    Z = np.full((n, len(ax) + 1), np.nan)
-    for t in TWIN_TYPES:
-        for y in np.unique(year):
-            g = ok_axes & (ftype == t) & (year == y)
-            if g.sum() >= MIN_PEERS:
-                Z[g] = robust_scale(np.column_stack([V[g][:, ax], np.log(beds[g])]))
-    eligible = ~np.isnan(Z).any(axis=1)
-
-    latest = {}                         # ccn -> row index of latest full-year report from LATEST_FROM on
-    for i in range(n):
-        if not partial[i] and year[i] >= LATEST_FROM:
-            latest[ccn[i]] = i          # rows are ordered by year, so the last one wins
-
-    def nearest(query_rows, pool_rows, k, one_per_hospital=True):
-        """For each query row, the k nearest pool rows from other hospitals."""
-        pool_rows = np.asarray(pool_rows)
-        nn = NearestNeighbors(n_neighbors=min(len(pool_rows), k * 15)).fit(Z[pool_rows])
-        dist, idx = nn.kneighbors(Z[query_rows])
-        out = []
-        for qi, drow, irow in zip(query_rows, dist, idx):
-            seen, picked = {ccn[qi]}, []
-            for d, j in zip(drow, irow):
-                pj = pool_rows[j]
-                if one_per_hospital and ccn[pj] in seen:
-                    continue
-                seen.add(ccn[pj])
-                picked.append((int(pj), float(d)))
-                if len(picked) == k:
-                    break
-            out.append(picked)
-        return out
-
-    twins_now, twins_then, no_twins = {}, {}, {}
-    checks = {}
-    for t in TWIN_TYPES:
-        q_rows = [i for c, i in sorted(latest.items()) if ftype[i] == t and eligible[i]]
-        if not q_rows:
-            continue
-        now_pool = q_rows
-        res_now = nearest(q_rows, now_pool, N_TWINS)
-        same_sys = []
-        for qi, picks in zip(q_rows, res_now):
-            twins_now[ccn[qi]] = picks
-            if system[qi]:
-                same_sys.append(np.mean([system[p] == system[qi] for p, _ in picks]))
-        by_year = collections.defaultdict(list)
-        for qi in q_rows:
-            by_year[year[qi]].append(qi)
-        for y, qs in sorted(by_year.items()):
-            pool = np.where(eligible & (ftype == t) & (year <= y - 4))[0]
-            for qi, picks in zip(qs, nearest(qs, pool, N_TWINS)):
-                twins_then[ccn[qi]] = picks
-
-        # validity check with no outcome: is a hospital's own prior year among its nearest 5
-        # when its own reports are left in the pool?
-        hits = tried = 0
-        for y, qs in sorted(by_year.items()):
-            pool = np.where(eligible & (ftype == t) & (year == y - 1))[0]
-            pool_ccn = set(ccn[pool])
-            qs2 = [qi for qi in qs if ccn[qi] in pool_ccn]
-            if not qs2:
+    # ---- latest full-year benchmark row per hospital, and turnarounds for it
+    latest_b = {}
+    for i in range(len(B["ccn"])):
+        if not B["partial"][i]:
+            latest_b[B["ccn"][i]] = i
+    default_mode = lambda t: "cmi" if t == "STH" else "basic"
+    turn = {}
+    turn_overall = {}
+    for t in ("STH", "CAH"):
+        mode = default_mode(t)
+        feats = bm.MODES[mode]
+        q = [i for i in latest_b.values() if B["type"][i] == t]
+        for k in bm.CATEGORIES:
+            if bm.CATEGORIES[k].get("turnarounds") is False:
                 continue
-            nn = NearestNeighbors(n_neighbors=5).fit(Z[pool])
-            _, idx = nn.kneighbors(Z[qs2])
-            for qi, irow in zip(qs2, idx):
-                tried += 1
-                hits += int(ccn[qi] in set(ccn[pool[irow]]))
-        checks[t] = {
-            "hospitals_with_twins": len(q_rows),
-            "hospitals_with_latest_report": sum(1 for c, i in latest.items() if ftype[i] == t),
-            "mean_share_of_twins_in_same_system": r4(float(np.mean(same_sys))) if same_sys else None,
-            "own_prior_year_in_nearest_5": r4(hits / tried) if tried else None,
-            "prior_year_pool_size": int((eligible & (ftype == t) & (year == max(by_year) - 1)).sum()),
-        }
-    for c, i in latest.items():
-        if ftype[i] in TWIN_TYPES and not eligible[i]:
-            missing = [meta[OPS_AXES[k]]["label"] for k, j in enumerate(ax) if np.isnan(V[i, j])]
-            flagged = [meta[OPS_AXES[k]]["label"] for k, j in enumerate(ax) if F[i, j]]
-            no_twins[c] = {"missing": missing, "flagged": flagged}
+            res, overall = bm.turnarounds(B, R, mode, k, q, int(B["year"].max()), feats)
+            turn.setdefault(t, {})[k] = res
+            turn_overall.setdefault(t, {})[k] = overall
 
-    # ---- "how similar hospitals fared": the tested eleven-axis set, general acute only
-    b_ccn, b_year, b_X, b_event, _ = bt.load(quiet=True)
-    b_Z = bt.scale_by_year(b_X, b_year)
-    fate = {}
-    b_latest = {}
-    for i in range(len(b_ccn)):
-        if b_year[i] >= LATEST_FROM:
-            b_latest[b_ccn[i]] = i
-    by_year = collections.defaultdict(list)
-    for c, i in sorted(b_latest.items()):
-        by_year[b_year[i]].append(i)
-    for y, qs in sorted(by_year.items()):
-        cand = b_year <= y - (bt.WINDOW_YEARS + 1)
-        picks = bt.twins(b_Z[qs], b_ccn[qs], b_Z[cand], b_ccn[cand], 50)
-        base = float(b_event[cand].mean())
-        for qi, p in zip(qs, picks):
-            fate[b_ccn[qi]] = {"year": int(y), "k": len(p), "left": int(b_event[cand][p].sum()),
-                               "base_rate": r4(base), "window_years": bt.WINDOW_YEARS}
+    def ep_entry(e, k):
+        i, j, g0, g1 = e
+        c = B["ccn"][i]
+        u0, u1 = B["unit_" + k][i], B["unit_" + k][j]
+        return {"ccn": c, "name": name_of.get(c), "state": state_of.get(c), "from_year": int(B["year"][i]),
+                "to_year": int(B["year"][j]), "gap_from": r4(g0), "gap_to": r4(g1), "unit_from": r4(u0), "unit_to": r4(u1)}
 
     # ---- assemble cards
-    first_row = {}
+    first_row, last_row = {}, {}
     for i in range(n):
         first_row.setdefault(ccn[i], i)
-    last_row = {c: i for i, c in enumerate(ccn)}
-
-    def twin_entry(pi, d):
-        r = rows[pi]
-        return {"ccn": r[0], "name": r[2], "state": r[4], "year": int(r[1]), "beds": r4(beds[pi]),
-                "d": r4(d), "exit": r[11], "exit_date": r[12].isoformat() if r[12] else None}
+        last_row[ccn[i]] = i
 
     states = collections.defaultdict(dict)
     index = []
@@ -243,7 +150,7 @@ def main():
         idx = list(range(a, b + 1))
         card = {
             "name": r[2], "city": r[3], "state": r[4], "type": r[5],
-            "beds": r4(beds[b]),
+            "beds": r4(float(r[6]) if r[6] is not None else np.nan),
             "system": r[10], "system_number": r[9],
             "exit": {"type": r[11], "date": r[12].isoformat() if r[12] else None,
                      "reason": r[13], "merged_into": r[14]},
@@ -255,61 +162,121 @@ def main():
                       "f": [bool(F[i, j]) for i in idx]}
                   for j, m in enumerate(metrics)},
         }
-        if c in twins_now:
-            qi = latest[c]
-            card["twins"] = {
-                "year": int(year[qi]),
-                "now": [dict(twin_entry(p, d), same_system=bool(system[qi] and system[p] == system[qi]))
-                        for p, d in twins_now[c]],
-                "then": [dict(twin_entry(p, d), same_system=bool(system[qi] and system[p] == system[qi]))
-                         for p, d in twins_then.get(c, [])],
+        # spend: per year, cost and volume, and peer median unit cost per mode
+        bi = [brow[i] for i in idx]
+        spend = {"cmi_index": [r4(B["cmi"][x]) if x >= 0 else None for x in bi]}
+        for d in ("adjusted_discharges", "adjusted_patient_days", "equipment_opening_balance", "net_patient_revenue"):
+            spend[d] = [r4(B[d][x]) if x >= 0 else None for x in bi]
+        for k in bm.CATEGORIES:
+            spend[k] = {
+                "cost": [r4(B["cost_" + k][x]) if x >= 0 else None for x in bi],
+                "ok": [bool(B["ok_" + k][x]) if x >= 0 else False for x in bi],
+                "peer": {mode: [r4(R[mode][k]["peer_med"][x]) if x >= 0 else None for x in bi] for mode in bm.MODES},
             }
-        elif c in no_twins:
-            card["no_twins"] = no_twins[c]
-        if c in fate:
-            card["fate"] = fate[c]
+        card["spend"] = spend
+        if c in latest_b:
+            li = latest_b[c]
+            t = B["type"][li]
+            mode = default_mode(t)
+            pk = R[mode]["supplies"]["peers"][li]
+            if pk is not None:
+                card["peers"] = {"year": int(B["year"][li]), "mode": mode,
+                                 "list": [{"ccn": B["ccn"][p], "name": name_of.get(B["ccn"][p]), "state": state_of.get(B["ccn"][p]),
+                                           "beds": r4(np.exp(B["log_beds"][p])), "cmi": r4(B["cmi"][p])} for p in pk]}
+            tl = {}
+            for k in bm.CATEGORIES:
+                tr = turn.get(t, {}).get(k, {}).get(li)
+                if tr:
+                    tl[k] = {"n": int(tr["n"]), "closed": int(tr["closed"]), "examples": [ep_entry(e, k) for e in tr["examples"]],
+                             "year": int(B["year"][li])}
+            if tl:
+                card["turnaround"] = tl
         states[r[4] or "XX"][c] = card
-        index.append({"c": c, "n": r[2], "ci": r[3], "s": r[4], "t": r[5], "b": r4(beds[b]),
+        index.append({"c": c, "n": r[2], "ci": r[3], "s": r[4], "t": r[5],
+                      "b": r4(float(r[6])) if r[6] is not None else None,
                       "y": int(year[b]), "x": None if r[11] == "active" else r[11]})
 
-    # ---- metric definitions for the methodology drawer
+    # ---- sector insights
+    ins = {"year": INSIGHT_YEAR, "categories": {}}
+    for k, cat in bm.CATEGORIES.items():
+        m = (B["type"] == "STH") & (B["year"] == INSIGHT_YEAR) & B["ok_" + k] & np.isfinite(R["cmi"][k]["peer_med"])
+        den = B[cat["denom"]][m]
+        g_all = B["unit_" + k] / R["cmi"][k]["peer_med"] - 1
+        m &= (g_all >= bm.EXTREME_LOW) & (g_all <= bm.EXTREME_HIGH)
+        den = B[cat["denom"]][m]
+        dollars = (B["unit_" + k][m] - R["cmi"][k]["peer_med"][m]) * den
+        g = B["unit_" + k][m] / R["cmi"][k]["peer_med"][m] - 1
+        trend = {}
+        for y in range(2011, int(B["year"].max()) + 1):
+            mm = (B["type"] == "STH") & (B["year"] == y) & B["ok_" + k]
+            if mm.sum() >= 500:
+                trend[str(y)] = r4(np.median(B["unit_" + k][mm]))
+        eps = [] if cat.get("turnarounds") is False else bm.episodes(B, R, "cmi", k, int(B["year"].max()))
+        recent = sorted([e for e in eps if B["year"][e[1]] >= INSIGHT_YEAR and e[3] <= bm.CLOSED],
+                        key=lambda e: -((B["unit_" + k][e[0]] - B["unit_" + k][e[1]]) * B[cat["denom"]][e[1]]))
+        seen, top = set(), []
+        for e in recent:
+            if B["ccn"][e[0]] in seen:
+                continue
+            seen.add(B["ccn"][e[0]])
+            ent = ep_entry(e, k)
+            ent["dollars_saved"] = r4((B["unit_" + k][e[0]] - B["unit_" + k][e[1]]) * B[cat["denom"]][e[1]])
+            top.append(ent)
+            if len(top) == 6:
+                break
+        ins["categories"][k] = {
+            "hospitals": int(m.sum()),
+            "above_15": int((g >= bm.ABOVE).sum()),
+            # spend: dollars above peer medians; reinvestment: dollars of purchases below peer medians
+            "gap_dollars": r4(float(dollars[dollars > 0].sum())) if cat["direction"] == "lower" else r4(float(-dollars[dollars < 0].sum())),
+            "trend_median_unit": trend,
+            "episodes": len(eps),
+            "closed_share": r4(np.mean([e[3] <= bm.CLOSED for e in eps])) if eps else None,
+            "recent_turnarounds": top,
+        }
+
+    # ---- definitions
     field_by_name = {f["name"]: f for f in ds["fields"]}
     mdefs = []
     for m in ds["metrics"]:
         sql = m["expression"]["sql"]
         inputs = [{"name": k, "sql": f["expression"]["sql"], "description": f.get("description")}
-                  for k, f in field_by_name.items()
-                  if "dimension" not in f and f"({k})" in sql.replace(" ", "")]
-        mdefs.append({"name": m["name"], "description": m.get("description"), "sql": sql,
-                      "inputs": inputs, "twin_axis": m["name"] in OPS_AXES, **meta[m["name"]]})
+                  for k, f in field_by_name.items() if "dimension" not in f and f"({k})" in sql.replace(" ", "")]
+        mdefs.append({"name": m["name"], "description": m.get("description"), "sql": sql, "inputs": inputs, **meta[m["name"]]})
+    cats = [{"key": k, **{kk: vv for kk, vv in v.items() if kk != "cost"}} for k, v in bm.CATEGORIES.items()]
 
     manifest = json.loads((REPO / "sources" / "manifest.json").read_text(encoding="utf-8"))
     sizes = {}
     sizes["index.json"] = write(OUT / "index.json", index)
     sizes["metrics.json"] = write(OUT / "metrics.json", {
-        "model": model["name"], "ossie_version": model["version"],
-        "source_table": ds["source"], "metrics": mdefs,
-        "groups": ["Money", "Patients", "People", "Supplies", "Capital"]})
-    sizes["peers.json"] = write(OUT / "peers.json", peers)
+        "model": model["name"], "ossie_version": model["version"], "source_table": ds["source"],
+        "metrics": mdefs, "groups": ["Money", "Patients", "People", "Supplies", "Capital"],
+        "spend_categories": cats,
+        "method": {"k_peers": bm.K_PEERS, "above": bm.ABOVE, "closed": bm.CLOSED, "horizon": bm.HORIZON,
+                   "extreme_low": bm.EXTREME_LOW, "extreme_high": bm.EXTREME_HIGH,
+                   "structure": ["beds", "teaching intensity (residents per bed)", "outpatient share of revenue",
+                                 "Medicaid share of inpatient days", "rural or urban"],
+                   "case_mix": "estimated case mix index"}})
+    sizes["peers.json"] = write(OUT / "peers.json", peers_q)
+    sizes["insights.json"] = write(OUT / "insights.json", ins)
     for st, cards in sorted(states.items()):
         sizes[f"state/{st}.json"] = write(OUT / "state" / f"{st}.json", cards)
     sizes["meta.json"] = write(OUT / "meta.json", {
         "built": datetime.date.today().isoformat(),
-        "hospitals": len(index), "hospital_years": n,
-        "years": [int(year.min()), int(year.max())],
-        "twin_axes": [meta[a]["label"] for a in OPS_AXES] + ["Beds"],
-        "twin_checks": checks,
+        "hospitals": len(index), "hospital_years": n, "years": [int(year.min()), int(year.max())],
+        "benchmark_checks": checks, "turnaround_overall": turn_overall,
         "sources": {k: {"last_modified": v.get("last_modified"), "retrieved": v.get("retrieved")}
                     for k, v in sorted(manifest.items())
-                    if k.startswith(("cost_report_summary/2024", "hcris_hosp10/2024", "provider/"))},
+                    if k.startswith(("cost_report_summary/2024", "hcris_hosp10/2024", "provider/", "drg/2024"))},
     })
+    stale = {p.name for p in (OUT / "state").glob("*.json")} - {f"{s}.json" for s in states}
+    for s in stale:
+        (OUT / "state" / s).unlink()
     total = sum(sizes.values())
-    biggest = sorted(sizes.items(), key=lambda kv: -kv[1])[:4]
     print(f"wrote {len(sizes)} files, {total / 1e6:.1f} MB; largest: "
-          + ", ".join(f"{k} {v / 1e6:.1f} MB" for k, v in biggest))
-    print(f"cards: {len(index):,}; with operations twins: {len(twins_now):,}; "
-          f"no twins (missing or flagged axis): {len(no_twins):,}; with tested context line: {len(fate):,}")
-    print("twin checks:", json.dumps(checks))
+          + ", ".join(f"{k} {v / 1e6:.1f} MB" for k, v in sorted(sizes.items(), key=lambda kv: -kv[1])[:3]))
+    print(f"cards: {len(index):,}; with peers: {sum(1 for s in states.values() for c in s.values() if 'peers' in c):,}; "
+          f"with a turnaround panel: {sum(1 for s in states.values() for c in s.values() if 'turnaround' in c):,}")
 
 
 if __name__ == "__main__":

@@ -97,6 +97,102 @@
     "sha256": "bde32414133a7b4ae0bb092654f805ad9d20335764cb4f91feeb4ca129c4e782",
     "url": "https://data.cms.gov/sites/default/files/2026-10/46b1f5a0-a9dd-4431-beee-2ee7194b4135/CostReport_2024_Final.csv"
   },
+  "drg/2013": {
+    "bytes": 53623052,
+    "last_modified": "Tue, 02 May 2023 12:55:02 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 207896,
+    "sha256": "f5837d429975ba2bd2e892a7d41ddf6d121c119afd8822e1832bae92df65d019",
+    "url": "https://data.cms.gov/sites/default/files/2023-05/3748379f-baf7-494d-abb7-653fc85176a3/MUP_IHP_RY23_P03_V10_DY13_PRVSVC.CSV"
+  },
+  "drg/2014": {
+    "bytes": 52327460,
+    "last_modified": "Tue, 02 May 2023 12:53:20 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 202683,
+    "sha256": "9b16e9b97f7b404ef515338d117dbc1781913dceae129a4737fcb0ed184dddbc",
+    "url": "https://data.cms.gov/sites/default/files/2023-05/dd6961c6-0eed-4a33-8527-8f66638819b8/MUP_IHP_RY23_P03_V10_DY14_PRVSVC.CSV"
+  },
+  "drg/2015": {
+    "bytes": 51645669,
+    "last_modified": "Tue, 02 May 2023 12:52:07 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 199807,
+    "sha256": "af7283f10d7b215dcf09436a3571945845d1c1b28ccbef653768b5eea6cdacd6",
+    "url": "https://data.cms.gov/sites/default/files/2023-05/81895338-4c5c-4ad7-a490-8e5a9a972825/MUP_IHP_RY23_P03_V10_DY15_PRVSVC.CSV"
+  },
+  "drg/2016": {
+    "bytes": 50870760,
+    "last_modified": "Tue, 02 May 2023 12:50:59 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 196460,
+    "sha256": "ed598f9f1fdca3daed55e2c191258ad41ee312b1e97bc548a68de113e5b9155f",
+    "url": "https://data.cms.gov/sites/default/files/2023-05/4f20bce0-607a-46c1-bd0d-78021b0624ec/MUP_IHP_RY23_P03_V10_DY16_PRVSVC.CSV"
+  },
+  "drg/2017": {
+    "bytes": 50757303,
+    "last_modified": "Tue, 02 May 2023 12:49:10 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 196086,
+    "sha256": "329ecaaa91a4a7015d34a03c1c3ea432b515b0a5790fdda42a25fd6f9ddf153a",
+    "url": "https://data.cms.gov/sites/default/files/2023-05/ec9287b0-68e6-4818-8c64-3a0c68fcde49/MUP_IHP_RY23_P03_V10_DY17_PRVSVC.CSV"
+  },
+  "drg/2018": {
+    "bytes": 49751169,
+    "last_modified": "Mon, 01 May 2023 20:52:31 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 192069,
+    "sha256": "2cd6ab0d98a965e0cc3ae935fec2294c6daec6d8f83903f8b2a052ffeaa394fb",
+    "url": "https://data.cms.gov/sites/default/files/2023-05/78d80cf4-fc5b-40db-8e88-ca44bc86102f/MUP_IHP_RY23_P03_V10_DY18_PRVSVC.CSV"
+  },
+  "drg/2019": {
+    "bytes": 48660284,
+    "last_modified": "Mon, 01 May 2023 20:51:13 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 187719,
+    "sha256": "2f5b3a86f024de6d3523afceec8df18d71f0673f5ec69f7ced03807a0c9553fa",
+    "url": "https://data.cms.gov/sites/default/files/2023-05/6602e715-b301-4a38-954d-b8d5aec12b87/MUP_IHP_RY23_P03_V10_DY19_PRVSVC.CSV"
+  },
+  "drg/2020": {
+    "bytes": 41137482,
+    "last_modified": "Mon, 01 May 2023 20:49:19 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 158375,
+    "sha256": "844130524ebf0937fa684ca06aa599d40ed931c8259a501d588c568de12b7ad0",
+    "url": "https://data.cms.gov/sites/default/files/2023-05/e57818f2-318c-4979-a612-c91eba44b011/MUP_IHP_RY23_P03_V10_DY20_PRVSVC.CSV"
+  },
+  "drg/2021": {
+    "bytes": 39501383,
+    "last_modified": "Mon, 01 May 2023 20:39:44 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 151989,
+    "sha256": "6940a61cfa6d39fe0164ab9add85f2161cce3d73cb53dc46b0f0a699eaf0b9fb",
+    "url": "https://data.cms.gov/sites/default/files/2023-05/a754bf0b-0c51-4daf-876e-272f90a11c05/MUP_IHP_RY23_P03_V10_DY21_PRVSVC.CSV"
+  },
+  "drg/2022": {
+    "bytes": 37882793,
+    "last_modified": "Fri, 24 May 2024 15:35:01 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 145742,
+    "sha256": "8a648aef899396fcca2f9565f19c5121b8454e0d3fdbc7876012f6faaeefb643",
+    "url": "https://data.cms.gov/sites/default/files/2024-05/7d1f4bcd-7dd9-4fd1-aa7f-91cd69e452d3/MUP_INP_RY24_P03_V10_DY22_PrvSvc.CSV"
+  },
+  "drg/2023": {
+    "bytes": 38116558,
+    "last_modified": "Wed, 14 May 2025 20:57:48 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 146427,
+    "sha256": "2cbbf1516951d83c62ca4faafa7fe626fec3be9afb41e1e2129524c81c238632",
+    "url": "https://data.cms.gov/sites/default/files/2025-05/ca1c9013-8c7c-4560-a4a1-28cf7e43ccc8/MUP_INP_RY25_P03_V10_DY23_PrvSvc.CSV"
+  },
+  "drg/2024": {
+    "bytes": 37976130,
+    "last_modified": "Fri, 10 Apr 2026 15:10:01 GMT",
+    "retrieved": "2026-11-10",
+    "rows": 145879,
+    "sha256": "2ab6da15be4cd47c4ecc05e0f54545e4493ee4eea58df626d1aa2e6b19b65e0d",
+    "url": "https://data.cms.gov/sites/default/files/2026-04/828defb5-c9e6-4442-8c1b-f27bc0799daf/MUP_INP_RY26_P03_V10_DY24_PrvSvc.CSV"
+  },
   "hcris_hosp10/2011": {
     "bytes": 136911382,
     "last_modified": "Mon, 05 Oct 2026 23:47:58 GMT",

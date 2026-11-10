@@ -1,0 +1,223 @@
+"""Supply spend benchmarking: peers, dollar gaps, trajectories and turnarounds.
+
+Method
+  Peers      For each hospital and year, the 25 nearest hospitals of the same
+             type and year on structure: beds, teaching intensity, outpatient
+             share, Medicaid share, rural or urban. In "case mix" mode the
+             estimated case mix index is added. Peers are never matched on the
+             spending being compared, so the comparison is not circular.
+  Unit cost  Category spend per unit of activity (see CATEGORIES).
+  Gap        (hospital unit cost - peers' median unit cost) x hospital volume,
+             in dollars. Positive means it spends more than peers.
+  Trajectory Gap as a share of the peer median now, against three years
+             earlier.
+  Turnaround A past hospital-year that was 15% or more above its peers in a
+             category; it "closed the gap" if three years later it was within
+             5% of its peers or below them.
+
+Values outside each year's 1st to 99th percentile are not used, either as a
+peer or for a gap. Everything is as filed.
+"""
+import collections
+
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+
+K_PEERS = 25
+POOL = 80                      # nearest candidates searched before filtering for valid values
+ABOVE, CLOSED = 0.15, 0.05
+# A gap beyond these bounds usually means the cost is booked on another line
+# or in another entity. Such gaps are shown with a warning and left out of totals.
+EXTREME_LOW, EXTREME_HIGH = -0.6, 1.5
+HORIZON = 3
+
+CATEGORIES = {
+    "supplies": dict(label="Supplies and implants", cost="supplies_implants_cost", denom="adjusted_discharges",
+                     unit="per adjusted discharge", direction="lower",
+                     note="Central supply, medical supplies and implantable devices. Worksheet A lines 14, 71 and 72, column 7."),
+    "drugs": dict(label="Drugs and pharmacy", cost="drugs_cost", denom="adjusted_discharges",
+                  unit="per adjusted discharge", direction="lower",
+                  note="Pharmacy and drugs charged to patients. Worksheet A lines 15 and 73, column 7. Outpatient infusion and oncology raise it in ways inpatient case mix does not capture."),
+    "linen": dict(label="Laundry and linen", cost="linen_cost", denom="adjusted_patient_days",
+                  unit="per adjusted patient day", direction="lower",
+                  note="Worksheet A line 8, column 7. About a third of the variation is between health systems."),
+    "blood": dict(label="Blood", cost="blood_cost", denom="adjusted_discharges",
+                  unit="per adjusted discharge", direction="lower",
+                  note="Whole blood, red cells, and blood storing and processing. Worksheet A lines 62 and 63. About half of general acute hospitals report it; a blank means it is booked elsewhere."),
+    "equipment": dict(label="Equipment reinvestment", cost="equipment_purchases", denom="equipment_opening_balance",
+                      unit="of opening equipment balance", direction="higher", rate=True, turnarounds=False,
+                      note="Movable equipment bought in the year as a share of the opening balance. Worksheet A-7 Part I line 6. A gap below peers means equipment is ageing faster than at comparable hospitals."),
+}
+STRUCT = ["log_beds", "residents_per_bed", "outpatient_share", "medicaid_day_share", "rural"]
+MODES = {"cmi": STRUCT + ["log_cmi"], "basic": STRUCT}
+
+
+def r4(v):
+    if v is None or not np.isfinite(v):
+        return None
+    return float(f"{v:.4g}")
+
+
+def load(con):
+    cols = ["ccn", "file_year", "facility_type", "is_partial_year", "beds", "residents_per_bed",
+            "outpatient_share", "medicaid_day_share", "rural_urban", "case_mix_index",
+            "adjusted_discharges", "adjusted_patient_days", "equipment_opening_balance", "net_patient_revenue"]
+    cols += sorted({c["cost"] for c in CATEGORIES.values()})
+    rows = con.sql(f"select {', '.join(cols)} from fct_supply_spend order by ccn, file_year").fetchall()
+    d = {c: np.array([r[i] for r in rows], dtype=object) for i, c in enumerate(cols)}
+    f = lambda c: np.array([np.nan if v is None else float(v) for v in d[c]])
+    out = {"ccn": d["ccn"].astype(str), "year": f("file_year").astype(int), "type": d["facility_type"].astype(str),
+           "partial": np.array([bool(v) for v in d["is_partial_year"]])}
+    out["log_beds"] = np.log(np.where(f("beds") > 0, f("beds"), np.nan))
+    out["residents_per_bed"] = np.clip(f("residents_per_bed"), 0, 1.5)
+    out["outpatient_share"] = f("outpatient_share")
+    out["medicaid_day_share"] = f("medicaid_day_share")
+    out["rural"] = np.array([1.0 if v == "R" else 0.0 if v == "U" else np.nan for v in d["rural_urban"]])
+    out["log_cmi"] = np.log(np.where(f("case_mix_index") > 0, f("case_mix_index"), np.nan))
+    out["cmi"] = f("case_mix_index")
+    for c in ("adjusted_discharges", "adjusted_patient_days", "equipment_opening_balance", "net_patient_revenue"):
+        out[c] = f(c)
+    for k, c in CATEGORIES.items():
+        cost, den = f(c["cost"]), out[c["denom"]]
+        unit = np.where((cost > 0) & (den > 0), cost / den, np.nan)
+        out["cost_" + k] = cost
+        out["unit_" + k] = unit
+    return out
+
+
+def trim_by_year(D, types):
+    """Mark unit costs outside each year's 1st-99th percentile as unusable."""
+    for k in CATEGORIES:
+        u = D["unit_" + k]
+        ok = np.zeros(len(u), dtype=bool)
+        for t in types:
+            for y in np.unique(D["year"]):
+                g = (D["type"] == t) & (D["year"] == y) & ~D["partial"] & np.isfinite(u)
+                if g.sum() < 30:
+                    continue
+                lo, hi = np.percentile(u[g], [1, 99])
+                ok |= g & (u >= lo) & (u <= hi)
+        D["ok_" + k] = ok
+
+
+def robust_scale(X):
+    med = np.nanmedian(X, axis=0)
+    q75, q25 = np.nanpercentile(X, [75, 25], axis=0)
+    span = np.where(q75 > q25, q75 - q25, 1.0)
+    return np.clip((X - med) / span, -3, 3)
+
+
+def compute(con, types=("STH", "CAH")):
+    D = load(con)
+    trim_by_year(D, types)
+    n = len(D["ccn"])
+    res = {m: {k: {"peer_med": np.full(n, np.nan), "peers": [None] * n} for k in CATEGORIES} for m in MODES}
+    checks = {}
+    for mode, feats in MODES.items():
+        for t in types:
+            if mode == "cmi" and t != "STH":
+                continue
+            for y in np.unique(D["year"]):
+                g = np.where((D["type"] == t) & (D["year"] == y) & ~D["partial"])[0]
+                X = np.column_stack([D[f][g] for f in feats])
+                have = np.isfinite(X).all(axis=1)
+                g, X = g[have], X[have]
+                if len(g) < 50:
+                    continue
+                Z = robust_scale(X)
+                nn = NearestNeighbors(n_neighbors=min(len(g), POOL + 1)).fit(Z)
+                _, idx = nn.kneighbors(Z)
+                for row, cand in zip(g, idx):
+                    cand = g[cand]
+                    cand = cand[D["ccn"][cand] != D["ccn"][row]]
+                    for k in CATEGORIES:
+                        ok = cand[D["ok_" + k][cand]][:K_PEERS]
+                        if len(ok) >= 10:
+                            res[mode][k]["peer_med"][row] = np.median(D["unit_" + k][ok])
+                            res[mode][k]["peers"][row] = ok
+    # how well do peers predict a hospital's unit cost, against the plain year median?
+    for k in CATEGORIES:
+        checks[k] = {}
+        for mode in MODES:
+            m = (D["type"] == "STH") & D["ok_" + k] & np.isfinite(res[mode][k]["peer_med"]) & (D["year"] >= 2013)
+            if mode == "basic":
+                m &= np.isfinite(D["log_cmi"])
+            y = np.log(D["unit_" + k][m])
+            yr = D["year"][m]
+            base = np.array([np.median(y[yr == v]) for v in yr])
+            pred = np.log(res[mode][k]["peer_med"][m])
+            ss = ((y - y.mean()) ** 2).sum()
+            checks[k][mode] = {"n": int(m.sum()),
+                               "r2_peer_median": r4(1 - ((y - pred) ** 2).sum() / ss),
+                               "r2_year_median": r4(1 - ((y - base) ** 2).sum() / ss)}
+    return D, res, checks
+
+
+def gap_pct(D, res, mode, k):
+    return D["unit_" + k] / res[mode][k]["peer_med"] - 1
+
+
+def episodes(D, res, mode, k, latest_year):
+    """Hospital-years well on the wrong side of peers, with a result three years later.
+
+    Wrong side means 15%+ above peers for spend, 15%+ below for reinvestment.
+    Gaps are returned signed so that positive is always unfavorable.
+    An episode is dropped when the hospital's own unit cost more than halved or
+    more than doubled, or ended more than 40% on the favorable side: moves that
+    large are usually a change in how costs were booked, not in how the
+    hospital ran.
+    """
+    sign = -1.0 if CATEGORIES[k]["direction"] == "higher" else 1.0
+    g = sign * gap_pct(D, res, mode, k)
+    usable = D["ok_" + k] & np.isfinite(g)
+    pos = {(c, y): i for i, (c, y) in enumerate(zip(D["ccn"], D["year"]))}
+    unit = D["unit_" + k]
+    out = []
+    for i in np.where(usable & (g >= ABOVE) & (D["year"] <= latest_year - HORIZON))[0]:
+        j = pos.get((D["ccn"][i], D["year"][i] + HORIZON))
+        if j is None or not usable[j]:
+            continue
+        ratio = unit[j] / unit[i]
+        if not (0.5 <= ratio <= 2.0) or g[j] < -0.4:
+            continue
+        out.append((i, j, g[i], g[j]))
+    return out
+
+
+def turnarounds(D, res, mode, k, query_rows, latest_year, feats, k_eps=40):
+    """For each query row, the base rate of closing a similar gap and the closest examples."""
+    eps = episodes(D, res, mode, k, latest_year)
+    if len(eps) < 30:
+        return {}, None
+    ei = np.array([e[0] for e in eps])
+    X = np.column_stack([D[f][ei] for f in feats])
+    keep = np.isfinite(X).all(axis=1)
+    eps = [e for e, kk in zip(eps, keep) if kk]
+    ei, X = ei[keep], X[keep]
+    med = np.median(X, axis=0)
+    q75, q25 = np.percentile(X, [75, 25], axis=0)
+    span = np.where(q75 > q25, q75 - q25, 1.0)
+    Z = np.clip((X - med) / span, -3, 3)
+    nn = NearestNeighbors(n_neighbors=min(len(ei), k_eps * 4)).fit(Z)
+    closed_all = np.array([e[3] <= CLOSED for e in eps])
+    overall = {"episodes": len(eps), "closed": int(closed_all.sum())}
+    out = {}
+    q = [r for r in query_rows if np.isfinite([D[f][r] for f in feats]).all()]
+    if not q:
+        return out, overall
+    Zq = np.clip((np.column_stack([D[f][q] for f in feats]) - med) / span, -3, 3)
+    _, idx = nn.kneighbors(Zq)
+    for r, cand in zip(q, idx):
+        seen, picked = {D["ccn"][r]}, []
+        for c in cand:
+            h = D["ccn"][ei[c]]
+            if h in seen:
+                continue
+            seen.add(h)
+            picked.append(c)
+            if len(picked) == k_eps:
+                break
+        sel = [eps[c] for c in picked]
+        closers = sorted([e for e in sel if e[3] <= CLOSED], key=lambda e: e[3] - e[2])[:3]
+        out[r] = {"n": len(sel), "closed": sum(e[3] <= CLOSED for e in sel), "examples": closers}
+    return out, overall

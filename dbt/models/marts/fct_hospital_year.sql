@@ -52,6 +52,7 @@ select
     s.period_days < 360                        as is_partial_year,
 
     s.beds,
+    s.resident_ftes,
     s.bed_days_available,
     s.patient_days,
     s.medicare_days,

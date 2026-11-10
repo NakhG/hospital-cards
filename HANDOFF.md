@@ -5,9 +5,8 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 ## State on 2026-11-10
 
 - Pipeline: `ingest/fetch.py` (summary, hcris, provider) into DuckDB via dbt. `./build.sh` runs the metric check, dbt build (38 pass, 1 expected warning) and the site data export.
-- Marts: `fct_hospital_year`, `hospital_card_metrics` (generated from the Ossie file), `dim_hospital_exit`.
+- Marts: `fct_hospital_year`, `hospital_card_metrics` (generated from the Ossie file), `dim_hospital_exit`, `fct_supply_spend`. Benchmark engine: `export/benchmark.py`.
 - Site: `site/`, static, no build step. Works end to end. George has started reviewing it and his first three notes are applied (see Site design below).
-- Uncommitted when this was written: the site, the export, `build.sh`, plausibility flags, this file.
 - Not published. No GitHub remote. Publishing needs George's go-ahead.
 
 ## Rules that are settled. Do not relitigate without new data.
@@ -38,7 +37,12 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 17. `probes/manufacturer_parents.csv` is from memory. Every row marked "from memory" needs a source before publication.
 
 **Direction**
-18. George decided: cards show how a hospital runs and who runs like it. Distress is context. Distress modeling is parked.
+18. George decided (2026-11-10, revised): the site is a supply spend benchmark. Each card answers "where does this hospital spend more than comparable hospitals, by how many dollars and margin points, is it getting better, and who closed a gap like it". Supply means the broad sense: supplies and implants, drugs, linen, blood, equipment (organs to come). Other measures are context. Distress modeling is parked; "left Medicare" is not shown as an outcome.
+20. Benchmark peers are matched on structure (beds, teaching, outpatient share, Medicaid share, rural, and case mix), never on the spending being compared. That was the flaw in the earlier "runs like it" twins, which are gone.
+21. Case mix comes from `int_case_mix`, estimated from Medicare discharges by DRG (2013 on, general acute only). It correlates 0.88 to 0.97 with CMS's official index. It explains 34% of supply cost per adjusted discharge, 8% of drugs.
+22. Gaps beyond -60% or +150% of the peer median are almost always booking differences (e.g. a hospital whose drugs sit in a separate pharmacy entity). Show them with a warning and leave them out of every total.
+23. Turnaround episodes drop cases where unit cost halved or doubled, or ended 40%+ on the favorable side. Before that filter, the top "turnarounds" were bookkeeping.
+24. Every dollar gap is a starting point for a question, not proof of waste. Say so wherever totals appear.
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 
 ## Site design, as George asked for it (2026-11-10)

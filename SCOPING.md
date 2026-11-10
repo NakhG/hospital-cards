@@ -433,9 +433,27 @@ A static site under `site/`, with no build step: plain HTML, CSS and one JavaScr
 - No scroll-driven motion yet. The transitions are the radar morph, the sliding percentile dots and the drawer.
 - Copy was reviewed with the Clarity skill and the house rules.
 
+## Supply spend benchmark (2026-11-10)
+
+George found the first site "just numbers". The rebuild answers one question per hospital: where does it spend more than comparable hospitals, by how much, is it getting better, and who closed a gap like it.
+
+- **Case mix** (`int_case_mix`): estimated from Medicare inpatient discharges by hospital and DRG, 2013 to 2024, by weighting each DRG at its national average payment. Correlation with CMS's official FY2025 index: 0.88 overall, 0.97 for hospitals with 2,000+ cases. Case mix explains 34% of the variation in supply cost per adjusted discharge, 8% for drugs, 13% for blood.
+- **Peers**: the 25 nearest general acute hospitals (or critical access) in the same year on beds, residents per bed, outpatient share, Medicaid share, rural or urban, and case mix. Peer medians explain 55% of the variation in supply cost per adjusted discharge, 34% for drugs and 39% for blood, against near zero for a plain national median. Linen (3%) and equipment reinvestment (0%) are not explained by structure: they reflect operating and capital choices.
+- **Gap**: unit cost minus peer median, times volume, in dollars and in points of margin on net patient revenue.
+- **Turnarounds**: for a hospital 15%+ above peers, how many of the 40 most similar hospitals that were once that far above were within 5% three years later, and three examples. Across all such episodes the rate is 15% to 21% depending on category.
+- **2023, general acute, gaps beyond the booking-difference bounds excluded**: hospitals above their peers spent $14.3B more on supplies and implants, $16.4B more on drugs, $0.7B on blood and $0.4B on linen. Median supply cost per adjusted discharge rose from $613 in 2011 to $928 in 2023, nominal.
+
+Ideas from a pasted private equity memo, tested:
+- Margin points and dollar gaps: adopted.
+- Supply cost growth against volume growth: covered by the trajectory, which is relative to peers and so nets out market price inflation.
+- "Rented DME on Worksheet A line 66" and "lease drag": not in the data. Line 66 is physical therapy, and rentals are not reported separately.
+- Accounts payable stretch and inventory release: inventory is on the balance sheet but cash and payables are pooled at the parent for most system hospitals, so it is unreliable.
+- Recall warranty recovery per hospital: no public data links devices to hospitals.
+- Enterprise value at an exit multiple: applies only to investor-owned hospitals, and the multiple would be invented. Not shown.
+
 ## Next steps
 
-1. Look at the site and say what feels wrong. It has been checked for function, not for looks.
+1. George reviews the benchmark version of the site.
 2. Decide the launch piece. Candidates: organ acquisition cost per transplant; aging equipment and falling reinvestment; recalls per device maker.
 3. Decide how to publish: create the GitHub repo, and whether the site data is committed.
 4. Load the case mix index and adjust the supply and drug measures.

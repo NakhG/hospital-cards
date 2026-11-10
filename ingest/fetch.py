@@ -157,6 +157,45 @@ def fetch_hcris(first, last, download_files=True):
               flush=True)
 
 
+def fetch_drg():
+    """Medicare inpatient discharges by hospital and DRG, every year CMS publishes.
+
+    Used to estimate a case mix index per hospital (see dbt int_case_mix).
+    URLs come from the CMS catalog. Each year is converted to Parquet.
+    """
+    manifest = load_manifest()
+    out_dir = DATA / "raw" / "drg"
+    catalog_path = DATA / "raw" / "cms_catalog.json"
+    download(CATALOG_URL, catalog_path)
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    for ds in catalog["dataset"]:
+        if ds.get("title", "").split(" : ")[0] != "Medicare Inpatient Hospitals - by Provider and Service":
+            continue
+        tm = ds["temporal"]
+        year = (tm[0]["startDate"] if isinstance(tm, list) else tm.split("/")[0])[:4]
+        url = next((x["downloadURL"] for x in ds.get("distribution", [])
+                    if (x.get("downloadURL") or "").lower().endswith(".csv")), None)
+        if not url:
+            print(f"drg {year}: no CSV in catalog, skipped")
+            continue
+        csv_path = out_dir / f"_drg_{year}.csv"
+        meta = download(url, csv_path)
+        text = csv_path.read_bytes().decode("cp1252", errors="replace")
+        csv_path.write_text(text, encoding="utf-8", newline="")
+        pq = out_dir / f"drg_{year}.parquet"
+        con = duckdb.connect()
+        con.execute(
+            f"""copy (select *, {year} as data_year from read_csv(?, all_varchar=true, header=true))
+                to '{pq.as_posix()}' (format parquet, compression zstd)""",
+            [csv_path.as_posix()])
+        meta["rows"] = con.execute(f"select count(*) from '{pq.as_posix()}'").fetchall()[0][0]
+        con.close()
+        csv_path.unlink()
+        manifest[f"drg/{year}"] = meta
+        save_manifest(manifest)
+        print(f"drg {year}: {meta['rows']:,} hospital-DRG rows", flush=True)
+
+
 PROVIDER_FILES = {
     # catalog title -> fixed local name
     "Provider of Services File - Quality Improvement and Evaluation System": "pos_hospital.csv",
@@ -195,6 +234,8 @@ if __name__ == "__main__":
         fetch_hcris(int(sys.argv[2]), int(sys.argv[3]))
     elif len(sys.argv) >= 2 and sys.argv[1] == "provider":
         fetch_provider()
+    elif len(sys.argv) >= 2 and sys.argv[1] == "drg":
+        fetch_drg()
     elif len(sys.argv) == 4 and sys.argv[1] == "convert":
         fetch_hcris(int(sys.argv[2]), int(sys.argv[3]), download_files=False)
     else:

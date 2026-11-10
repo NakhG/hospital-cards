@@ -38,6 +38,7 @@ On macOS or Linux the interpreter is at `.venv/bin/python`.
 python ingest/fetch.py summary
 python ingest/fetch.py hcris 2011 2024
 python ingest/fetch.py provider
+python ingest/fetch.py drg
 python metrics/compile.py
 cd dbt && dbt build --profiles-dir .
 ```
@@ -58,6 +59,8 @@ Then open http://localhost:8765. The data files under `site/data/` are generated
 ## Other tables
 
 - `hospital_card_metrics`: 14 card metrics per hospital and year, generated from `metrics/hospital_cards.ossie.yaml`.
+- `fct_supply_spend`: supply spend per unit of activity, case mix and structure, per hospital and year.
+- `int_case_mix`: estimated case mix index from Medicare discharges by DRG.
 - `dim_hospital_exit`: whether each hospital is still in Medicare, and if not, when and how it left.
 
 ## Main table

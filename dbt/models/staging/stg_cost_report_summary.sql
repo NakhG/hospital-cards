@@ -29,6 +29,7 @@ select
 
     -- volume
     "Number of Beds"                                      as beds,
+    "Number of Interns and Residents (FTE)"               as resident_ftes,
     "Total Bed Days Available"                            as bed_days_available,
     "Total Days (V + XVIII + XIX + Unknown)"              as patient_days,
     "Total Days Title XVIII"                              as medicare_days,
