@@ -34,32 +34,53 @@ with fields as (
         movable_equip_depreciation as equipment_depreciation,
         ABS(movable_equip_accum_depreciation) as equipment_accumulated_depreciation
     from {{ ref('fct_hospital_year') }}
+),
+
+metrics as (
+    select
+        hospital_year_id,
+        ccn,
+        file_year,
+        hospital_name,
+        state,
+        facility_type,
+        beds,
+        is_partial_year,
+        has_home_office,
+        home_office_number,
+        SUM(operating_income) / NULLIF(SUM(net_patient_revenue), 0) as patient_services_margin,
+        SUM(outpatient_revenue) / NULLIF(SUM(gross_patient_revenue), 0) as outpatient_revenue_share,
+        SUM(net_patient_revenue) / NULLIF(SUM(gross_patient_revenue), 0) as net_to_gross_revenue,
+        SUM(medicare_days) / NULLIF(SUM(patient_days), 0) as medicare_day_share,
+        SUM(medicaid_days) / NULLIF(SUM(patient_days), 0) as medicaid_day_share,
+        SUM(patient_days) / NULLIF(SUM(bed_days_available), 0) as occupancy,
+        SUM(uncompensated_care_cost) / NULLIF(SUM(operating_expense), 0) as uncompensated_care_share,
+        SUM(salaries) / NULLIF(SUM(operating_expense), 0) as salary_share,
+        SUM(contract_labor) / NULLIF(SUM(salaries), 0) as contract_labor_ratio,
+        SUM(supply_cost) / NULLIF(SUM(operating_expense), 0) as supply_share,
+        SUM(drug_cost_combined) / NULLIF(SUM(operating_expense), 0) as drug_share,
+        SUM(laundry_linen_cost) / NULLIF(SUM(adjusted_patient_days), 0) as linen_cost_per_adjusted_day,
+        SUM(equipment_purchases) / NULLIF(SUM(equipment_opening_balance), 0) as equipment_reinvestment_rate,
+        SUM(equipment_accumulated_depreciation) / NULLIF(SUM(equipment_depreciation), 0) as equipment_age_years
+    from fields
+    group by hospital_year_id, ccn, file_year, hospital_name, state, facility_type, beds, is_partial_year, has_home_office, home_office_number
 )
 
+-- A filed value outside its plausible range is kept and flagged, never dropped.
 select
-    hospital_year_id,
-    ccn,
-    file_year,
-    hospital_name,
-    state,
-    facility_type,
-    beds,
-    is_partial_year,
-    has_home_office,
-    home_office_number,
-    SUM(operating_income) / NULLIF(SUM(net_patient_revenue), 0) as patient_services_margin,
-    SUM(outpatient_revenue) / NULLIF(SUM(gross_patient_revenue), 0) as outpatient_revenue_share,
-    SUM(net_patient_revenue) / NULLIF(SUM(gross_patient_revenue), 0) as net_to_gross_revenue,
-    SUM(medicare_days) / NULLIF(SUM(patient_days), 0) as medicare_day_share,
-    SUM(medicaid_days) / NULLIF(SUM(patient_days), 0) as medicaid_day_share,
-    SUM(patient_days) / NULLIF(SUM(bed_days_available), 0) as occupancy,
-    SUM(uncompensated_care_cost) / NULLIF(SUM(operating_expense), 0) as uncompensated_care_share,
-    SUM(salaries) / NULLIF(SUM(operating_expense), 0) as salary_share,
-    SUM(contract_labor) / NULLIF(SUM(salaries), 0) as contract_labor_ratio,
-    SUM(supply_cost) / NULLIF(SUM(operating_expense), 0) as supply_share,
-    SUM(drug_cost_combined) / NULLIF(SUM(operating_expense), 0) as drug_share,
-    SUM(laundry_linen_cost) / NULLIF(SUM(adjusted_patient_days), 0) as linen_cost_per_adjusted_day,
-    SUM(equipment_purchases) / NULLIF(SUM(equipment_opening_balance), 0) as equipment_reinvestment_rate,
-    SUM(equipment_accumulated_depreciation) / NULLIF(SUM(equipment_depreciation), 0) as equipment_age_years
-from fields
-group by hospital_year_id, ccn, file_year, hospital_name, state, facility_type, beds, is_partial_year, has_home_office, home_office_number
+    *,
+    coalesce(patient_services_margin < -1.5 or patient_services_margin > 0.6, false) as patient_services_margin_implausible,
+    coalesce(outpatient_revenue_share < 0 or outpatient_revenue_share > 1, false) as outpatient_revenue_share_implausible,
+    coalesce(net_to_gross_revenue < 0.02 or net_to_gross_revenue > 1, false) as net_to_gross_revenue_implausible,
+    coalesce(medicare_day_share < 0 or medicare_day_share > 1, false) as medicare_day_share_implausible,
+    coalesce(medicaid_day_share < 0 or medicaid_day_share > 1, false) as medicaid_day_share_implausible,
+    coalesce(occupancy < 0 or occupancy > 1.1, false) as occupancy_implausible,
+    coalesce(uncompensated_care_share < 0 or uncompensated_care_share > 0.5, false) as uncompensated_care_share_implausible,
+    coalesce(salary_share < 0.05 or salary_share > 0.8, false) as salary_share_implausible,
+    coalesce(contract_labor_ratio < 0 or contract_labor_ratio > 1.5, false) as contract_labor_ratio_implausible,
+    coalesce(supply_share < 0 or supply_share > 0.6, false) as supply_share_implausible,
+    coalesce(drug_share < 0 or drug_share > 0.5, false) as drug_share_implausible,
+    coalesce(linen_cost_per_adjusted_day < 0 or linen_cost_per_adjusted_day > 150, false) as linen_cost_per_adjusted_day_implausible,
+    coalesce(equipment_reinvestment_rate < 0 or equipment_reinvestment_rate > 2, false) as equipment_reinvestment_rate_implausible,
+    coalesce(equipment_age_years < 0 or equipment_age_years > 30, false) as equipment_age_years_implausible
+from metrics

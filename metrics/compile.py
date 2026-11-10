@@ -32,6 +32,14 @@ def load():
     return model, ds
 
 
+def card_meta(metric):
+    """The HC_CARDS extension of a metric, as a dict (empty if absent)."""
+    for ext in metric.get("custom_extensions", []):
+        if ext["vendor_name"] == "HC_CARDS":
+            return json.loads(ext["data"])
+    return {}
+
+
 def generate(ds):
     table = ds["source"].split(".")[-1]
     dims = [f for f in ds["fields"] if "dimension" in f]
@@ -44,11 +52,20 @@ def generate(ds):
     ]
     lines += [f"        {f['expression']['sql']} as {f['name']}," for f in ds["fields"]]
     lines[-1] = lines[-1].rstrip(",")
-    lines += [f"    from {{{{ ref('{table}') }}}}", ")", "", "select"]
-    lines += [f"    {d['name']}," for d in dims]
-    lines += [f"    {m['expression']['sql']} as {m['name']}," for m in ds["metrics"]]
+    lines += [f"    from {{{{ ref('{table}') }}}}", "),", "", "metrics as (", "    select"]
+    lines += [f"        {d['name']}," for d in dims]
+    lines += [f"        {m['expression']['sql']} as {m['name']}," for m in ds["metrics"]]
     lines[-1] = lines[-1].rstrip(",")
-    lines += ["from fields", "group by " + ", ".join(d["name"] for d in dims), ""]
+    lines += ["    from fields", "    group by " + ", ".join(d["name"] for d in dims), ")", "",
+              "-- A filed value outside its plausible range is kept and flagged, never dropped.",
+              "select", "    *,"]
+    for m in ds["metrics"]:
+        meta = card_meta(m)
+        if "lo" in meta and "hi" in meta:
+            lines.append(f"    coalesce({m['name']} < {meta['lo']} or {m['name']} > {meta['hi']}, false) "
+                         f"as {m['name']}_implausible,")
+    lines[-1] = lines[-1].rstrip(",")
+    lines += ["from metrics", ""]
     return "\n".join(lines)
 
 

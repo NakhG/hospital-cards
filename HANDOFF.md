@@ -1,0 +1,92 @@
+# Handoff notes
+
+For whoever picks this up next, human or model. `SCOPING.md` has the findings and their numbers. This file has the rules those findings imply, the traps already hit, and specs for the next pieces of work.
+
+## State on 2026-11-10
+
+- Pipeline: `ingest/fetch.py` (summary, hcris, provider) into DuckDB via dbt. `./build.sh` runs the metric check, dbt build (38 pass, 1 expected warning) and the site data export.
+- Marts: `fct_hospital_year`, `hospital_card_metrics` (generated from the Ossie file), `dim_hospital_exit`.
+- Site: `site/`, static, no build step. Works end to end. **George has not looked at it yet.** Screenshots failed in the preview pane, so nobody has seen the design.
+- Uncommitted when this was written: the site, the export, `build.sh`, plausibility flags, this file.
+- Not published. No GitHub remote. Publishing needs George's go-ahead.
+
+## Rules that are settled. Do not relitigate without new data.
+
+**Reading cost reports**
+1. Values are as filed. Flag implausible ones, never drop or fix them. Bounds live in the Ossie file.
+2. Worksheet A: read column 7 and sum sublines (line 73 includes 73.01 and so on).
+3. Worksheet G balance sheet lines: sum all four fund columns.
+4. Any per-day ratio divides by the report's own `period_days`, never 365.
+5. Cash and most balance sheet ratios are comparable only among hospitals with no home office. Movable equipment balances are comparable for everyone.
+6. Hospitals book the same cost on different lines. Use the combined measures (supplies + implants + central supply; drugs + pharmacy).
+7. The raw and summary cost report files are different snapshots. Join on provider and period.
+
+**Exits**
+8. Say "left Medicare". CMS code 01 covers both merger and closure, and only 82 of 650 since 2016 can be resolved.
+9. The exit label is mostly real distress (median margin -13.9%, occupancy 28% before exit). It is not mostly healthy acquisitions.
+
+**Look-alikes**
+10. Two lists, kept apart. "Runs like it" (seven operations measures plus beds) is descriptive and untested. "How similar hospitals fared" comes only from the tested eleven-axis, k=50 set.
+11. Never word anything as a forecast for a named hospital. In testing, more than nine in ten of the highest-ranked hospitals stayed in Medicare.
+12. Backtest years already used: 2016 (tuning), 2018, 2019, 2020, 2021, 2022. **Only 2017 is clean.** Any change to axes, weights or k gets scored once on 2017, and the write-up says so.
+13. Twins match a plain logistic regression and do not beat it. The case for them is that they can be shown.
+
+**Suppliers and recalls**
+14. Count recalls by event (22,706), not by record (59,705). Class comes from the enforcement file.
+15. Medicare DME files name billing dealers. Medicare revenue cannot be attributed to a manufacturer.
+16. Recall records already carry product code and device class. Linking to device identifier records is only needed for item-level questions; if needed, try the identifier printed in the recall text first.
+17. `probes/manufacturer_parents.csv` is from memory. Every row marked "from memory" needs a source before publication.
+
+**Direction**
+18. George decided: cards show how a hospital runs and who runs like it. Distress is context. Distress modeling is parked.
+19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
+
+## Traps in this environment
+
+- Bash heredocs that contain apostrophes fail in this harness. Write a script to the scratchpad and run it.
+- DuckDB's Python library here is 2.0: relations have no `fetchone()`. Use `fetchall()`.
+- Set `PYTHONIOENCODING=utf-8` when printing from Python.
+- The installed DuckDB command line (1.1.3) cannot open the warehouse file. Query through the environment's Python.
+- A seed column change needs `dbt build --full-refresh`.
+- The provider and ownership-change files are Windows-1252. `fetch.py` re-encodes them.
+- The preview pane times out on screenshots. Use page text and JavaScript checks.
+- The browser caches `app.js`. Refetch with `cache: 'reload'` before reloading.
+- Rerun any analysis twice if it involves ties or unordered queries. Row order changed a result once.
+
+## Next work, in order
+
+### 1. George looks at the site
+Start the `hospital-cards` preview and walk through a card with him. Expect design changes. Do not polish before this.
+
+### 2. Launch piece: recommend organ acquisition cost
+Why this one: it is a complete population (about 240 transplant hospitals), the trend is large (median kidney acquisition cost per transplant $79,613 in 2011 to $135,449 in 2024), it is timely (2026 is a decertification cycle for procurement organizations), it sits squarely in George's supply interest, and the worksheet layout is verified against the form instructions.
+
+Runner-up: aging equipment (reinvestment 7.6% to 6.7%, age 8.8 to 10.2 years). Broader audience, weaker story.
+
+Spec:
+- New mart `fct_transplant_program_year`, one row per hospital, organ and year, from Worksheet D-4. Cells are in `probes/supply_probes.py`: line 61 col 1 cost; line 62 col 2 usable organs; Part IV lines 70 to 84, col 1 living, col 2 deceased. Worksheet codes: K kidney, H heart, L liver, P lung, N pancreas, I intestine, S islet.
+- Tests: organs acquired equal organs disposed of (line 74 = line 84); usable = acquired minus unusable (minus research from 2023).
+- The metric is cost per usable organ, and usable includes organs passed on. Always show cost per transplant beside it.
+- Mix matters: cost per usable organ correlates 0.59 with share transplanted in-house and 0.52 with share bought from procurement organizations. Compare programs only after adjusting for both, by regression within organ and year, and show the adjusted and raw figures together.
+- Footnote the 2023 change to lines 61 and 62. The trend holds on a constant denominator.
+- Still to open: the procurement organizations' own cost reports, and a map from each program to the organization that serves it. The piece can launch without them.
+
+### 3. Case mix adjustment for supply and drug measures
+- Source: the Medicare inpatient rule impact file (located, not loaded) carries a case mix index per hospital per year. Critical access hospitals are not in it.
+- First test whether it matters: regress supply share and drug share on case mix index within year. If it explains under about 5% of variance, stop and say so on the card.
+- If it matters: keep the raw measures and add "relative to case mix" versions as separate Ossie metrics. Do not replace anything.
+- Then rerun the operations twins and the two checks in `export/site_data.py`.
+
+### 4. Twin lists for hospitals that left before 2022
+Use each one's last full-year report as the query. Small change in `export/site_data.py`. Hahnemann then gets a list.
+
+### 5. Publishing, when George says go
+- `site/data/` is 35 MB and git-ignored. Recommend an orphan `gh-pages` branch that the build force-pushes, so history does not grow by 35 MB a refresh.
+- Per memory, `gh` is not logged in but SSH push works. Creating the repo and enabling Pages are his actions or need his explicit yes.
+- Before publishing: verify the parent list, and reread every sentence that names a hospital.
+
+### 6. Smaller items
+- Shrink site data by storing per-year arrays once per card (currently repeated keys).
+- dbt hygiene: declared sources with freshness, a contract on `fct_hospital_year`, unit tests for subline summing and report selection.
+- Scroll-driven motion (GSAP) only after the design is approved.
+- If distress is ever reopened: falling discharges is the one feature that added signal, and state layoff notices are the one untested label source.

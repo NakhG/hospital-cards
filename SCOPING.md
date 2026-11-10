@@ -395,10 +395,48 @@ Why: the outcome of interest (financial distress) and the information of interes
 
 What carries over from the distress work: the exit labels, the base rates, and falling discharges as a context line on a card.
 
+## Site skeleton (2026-11-10)
+
+A static site under `site/`, with no build step: plain HTML, CSS and one JavaScript module, and ECharts 6.0.0 from a CDN. Node is not installed on this laptop and nothing here needs it. `export/site_data.py` writes the JSON it reads, and `./build.sh` runs the metric check, the dbt build and the export in one command.
+
+**What a card shows**
+
+- Fourteen measures in five groups, each with its value, its percentile among hospitals of the same type that year, and its own history. Any year from 2011 on can be selected.
+- A radar shape of eight percentiles, for likeness at a glance.
+- A methodology drawer for every measure, generated from the Ossie file: description, formula, inputs with worksheet references, plausible range, caveat, history chart.
+- "Hospitals that run like it": six from today and six from earlier years, with where each earlier hospital is now. Any of them can be laid over the card for comparison.
+- "How similar hospitals fared": one sentence, general acute hospitals only.
+
+**Two look-alike lists, kept apart**
+
+- The "runs like it" list uses seven operations and supply measures plus bed count: supplies and implants, drugs and pharmacy, laundry and linen, salaries, equipment reinvestment, outpatient share, occupancy. It is descriptive and has not been tested against any outcome.
+- The "how similar hospitals fared" sentence uses the eleven-axis, 50-nearest set from the backtest, the only set whose link to leaving Medicare was tested.
+
+**Plausibility bounds**
+
+- Each measure carries a plausible range in the Ossie file. A filed value outside it is shown and marked, and left out of percentiles and twin searches. The compiler generates the flags.
+- Equipment age is the one measure flagged often: 6.7% of general acute hospital-years. Those hospitals book almost no depreciation on the movable equipment line (0.3% of the equipment balance, against 8% to 9% elsewhere), so the ratio explodes. Every other measure is flagged on 1.2% of rows or fewer.
+
+**Checks on the operations twins**
+
+- Coverage: 2,364 of 3,231 general acute hospitals with a report from 2022 or later get a list, and 1,020 of 1,382 critical access hospitals. The rest are missing a measure or have one flagged, and the card says which.
+- Sister hospitals do not dominate. On average 6.8% of a general acute hospital's twins share its home office number, and 2.9% for critical access.
+- The measures are stable. With a hospital's own prior-year report left in a pool of about 2,300, it lands among the five nearest 65% of the time.
+
+**Verified in a browser:** home, search, a general acute card, a critical access card, a psychiatric hospital (no twin list), Hahnemann (left Medicare, no twin list), a hospital missing a twin measure, a flagged value, the comparison overlay, the drawer, the year slider, and phone width. No console errors. Screenshots could not be taken in the preview pane, so the visual design has been checked by structure and measurement, and has not been looked at.
+
+**Open**
+
+- Site data is 35 MB of JSON across 59 files, the largest 3.2 MB (Texas). It is git-ignored for now. Publishing on GitHub Pages means either committing it or building it elsewhere.
+- Supply and drug shares are not adjusted for case mix. The case mix index is in the Medicare impact file, which is not loaded.
+- Hospitals that left Medicare before 2022 get no twin list. Their last full-year report could be used for one.
+- No scroll-driven motion yet. The transitions are the radar morph, the sliding percentile dots and the drawer.
+- Copy was reviewed with the Clarity skill and the house rules.
+
 ## Next steps
 
-1. Decide the launch piece. Candidates from the probes: the rise in organ acquisition cost per transplant; the fall in equipment reinvestment and rise in equipment age; recall records per device maker.
-2. Rebuild the twin axes around operations and supply, where coverage allows, and score any change on a year not yet used.
-3. Site skeleton: one card, its twins, the methodology drawer generated from the Ossie file.
-4. Verify the parent-company list row by row.
-5. Add `metrics/compile.py --check` to the build.
+1. Look at the site and say what feels wrong. It has been checked for function, not for looks.
+2. Decide the launch piece. Candidates: organ acquisition cost per transplant; aging equipment and falling reinvestment; recalls per device maker.
+3. Decide how to publish: create the GitHub repo, and whether the site data is committed.
+4. Load the case mix index and adjust the supply and drug measures.
+5. Verify the parent-company list row by row.

@@ -14,6 +14,9 @@ Public-data models of US hospital finances and supply costs, built on a laptop w
 | `spike/` | The first one-year proof of the cost report load |
 | `probes/` | Read-only analysis scripts behind the findings in `SCOPING.md` |
 | `metrics/` | Card metric definitions in Apache Ossie format, the pinned schema, and the compiler that generates the dbt model |
+| `export/` | Writes the JSON files the site reads |
+| `site/` | The static site: one HTML page, one stylesheet, one script |
+| `build.sh` | Metric check, dbt build and site data export in one command |
 
 Data, the DuckDB file and the Python environment live outside the repo in `HC_DATA_DIR`.
 
@@ -42,6 +45,15 @@ cd dbt && dbt build --profiles-dir .
 `dbt build` loads the seed, builds the models and runs the tests, including a reconciliation of raw worksheet values against the figures CMS publishes.
 
 After adding or changing columns in a seed, run `dbt build --profiles-dir . --full-refresh`.
+
+## Site
+
+```bash
+HC_DATA_DIR="$HOME/hc-data" ./build.sh
+"$HC_DATA_DIR/.venv/Scripts/python" -m http.server 8765 --directory site
+```
+
+Then open http://localhost:8765. The data files under `site/data/` are generated and git-ignored.
 
 ## Other tables
 
