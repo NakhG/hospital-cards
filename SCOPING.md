@@ -168,6 +168,35 @@ Every figure below is reproduced by `python probes/supply_probes.py`.
 - 51% of kidneys acquired in 2022 were purchased from procurement organizations.
 - Not done: the procurement organizations' own cost reports, and matching transplant programs to the organization and federal tier that serves them.
 
+### Probe result: supplier matching (2026-11-10)
+
+Reproduced by `python probes/supplier_match_probe.py --api`.
+
+**Verdict: go for manufacturer recall cards with a curated parent list. Medicare revenue per manufacturer is a no-go.**
+
+What each source names:
+
+- FDA recalls and enforcement reports: the recalling firm, as free text, plus a firm number that identifies a site.
+- FDA device identifier records: the labeling company and its product codes.
+- Open Payments: the reporting manufacturer, with alternate names, under CMS's own ID.
+- Medicare DME files: the billing dealer, pharmacy or practice. Not the maker. With no public crosswalk from billing codes to FDA product codes, Medicare revenue cannot be attributed to a manufacturer. The original supplier card promised this and it has to come out.
+
+Findings:
+
+- A recall record is one recalled product. 59,705 records make up 22,706 recall events, so counts must be by event or kit packers dominate.
+- Recall class lives on the enforcement file. 68% of recall records link to it by product recall number: 3,680 class I, 35,758 class II, 1,040 class III.
+- Names are badly fragmented inside FDA's own data: 4,347 spellings, 3,600 after cleaning. Philips appears under 46 spellings and Medtronic under 81 once subsidiaries are rolled up. The firm number does not solve it: 294 cleaned names span several numbers.
+- With a curated list of 35 parent patterns, the top 50 companies hold 55% of all recall events. Largest by events: Siemens Healthineers 1,048, Philips 894, Medtronic 846, Stryker 711, Zimmer Biomet 697. Medtronic has the most class I events, 87.
+- Open Payments: 47 of the top 50 recall companies are found by an exact cleaned spelling, covering 93% of their events, and 48 with the parent list. I read all 48 pairs and they are the right companies.
+- A hard key within FDA only goes so far. 65% of recall records carry a premarket number, and in a sample of 60 recalled products since 2018, 35 had that number in the device identifier records.
+- Searching device identifier records by a company's most common recall spelling finds 41 of 50. The misses include Stryker and BD, which plainly have records under other spellings.
+
+Limits:
+
+- The parent list is 35 patterns written from memory of who owns whom. Each row needs checking before publication.
+- Finding a company in Open Payments is not the same as finding all of its reporting entities. Payment totals per company need the parent list applied on that side and checked.
+- Ownership changes over time are not modeled. A recall is attributed to today's parent.
+
 ### Capital equipment: what was checked (FY2022)
 
 - Worksheet A-7 Part I, movable equipment: ending balance on 5,658 reports, purchases on 5,000. Beginning balance plus acquisitions minus disposals equals ending balance on all 5,658, so the layout is read correctly.

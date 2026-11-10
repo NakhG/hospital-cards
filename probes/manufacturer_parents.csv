@@ -1,0 +1,36 @@
+pattern,parent,basis,status
+^MEDLINE,Medline,same company,name
+^CENTURION MEDICAL,Medline,acquisition,from memory
+^ZIMMER|^BIOMET,Zimmer Biomet,2015 merger,from memory
+^STRYKER|^HOWMEDICA|^PHYSIO CONTROL,Stryker,subsidiaries,from memory
+^SIEMENS,Siemens Healthineers,same group,name
+^GE |^GENERAL ELECTRIC|^DATEX OHMEDA,GE HealthCare,same group,from memory
+^PHILIPS|^RESPIRONICS,Philips,same group,from memory
+^BOSTON SCIENTIFIC,Boston Scientific,same company,name
+^MEDTRONIC|^COVIDIEN|^HEARTWARE|^MINIMED|^NELLCOR,Medtronic,acquisitions,from memory
+^DEPUY|^ETHICON|^SYNTHES|^ANSPACH|^MEGADYNE|^BIOSENSE|^CORDIS CORP|^JOHNSON AND JOHNSON,Johnson & Johnson,subsidiaries,from memory
+^BECTON|^BD |^CAREFUSION|^C R BARD|^BARD ,BD,acquisitions,from memory
+^ABBOTT|^ST JUDE|^ALERE|^THORATEC,Abbott,acquisitions,from memory
+^BAXTER|^HILL ROM|^WELCH ALLYN,Baxter,acquisitions,from memory
+^ICU MEDICAL|^SMITHS MEDICAL,ICU Medical,2022 acquisition,from memory
+^ARROW INT|^TELEFLEX,Teleflex,acquisition,from memory
+^CARDINAL HEALTH,Cardinal Health,same company,name
+^OLYMPUS|^AOMORI OLYMPUS,Olympus,same group,name
+^ROCHE,Roche,same group,name
+^BECKMAN COULTER,Beckman Coulter,same company,name
+^ORTHO CLINICAL,Ortho Clinical Diagnostics,same company,name
+^BIOMERIEUX,bioMerieux,same company,name
+^SMITH AND NEPHEW,Smith & Nephew,same company,name
+^INTUITIVE SURGICAL,Intuitive Surgical,same company,name
+^FRESENIUS,Fresenius,same group,name
+^B BRAUN|^AESCULAP,B. Braun,same group,from memory
+^TERUMO,Terumo,same group,name
+^EDWARDS LIFESCIENCES,Edwards Lifesciences,same company,name
+^HOLOGIC,Hologic,same company,name
+^ELEKTA,Elekta,same group,name
+^VARIAN,Varian,same company,name
+^COOK ,Cook Medical,same group,name
+^DRAEGER|^DRAGER,Draeger,same group,name
+^INTEGRA LIFESCIENCES,Integra LifeSciences,same company,name
+^NUVASIVE,NuVasive,same company,name
+^CONMED,Conmed,same company,name

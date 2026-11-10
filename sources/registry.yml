@@ -108,6 +108,7 @@ sources:
 
   - id: medicare_dme
     name: Medicare DME, devices and supplies (by supplier, by referring provider, by service)
+    entity_note: The supplier is the billing dealer, pharmacy or practice (by NPI), not the manufacturer.
     publisher: CMS
     landing: https://data.cms.gov/provider-summary-by-type-of-service/medicare-durable-medical-equipment-devices-supplies/medicare-durable-medical-equipment-devices-supplies-by-supplier
     latest: https://data.cms.gov/sites/default/files/2026-07/037d1a55-7ae6-4500-9a6c-f86603705cdd/mup_dme_ry26_p05_v10_dy24_supr.csv
@@ -235,3 +236,38 @@ sources:
     checked: 2026-11-09
     caveats:
       - Only a web query tool was found. No bulk file or API confirmed.
+
+  - id: openfda_device_recall_bulk
+    name: FDA device recalls, full file
+    publisher: FDA
+    landing: https://api.fda.gov/download.json
+    file: https://download.open.fda.gov/device/recall/device-recall-0001-of-0001.json.zip
+    status: verified
+    checked: 2026-11-10
+    sample:
+      rows: 59705
+    caveats:
+      - One record per recalled product, not per recall event. 22,706 distinct events.
+      - No recall class here. Class is on the enforcement file, joined on product recall number (68% link).
+      - Firm name is free text (4,347 spellings). The firm number identifies a site, not a company.
+
+  - id: openfda_device_enforcement_bulk
+    name: FDA device enforcement reports, full file
+    publisher: FDA
+    file: https://download.open.fda.gov/device/enforcement/device-enforcement-0001-of-0001.json.zip
+    status: verified
+    checked: 2026-11-10
+    sample:
+      rows: 40481
+
+  - id: open_payments_reporting_entities
+    name: Open Payments, payments grouped by reporting entity, and reporting entity profiles
+    publisher: CMS
+    landing: https://openpaymentsdata.cms.gov
+    status: verified
+    checked: 2026-11-10
+    sample:
+      entities: 2960
+    caveats:
+      - Entity names and alternate names only. No identifier shared with FDA.
+      - One company can hold several reporting entities, so company totals need a parent list.

@@ -236,5 +236,29 @@
     "rows_rpt": 6113,
     "sha256": "291749abb7dca4d20aa93e7a5f6c560c4052206a626b8755963a7891b0dc8af2",
     "url": "https://downloads.cms.gov/FILES/HCRIS/HOSP10FY2024.ZIP"
+  },
+  "supplier_probe/device-enforcement.json.zip": {
+    "bytes": 95522573,
+    "retrieved": "2026-11-10",
+    "sha256": "e3aff38d5d229cde21ef0c65698504742addaf87b9c2ac51d217fca752da3bb1",
+    "url": "https://download.open.fda.gov/device/enforcement/device-enforcement-0001-of-0001.json.zip"
+  },
+  "supplier_probe/device-recall.json.zip": {
+    "bytes": 289909622,
+    "retrieved": "2026-11-10",
+    "sha256": "43ad58e48065aa6429527b68895ab34328fdc0507c392188e83a6e4980d801cb",
+    "url": "https://download.open.fda.gov/device/recall/device-recall-0001-of-0001.json.zip"
+  },
+  "supplier_probe/op_reporting_entity_profile.csv": {
+    "bytes": 184353,
+    "retrieved": "2026-11-10",
+    "sha256": "a71cb672091b92b778630b25d0b17754d8403eeca9e9b5efaf0f2f57ab41062d",
+    "url": "https://download.cms.gov/openpayments/SMRY_RPTS_P06302026_06032026/PBLCTN_RPTG_ORG_PRFL_SRCH_P06302026_06032026.csv"
+  },
+  "supplier_probe/op_reporting_entity_summary.csv": {
+    "bytes": 1841319,
+    "retrieved": "2026-11-10",
+    "sha256": "a03c5175ea0a4be05d75414f036e02206f97a9c1e022b2fb153a9a6b9668cd9a",
+    "url": "https://download.cms.gov/openpayments/SMRY_RPTS_P06302026_06032026/PBLCTN_RPTG_ORG_SMRY_P06302026_06032026.csv"
   }
 }
