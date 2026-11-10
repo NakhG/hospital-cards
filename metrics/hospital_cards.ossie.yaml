@@ -1,0 +1,178 @@
+# Card metrics for hospitals, defined once.
+#
+# Format: Apache Ossie (incubating) semantic model, spec version 0.3.0.dev0,
+# validated against core-spec/ossie-schema.json at apache/ossie commit
+# c1a33181c815852f059ce7986729612332240ff8 (2026-11-09). That spec version is
+# unreleased and may change; metrics/ossie-schema.json is the pinned copy.
+#
+# metrics/compile.py validates this file and generates the dbt model
+# dbt/models/marts/hospital_card_metrics.sql from it. Edit here, not there.
+#
+# Every metric is a ratio of sums, so the same definition is correct for one
+# hospital-year, a health system, a state or a peer group.
+
+version: 0.3.0.dev0
+name: hospital_cards
+description: Financial, payer, labor, supply and capital metrics for US hospitals, from Medicare cost reports.
+
+datasets:
+  - name: hospital_year
+    source: main.fct_hospital_year
+    primary_key: [hospital_year_id]
+    description: One row per hospital and cost report year. Values are as filed.
+
+    fields:
+      # ---- dimensions carried onto every card
+      - name: hospital_year_id
+        expression: {sql: hospital_year_id}
+        dimension: {is_time: false}
+      - name: ccn
+        expression: {sql: ccn}
+        dimension: {is_time: false}
+        description: CMS certification number.
+      - name: file_year
+        expression: {sql: file_year}
+        dimension: {is_time: false}
+        datatype: Integer
+        description: Federal fiscal year in which the cost reporting period began.
+      - name: hospital_name
+        expression: {sql: hospital_name}
+        dimension: {is_time: false}
+      - name: state
+        expression: {sql: state}
+        dimension: {is_time: false}
+      - name: facility_type
+        expression: {sql: facility_type}
+        dimension: {is_time: false}
+        description: CMS facility type. STH is short-term general acute; CAH is critical access.
+      - name: beds
+        expression: {sql: beds}
+        dimension: {is_time: false}
+        datatype: Integer
+      - name: is_partial_year
+        expression: {sql: is_partial_year}
+        dimension: {is_time: false}
+        datatype: Boolean
+      - name: has_home_office
+        expression: {sql: has_home_office}
+        dimension: {is_time: false}
+        datatype: Boolean
+        description: Whether the hospital reports a parent home office. Cash is often held at the parent.
+      - name: home_office_number
+        expression: {sql: home_office_number}
+        dimension: {is_time: false}
+
+      # ---- inputs
+      - name: operating_income
+        expression: {sql: operating_income}
+        description: Net income from service to patients. Worksheet G-3 line 5.
+      - name: net_patient_revenue
+        expression: {sql: net_patient_revenue}
+        description: Worksheet G-3 line 3.
+      - name: gross_patient_revenue
+        expression: {sql: gross_patient_revenue}
+        description: Worksheet G-3 line 1.
+      - name: outpatient_revenue
+        expression: {sql: outpatient_revenue}
+      - name: operating_expense
+        expression: {sql: operating_expense}
+        description: Worksheet G-3 line 4.
+      - name: patient_days
+        expression: {sql: patient_days}
+        description: Inpatient days, all payers. Worksheet S-3 Part I line 14.
+      - name: medicare_days
+        expression: {sql: medicare_days}
+      - name: medicaid_days
+        expression: {sql: medicaid_days}
+      - name: bed_days_available
+        expression: {sql: bed_days_available}
+      - name: adjusted_patient_days
+        expression: {sql: "patient_days * gross_patient_revenue / NULLIF(inpatient_revenue, 0)"}
+        description: Inpatient days scaled up by outpatient activity, using the ratio of gross to inpatient revenue.
+      - name: uncompensated_care_cost
+        expression: {sql: uncompensated_care_cost}
+        description: Worksheet S-10 line 30.
+      - name: salaries
+        expression: {sql: salaries}
+      - name: contract_labor
+        expression: {sql: contract_labor}
+      - name: supply_cost
+        expression:
+          sql: "CASE WHEN COALESCE(central_supply_cost, med_supplies_cost, implant_cost) IS NULL THEN NULL ELSE COALESCE(central_supply_cost, 0) + COALESCE(med_supplies_cost, 0) + COALESCE(implant_cost, 0) END"
+        description: Central supply, medical supplies and implants combined, because hospitals book the same cost on different lines. Worksheet A lines 14, 71, 72, column 7.
+      - name: drug_cost_combined
+        expression:
+          sql: "CASE WHEN COALESCE(pharmacy_cost, drug_cost) IS NULL THEN NULL ELSE COALESCE(pharmacy_cost, 0) + COALESCE(drug_cost, 0) END"
+        description: Pharmacy and drugs charged to patients combined. Worksheet A lines 15, 73, column 7.
+      - name: laundry_linen_cost
+        expression: {sql: laundry_linen_cost}
+        description: Worksheet A line 8, column 7.
+      - name: equipment_opening_balance
+        expression: {sql: movable_equip_begin}
+        description: Movable equipment, beginning balance. Worksheet A-7 Part I line 6.
+      - name: equipment_purchases
+        expression: {sql: movable_equip_purchases}
+      - name: equipment_depreciation
+        expression: {sql: movable_equip_depreciation}
+        description: Worksheet A-7 Part III line 2 column 9.
+      - name: equipment_accumulated_depreciation
+        expression: {sql: "ABS(movable_equip_accum_depreciation)"}
+        description: Worksheet G line 24, summed across funds.
+
+    metrics:
+      - name: patient_services_margin
+        expression: {sql: "SUM(operating_income) / NULLIF(SUM(net_patient_revenue), 0)"}
+        description: Income from patient services as a share of net patient revenue. Excludes other operating revenue, so it runs lower than a reported operating margin.
+        datatype: Float
+      - name: outpatient_revenue_share
+        expression: {sql: "SUM(outpatient_revenue) / NULLIF(SUM(gross_patient_revenue), 0)"}
+        description: Share of gross patient revenue that is outpatient.
+        datatype: Float
+      - name: net_to_gross_revenue
+        expression: {sql: "SUM(net_patient_revenue) / NULLIF(SUM(gross_patient_revenue), 0)"}
+        description: Net patient revenue as a share of gross charges. Lower means deeper discounts from list price.
+        datatype: Float
+      - name: medicare_day_share
+        expression: {sql: "SUM(medicare_days) / NULLIF(SUM(patient_days), 0)"}
+        description: Share of inpatient days covered by traditional Medicare.
+        datatype: Float
+      - name: medicaid_day_share
+        expression: {sql: "SUM(medicaid_days) / NULLIF(SUM(patient_days), 0)"}
+        description: Share of inpatient days covered by Medicaid.
+        datatype: Float
+      - name: occupancy
+        expression: {sql: "SUM(patient_days) / NULLIF(SUM(bed_days_available), 0)"}
+        description: Inpatient days as a share of bed days available.
+        datatype: Float
+      - name: uncompensated_care_share
+        expression: {sql: "SUM(uncompensated_care_cost) / NULLIF(SUM(operating_expense), 0)"}
+        description: Cost of uncompensated care as a share of operating expense.
+        datatype: Float
+      - name: salary_share
+        expression: {sql: "SUM(salaries) / NULLIF(SUM(operating_expense), 0)"}
+        description: Salaries as a share of operating expense.
+        datatype: Float
+      - name: contract_labor_ratio
+        expression: {sql: "SUM(contract_labor) / NULLIF(SUM(salaries), 0)"}
+        description: Contract labor for direct patient care, relative to salaries.
+        datatype: Float
+      - name: supply_share
+        expression: {sql: "SUM(supply_cost) / NULLIF(SUM(operating_expense), 0)"}
+        description: Supplies and implants as a share of operating expense.
+        datatype: Float
+      - name: drug_share
+        expression: {sql: "SUM(drug_cost_combined) / NULLIF(SUM(operating_expense), 0)"}
+        description: Pharmacy and drugs as a share of operating expense.
+        datatype: Float
+      - name: linen_cost_per_adjusted_day
+        expression: {sql: "SUM(laundry_linen_cost) / NULLIF(SUM(adjusted_patient_days), 0)"}
+        description: Laundry and linen cost per adjusted patient day, in dollars.
+        datatype: Float
+      - name: equipment_reinvestment_rate
+        expression: {sql: "SUM(equipment_purchases) / NULLIF(SUM(equipment_opening_balance), 0)"}
+        description: Movable equipment purchased in the year as a share of the opening balance.
+        datatype: Float
+      - name: equipment_age_years
+        expression: {sql: "SUM(equipment_accumulated_depreciation) / NULLIF(SUM(equipment_depreciation), 0)"}
+        description: Accumulated depreciation on movable equipment divided by the year's depreciation, in years.
+        datatype: Float

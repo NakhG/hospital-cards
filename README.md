@@ -13,6 +13,7 @@ Public-data models of US hospital finances and supply costs, built on a laptop w
 | `dbt/` | Models, tests and the seed mapping fields to cost report cells |
 | `spike/` | The first one-year proof of the cost report load |
 | `probes/` | Read-only analysis scripts behind the findings in `SCOPING.md` |
+| `metrics/` | Card metric definitions in Apache Ossie format, the pinned schema, and the compiler that generates the dbt model |
 
 Data, the DuckDB file and the Python environment live outside the repo in `HC_DATA_DIR`.
 
@@ -23,7 +24,7 @@ Requires Python 3.11 or later.
 ```bash
 export HC_DATA_DIR="$HOME/hc-data"
 python -m venv "$HC_DATA_DIR/.venv"
-"$HC_DATA_DIR/.venv/Scripts/python" -m pip install dbt-duckdb
+"$HC_DATA_DIR/.venv/Scripts/python" -m pip install -r requirements.txt
 ```
 
 On macOS or Linux the interpreter is at `.venv/bin/python`.
@@ -33,12 +34,19 @@ On macOS or Linux the interpreter is at `.venv/bin/python`.
 ```bash
 python ingest/fetch.py summary
 python ingest/fetch.py hcris 2011 2024
+python ingest/fetch.py provider
+python metrics/compile.py
 cd dbt && dbt build --profiles-dir .
 ```
 
 `dbt build` loads the seed, builds the models and runs the tests, including a reconciliation of raw worksheet values against the figures CMS publishes.
 
 After adding or changing columns in a seed, run `dbt build --profiles-dir . --full-refresh`.
+
+## Other tables
+
+- `hospital_card_metrics`: 14 card metrics per hospital and year, generated from `metrics/hospital_cards.ossie.yaml`.
+- `dim_hospital_exit`: whether each hospital is still in Medicare, and if not, when and how it left.
 
 ## Main table
 

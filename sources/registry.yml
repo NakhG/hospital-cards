@@ -62,27 +62,32 @@ sources:
       - Snapshot differs from the raw file. 349 of 6,069 report record numbers did not match for 2022.
 
   - id: hospital_chow
-    name: Hospital Change of Ownership, plus owner information
+    name: Hospital Change of Ownership
     publisher: CMS
     landing: https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-change-of-ownership
-    latest: https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv
     cadence: quarterly
-    status: located
-    checked: 2026-11-09
+    status: verified
+    checked: 2026-11-10
     caveats:
       - Covers changes on or after 2016-01-01 only.
+      - 116 acquisition or merger records; 114 have a buyer provider number different from the seller's.
+      - Windows-1252 text with stray bytes. ingest/fetch.py re-encodes it.
 
   - id: pos_hospital
-    name: Provider of Services file, hospitals and other facilities
+    name: Provider of Services file, hospitals
     publisher: CMS
     landing: https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/provider-of-services-file-quality-improvement-and-evaluation-system
-    latest: https://data.cms.gov/sites/default/files/2026-10/e5a8afbb-a1f4-4d3b-bdb9-3968e194da0e/Hospital_and_other.DATA.Q3_2026.csv
+    layout: https://data.cms.gov/sites/default/files/2022-10/58ee74d6-9221-48cf-b039-5b7a773bf39a/Layout%20Sep%2022%20Other.pdf
     cadence: quarterly
-    status: located
-    checked: 2026-11-09
+    status: verified
+    checked: 2026-11-10
+    sample:
+      rows: 13598
     caveats:
-      - Needed for closure dates. Whether termination fields are usable is not yet confirmed.
-      - A newer iQIES version of this file also exists. Which one covers hospitals going forward needs checking.
+      - One row per provider number. Covers 7,124 of the 7,130 hospitals that have filed a cost report.
+      - Termination code 01 means "voluntary: merger, closure" and does not say which.
+      - Termination year equals the last cost report's fiscal year end year for 996 terminated hospitals, and is one year later for 185.
+      - The newer iQIES version of this file holds other provider types and matched no hospitals.
 
   - id: hospital_enrollments
     name: Hospital Enrollments and Hospital All Owners
@@ -271,3 +276,13 @@ sources:
     caveats:
       - Entity names and alternate names only. No identifier shared with FDA.
       - One company can hold several reporting entities, so company totals need a parent list.
+
+  - id: ossie_spec
+    name: Apache Ossie (incubating) core specification and JSON schema
+    publisher: Apache Software Foundation
+    landing: https://github.com/apache/ossie
+    status: verified
+    checked: 2026-11-10
+    caveats:
+      - Pinned to commit c1a33181 (2026-11-09), spec version 0.3.0.dev0, unreleased and subject to change.
+      - The released version is 0.1.1, which has a different document shape.

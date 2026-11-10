@@ -21,6 +21,9 @@ models:
 
 seeds:
   hc_side_projects:
+    pos_termination_codes:
+      +column_types:
+        termination_code: varchar
     hcris_cells:
       +column_types:
         wksht_cd: varchar

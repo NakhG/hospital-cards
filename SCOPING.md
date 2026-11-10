@@ -197,6 +197,23 @@ Limits:
 - Finding a company in Open Payments is not the same as finding all of its reporting entities. Payment totals per company need the parent list applied on that side and checked.
 - Ownership changes over time are not modeled. A recall is attributed to today's parent.
 
+### Recall linkage: what a pasted "best practices" note got right (2026-11-10)
+
+Reproduced by `python probes/recall_linkage_probe.py --api`.
+
+- **Category needs no linkage at all.** 99% of recall records carry an FDA product code, and 98% already have device class and medical specialty attached. A manufacturer card can break recalls down by device type straight from the recall file.
+- **The device identifier is printed in recent recalls.** A 14-digit identifier appears in the text of 0% of recalls begun before 2014, 7% for 2014 to 2018, 42% for 2019 to 2022 and 80% for 2023 onward. This is the note's best idea, and it should be the first route tried, ahead of the premarket number.
+- **Sample of 80 recalled products since 2019.** Identifier in text: present on 50, found in device records for 46, same company on 37. Premarket number: present on 43, found for 21, same company on 14. Model or catalog pattern, tried only where both failed: present on 16, found for 8, same company on 4. Linked by any route: 62. Linked with the company agreeing: 49.
+- **Model number matching is a coin flip without a company constraint.** Half its matches belonged to a different company.
+- **The confidence scores in the note (1.0, 0.9, 0.75, 0.5) are invented.** The measured ordering is identifier, then premarket number, then model. Tiers should carry measured precision from a hand-checked sample, or just a label.
+- **Name cleaning.** The note's rule strips "medical" and "healthcare". It reduced 4,347 spellings by 16%, against the 40% to 50% it claims, and about the same as the rule already in use. Some of its extra merges are right (Bayer with Bayer Healthcare) and some are not (it reduces a firm called "Medical" to an empty string). The curated parent list does the real work.
+- **Top manufacturers hold 55% of recall events here, not the 80% the note states.**
+- **Probabilistic matching (Splink) is a reasonable later tool for the long tail.** It is not needed for cards covering the top companies.
+
+The same-company check is crude. Private-label and distributor recalls legitimately name a different firm than the device record, so it understates agreement.
+
+Product-level linkage matters only for a layer that asks which specific items are affected. The manufacturer cards do not need it.
+
 ### Capital equipment: what was checked (FY2022)
 
 - Worksheet A-7 Part I, movable equipment: ending balance on 5,658 reports, purchases on 5,000. Beginning balance plus acquisitions minus disposals equals ending balance on all 5,658, so the layout is read correctly.
@@ -249,20 +266,139 @@ Limits: numbers come in several formats, so one system may file under more than 
 
 The pasted spec promises account prioritization for vendors and target screening for private equity. The data supports a narrower claim: a public, sourced view of where a hospital sits among peers and how similar hospitals fared. Cost reports are annual, lag by a year or more, and are as filed. That is enough for screening and conversation, and it should be described that way.
 
+## Cards: what is built (2026-11-10)
+
+- **Exit labels** (`dim_hospital_exit`). From the CMS provider file, which covers 7,124 of the 7,130 hospitals. Its termination date matches the last Hahnemann report to the day and already shows the 2025 exit of Crozer-Chester. Counts: 853 "closure or merger", 250 status change, 82 merger, 54 involuntary, 36 voluntary withdrawal.
+- **The main limit on labels.** CMS code 01 means "merger, closure" and does not say which. The ownership-change file resolves 82 of 650 such exits since 2016 as mergers. The rest stay unresolved, and nothing before 2016 can be resolved.
+- **Metrics in Ossie** (`metrics/hospital_cards.ossie.yaml`). 14 metrics, each a ratio of sums, validated against the Ossie JSON schema pinned at a known commit. `metrics/compile.py` generates the dbt model from the file and can check the model is current. The spec version used is 0.3.0.dev0, which Ossie calls unreleased.
+- **Build:** 39 steps pass, with the one expected warning on cost lines that do not add up.
+
+## Twins backtest: result
+
+Reproduced by `python probes/twins_backtest.py`. The design is written at the top of that file and was fixed before any result was seen. Query years 2018 and 2020 were held out and scored once; they are now spent.
+
+**What was tested.** For a general acute hospital report in year Y, find its 50 nearest look-alikes among reports from year Y-4 or earlier, and score it by the share of those that left Medicare within three years. Compare with margin alone and with a plain logistic regression on the same eleven axes.
+
+**Outcome.** Leaving Medicare within three years, mostly under the "merger, closure" code. It still contains unresolved mergers. The final report of each exiting hospital is excluded, so this is about hospitals that filed at least once more.
+
+| Method | AUC 2018 (held out) | AUC 2020 (held out) |
+|---|---|---|
+| Twins | 0.814 | 0.738 |
+| Logistic regression | 0.804 | 0.759 |
+| Margin alone | 0.765 | 0.669 |
+
+Pooled over the two held-out years: 79 exits among 5,552 hospitals.
+
+- Twins are **comparable to a plain logistic regression**: difference -0.015, interval -0.060 to +0.029.
+- Twins are **probably better than margin alone**: +0.052, interval -0.004 to +0.106. When every exit type is counted the gain is clear (+0.058, interval +0.022 to +0.098), and there the logistic is slightly ahead of twins.
+- **Flagging is weak in absolute terms.** Flagging the top tenth catches 13 to 19 of roughly 40 exits a year, and 5% to 7% of flagged hospitals actually leave. More than nine in ten flagged hospitals stay open. No named hospital can be described as likely to close on this basis.
+- **What drives it:** low occupancy and small size, then outpatient share and margin. Supply share, drug share, uncompensated care and payer mix carry almost no weight.
+- **Missing data is itself a signal.** Reports missing any axis have a 5.6% exit rate against 1.7% for complete ones, and they are excluded.
+- The case for twins is that they can be shown and explained, not that they are more accurate.
+
+## Why the method missed Hahnemann
+
+Reproduced by `python probes/hahnemann_diagnosis.py`. This looks at one hospital after the fact, so it explains the miss and is not evidence about accuracy.
+
+**Its 2016 report, three years before closure:**
+
+| Axis | Value | Percentile | Effect on logistic score |
+|---|---|---|---|
+| Margin on patient services | -19.1% | 9th | raises risk (+0.58) |
+| Outpatient revenue share | 30.3% | 5th | raises risk (+0.83) |
+| Occupancy | 69.3% | 76th | lowers risk (-0.65) |
+| Beds | 379 | 86th | lowers risk (-0.84) |
+
+- Hospitals that leave Medicare are typically small and half empty. Hahnemann was large and full, so its look-alikes were big urban hospitals such as Jersey City Medical Center. None of its 50 twins left within three years. Twin score 0.00, rank 1,318 of 2,879.
+- **Margin alone did flag it:** rank 270, inside the flagged tenth of 287. Adding more axes un-flagged it.
+- The 2020 report of Crozer-Chester scores the same way: 0.00.
+
+**Simple baselines, query years 2016, 2018 and 2020 pooled (145 exits among 8,431 hospitals, top tenth flagged):**
+
+| Method | AUC | Precision | Recall | Missed |
+|---|---|---|---|---|
+| Twins | 0.770 | 6.9% | 40.2% | 59.8% |
+| Logistic regression | 0.767 | 6.3% | 36.6% | 63.4% |
+| Margin alone | 0.723 | 5.5% | 31.7% | 68.3% |
+| Altman-style Z score | 0.664 | 5.5% | 31.9% | 68.1% |
+| Equity ratio alone | 0.654 | 6.2% | 36.1% | 63.9% |
+| Days cash on hand alone | 0.625 | 3.4% | 20.0% | 80.0% |
+
+Debt service coverage cannot be computed: cost reports carry no principal repayments. The Z score uses net income in place of earnings before interest and tax.
+
+**Standalone or parent?** Standalone, by provider number. Cost reports hold no parent balance sheet, so parent liabilities cannot be added. The balance sheet Hahnemann itself filed shows why that matters:
+
+| Year | Home office | Equity ratio | Current ratio | Days payable |
+|---|---|---|---|---|
+| 2015 | Tenet | 0.55 | 3.35 | 12 |
+| 2016 | Tenet | 0.53 | 2.90 | 11 |
+| 2017 | Tenet | 0.47 | 3.34 | 9 |
+| 2018 | none reported | -0.19 | 0.84 | 63 |
+| 2019 | none reported | -1.53 | 0.39 | 96 |
+
+Days payable is payables divided by daily cash expense, using each report's own length (the 2019 report covers 249 days).
+
+- Under Tenet the balance sheet looked healthy. Payables ran below the median from 2014 and were in the bottom fifth by 2017. Days cash read zero through 2017, when cash sat at the parent, and 7 and 2 days in 2018 and 2019.
+- The collapse appears only in the 2018 report, after the sale. Medicare's contractor received that report on 2019-06-03, three months before the hospital's termination date.
+- **Balance sheet measures work where the hospital has no parent, and not otherwise.** Among hospitals reporting no home office (28 exits among 1,577 hospitals across the three query years), an Altman-style Z score reaches AUC 0.840, equity ratio 0.820 and days cash 0.763, against 0.682 for margin alone on the same group. Across all hospitals the same measures score 0.63 to 0.66, as in the table above. The no-parent group is small, so treat its figures as a strong hint.
+- **Adding balance sheet measures to the model for all hospitals does not help.** Tested on 2019 and 2021, years the backtest had not used and which are now used too: AUC 0.825 without and 0.818 with in 2019; 0.777 and 0.786 in 2021. With them, the 2016 Hahnemann report ranks 1,947 of 2,849.
+- Lead time: 11 of the 216 exits counted across the three query years came within 150 days of the fiscal year end, before that report would normally have been filed.
+
+**On the pasted critique.** It is right that parent-level accounting hides distress, and right that balance sheet measures carry signal: they do, for hospitals with no parent. Three of its claims do not survive the data:
+
+- It says the method leaned on Worksheet A supply costs. Supply share was one axis of eleven and carried almost no weight.
+- It says the method did no better than an Altman Z score. Twins and logistic score 0.77 against 0.66.
+- It says 2016 to 2018 data would show payables past 110 days and cash under 15. Payables were 9 to 12 days through 2017, 63 in 2018 and 96 in the final 2019 report. They never passed 110. Cash was near zero in every year, mostly because the parent held it.
+
+Its proposed fix (a Merton model, gradient boosting, risk tiers) is untested here. A Merton model needs market equity values, which nonprofit and private hospitals do not have, and 30 to 60 exits a year is thin for a flexible model.
+
+## Two follow-up notes on distress modeling: what held (2026-11-10)
+
+Reproduced by `python probes/exit_label_probe.py`. Exploratory.
+
+**Claim: the exit label is mostly healthy hospitals being acquired, and that noise caused the miss.** Not supported. The last full-year report before the final one, for exits since 2016:
+
+| Group | Hospitals | Median margin | Positive margin | Median occupancy | Median beds |
+|---|---|---|---|---|---|
+| Unresolved "merger, closure" | 261 | -13.9% | 17% | 28% | 55 |
+| Known mergers | 69 | -8.2% | 35% | 45% | 100 |
+| Status change | 139 | -24.4% | 12% | 21% | 33 |
+| Still active, 2016 to 2022 | 20,325 reports | -1.1% | 46% | 56% | 148 |
+
+- The unresolved exits look far worse than active hospitals and worse than known mergers. The label is mostly real distress, so cleaning it would not have made Hahnemann stand out. Hahnemann was missed because it was large and full.
+- The note also has the CMS codes wrong. Code 01 is "merger, closure"; 02 and 03 are other voluntary reasons.
+- Among hospitals with no home office, the unresolved exits had a median equity ratio of 0.03 against 0.54 for active hospitals. This agrees with the earlier balance sheet finding.
+
+**Claim: label exits as distress when days cash is under 15.** Not usable. 61% of active hospitals with a home office report days cash under 15, because the parent holds the cash. Even among active hospitals with no home office it is 24%. Defining the label from the balance sheet and then predicting it from the balance sheet would also be circular.
+
+**Claim: layoff notices can separate closures from mergers.** Plausible and untested. No official national file exists. An open-source scraper and several aggregators claim 46 to 47 states; none was checked. It would be an independent label source, at the cost of another round of name matching.
+
+**Claim: provider billing continuity can separate them.** Plausible, heavy, and not attempted.
+
+**Claim: track trajectory, and compare a hospital with its sister hospitals.** Half right. Scored on query year 2022, which nothing else had used (43 exits among 2,592 hospitals; its window runs to the edge of the termination data):
+
+- Adding three-year changes in discharges, occupancy and margin lifts AUC from 0.753 to 0.781. Difference +0.028, interval +0.001 to +0.054.
+- Almost all of that is discharges. The three-year change in discharges alone scores 0.759, as well as the full eleven-axis model.
+- Comparing with sister hospitals does not help: 0.754 against 0.781 for the hospital's own change, among system hospitals with at least three sisters (21 exits).
+
+**Claim: score system-owned hospitals at the consolidated parent level.** Not possible from cost reports. Summing the children's balance sheets does not recover what the parent holds. It would need company filings for public chains and bond disclosures for nonprofits, which is a separate project.
+
+**Claim: a standalone track reaches AUC 0.840.** That figure rests on 28 exits. It is a strong hint and should not be quoted as a benchmark.
+
+Net: one real addition (falling discharges), one promising untested source (layoff notices), and nothing that changes the main result.
+
+## Direction (decided by George, 2026-11-10)
+
+The cards show how a hospital runs and who runs like it, across supply, drug, linen, labor and capital measures. How similar hospitals fared stays on the card as context, described as a base rate and never as a forecast. Hahnemann is no longer the launch piece.
+
+Why: the outcome of interest (financial distress) and the information of interest (supplies, drugs, operations, blood, organs, linens, capital equipment) do not connect well, and the information matters more. Exits are driven by occupancy, size and falling volume, and for standalone hospitals by the balance sheet. The two supply measures tested carried almost no weight.
+
+What carries over from the distress work: the exit labels, the base rates, and falling discharges as a context line on a card.
+
 ## Next steps
 
-The linen, blood and organ columns are already in the mart, so the probes are cheap to start. Which comes first is your call.
-
-**Cards first:**
-1. Open the ownership-change and provider files; label exits as closure, merger or conversion.
-2. Define the card metrics; write the first one in Ossie.
-3. Twins search and the backtest.
-4. Site skeleton with the Hahnemann piece.
-5. Probes, one at a time.
-
-**Probes first:**
-1. Linens, blood and organs: distributions, peer variation, go or no-go for each.
-2. Supplier matching: confirm entity types, try the top-50 match.
-3. Then the cards, with whichever supply axes earned a place.
-
-Either way, first: turn the Worksheet A subtotal check into a dbt test.
+1. Decide the launch piece. Candidates from the probes: the rise in organ acquisition cost per transplant; the fall in equipment reinvestment and rise in equipment age; recall records per device maker.
+2. Rebuild the twin axes around operations and supply, where coverage allows, and score any change on a year not yet used.
+3. Site skeleton: one card, its twins, the methodology drawer generated from the Ossie file.
+4. Verify the parent-company list row by row.
+5. Add `metrics/compile.py --check` to the build.

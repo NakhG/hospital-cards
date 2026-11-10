@@ -237,6 +237,22 @@
     "sha256": "291749abb7dca4d20aa93e7a5f6c560c4052206a626b8755963a7891b0dc8af2",
     "url": "https://downloads.cms.gov/FILES/HCRIS/HOSP10FY2024.ZIP"
   },
+  "provider/hospital_chow.csv": {
+    "bytes": 253613,
+    "catalog_title": "Hospital Change of Ownership : 2026-09-01",
+    "last_modified": "Fri, 02 Oct 2026 16:00:43 GMT",
+    "retrieved": "2026-11-10",
+    "sha256": "a8cb5111dee64780f2c5bd9b10fdd304140848eeeee2e4b2c5012c7421533648",
+    "url": "https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv"
+  },
+  "provider/pos_hospital.csv": {
+    "bytes": 10757357,
+    "catalog_title": "Provider of Services File - Quality Improvement and Evaluation System : 2026-07-01",
+    "last_modified": "Wed, 14 Oct 2026 19:44:44 GMT",
+    "retrieved": "2026-11-10",
+    "sha256": "8c83318826efc7de996811c22b67f5422ad639581e94830817645d5c0585bf7c",
+    "url": "https://data.cms.gov/sites/default/files/2026-10/e5a8afbb-a1f4-4d3b-bdb9-3968e194da0e/Hospital_and_other.DATA.Q3_2026.csv"
+  },
   "supplier_probe/device-enforcement.json.zip": {
     "bytes": 95522573,
     "retrieved": "2026-11-10",

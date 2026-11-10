@@ -47,3 +47,28 @@ models:
         data_tests: [not_null]
       - name: fy_end_date
         data_tests: [not_null]
+
+  - name: stg_pos_hospital
+    description: CMS Provider of Services file, hospitals, one row per provider number.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+
+  - name: dim_hospital_exit
+    description: Medicare participation status and exit type for every hospital that has filed a cost report.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+      - name: exit_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [active, closure_or_merger, merger, status_change, voluntary_withdrawal, involuntary, unknown]
+
+  - name: hospital_card_metrics
+    description: Card metrics per hospital and year. Generated from metrics/hospital_cards.ossie.yaml.
+    columns:
+      - name: hospital_year_id
+        data_tests: [unique, not_null]
+

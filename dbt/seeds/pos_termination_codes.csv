@@ -1,0 +1,9 @@
+termination_code,termination_reason,exit_group
+00,Active provider,active
+01,"Voluntary: merger, closure",closure_or_merger
+02,Voluntary: dissatisfaction with reimbursement,voluntary_withdrawal
+03,Voluntary: risk of involuntary termination,voluntary_withdrawal
+04,Voluntary: other reason for withdrawal,voluntary_withdrawal
+05,Involuntary: failure to meet health and safety requirements,involuntary
+06,Involuntary: failure to meet agreement,involuntary
+07,Other: provider status change,status_change

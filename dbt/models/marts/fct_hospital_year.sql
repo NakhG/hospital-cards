@@ -85,6 +85,7 @@ select
     s.current_assets,
     s.fixed_assets,
     s.total_assets,
+    s.accounts_payable,
     s.current_liabilities,
     s.long_term_liabilities,
     s.total_liabilities,

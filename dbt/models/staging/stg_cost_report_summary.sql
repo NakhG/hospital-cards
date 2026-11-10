@@ -66,6 +66,7 @@ select
     "Major Movable Equipment"                             as major_movable_equipment,
     "Total Fixed Assets"                                  as fixed_assets,
     "Total Assets"                                        as total_assets,
+    "Accounts Payable"                                    as accounts_payable,
     "Total Current Liabilities"                           as current_liabilities,
     "Total Long Term Liabilities"                         as long_term_liabilities,
     "Total Liabilities"                                   as total_liabilities,

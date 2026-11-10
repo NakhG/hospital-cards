@@ -3,6 +3,7 @@
 Usage (from the repo root, with the project virtualenv's python):
     python ingest/fetch.py summary
     python ingest/fetch.py hcris 2011 2024
+    python ingest/fetch.py provider
     python ingest/fetch.py convert 2011 2024   # rebuild Parquet from kept zips
 
 Data lands in HC_DATA_DIR (default: ~/hc-data), outside the repo.
@@ -13,6 +14,9 @@ summary: the CMS "Hospital Provider Cost Report" file, one CSV per year.
          URLs are resolved from the CMS catalog, so they survive reissues.
 hcris:   raw cost report worksheets. Each year's zip is kept; the report,
          numeric and text tables are converted to Parquet and the CSVs removed.
+provider: the Provider of Services hospital file (termination status and
+         date) and the Hospital Change of Ownership file. URLs come from the
+         CMS catalog. Both are re-encoded to UTF-8 under fixed names.
 convert: redo the Parquet conversion from zips already on disk, no download.
 """
 import datetime
@@ -153,11 +157,44 @@ def fetch_hcris(first, last, download_files=True):
               flush=True)
 
 
+PROVIDER_FILES = {
+    # catalog title -> fixed local name
+    "Provider of Services File - Quality Improvement and Evaluation System": "pos_hospital.csv",
+    "Hospital Change of Ownership": "hospital_chow.csv",
+}
+
+
+def fetch_provider():
+    manifest = load_manifest()
+    out_dir = DATA / "raw" / "provider"
+    catalog_path = DATA / "raw" / "cms_catalog.json"
+    download(CATALOG_URL, catalog_path)
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+
+    for title, local in PROVIDER_FILES.items():
+        versions = [d for d in catalog["dataset"] if d.get("title", "").split(" : ")[0] == title]
+        latest = max(versions, key=lambda d: d.get("title", ""))
+        url = next(x["downloadURL"] for x in latest["distribution"]
+                   if (x.get("downloadURL") or "").endswith(".csv"))
+        original = out_dir / ("_original_" + local)
+        meta = download(url, original)
+        # The files are Windows-1252 with a few stray bytes; normalize once here.
+        text = original.read_bytes().decode("cp1252", errors="replace")
+        (out_dir / local).write_text(text, encoding="utf-8", newline="")
+        original.unlink()
+        meta["catalog_title"] = latest["title"]
+        manifest[f"provider/{local}"] = meta
+        save_manifest(manifest)
+        print(f"provider {local}: {meta['bytes']:,} bytes from {latest['title']}")
+
+
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "summary":
         fetch_summary()
     elif len(sys.argv) == 4 and sys.argv[1] == "hcris":
         fetch_hcris(int(sys.argv[2]), int(sys.argv[3]))
+    elif len(sys.argv) >= 2 and sys.argv[1] == "provider":
+        fetch_provider()
     elif len(sys.argv) == 4 and sys.argv[1] == "convert":
         fetch_hcris(int(sys.argv[2]), int(sys.argv[3]), download_files=False)
     else:
