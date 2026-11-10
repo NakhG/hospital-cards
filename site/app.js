@@ -29,7 +29,7 @@ const EXIT = {
 const RADAR = ["patient_services_margin", "occupancy", "outpatient_revenue_share", "salary_share",
   "supply_share", "drug_share", "linen_cost_per_adjusted_day", "equipment_reinvestment_rate"];
 
-const store = { index: null, metrics: null, meta: null, states: new Map() };
+const store = { index: null, metrics: null, meta: null, peers: null, states: new Map() };
 const view = { ccn: null, card: null, yi: 0, overlay: null, radar: null, history: null };
 
 const getJSON = (path) => fetch(path).then((r) => {
@@ -154,10 +154,11 @@ function metricRow(m, card, yi) {
   }
   return el("div", { class: "row" },
     el("div", {},
-      el("button", { class: "name", type: "button", onclick: () => openDrawer(m.name) }, m.label),
-      m.twin_axis ? el("span", { class: "axis-mark", title: "Used to find hospitals that run like this one" }, "◆") : null),
-    el("div", { class: `val${flagged ? " flagged" : ""}`, title: flagged ? "As filed. Outside the plausible range." : "" },
-      fmt(m, v), flagged ? " *" : ""),
+      el("button", { class: "name", type: "button", onclick: () => openDrawer(m.name) }, m.label,
+        m.twin_axis ? el("span", { class: "axis-mark", title: "Used to find hospitals that run like this one" }, "◆") : null),
+      m.basis ? el("div", { class: "basis" }, m.basis) : null),
+    el("div", { class: `val${flagged ? " flagged" : ""}${v === null ? " none" : ""}`, title: flagged ? "As filed. Outside the plausible range." : "" },
+      v === null ? "n/a" : fmt(m, v), flagged ? " *" : ""),
     strip,
     sparkline(card, m.name, yi));
 }
@@ -172,7 +173,7 @@ function drawRadar() {
   if (!view.radar || view.radar.getDom() !== node) view.radar = echarts.init(node);
   const series = [{
     name: titleCase(card.name), value: defs.map((m) => card.m[m.name].p[yi]),
-    areaStyle: { color: css("--accent"), opacity: 0.18 }, lineStyle: { color: css("--accent"), width: 2 },
+    areaStyle: { color: css("--accent"), opacity: 0.22 }, lineStyle: { color: css("--accent"), width: 2.5 },
     itemStyle: { color: css("--accent") }, symbolSize: 5,
   }];
   if (overlay) series.push({
@@ -185,9 +186,9 @@ function drawRadar() {
     animationDurationUpdate: 500,
     tooltip: { trigger: "item" },
     radar: {
-      radius: "66%", splitNumber: 4,
-      indicator: defs.map((m) => ({ name: m.label, max: 100, min: 0 })),
-      axisName: { color: css("--muted"), fontSize: 11 },
+      radius: "58%", splitNumber: 4,
+      indicator: defs.map((m) => ({ name: m.short || m.label, max: 100, min: 0 })),
+      axisName: { color: css("--muted"), fontSize: 12, fontFamily: "IBM Plex Sans, sans-serif", width: 96, overflow: "break", lineHeight: 15 },
       splitLine: { lineStyle: { color: css("--line") } },
       splitArea: { show: false },
       axisLine: { lineStyle: { color: css("--line") } },
@@ -286,14 +287,14 @@ function paintCard() {
   $("#app").replaceChildren(
     ...head, yearbar,
     el("div", { class: "layout" },
-      el("div", {},
+      el("div", { class: "panel" },
         el("div", { id: "radar", role: "img", "aria-label": "Shape of this hospital's percentiles across eight measures" }),
         el("p", { class: "muted small shape-note" },
           "Each spoke is a percentile among hospitals of the same type that year. The shape is for spotting likeness at a glance. Read values from the rows."),
         view.overlay ? el("div", { class: "legend small" },
           el("span", {}, el("i", {}), titleCase(card.name)),
           el("span", {}, el("i", { class: "t" }), `${titleCase(view.overlay.card.name)} ${view.overlay.card.years[view.overlay.yi]}`)) : null),
-      el("div", {}, ...groups.flat(),
+      el("div", { class: "panel rows" }, ...groups.flat(),
         el("p", { class: "muted small" },
           "Dot: percentile among peers, with the median marked. Line: the hospital's own history. Select a measure name to see how it is made.",
           latest ? "" : ""))),
@@ -346,19 +347,38 @@ function openDrawer(name) {
   const chart = echarts.init($("#history"));
   const ok = (i) => s.v[i] !== null && !s.f[i] && !card.partial[i];
   const scale = m.unit === "percent" ? 100 : 1;
+  const num = (v) => (v === null || v === undefined ? null : +(v * scale).toFixed(2));
+  // The distribution the percentile is measured against: peers of the same type, year by year.
+  const peer = ((store.peers[card.type] || {})[name]) || {};
+  const q = (k) => card.years.map((y) => (peer[y] ? num(peer[y][k]) : null));
+  const p25 = q(0), p50 = q(1), p75 = q(2);
+  const hasPeers = p50.some((v) => v !== null);
+  const peerName = `${(TYPE[card.type] || "hospital").toLowerCase()}s`;
+  const quiet = { symbol: "none", silent: true, tooltip: { show: false } };
   chart.setOption({
-    grid: { left: 44, right: 12, top: 12, bottom: 24 },
+    grid: { left: 46, right: 12, top: 30, bottom: 24 },
+    legend: { top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: css("--muted"), fontSize: 11 },
+      data: hasPeers ? ["This hospital", "Peer median", "Middle half of peers"] : ["This hospital"] },
     tooltip: { trigger: "axis" },
     xAxis: { type: "category", data: card.years, axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } } },
     yAxis: { type: "value", scale: true, axisLabel: { color: css("--muted") }, splitLine: { lineStyle: { color: css("--line") } } },
-    series: [{
-      type: "line", name: m.label, smooth: false, symbolSize: 5,
-      data: card.years.map((_, i) => (ok(i) ? +(s.v[i] * scale).toFixed(2) : null)),
-      lineStyle: { color: css("--accent") }, itemStyle: { color: css("--accent") },
-      markLine: { symbol: "none", silent: true, lineStyle: { color: css("--muted"), type: "dashed" }, label: { show: false },
-        data: [{ xAxis: card.years.indexOf(card.years[yi]) }] },
-    }],
+    series: [
+      // Band from the 25th to the 75th percentile, drawn as a transparent base plus a filled difference.
+      { ...quiet, type: "line", stack: "band", data: p25, lineStyle: { opacity: 0 }, name: "band-base" },
+      { ...quiet, type: "line", stack: "band", name: "Middle half of peers",
+        data: p75.map((v, i) => (v === null || p25[i] === null ? null : +(v - p25[i]).toFixed(2))),
+        lineStyle: { opacity: 0 }, areaStyle: { color: css("--muted"), opacity: 0.16 }, itemStyle: { color: css("--muted"), opacity: 0.35 } },
+      { type: "line", name: "Peer median", data: p50, symbol: "none",
+        lineStyle: { color: css("--muted"), width: 1.5, type: "dashed" }, itemStyle: { color: css("--muted") } },
+      { type: "line", name: "This hospital", smooth: false, symbolSize: 6, z: 5,
+        data: card.years.map((_, i) => (ok(i) ? num(s.v[i]) : null)),
+        lineStyle: { color: css("--accent"), width: 2.5 }, itemStyle: { color: css("--accent") },
+        markLine: { symbol: "none", silent: true, lineStyle: { color: css("--ink"), type: "dotted", opacity: 0.5 }, label: { show: false },
+          data: [{ xAxis: yi }] } },
+    ],
   });
+  if (hasPeers) $("#history").after(el("p", { class: "muted small" },
+    `Dashed line: the median among ${peerName} each year. Shaded band: the middle half of them. The percentile above is this hospital's position in that year's distribution.`));
   view.history = chart;
 }
 function closeDrawer() {
@@ -387,8 +407,8 @@ function route() {
 }
 
 async function start() {
-  [store.index, store.metrics, store.meta] = await Promise.all(
-    ["index", "metrics", "meta"].map((n) => getJSON(`data/${n}.json`)));
+  [store.index, store.metrics, store.meta, store.peers] = await Promise.all(
+    ["index", "metrics", "meta", "peers"].map((n) => getJSON(`data/${n}.json`)));
   setupSearch();
   renderFooter();
   $("#drawer-close").addEventListener("click", closeDrawer);

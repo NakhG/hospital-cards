@@ -9,7 +9,8 @@
 # dbt/models/marts/hospital_card_metrics.sql from it. Edit here, not there.
 #
 # Each metric carries a custom extension (vendor HC_CARDS) with what a card
-# needs to show it: label, unit, group, the range outside which a filed value
+# needs to show it: label, unit, basis (what the number is a share of), group,
+# the range outside which a filed value
 # is treated as implausible, and a caveat.
 #
 # Every metric is a ratio of sums, so the same definition is correct for one
@@ -130,95 +131,95 @@ datasets:
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Margin on patient services","unit":"percent","group":"Money","lo":-1.5,"hi":0.6,"caveat":"Excludes other operating revenue such as grants and investment income, so it runs below a reported operating margin."}'
+            data: '{"label":"Margin on patient services","unit":"percent","group":"Money","lo":-1.5,"hi":0.6,"caveat":"Excludes other operating revenue such as grants and investment income, so it runs below a reported operating margin.","basis":"of net patient revenue","short":"Margin"}'
       - name: outpatient_revenue_share
         expression: {sql: "SUM(outpatient_revenue) / NULLIF(SUM(gross_patient_revenue), 0)"}
         description: Share of gross patient revenue that is outpatient.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Outpatient share of revenue","unit":"percent","group":"Money","lo":0,"hi":1,"caveat":"Based on gross charges, not collections."}'
+            data: '{"label":"Outpatient revenue","unit":"percent","group":"Money","lo":0,"hi":1,"caveat":"Based on gross charges, not collections.","basis":"of gross charges","short":"Outpatient"}'
       - name: net_to_gross_revenue
         expression: {sql: "SUM(net_patient_revenue) / NULLIF(SUM(gross_patient_revenue), 0)"}
         description: Net patient revenue as a share of gross charges. Lower means deeper discounts from list price.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Net revenue per dollar charged","unit":"percent","group":"Money","lo":0.02,"hi":1,"caveat":"Reflects list prices as much as payer discounts."}'
+            data: '{"label":"Net revenue","unit":"percent","group":"Money","lo":0.02,"hi":1,"caveat":"Reflects list prices as much as payer discounts.","basis":"of gross charges","short":"Net revenue"}'
       - name: medicare_day_share
         expression: {sql: "SUM(medicare_days) / NULLIF(SUM(patient_days), 0)"}
         description: Share of inpatient days covered by traditional Medicare.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Medicare share of inpatient days","unit":"percent","group":"Patients","lo":0,"hi":1,"caveat":"Traditional Medicare only. Medicare Advantage days are not included."}'
+            data: '{"label":"Medicare","unit":"percent","group":"Patients","lo":0,"hi":1,"caveat":"Traditional Medicare only. Medicare Advantage days are not included.","basis":"of inpatient days","short":"Medicare"}'
       - name: medicaid_day_share
         expression: {sql: "SUM(medicaid_days) / NULLIF(SUM(patient_days), 0)"}
         description: Share of inpatient days covered by Medicaid.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Medicaid share of inpatient days","unit":"percent","group":"Patients","lo":0,"hi":1,"caveat":"Reporting of Medicaid managed care days varies by state."}'
+            data: '{"label":"Medicaid","unit":"percent","group":"Patients","lo":0,"hi":1,"caveat":"Reporting of Medicaid managed care days varies by state.","basis":"of inpatient days","short":"Medicaid"}'
       - name: occupancy
         expression: {sql: "SUM(patient_days) / NULLIF(SUM(bed_days_available), 0)"}
         description: Inpatient days as a share of bed days available.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Occupancy","unit":"percent","group":"Patients","lo":0,"hi":1.1,"caveat":"Inpatient days over bed days available. Says nothing about outpatient volume."}'
+            data: '{"label":"Occupancy","unit":"percent","group":"Patients","lo":0,"hi":1.1,"caveat":"Inpatient days over bed days available. Says nothing about outpatient volume.","basis":"of available bed days","short":"Occupancy"}'
       - name: uncompensated_care_share
         expression: {sql: "SUM(uncompensated_care_cost) / NULLIF(SUM(operating_expense), 0)"}
         description: Cost of uncompensated care as a share of operating expense.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Uncompensated care","unit":"percent","group":"Patients","lo":0,"hi":0.5,"caveat":"Charity care and bad debt at cost, as a share of operating expense. Filing quality varies."}'
+            data: '{"label":"Uncompensated care","unit":"percent","group":"Patients","lo":0,"hi":0.5,"caveat":"Charity care and bad debt at cost, as a share of operating expense. Filing quality varies.","basis":"of operating expense","short":"Uncompensated"}'
       - name: salary_share
         expression: {sql: "SUM(salaries) / NULLIF(SUM(operating_expense), 0)"}
         description: Salaries as a share of operating expense.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Salaries","unit":"percent","group":"People","lo":0.05,"hi":0.8,"caveat":"Share of operating expense. Excludes benefits and contract labor."}'
+            data: '{"label":"Salaries","unit":"percent","group":"People","lo":0.05,"hi":0.8,"caveat":"Share of operating expense. Excludes benefits and contract labor.","basis":"of operating expense","short":"Salaries"}'
       - name: contract_labor_ratio
         expression: {sql: "SUM(contract_labor) / NULLIF(SUM(salaries), 0)"}
         description: Contract labor for direct patient care, relative to salaries.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Contract labor","unit":"percent","group":"People","lo":0,"hi":1.5,"caveat":"Direct patient care contract labor relative to salaries. Rarely reported by critical access hospitals."}'
+            data: '{"label":"Contract labor","unit":"percent","group":"People","lo":0,"hi":1.5,"caveat":"Direct patient care contract labor relative to salaries. Rarely reported by critical access hospitals.","basis":"relative to salaries","short":"Contract labor"}'
       - name: supply_share
         expression: {sql: "SUM(supply_cost) / NULLIF(SUM(operating_expense), 0)"}
         description: Supplies and implants as a share of operating expense.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Supplies and implants","unit":"percent","group":"Supplies","lo":0,"hi":0.6,"caveat":"Direct cost as a share of operating expense. Moves with service mix: surgical and orthopedic work raises it. Not adjusted for case mix."}'
+            data: '{"label":"Supplies and implants","unit":"percent","group":"Supplies","lo":0,"hi":0.6,"caveat":"Direct cost as a share of operating expense. Moves with service mix: surgical and orthopedic work raises it. Not adjusted for case mix.","basis":"of operating expense","short":"Supplies"}'
       - name: drug_share
         expression: {sql: "SUM(drug_cost_combined) / NULLIF(SUM(operating_expense), 0)"}
         description: Pharmacy and drugs as a share of operating expense.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Drugs and pharmacy","unit":"percent","group":"Supplies","lo":0,"hi":0.5,"caveat":"Direct cost as a share of operating expense. Moves with service mix: oncology and infusion raise it. Not adjusted for case mix."}'
+            data: '{"label":"Drugs and pharmacy","unit":"percent","group":"Supplies","lo":0,"hi":0.5,"caveat":"Direct cost as a share of operating expense. Moves with service mix: oncology and infusion raise it. Not adjusted for case mix.","basis":"of operating expense","short":"Drugs"}'
       - name: linen_cost_per_adjusted_day
         expression: {sql: "SUM(laundry_linen_cost) / NULLIF(SUM(adjusted_patient_days), 0)"}
         description: Laundry and linen cost per adjusted patient day, in dollars.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Laundry and linen","unit":"dollars","group":"Supplies","lo":0,"hi":150,"caveat":"Dollars per adjusted patient day. About a third of the variation is between health systems."}'
+            data: '{"label":"Laundry and linen","unit":"dollars","group":"Supplies","lo":0,"hi":150,"caveat":"Dollars per adjusted patient day. About a third of the variation is between health systems.","basis":"per adjusted patient day","short":"Linen"}'
       - name: equipment_reinvestment_rate
         expression: {sql: "SUM(equipment_purchases) / NULLIF(SUM(equipment_opening_balance), 0)"}
         description: Movable equipment purchased in the year as a share of the opening balance.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Equipment reinvestment","unit":"percent","group":"Capital","lo":0,"hi":2,"caveat":"Movable equipment bought in the year as a share of the opening balance. Lumpy from year to year."}'
+            data: '{"label":"Equipment reinvestment","unit":"percent","group":"Capital","lo":0,"hi":2,"caveat":"Movable equipment bought in the year as a share of the opening balance. Lumpy from year to year.","basis":"of opening equipment balance","short":"Reinvestment"}'
       - name: equipment_age_years
         expression: {sql: "SUM(equipment_accumulated_depreciation) / NULLIF(SUM(equipment_depreciation), 0)"}
         description: Accumulated depreciation on movable equipment divided by the year's depreciation, in years.
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Equipment age","unit":"years","group":"Capital","lo":0,"hi":30,"caveat":"Accumulated depreciation over the year''s depreciation. Implausible when a hospital books little depreciation on the movable equipment line."}'
+            data: '{"label":"Equipment age","unit":"years","group":"Capital","lo":0,"hi":30,"caveat":"Accumulated depreciation over the year''s depreciation. Implausible when a hospital books little depreciation on the movable equipment line.","basis":"of depreciation built up","short":"Equipment age"}'

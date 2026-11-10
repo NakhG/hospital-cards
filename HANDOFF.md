@@ -6,7 +6,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 - Pipeline: `ingest/fetch.py` (summary, hcris, provider) into DuckDB via dbt. `./build.sh` runs the metric check, dbt build (38 pass, 1 expected warning) and the site data export.
 - Marts: `fct_hospital_year`, `hospital_card_metrics` (generated from the Ossie file), `dim_hospital_exit`.
-- Site: `site/`, static, no build step. Works end to end. **George has not looked at it yet.** Screenshots failed in the preview pane, so nobody has seen the design.
+- Site: `site/`, static, no build step. Works end to end. George has started reviewing it and his first three notes are applied (see Site design below).
 - Uncommitted when this was written: the site, the export, `build.sh`, plausibility flags, this file.
 - Not published. No GitHub remote. Publishing needs George's go-ahead.
 
@@ -41,6 +41,14 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 18. George decided: cards show how a hospital runs and who runs like it. Distress is context. Distress modeling is parked.
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 
+## Site design, as George asked for it (2026-11-10)
+
+- He found the first look (cream background, Georgia headings, muted blue) a telltale default. Do not drift back to it.
+- Palette: cool grey background, cobalt for this hospital, orange for the hospital it is compared with. The two are complements and neither means good or bad. Dark mode follows the system.
+- Type: Space Grotesk for headings, IBM Plex Sans for text, IBM Plex Mono for figures, loaded from Google Fonts.
+- Every number says what it is a share of, directly under its label, with no click. The phrase is the `basis` field in each metric's Ossie extension.
+- He wants it engaging and data-dense but professional. Motion should mark a change of state.
+
 ## Traps in this environment
 
 - Bash heredocs that contain apostrophes fail in this harness. Write a script to the scratchpad and run it.
@@ -49,7 +57,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 - The installed DuckDB command line (1.1.3) cannot open the warehouse file. Query through the environment's Python.
 - A seed column change needs `dbt build --full-refresh`.
 - The provider and ownership-change files are Windows-1252. `fetch.py` re-encodes them.
-- The preview pane times out on screenshots. Use page text and JavaScript checks.
+- The preview pane times out on screenshots while it is hidden. They work once George has the pane open. Otherwise use page text and JavaScript checks.
 - The browser caches `app.js`. Refetch with `cache: 'reload'` before reloading.
 - Rerun any analysis twice if it involves ties or unordered queries. Row order changed a result once.
 

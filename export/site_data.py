@@ -9,6 +9,8 @@ rebuild on unchanged data produces identical files.
 Outputs
   index.json        one entry per hospital, for search
   metrics.json      metric definitions for the methodology drawer
+  peers.json        quartiles of each metric by facility type and year,
+                    the distribution the percentiles are measured against
   state/XX.json     full cards for the hospitals in one state
   meta.json         build date, source vintages, twin-search checks
 
@@ -100,6 +102,7 @@ def main():
 
     # ---- percentiles within facility type and year, against full-year, unflagged values
     P = np.full((n, nm), np.nan)
+    peers = {}                          # type -> metric -> year -> [p25, median, p75, peer count]
     for t in np.unique(ftype):
         for y in np.unique(year):
             grp = (ftype == t) & (year == y)
@@ -110,6 +113,9 @@ def main():
                 if ref_mask.sum() < MIN_PEERS:
                     continue
                 ref = np.sort(V[ref_mask, j])
+                q25, q50, q75 = np.percentile(ref, [25, 50, 75])
+                peers.setdefault(str(t), {}).setdefault(metrics[j], {})[str(int(y))] = [
+                    r4(q25), r4(q50), r4(q75), int(len(ref))]
                 tgt = grp & ~F[:, j] & ~np.isnan(V[:, j])
                 v = V[tgt, j]
                 lo = np.searchsorted(ref, v, side="left")
@@ -284,6 +290,7 @@ def main():
         "model": model["name"], "ossie_version": model["version"],
         "source_table": ds["source"], "metrics": mdefs,
         "groups": ["Money", "Patients", "People", "Supplies", "Capital"]})
+    sizes["peers.json"] = write(OUT / "peers.json", peers)
     for st, cards in sorted(states.items()):
         sizes[f"state/{st}.json"] = write(OUT / "state" / f"{st}.json", cards)
     sizes["meta.json"] = write(OUT / "meta.json", {
