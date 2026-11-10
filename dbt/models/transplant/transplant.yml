@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: fct_transplant_program_year
+    description: One row per transplant program (hospital and organ) and cost report year, from Worksheet D-4.
+    columns:
+      - name: program_year_id
+        data_tests: [unique, not_null]
+      - name: organ
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [kidney, heart, liver, lung, pancreas, intestine, islet]
+
+  - name: transplant_program_metrics
+    description: Transplant program metrics per program and year. Generated from metrics/transplant.ossie.yaml.
+    columns:
+      - name: program_year_id
+        data_tests: [unique, not_null]

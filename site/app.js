@@ -304,6 +304,10 @@ function paintCard() {
   if (card.exit.type !== "active" && card.exit.type !== "unknown") {
     head.push(el("p", { class: "notice" }, `This hospital left Medicare on ${card.exit.date}. It ${EXIT[card.exit.type] || "left"}.`));
   }
+  if (view.transplant && view.transplant.length) {
+    head.push(el("p", { class: "facts" }, "Transplant programs: ",
+      ...view.transplant.flatMap((o, n) => [n ? " · " : "", el("a", { href: `#/transplant/${view.ccn}/${o}` }, o)])));
+  }
   const controls = el("div", { class: "yearbar" },
     el("label", { for: "year" }, "Year"),
     el("input", { id: "year", type: "range", min: 0, max: card.years.length - 1, value: yi, step: 1,
@@ -345,9 +349,10 @@ function paintCard() {
 async function renderCard(ccn, year) {
   const entry = store.index.find((h) => h.c === ccn);
   if (!entry) { $("#app").replaceChildren(el("p", {}, "No hospital with that number.")); return; }
-  const cards = await loadState(entry.s || "XX");
+  const [cards, tx] = await Promise.all([loadState(entry.s || "XX"), getJSON("data/transplant/by_ccn.json").catch(() => ({}))]);
   view.ccn = ccn;
   view.card = cards[ccn];
+  view.transplant = tx[ccn] || [];
   const yi = year ? view.card.years.indexOf(+year) : -1;
   view.yi = yi >= 0 ? yi : view.card.years.length - 1;
   paintCard();

@@ -350,3 +350,15 @@ details.rows > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .nav a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: 14px; }
 .nav a:hover { color: var(--accent); }
 .nav:empty { display: none; }
+
+/* ---- transplant section (tx-) ---- */
+.tx-tabs { margin: 4px 0 12px; }
+.tx-lead { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.tx-lead:last-child { border-bottom: 0; }
+.tx-lead:hover strong { color: var(--accent); }
+.tx-lead .meta { color: var(--muted); font-size: 13px; }
+.tx-gap { font: 700 18px var(--mono); color: var(--bad); text-align: right; white-space: nowrap; }
+.tx-gap .basis { font: 400 12px var(--sans); }
+.tx-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 16px 0; }
+.tx-v { font: 600 18px var(--mono); }
+.eyebrow a { color: inherit; }

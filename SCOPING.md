@@ -451,6 +451,17 @@ Ideas from a pasted private equity memo, tested:
 - Recall warranty recovery per hospital: no public data links devices to hospitals.
 - Enterprise value at an exit multiple: applies only to investor-owned hospitals, and the multiple would be invented. Not shown.
 
+## Transplant programs (2026-11-10)
+
+Section `#/transplant`, built on the shared architecture: `dbt/models/transplant/fct_transplant_program_year.sql`, `metrics/transplant.ossie.yaml`, `export/export_transplant.py`, `site/sections/transplant.js`.
+
+- 786 programs across seven organs, 2011 to 2024, from Worksheet D-4. Line 75 always carries the transplant total, so its 2022+ sublines are not added again. 263 of about 9,000 program-years do not balance acquired against disposed organs (warning test).
+- Median acquisition cost per organ transplanted, 2011 to 2024, nominal: kidney $79,800 to $136,600 (+71%), heart $101,000 to $243,000, lung $83,020 to $213,600.
+- Peers: the 10 programs of the same organ and year most alike on volume, share transplanted here, share bought from procurement organizations, living-donor share, beds and teaching. Peer medians explain 33% of the variation in log cost per usable organ for kidney (8% for the organ-year median), 37% for liver, 44% for heart, 42% for lung, 45% for pancreas.
+- 2024: programs above their peers spent $909M more across the five main organs. The kidney programs furthest above their peers in dollars are in California (UCSF, Keck USC, Cedars-Sinai), which points at regional procurement organization costs.
+- Each card shows the Medicare share of usable organs, since Medicare reimburses its share of acquisition cost and the rest falls on other payers.
+- Not yet done: the procurement organizations' own cost reports, and mapping each program to its procurement organization and federal performance tier.
+
 ## Next steps
 
 1. George reviews the benchmark version of the site.

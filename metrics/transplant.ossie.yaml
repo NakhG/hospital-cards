@@ -1,0 +1,105 @@
+# Transplant program metrics, defined once.
+#
+# Format: Apache Ossie (incubating) semantic model, spec 0.3.0.dev0, validated
+# against metrics/ossie-schema.json (see metrics/NOTICE.md). metrics/compile.py
+# generates dbt/models/marts/transplant_program_metrics.sql from this file.
+#
+# Each metric carries a custom extension (vendor HC_CARDS): label, unit, basis,
+# plausible range and caveat, as in hospital_cards.ossie.yaml.
+
+version: 0.3.0.dev0
+name: transplant_programs
+description: Organ acquisition cost and organ flow for Medicare-certified transplant programs, from Worksheet D-4 of Medicare cost reports.
+
+custom_extensions:
+  - vendor_name: HC_CARDS
+    data: '{"dbt_model":"transplant_program_metrics"}'
+
+datasets:
+  - name: transplant_program_year
+    source: main.fct_transplant_program_year
+    primary_key: [program_year_id]
+    description: One row per transplant program (hospital and organ) and cost report year. Values are as filed.
+
+    fields:
+      - name: program_year_id
+        expression: {sql: program_year_id}
+        dimension: {is_time: false}
+      - name: ccn
+        expression: {sql: ccn}
+        dimension: {is_time: false}
+      - name: file_year
+        expression: {sql: file_year}
+        dimension: {is_time: false}
+        datatype: Integer
+      - name: organ
+        expression: {sql: organ}
+        dimension: {is_time: false}
+      - name: acquisition_cost
+        expression: {sql: acquisition_cost}
+        description: Total organ acquisition cost. Worksheet D-4 line 61 column 1.
+      - name: usable_organs
+        expression: {sql: usable_organs}
+        description: Usable organs, including organs passed on to other programs. Worksheet D-4 line 62.
+      - name: medicare_usable_organs
+        expression: {sql: medicare_usable_organs}
+        description: Usable organs attributed to Medicare. Worksheet D-4 line 63.
+      - name: transplanted
+        expression: {sql: transplanted}
+        description: Organs transplanted by the program. Worksheet D-4 line 75.
+      - name: acquired
+        expression: {sql: acquired}
+        description: Organs acquired from all sources. Worksheet D-4 line 74.
+      - name: from_opo
+        expression: {sql: from_opo}
+        description: Organs bought from organ procurement organizations. Worksheet D-4 line 73.
+      - name: acquired_living
+        expression: {sql: acquired_living}
+        description: Organs from living donors. Worksheet D-4 line 74 column 1.
+      - name: unusable
+        expression: {sql: unusable}
+        description: Organs that could not be transplanted. Worksheet D-4 line 83.
+
+    metrics:
+      - name: cost_per_usable_organ
+        expression: {sql: "SUM(acquisition_cost) / NULLIF(SUM(usable_organs), 0)"}
+        description: Organ acquisition cost per usable organ.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"Cost per usable organ","unit":"dollars","basis":"acquisition cost per usable organ","lo":1000,"hi":2000000,"caveat":"Usable organs include organs passed on to other programs, so programs that pass many on look cheaper."}'
+      - name: cost_per_transplant
+        expression: {sql: "SUM(acquisition_cost) / NULLIF(SUM(transplanted), 0)"}
+        description: Organ acquisition cost per organ transplanted by the program.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"Cost per transplant","unit":"dollars","basis":"acquisition cost per organ transplanted here","lo":1000,"hi":3000000,"caveat":"Includes the cost of organs procured here and passed on, so it overstates the cost of a program''s own transplants when it passes many on."}'
+      - name: share_from_opo
+        expression: {sql: "SUM(from_opo) / NULLIF(SUM(acquired), 0)"}
+        description: Share of organs bought from organ procurement organizations.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"Bought from procurement organizations","unit":"percent","basis":"of organs acquired","lo":0,"hi":1,"caveat":"Organs bought at the procurement organization''s standard acquisition charge are usually the most expensive source."}'
+      - name: share_transplanted
+        expression: {sql: "SUM(transplanted) / NULLIF(SUM(usable_organs), 0)"}
+        description: Share of usable organs transplanted by the program itself.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"Transplanted here","unit":"percent","basis":"of usable organs","lo":0,"hi":1.05,"caveat":"The rest are passed on to other programs or procurement organizations."}'
+      - name: living_donor_share
+        expression: {sql: "SUM(acquired_living) / NULLIF(SUM(acquired), 0)"}
+        description: Share of organs from living donors.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"Living donors","unit":"percent","basis":"of organs acquired","lo":0,"hi":1,"caveat":"Living donation applies to kidneys and partial livers and lungs only."}'
+      - name: medicare_share
+        expression: {sql: "SUM(medicare_usable_organs) / NULLIF(SUM(usable_organs), 0)"}
+        description: Share of usable organs attributed to Medicare, which reimburses its share of acquisition cost.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"Medicare share","unit":"percent","basis":"of usable organs","lo":0,"hi":1,"caveat":"Medicare pays its share of reasonable acquisition cost, so cost above peers falls partly on Medicare and partly on other payers."}'
