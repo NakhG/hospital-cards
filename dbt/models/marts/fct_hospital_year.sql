@@ -98,6 +98,7 @@ select
     s.medicare_outlier_payments,
     s.medicare_dsh_payments,
     s.medicare_ime_payments,
+    s.dsh_percentage,
     s.cost_to_charge_ratio,
 
     r.laundry_linen_cost,

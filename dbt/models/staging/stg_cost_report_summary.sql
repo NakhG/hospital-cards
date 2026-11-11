@@ -80,5 +80,6 @@ select
     "Outlier Payments For Discharges"                     as medicare_outlier_payments,
     "Disproportionate Share Adjustment"                   as medicare_dsh_payments,
     "Total IME Payment"                                   as medicare_ime_payments,
+    "Allowable DSH Percentage"                            as dsh_percentage,
     "Cost To Charge Ratio"                                as cost_to_charge_ratio
 from src

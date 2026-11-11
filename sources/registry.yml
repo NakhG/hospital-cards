@@ -340,3 +340,13 @@ sources:
       - Same files as open_payments_reporting_entities, refetched under raw/devices.
       - Dollar amounts are split by payment type (general, research, ownership). Only transaction counts are split by recipient type.
       - Drug and device makers alike; a company selling both reports both under its entities.
+
+  - id: hrsa_340b_participation
+    name: 340B covered entity daily report (participation)
+    publisher: HRSA
+    landing: https://340bopais.hrsa.gov/Reports
+    status: not loaded
+    checked: 2026-11-11
+    caveats:
+      - The report is produced by a button in an interactive web app (Blazor). HRSA states there is no API; vendors use browser automation.
+      - In its place, hospitals are flagged as likely 340B-eligible from the cost report (nonprofit or government control, DSH percentage above 11.75%), the statutory test for disproportionate share hospitals. This is eligibility, not participation.
