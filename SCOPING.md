@@ -482,6 +482,22 @@ George's critique: the site has no point of view and no findings a PE operating 
 
 Proposed thesis: supply cost gaps are chronic, worth margin points, and mostly an internal management problem; the largest prize is the variation inside systems that already own hospitals doing it better.
 
+## What the industry is talking about (conference scan, 2026-11-11)
+
+From recaps of JPM Healthcare (January 2026), HFMA Annual (June 2026), AHRMM26 (July 2026), Vizient Connections Summit and spend outlooks, ASHP Midyear (December 2025) and Kaufman Hall's monthly flash reports. Secondary sources; sessions themselves were not read.
+
+| Theme | What is being said | Can our data answer it? |
+|---|---|---|
+| Non-labor expense is the squeeze | Supply expense per adjusted discharge up about 5% and drugs about 6% year to date in 2026 (Kaufman Hall); drugs up 22% at the smallest hospitals; 43% of hospitals losing money | Yes: the same unit (spend per adjusted discharge) for every hospital, every year, with peers |
+| Tariffs | 82% of AHA survey respondents expect tariffs to raise supply costs 15% or more; 83% have quantified their exposure | Partly: each hospital's supply spend and margin give its sensitivity to a price shock. Import origin is not in the data |
+| Medicaid cuts (2025 reconciliation law) | Provider tax limits and a $149B cut to state-directed payments over ten years, phased in from 2028; at least 37 states affected | Partly: net Medicaid revenue is on the cost report for 2,998 of 3,237 general acute hospitals (median 8.9% of net patient revenue). State-specific cut sizes would have to be a sourced or user-set assumption |
+| 340B rebate pilot | From January 2026, ten drugs move from upfront discount to after-the-fact rebate; cash flow and admin cost are pharmacy leaders' top worries | Partly: 340B registry plus each hospital's drug spend. Drug-level purchases are not public |
+| Purchased services | Called the largest untapped savings area (20% to 25% of expense); Vizient projects 4.7% inflation | Weak: only linen and contract labor are visible as lines |
+| System standardization | SKU rationalization and contract harmonization across integrated systems | Yes: the within-system variation finding |
+| PE: "can we run it better once we own it?" | Deal counts falling; 25+ states reviewing healthcare transactions | Yes: the acquisition test (no effect on average; possible effect for high-cost hospitals, 31 cases) |
+
+**Implication.** The point of view should be the squeeze itself: 2026 to 2028 brings non-labor inflation, a tariff shock and Medicaid cuts at once. For each hospital: how exposed is it, how much margin does it have, and how much of the hit could closing its supply and drug gap (against outside peers and against its own sister hospitals) offset? That one question serves both personas. Shock sizes become reader-set assumptions, shown as such, as the project's rules already require for modeled inputs.
+
 ## Next steps
 
 1. George reviews the benchmark version of the site.
