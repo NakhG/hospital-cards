@@ -109,10 +109,11 @@ print(f"  median gap among hospitals above peers: {np.median(gap_d[above]) / 1e6
 
 print("\nC. Within-system standardization, 2023: systems with 5+ benchmarked hospitals")
 sysmap = collections.defaultdict(list)
+sys_names = {}   # one name per home office number; filers spell names differently
 for i in np.where(y23)[0]:
     e = extra.get((ccn[i], 2023))
     if e and e[0]:
-        sysmap[(e[0], e[1])].append(i)
+        sysmap[(e[0], sys_names.setdefault(e[0], e[1]))].append(i)
 rows = []
 for (num, name), idx in sysmap.items():
     if len(idx) < 5:

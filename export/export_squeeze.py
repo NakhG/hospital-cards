@@ -1,0 +1,252 @@
+"""Margin squeeze: how exposed is each general acute hospital, and could closing its
+supply and drug gap offset the hit?
+
+    python export/export_squeeze.py
+
+Writes site/data/squeeze/:
+  hospitals.json   one row per current general acute hospital (columns + rows)
+  systems.json     health systems with 5+ benchmarked hospitals
+  summary.json     assumptions (from dbt/seeds/squeeze_assumptions.csv), insights, coverage
+
+A stress test, not a forecast: 2024 revenue, volume and costs are held fixed and
+the reader-set shocks are applied to them.
+
+Formulas (site/sections/squeeze-math.js mirrors these exactly; change both together.
+Parity is checked in the browser: the home page recomputes the headline and
+curve from hospitals.json at the default assumptions and compares to summary.json.)
+  Inputs per hospital, whole dollars as filed:
+    npr  net patient revenue          oi  operating income on patient services
+    s    supplies and implants        d   drugs and pharmacy
+    m    net Medicaid revenue (null if missing or above npr)
+    gp   net supply+drug gap against peers, floored at 0 (null if not measured)
+    gs   gap against the system's best-quartile hospital, floored at 0 (null if
+         the system has under 5 benchmarked hospitals or the hospital is standalone)
+  Assumptions a: supply_price, drug_price, tariff_supply, medicaid_cut, gap_close.
+    shock  = s*(a.supply_price + a.tariff_supply) + d*a.drug_price + m*a.medicaid_cut
+    after  = oi - shock
+    offset = a.gap_close * gp
+  Verdict, in order:
+    incomplete  any of npr, oi, s, d, m is null, or npr <= 0
+    losing      oi < 0 (already losing money on patient services before the shock)
+    absorbs     after >= 0
+    covers      gp is not null and after + offset >= 0
+    nogap       gp is null (turns negative; no peer gap measured)
+    short       otherwise (turns negative; closing the gap share is not enough)
+  Headline: among hospitals not incomplete and with oi >= 0, the count that turn
+  negative (covers + nogap + short) and the count of those that a gap close covers.
+
+Gap method (export/benchmark.py, case-mix peers): own supplies+drugs spend minus
+peers' median unit cost times own volume, using only hospitals where both
+categories are inside the booking-difference bounds. The price shock is applied
+to the hospital's own spend; peers face it too, so the gap is left in today's
+dollars. Peer and system offsets overlap and are never added together.
+"""
+import collections
+import csv
+import json
+import os
+import pathlib
+import sys
+
+import duckdb
+import numpy as np
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "export"))
+import benchmark as bm  # noqa: E402
+
+DATA = pathlib.Path(os.environ.get("HC_DATA_DIR", pathlib.Path.home() / "hc-data"))
+WAREHOUSE = pathlib.Path(os.environ.get("HC_WAREHOUSE", DATA / "warehouse.duckdb"))
+OUT = REPO / "site" / "data" / "squeeze"
+MIN_SYSTEM = 5
+MODE = "cmi"
+
+
+def write(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, separators=(",", ":"), sort_keys=True, allow_nan=False) + "\n",
+                    encoding="utf-8", newline="\n")
+    return path.stat().st_size
+
+
+def dollars(v):
+    return None if v is None or not np.isfinite(v) else int(round(float(v)))
+
+
+def pct(v, nd=4):
+    return None if v is None or not np.isfinite(v) else round(float(v), nd)
+
+
+def assumptions():
+    with open(REPO / "dbt" / "seeds" / "squeeze_assumptions.csv", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k in ("default", "low", "high"):
+            r[k] = float(r[k])
+    return rows
+
+
+def verdict(h, a):
+    """The formulas in the module docstring. h is a written hospital row (dict)."""
+    npr, oi, s, d, m, gp = h["npr"], h["oi"], h["s"], h["d"], h["m"], h["gp"]
+    if None in (npr, oi, s, d, m) or npr <= 0:
+        return "incomplete", None, None
+    shock = s * (a["supply_price"] + a["tariff_supply"]) + d * a["drug_price"] + m * a["medicaid_cut"]
+    after = oi - shock
+    if oi < 0:
+        v = "losing"
+    elif after >= 0:
+        v = "absorbs"
+    elif gp is not None and after + a["gap_close"] * gp >= 0:
+        v = "covers"
+    elif gp is None:
+        v = "nogap"
+    else:
+        v = "short"
+    return v, shock, after
+
+
+def headline(rows, a):
+    c = collections.Counter(verdict(h, a)[0] for h in rows)
+    positive = c["absorbs"] + c["covers"] + c["nogap"] + c["short"]
+    turn = c["covers"] + c["nogap"] + c["short"]
+    return {"counts": dict(sorted(c.items())), "positive_before": positive, "turn_negative": turn,
+            "covered_by_gap_close": c["covers"], "turn_negative_with_gap_measured": c["covers"] + c["short"]}
+
+
+def main():
+    con = duckdb.connect(str(WAREHOUSE), read_only=True)
+    B, R, _ = bm.compute(con, types=("STH",))
+    cols = ["ccn", "file_year", "hospital_name", "city", "state", "rural_urban", "beds", "home_office_number",
+            "home_office_name", "case_mix_index", "net_patient_revenue", "operating_income", "supplies_implants_cost",
+            "drugs_cost", "medicaid_net_revenue", "medicaid_implausible", "dsh_percentage", "likely_340b_eligible",
+            "fy_end_date"]
+    mart = [dict(zip(cols, r)) for r in con.sql(
+        f"select {', '.join(cols)} from fct_hospital_squeeze where is_current order by ccn").fetchall()]
+    con.close()
+
+    # net combined supply+drug gap per benchmark row, as in probes/persona_probe.py
+    n = len(B["ccn"])
+    both = np.ones(n, dtype=bool)
+    own = np.zeros(n)
+    peer = np.zeros(n)
+    for k in ("supplies", "drugs"):
+        cat = bm.CATEGORIES[k]
+        pm = R[MODE][k]["peer_med"]
+        g = B["unit_" + k] / pm - 1
+        ok = B["ok_" + k] & np.isfinite(g) & (g >= bm.EXTREME_LOW) & (g <= bm.EXTREME_HIGH)
+        both &= ok
+        own += np.where(ok, B["unit_" + k] * B[cat["denom"]], 0)
+        peer += np.where(ok, pm * B[cat["denom"]], 0)
+    gap_p = np.where(both, own / np.where(peer > 0, peer, np.nan) - 1, np.nan)
+    pos = {(c, int(y)): i for i, (c, y) in enumerate(zip(B["ccn"], B["year"]))}
+
+    rows = []
+    for h in mart:
+        i = pos.get((h["ccn"], int(h["file_year"])))
+        gp_pct = gap_p[i] if i is not None else np.nan
+        peer_spend = peer[i] if i is not None and np.isfinite(gp_pct) else np.nan
+        m = None if h["medicaid_implausible"] else dollars(h["medicaid_net_revenue"])
+        rows.append({
+            "ccn": h["ccn"], "name": h["hospital_name"], "city": h["city"], "state": h["state"],
+            "rural": h["rural_urban"] == "R", "beds": dollars(h["beds"]), "cmi": pct(h["case_mix_index"], 3),
+            "sys": h["home_office_number"], "sys_name": h["home_office_name"],
+            "npr": dollars(h["net_patient_revenue"]), "oi": dollars(h["operating_income"]),
+            "s": dollars(h["supplies_implants_cost"]), "d": dollars(h["drugs_cost"]), "m": m,
+            "b340": bool(h["likely_340b_eligible"]), "gap_pct": pct(gp_pct),
+            "_peer_spend": peer_spend, "_gap_signed": dollars(gp_pct * peer_spend) if np.isfinite(gp_pct) else None,
+            "gp": max(0, dollars(gp_pct * peer_spend)) if np.isfinite(gp_pct) else None,
+            "gs": None, "sister": None, "year": int(h["file_year"]),
+        })
+
+    # within-system: each hospital against its own system's best-quartile gap
+    by_sys = collections.defaultdict(list)
+    for r in rows:
+        if r["sys"] and r["gap_pct"] is not None:
+            by_sys[r["sys"]].append(r)
+    systems = []
+    for num, members in by_sys.items():
+        if len(members) < MIN_SYSTEM:
+            continue
+        g = np.array([r["gap_pct"] for r in members])
+        q25, q75 = np.quantile(g, 0.25), np.quantile(g, 0.75)
+        bench = min(members, key=lambda r: (abs(r["gap_pct"] - q25), r["ccn"]))
+        total = 0
+        for r in members:
+            r["gs"] = max(0, dollars((r["gap_pct"] - q25) * r["_peer_spend"]))
+            total += r["gs"]
+            if r is not bench:
+                r["sister"] = {"ccn": bench["ccn"], "name": bench["name"], "gap_pct": bench["gap_pct"]}
+        all_members = sorted((r for r in rows if r["sys"] == num), key=lambda r: r["ccn"])
+        systems.append({
+            "num": num, "name": members[0]["sys_name"], "n_hospitals": len(all_members), "n_benchmarked": len(members),
+            "q25": pct(q25), "q75": pct(q75), "standardization": total,
+            "benchmark": {"ccn": bench["ccn"], "name": bench["name"], "gap_pct": bench["gap_pct"]},
+            "peer_gap_above": sum(r["gp"] for r in members),
+            "hospitals": [r["ccn"] for r in all_members],
+        })
+    systems.sort(key=lambda s: (-s["standardization"], s["num"]))
+
+    for r in rows:
+        r.pop("_peer_spend")
+        r.pop("_gap_signed")
+    cols_out = ["ccn", "name", "city", "state", "rural", "beds", "cmi", "sys", "sys_name", "npr", "oi", "s", "d", "m",
+                "b340", "gap_pct", "gp", "gs", "sister", "year"]
+    table = {"columns": cols_out, "rows": [[r[c] for c in cols_out] for r in rows]}
+
+    A = assumptions()
+    a = {r["key"]: r["default"] for r in A}
+    # re-derive everything from the file as written, so the site reproduces it exactly
+    sizes = {"hospitals.json": write(OUT / "hospitals.json", table)}
+    back = json.loads((OUT / "hospitals.json").read_text(encoding="utf-8"))
+    hs = [dict(zip(back["columns"], v)) for v in back["rows"]]
+    head = headline(hs, a)
+
+    # sensitivity: price shock alone (supplies and drugs together), 0..20%
+    curve = []
+    for step in range(0, 21):
+        x = step / 100
+        aa = dict(a, supply_price=x, drug_price=x, tariff_supply=0.0)
+        hh = headline(hs, aa)
+        curve.append({"price": x, "turn_negative": hh["turn_negative"], "covered": hh["covered_by_gap_close"]})
+
+    complete = [h for h in hs if verdict(h, a)[0] != "incomplete"]
+    shocks = [verdict(h, a)[1] for h in complete]
+    pts = [100 * s / h["npr"] for s, h in zip(shocks, complete)]
+    summary = {
+        "data_year": max(h["year"] for h in hs),
+        "assumptions": A,
+        "defaults": a,
+        "headline": head,
+        "curve": curve,
+        "coverage": {
+            "hospitals": len(hs),
+            "complete": len(complete),
+            "missing_medicaid": sum(1 for h in hs if h["m"] is None),
+            "peer_gap_measured": sum(1 for h in hs if h["gp"] is not None),
+            "in_system_benchmark": sum(1 for h in hs if h["gs"] is not None),
+            "likely_340b": sum(1 for h in hs if h["b340"]),
+        },
+        "shock_default": {
+            "total": int(sum(shocks)),
+            "median_margin_points": round(float(np.median(pts)), 2),
+            "p90_margin_points": round(float(np.percentile(pts, 90)), 2),
+        },
+        "systems": {
+            "n": len(systems),
+            "hospitals": sum(s["n_benchmarked"] for s in systems),
+            "standardization_total": int(sum(s["standardization"] for s in systems)),
+            "median_spread": round(float(np.median([s["q75"] - s["q25"] for s in systems])), 4),
+            "top": [{"num": s["num"], "name": s["name"], "standardization": s["standardization"]} for s in systems[:5]],
+        },
+        "peer_gap_total_above": int(sum(h["gp"] for h in hs if h["gp"] is not None)),
+    }
+    sizes["systems.json"] = write(OUT / "systems.json", systems)
+    sizes["summary.json"] = write(OUT / "summary.json", summary)
+    print(json.dumps({k: summary[k] for k in ("data_year", "headline", "coverage", "shock_default", "systems",
+                                               "peer_gap_total_above")}, indent=1))
+    print({k: f"{v / 1024:.0f} KB" for k, v in sizes.items()})
+
+
+if __name__ == "__main__":
+    main()
