@@ -54,6 +54,54 @@ def scale(X):
     return np.clip((X - med) / np.where(q75 > q25, q75 - q25, 1.0), -3, 3)
 
 
+def opo_effects(D, ok, organ_name, years=(2019, 2024), min_programs=4):
+    """How much a program's cost follows its procurement organization.
+
+    Within one organ: log cost per usable organ, net of the organ-year mean and of
+    what volume and organ sources explain (least squares), averaged per program.
+    A one-way random-effects model gives the between-OPO share of program
+    variation and each OPO's effect, shrunk toward zero by its program count.
+    Returns (share, effects for OPOs with at least min_programs programs).
+    """
+    num = lambda c: np.array([np.nan if v is None else float(v) for v in D[c]])
+    year = num("year").astype(int)
+    m = ok & (D["organ"].astype(str) == organ_name) & (year >= years[0]) & (year <= years[1]) & \
+        np.array([c is not None for c in D["opo_code"]])
+    y = np.log(num("cpu")[m])
+    yr = year[m]
+    for v in np.unique(yr):
+        y[yr == v] -= y[yr == v].mean()
+    X = np.column_stack([np.ones(m.sum()), np.log(num("usable")[m]), num("s_opo")[m], num("s_tx")[m], num("s_living")[m]])
+    keep = np.isfinite(X).all(axis=1)
+    resid = np.full(m.sum(), np.nan)
+    resid[keep] = y[keep] - X[keep] @ np.linalg.lstsq(X[keep], y[keep], rcond=None)[0]
+    prog = collections.defaultdict(list)
+    for c, o, v in zip(D["ccn"][m], D["opo_code"][m], resid):
+        if np.isfinite(v):
+            prog[(c, o)].append(v)
+    by_opo = collections.defaultdict(list)
+    for (c, o), v in sorted(prog.items()):
+        by_opo[o].append(float(np.mean(v)))
+    groups = list(by_opo.values())
+    N, k = sum(map(len, groups)), len(groups)
+    grand = np.mean([x for g in groups for x in g])
+    msb = sum(len(g) * (np.mean(g) - grand) ** 2 for g in groups) / (k - 1)
+    msw = sum(((np.array(g) - np.mean(g)) ** 2).sum() for g in groups) / (N - k)
+    n0 = (N - sum(len(g) ** 2 for g in groups) / N) / (k - 1)
+    tau2 = max((msb - msw) / n0, 0.0)
+    share = tau2 / (tau2 + msw) if tau2 + msw > 0 else 0.0
+    names = {c: (n, t) for c, n, t in zip(D["opo_code"], D["opo_name"], D["opo_tier"]) if c}
+    effects = []
+    for o, g in sorted(by_opo.items()):
+        if len(g) < min_programs:
+            continue
+        shrunk = np.mean(g) * tau2 / (tau2 + msw / len(g)) if tau2 > 0 else 0.0
+        effects.append({"opo_code": o, "opo_name": names[o][0] or f"{o} (not in the CMS performance report)", "tier": names[o][1], "programs": len(g),
+                        "effect": r4(np.exp(shrunk) - 1), "effect_raw": r4(np.exp(np.mean(g)) - 1)})
+    effects.sort(key=lambda e: -e["effect"])
+    return {"share": r4(share), "programs": N, "opos": k, "effects": effects}
+
+
 def main():
     con = duckdb.connect(str(WAREHOUSE), read_only=True)
     rows = con.sql("""
@@ -61,17 +109,18 @@ def main():
                t.acquisition_cost, t.usable_organs, t.transplanted, t.acquired, t.from_opo, t.acquired_living,
                m.cost_per_usable_organ, m.cost_per_transplant, m.share_from_opo, m.share_transplanted,
                m.living_donor_share, m.medicare_share,
-               m.cost_per_usable_organ_implausible, h.hospital_name, h.city, h.state
+               m.cost_per_usable_organ_implausible, h.hospital_name, h.city, h.state,
+               o.opo_code, o.opo_name, o.opo_tier
         from fct_transplant_program_year t
         join transplant_program_metrics m using (program_year_id)
         join fct_hospital_year h using (hospital_year_id)
+        left join dim_transplant_hospital_opo o on o.ccn = t.ccn
         order by t.ccn, t.organ, t.file_year
     """).fetchall()
     con.close()
     cols = ["id", "ccn", "year", "organ", "partial", "beds", "rpb", "cost", "usable", "transplanted", "acquired",
             "from_opo", "living", "cpu", "cpt", "s_opo", "s_tx", "s_living", "s_medicare", "implausible",
-            "name", "city", "state"]
-    D = {c: [r[i] for i in range(len(rows)) for r in [rows[i]]] for c in []}
+            "name", "city", "state", "opo_code", "opo_name", "opo_tier"]
     D = {c: np.array([r[i] for r in rows], dtype=object) for i, c in enumerate(cols)}
     num = lambda c: np.array([np.nan if v is None else float(v) for v in D[c]])
     n = len(rows)
@@ -139,6 +188,7 @@ def main():
         last = idx[-1]
         key = f"{c}-{o}"
         p = {"ccn": c, "organ": o, "name": D["name"][last], "city": D["city"][last], "state": D["state"][last],
+             "opo": {"code": D["opo_code"][last], "name": D["opo_name"][last] or f"{D['opo_code'][last]} (not in the CMS performance report)", "tier": D["opo_tier"][last]} if D["opo_code"][last] else None,
              "years": [int(year[i]) for i in idx],
              "cpu": [r4(cpu[i]) for i in idx], "cpt": [r4(num_i) for num_i in num("cpt")[idx]],
              "peer": [r4(peer_med[i]) if usable_gap[i] else None for i in idx],
@@ -205,6 +255,18 @@ def main():
     by_ccn = collections.defaultdict(list)
     for p in programs.values():
         by_ccn[p["ccn"]].append(p["organ"])
+    ins["opo"] = {o: opo_effects(D, ok, o) for o in ("kidney", "liver", "heart", "lung", "pancreas")}
+    # Does the federal tier predict cost? Compare tier 1 OPOs with the rest, kidney, permuting tiers across OPOs.
+    kid = [e for e in opo_effects(D, ok, "kidney", min_programs=1)["effects"] if e["tier"] is not None]
+    if kid:
+        rng = np.random.default_rng(3)
+        eff = np.log(1 + np.array([e["effect_raw"] for e in kid]))
+        tier = np.array([e["tier"] for e in kid])
+        diff = eff[tier == 1].mean() - eff[tier != 1].mean()
+        perm = [(lambda t: eff[t == 1].mean() - eff[t != 1].mean())(rng.permutation(tier)) for _ in range(5000)]
+        ins["opo_tier_test"] = {"organ": "kidney", "tier1_vs_rest": r4(np.exp(diff) - 1),
+                                "share_of_shuffles_as_low": r4(float(np.mean(np.array(perm) <= diff))),
+                                "opos_tier1": int((tier == 1).sum()), "opos_other": int((tier != 1).sum())}
     sizes = {"programs.json": write(OUT / "programs.json", programs),
              "by_ccn.json": write(OUT / "by_ccn.json", {k: sorted(v) for k, v in sorted(by_ccn.items())}),
              "insights.json": write(OUT / "insights.json", {**ins, "built": datetime.date.today().isoformat(),

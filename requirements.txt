@@ -3,3 +3,4 @@ dbt-duckdb
 PyYAML
 jsonschema
 scikit-learn
+openpyxl

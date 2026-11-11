@@ -362,3 +362,4 @@ details.rows > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .tx-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 16px 0; }
 .tx-v { font: 600 18px var(--mono); }
 .eyebrow a { color: inherit; }
+.tx-opo { height: auto; }

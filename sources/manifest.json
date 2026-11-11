@@ -333,6 +333,27 @@
     "sha256": "291749abb7dca4d20aa93e7a5f6c560c4052206a626b8755963a7891b0dc8af2",
     "url": "https://downloads.cms.gov/FILES/HCRIS/HOSP10FY2024.ZIP"
   },
+  "opo/cost_report_providers": {
+    "bytes": 3771,
+    "last_modified": "Mon, 05 Oct 2026 23:51:58 GMT",
+    "retrieved": "2026-11-11",
+    "sha256": "b1401623140b22d5673832efcd38900582001ee50cd9da4f64085a784ab56d42",
+    "url": "https://downloads.cms.gov/Files/hcris/OPO94-REPORTS.zip"
+  },
+  "opo/cost_reports": {
+    "bytes": 2016708,
+    "last_modified": "Mon, 05 Oct 2026 23:51:58 GMT",
+    "retrieved": "2026-11-11",
+    "sha256": "32e16e26d3d87b135b5f47441b240517e62b22ba8cce220755fc6fbcf5c88eff",
+    "url": "https://downloads.cms.gov/Files/hcris/OPO94-ALL-YEARS.zip"
+  },
+  "opo/performance_report": {
+    "bytes": 387961,
+    "last_modified": "Fri, 10 Jul 2026 19:56:24 GMT",
+    "retrieved": "2026-11-11",
+    "sha256": "df6de471bd4662bdb029790e67ec7a0d172f9cdcba381c71f8f24bb18269080d",
+    "url": "https://qcor.cms.gov/documents/Public%202024%20&%202025%20OPO%20Report%20-%20July%202025.xlsx"
+  },
   "provider/hospital_chow.csv": {
     "bytes": 253613,
     "catalog_title": "Hospital Change of Ownership : 2026-09-01",

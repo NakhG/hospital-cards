@@ -17,3 +17,15 @@ models:
     columns:
       - name: program_year_id
         data_tests: [unique, not_null]
+
+  - name: stg_opo
+    description: Organ procurement organizations and their CMS performance tier by data year.
+    columns:
+      - name: opo_code
+        data_tests: [unique, not_null]
+
+  - name: dim_transplant_hospital_opo
+    description: The organ procurement organization whose donation service area contains each transplant hospital.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]

@@ -460,7 +460,15 @@ Section `#/transplant`, built on the shared architecture: `dbt/models/transplant
 - Peers: the 10 programs of the same organ and year most alike on volume, share transplanted here, share bought from procurement organizations, living-donor share, beds and teaching. Peer medians explain 33% of the variation in log cost per usable organ for kidney (8% for the organ-year median), 37% for liver, 44% for heart, 42% for lung, 45% for pancreas.
 - 2024: programs above their peers spent $909M more across the five main organs. The kidney programs furthest above their peers in dollars are in California (UCSF, Keck USC, Cedars-Sinai), which points at regional procurement organization costs.
 - Each card shows the Medicare share of usable organs, since Medicare reimburses its share of acquisition cost and the rest falls on other payers.
-- Not yet done: the procurement organizations' own cost reports, and mapping each program to its procurement organization and federal performance tier.
+
+**Procurement organizations (2026-11-11).** `ingest/fetch_opo.py` loads the CMS OPO performance workbook (tiers by data year 2019 to 2023, the county-to-OPO service area list) and the OPO cost reports (form CMS-216-94, 2019 on, loaded but not yet modeled). `dim_transplant_hospital_opo` maps 254 of 255 transplant hospitals to their OPO through the county on their cost report, with a small documented alias seed for misspellings and renamed counties. Reproduced by `python probes/opo_cost_probe.py` and the OPO block in `export/export_transplant.py`.
+
+- Kidney: which OPO serves a program accounts for about 13% of the variation in cost per usable organ between programs, after volume and organ sources (one-way random effects, 227 programs, 58 OPOs). A shuffle test agrees: the OPO grouping explains 0.39 of program-level variation against 0.25 for shuffled labels.
+- Kidney programs in OneLegacy's area (Los Angeles) run about 27% above comparable programs elsewhere after shrinkage (49% before), Lifesharing (San Diego) and Texas Organ Sharing Alliance about 14%. Programs served by the Center for Organ Recovery & Education (Pittsburgh) run about 14% below.
+- The federal tier does not predict cost. Programs served by tier 1 OPOs were 6% cheaper than the rest, a difference shuffled tiers produce 15% of the time.
+- Liver, heart, lung and pancreas: too few programs share an OPO to separate its effect from chance.
+- One OPO in the county list (DCTC, Washington DC) is absent from the tier report and shows with its code only.
+- Not yet done: modeling the OPO cost reports (each OPO's own cost per organ procured and its standard acquisition charges), which would test the fee explanation directly.
 
 ## Next steps
 

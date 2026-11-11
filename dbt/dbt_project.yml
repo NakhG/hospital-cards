@@ -21,6 +21,9 @@ models:
 
 seeds:
   hc_side_projects:
+    hospital_county_overrides:
+      +column_types:
+        ccn: varchar
     pos_termination_codes:
       +column_types:
         termination_code: varchar

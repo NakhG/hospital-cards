@@ -43,6 +43,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 22. Gaps beyond -60% or +150% of the peer median are almost always booking differences (e.g. a hospital whose drugs sit in a separate pharmacy entity). Show them with a warning and leave them out of every total.
 23. Turnaround episodes drop cases where unit cost halved or doubled, or ended 40%+ on the favorable side. Before that filter, the top "turnarounds" were bookkeeping.
 24. Every dollar gap is a starting point for a question, not proof of waste. Say so wherever totals appear.
+25. Procurement organization effects: shown for kidney only. For other organs, too few programs share an OPO. The federal tier does not predict acquisition cost; do not imply it does.
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 
 ## Site design, as George asked for it (2026-11-10)
