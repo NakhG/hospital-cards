@@ -469,3 +469,35 @@ Section `#/transplant`, built on the shared architecture: `dbt/models/transplant
 3. Decide how to publish: create the GitHub repo, and whether the site data is committed.
 4. Load the case mix index and adjust the supply and drug measures.
 5. Verify the parent-company list row by row.
+
+## Device makers (2026-11-11)
+
+Built: `ingest/fetch_devices.py`, `dbt/models/devices/`, `metrics/devices.ossie.yaml`, `export/export_devices.py`, `site/sections/makers.js` (`#/makers`, `#/makers/<maker>`). The parent list is now the dbt seed `dbt/seeds/manufacturer_parents.csv`.
+
+**Decision each page supports.** A maker card helps a value analysis committee or supply chain lead decide how hard to question a vendor before signing or renewing: does this company recall its products more often than companies selling similar devices, is that getting better or worse, how serious are its recalls and how long do they stay open, and what does it pay physicians. The landing page leads with which makers and specialties got worse.
+
+**Measures, and why these.**
+
+- Exposure is product lines: 510(k) clearances plus original PMA approvals from the ten prior years. A ten-year lag fit recall counts best of the windows tried (log correlation across makers 0.72, against 0.62 to 0.67 for others). Device identifier listings were not used; they count every size.
+- Recalls set against exposure are only events whose product code needs a 510(k) or PMA (74% of events), so both sides cover the same kind of product. Exempt products (much of Medline's and Cardinal's catalogs) never get a clearance and would otherwise inflate their rates.
+- Recalls grow faster than product lines: the log-log slope across established makers is about 1.8. A large maker sells more units per line. A flat rate per line therefore punishes size, so peers are matched on size as well as specialty.
+- Peers: the 10 established makers (20+ product lines) nearest on specialty mix (share of product lines by FDA review panel) plus half-weighted log size. Never matched on recalls. The benchmark is the peers' pooled rate. A median rate was tried and dropped: most established makers have no recalls in a given three years, so the median was often zero and fit far worse than a flat rate.
+- Fit check (Poisson deviance across 168 established makers, lower is better): peers 1,031 against flat 1,155 in 2020–2022 and 1,345 against 1,688 in 2023–2025, but 1,114 against 990 in 2017–2019. The peer benchmark helps in recent years and is not uniformly better. Standardizing by specialty alone, without size, barely moved deviance from the flat rate.
+- Persistence: a maker's ratio to peers correlates 0.68 to 0.76 between adjacent three-year windows, so the level is a stable trait. Its change does not carry forward (correlation -0.24 between successive changes), so direction is described and never projected.
+- Direction: a conditional binomial test of 2023–2025 against 2020–2022, given expected counts from the peers' rates. 39 makers had enough events to test; 13 changed beyond p < 0.05 against about 2 expected by chance. Worse: Medline, Hologic, Merit Medical, Beckman Coulter, Getinge, Olympus, Philips. Better: W. L. Gore, Roche, Teleflex, DiaSorin, Siemens Healthineers, Medtronic.
+- Class I: complete from 2013. The industry-wide class I share rose from 3% of events in 2016 to 13% in 2025 while total events fell from 1,232 to 946. Some of that may be a change in how FDA classifies, so a maker's class I share is compared with all established makers in the same years. Class I ratios do not persist between windows (correlations 0.19 to 0.65 on 8 to 15 makers), so the cards show class I counts and shares and make no class I direction claim.
+- Duration: share of events closed (all products terminated by FDA) within two years, among events begun at least two years before the file date. Open events count as not closed.
+- Payments: Open Payments general and research totals for the parent's reporting entities, 2019 to 2025. Amounts are split by payment type, not by recipient type, so they cover physicians, other practitioners and teaching hospitals together.
+
+**Key numbers.** 22,706 recall events kept and reconciled to the bulk file and FDA's download index (59,705 products). 112 maker cards (10+ recall events since 2016); 61 have a peer benchmark and 47 a ratio in the latest window. Specialties with the steepest rise in recalls per 100 product lines, 2017–2019 to 2023–2025: anesthesiology 3.6 to 9.8, hematology 5.9 to 11.0, neurology 5.2 to 8.0.
+
+**Parent list.** 71 rows, now token-bounded with an exclude column. Reading every name each pattern caught across recalls, clearances and payments found real over-matches: `^ROCHE` took Rochester Medical, `^BIOMET` took Biometrix and others, Siemens took its sold hearing-aid business, `^INVIVO` took InVivo Therapeutics, Bausch Health and Alcon pharma were in device payments. Acquired firms whose clearances current parents' recalls cite (Hospira, Gambro, Dade Behring, Osteonics, Kendall and others) were added; this moved k-number agreement between recall firm and clearance holder from 66% to 72% and the log fit from 0.70 to 0.76. 36 rows remain "from memory" and each card that rests on one says so. Fresenius is split into Fresenius Medical Care and Fresenius Kabi. Quidel and Ortho are grouped as QuidelOrtho. Varian is kept apart from Siemens Healthineers. A dbt test requires every top-50 maker to be seeded; the SQL cleaning reproduces the probe's Python cleaning on every name.
+
+**Limits.**
+
+- Recalls cannot be tied to hospitals. FDA publishes distribution patterns, not buyers.
+- Product lines are a weak proxy for units sold; the size match handles part of it, not all.
+- 51 card makers have too few clearances under the matched names to benchmark (mostly makers whose clearances sit under acquired or private-label names, plus software and lab reagent firms). They get counts only.
+- Ownership is today's parent; history is not modeled. ZimVie (Zimmer Biomet's 2022 dental and spine spin-off) and Solventum (3M's health care spin-off) are not split out.
+- Open Payments entities of companies that also sell drugs include drug payments.
+- Multiple testing: 39 makers tested at p < 0.05. Two or so of the 13 flagged changes could be chance.
