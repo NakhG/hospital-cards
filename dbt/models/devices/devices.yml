@@ -103,13 +103,13 @@ models:
                 quote: false
 
   - name: int_maker_panel_year
-    description: Exposure (clearances in the prior ten years), recall events and expected events per parent, specialty and year.
+    description: Exposure (clearances in the prior ten years) and recall events per parent, specialty and year.
     columns:
       - name: maker_panel_year_id
         data_tests: [unique, not_null]
 
   - name: fct_maker_year
-    description: One row per parent company and year with recall counts, exposure, expected events and Open Payments totals.
+    description: One row per parent company and year with recall counts, exposure, time to close and Open Payments totals.
     columns:
       - name: maker_year_id
         data_tests: [unique, not_null]

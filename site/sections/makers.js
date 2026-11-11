@@ -34,7 +34,7 @@ function makerRow(m, right, meta) {
 
 function renderLanding(app, makers, ins) {
   const ind = ins.industry;
-  const first = ind.find((d) => d.year === 2016) || ind[0], last = ind[ind.length - 1];
+  const first = ind[0], last = ind[ind.length - 1];
   const sh = (d) => d.class1 / d.events;
   const late = span(ins.late), early = span(ins.early);
   const top = ins.panels.filter((p) => p.change > 0).slice(0, 4);
@@ -68,18 +68,19 @@ function renderLanding(app, makers, ins) {
     el("p", { class: "muted small" }, "Recall events by the year they began, every maker. Class is published from 2013."),
 
     el("h2", {}, `Makers whose recalls rose against their peers, ${early} to ${late}`),
-    el("p", { class: "context" }, `${ins.worse.length} of the ${ins.tested} makers with enough recalls to test moved further above their peers than chance would explain; about ${Math.round(ins.tested * ins.alpha)} would by chance alone. `,
-      "The figure is recalls against the number expected at the peers' rate."),
+    el("p", { class: "context" }, `${ins.tested} makers had enough recalls to test. ${ins.worse.length} moved further above their peers and ${ins.better.length} came closer to them or below, by more than chance would explain, `,
+      "counting the uncertainty in the peers' own recalls and holding when each maker's largest peer is left out. ",
+      "The figure is recalls against the number expected at the peers' rate. Counts are recalls of products that need an FDA clearance, the ones set against product lines."),
     el("div", { class: "panel" }, ...ins.worse.map((m) => makerRow(m, el("span", { class: "mk-up" }, `${x(m.ratio_early)} → ${x(m.ratio)}`),
-      `${m.o1} recall events in ${early}, ${m.o2} in ${late}`))),
+      `${m.o1} counted recall events in ${early}, ${m.o2} in ${late} (${m.all_late} in all)`))),
     el("h2", {}, "Makers that improved against their peers"),
     el("div", { class: "panel" }, ...ins.better.map((m) => makerRow(m, el("span", { class: "mk-down" }, `${x(m.ratio_early)} → ${x(m.ratio)}`),
-      `${m.o1} recall events in ${early}, ${m.o2} in ${late}`))),
+      `${m.o1} counted recall events in ${early}, ${m.o2} in ${late} (${m.all_late} in all)`))),
     el("p", { class: "muted small" }, "Changes from one three-year window to the next partly reverse in the window after (correlation " +
       `${ins.checks.persistence.change_r.toFixed(2)}), so these describe what happened, not what comes next. A maker's level against its peers is steadier (correlation ${ins.checks.persistence.level_r_latest.toFixed(2)} between windows).`),
 
     el("h2", {}, "Specialties where recalls rose"),
-    el("p", { class: "context" }, `Recall events per 100 product lines among the ${ins.established} established makers, ${span(ins.panel_from)} against ${late}.`),
+    el("p", { class: "context" }, `Specialties with more recall events in ${late} than in ${span(ins.panel_from)} and a higher rate per 100 product lines, among the ${ins.established} established makers.`),
     el("div", { class: "panel" }, ...top.map((p) => el("div", { class: "mk-row" },
       el("div", { class: "grow" }, el("strong", {}, p.panel), el("div", { class: "meta" }, `${p.events_from} recall events in ${span(ins.panel_from)}, ${p.events_to} in ${late}`)),
       el("div", { class: "mk-fig" }, el("span", { class: "mk-up" }, `${p.rate_from.toFixed(1)} → ${p.rate_to.toFixed(1)}`), el("div", { class: "basis" }, "per 100 product lines"))))),
@@ -98,7 +99,8 @@ function renderLanding(app, makers, ins) {
     el("h2", {}, "How to read this"),
     el("p", { class: "context" }, "A recall is counted once per event, however many products it covers. Recall counts partly reflect how much a company sells: across makers, recalls grow faster than product lines, which is why peers are matched on size as well as specialty. A higher rate is a reason to ask a vendor about its quality system. On its own it does not show that the products are less safe."),
     el("p", { class: "context" }, "Recalls cannot be tied to a hospital. FDA publishes where a recalled product was distributed, not who bought it, so these cards say nothing about any one hospital's exposure."),
-    el("p", { class: "context" }, `Companies are grouped under today's owner from a curated list. ${ins.seed_from_memory} of these makers rest on ownership rows written from memory and not yet checked against a source; each card says so.`));
+    el("p", { class: "context" }, `Companies are grouped under today's owner from a curated list. ${ins.seed_from_memory} of these makers rest on ownership rows written from memory and not yet checked against a source; each card says so.`),
+    el("p", { class: "context" }, `${ins.holder_suppressed.length} makers get no ratio because fewer than half of their recalled products that cite a clearance were cleared under a name matched to them, usually private-label or acquired products. Their product lines would be undercounted and their rate overstated.`));
 
   chart($("#mk-ind")).setOption({
     grid: { left: 52, right: 52, top: 30, bottom: 24 },
@@ -121,34 +123,44 @@ function renderMaker(app, makers, ins, key) {
   const late = span(ins.late), early = span(ins.early);
   const name = show(m.name);
 
+  const holderPct = m.holder.share === null ? null : pct(m.holder.share);
+  const showRoll = Boolean(m.rolling && b && b.holder_ok);
   let summary;
   if (!b) {
     summary = el("p", { class: "context" }, `${name} has fewer than ${ins.method.established} FDA clearances and approvals under the names matched here from the last ten years, so its recalls cannot be set against the products it sells. `,
       `It had ${m.recent_n} recall events from ${ins.last_year - 9} to ${ins.last_year}, ${m.class1_n} of them class I.`);
+  } else if (!b.holder_ok) {
+    summary = el("p", { class: "context" }, `Only ${holderPct} of ${name}'s recalled products that cite a 510(k) were cleared under a name matched to it, usually because they are private-label or acquired products. `,
+      `Its product lines are undercounted here, so no rate against peers is shown. It had ${b.all_late} recall events in ${late}.`);
   } else if (b.ratio === null) {
-    summary = el("p", { class: "context" }, `Its peers' rate predicts fewer than ${ins.method.min_expected} recalls for ${name} in ${late}, too few to compare. It had ${b.o2}.`);
+    summary = el("p", { class: "context" }, `Its peers' rate predicts fewer than ${ins.method.min_expected} counted recalls for ${name} in ${late}, too few to compare. It had ${b.o2}.`);
   } else {
     const dir = b.direction ? BADGE[b.direction] : null;
+    const why = b.direction === "no clear change" ? " The change is within what chance would produce once the peers' own counts are allowed to vary."
+      : b.direction ? ` The change holds with its largest peer, ${show(b.largest_peer)}, left out.` : "";
     summary = el("div", { class: "summary" },
       el("p", { class: "headline" }, b.ratio >= 1.15 ? `Recalled ${x(b.ratio)} as often as its 10 closest peers in ${late}.`
         : b.ratio <= 0.87 ? `Recalled ${Math.round((1 - b.ratio) * 100)}% less often than its 10 closest peers in ${late}.`
           : `Recalled about as often as its 10 closest peers in ${late}.`),
-      el("p", {}, `${b.o2} recall events of products that need a clearance, against ${b.e2.toFixed(1)} expected at the peers' rate. That is ${b.rate.toFixed(1)} per 100 product lines a year`,
-        ` against ${b.peer_rate.toFixed(1)} for the peers.`),
-      b.ratio_early !== null ? el("p", {}, `In ${early} it was at ${x(b.ratio_early)} its peers' rate (${b.o1} events). `,
+      el("p", {}, `${b.o2} recall events of products that need a clearance (of ${b.all_late} in all), against ${b.e2.toFixed(1)} expected at the peers' rate. `,
+        `That is ${b.rate.toFixed(1)} per 100 product lines a year against ${b.peer_rate.toFixed(1)} for the peers.`),
+      b.ratio_early !== null ? el("p", {}, `In ${early} it was at ${x(b.ratio_early)} its peers' rate (${b.o1} counted events). `,
         dir ? el("span", { class: `badge ${dir[0]}` }, dir[1]) : "Too few events to test the change.",
-        b.p !== undefined && b.direction ? el("span", { class: "muted small" }, b.direction === "no clear change" ? "  The change is within what chance would produce." : `  A change this large would arise by chance about ${b.p < 0.001 ? "less than once in a thousand" : `${Math.max(1, Math.round(b.p * 100))} times in a hundred`}.`) : null) : null);
+        why ? el("span", { class: "muted small" }, why) : null) : null,
+      m.holder.share !== null && m.holder.share < 0.7 ? el("p", { class: "muted small" },
+        `${holderPct} of its recalled products that cite a 510(k) were cleared under a name matched to it. The rest may be products whose clearances sit under other names, which would overstate its rate.`) : null);
   }
 
   const memory = m.seed && m.seed.status === "from memory"
     ? el("p", { class: "notice" }, `Grouping under ${name} (${m.seed.basis}) was written from memory and has not yet been checked against a source.`) : null;
 
-  const sev = el("div", { class: "mk-facts panel" },
-    ...[
-      ["Class I share", pct(m.class1_share), `of ${m.recent_n} recall events since ${ins.last_year - 9}; ${pct(m.class1_share_expected)} for all established makers in the same years`],
-      ["Closed within two years", pct(m.closed_2y), `of ${m.closed_2y_n} events begun by ${ins.last_year - 2}`],
-      ["Still open", `${m.open_old}`, `events begun by ${ins.last_year - 2} and not yet terminated by FDA`],
-    ].map(([k, v, basis]) => el("div", {}, el("div", { class: "mk-k" }, k), el("div", { class: "mk-v" }, v), el("div", { class: "basis" }, basis))));
+  const cmp = (a, ref, more, less) => (a === null || ref === null ? "" : a > ref * 1.15 ? more : a < ref * 0.87 ? less : "about the same as");
+  const sev = el("div", { class: "context" },
+    m.class1_share !== null ? el("p", {}, `${pct(m.class1_share)} of its recall events since ${ins.last_year - 9} were class I (${m.class1_n} events), `,
+      `${cmp(m.class1_share, m.class1_share_expected, "above", "below")} the ${pct(m.class1_share_expected)} for all established makers in the same years.`) : null,
+    m.closed_2y !== null ? el("p", {}, `FDA closed ${pct(m.closed_2y)} of its recall events within two years of their start, `,
+      `${cmp(m.closed_2y, m.closed_2y_all, "more than", "less than")} the ${pct(m.closed_2y_all)} for all established makers. `,
+      `${m.open_old} of the ${m.closed_2y_n} events begun at least two years ago are still open or closed later.`) : null);
 
   const causes = el("div", { class: "panel" }, ...m.causes.map((c) => el("div", { class: "mk-cause" },
     el("span", { class: "grow" }, c.cause), el("span", { class: "mk-bar" }, el("i", { style: `width:${Math.round(c.share * 100)}%` }), el("b", { style: `left:${Math.round(c.all * 100)}%` })),
@@ -160,7 +172,7 @@ function renderMaker(app, makers, ins, key) {
         el("div", { class: "meta" }, `${e.date} · ${e.cause} · ${e.status} · FDA recall event ${e.id}`)))))) : null;
 
   const peers = m.peers ? el("section", {}, el("h2", {}, "The peers"),
-    el("p", { class: "context" }, `The 10 established makers closest to ${name} in specialty mix and number of product lines. Matched on what they sell, never on recalls.`),
+    el("p", { class: "context" }, `The 10 established makers closest to ${name} in specialty mix and number of product lines. Matched on what they sell; recalls play no part in the match.`),
     el("div", { class: "panel" }, ...m.peers.map((q) => el("div", { class: "twin" },
       el("div", { class: "grow" }, q.slug ? el("a", { href: `#/makers/${q.slug}` }, show(q.name)) : el("span", {}, show(q.name)),
         el("div", { class: "meta" }, `${q.lines} product lines · mostly ${q.top_panel.toLowerCase()} · ${q.rate === null ? "n/a" : q.rate.toFixed(1)} recalls per 100 lines a year, ${late}`)))))) : null;
@@ -179,15 +191,15 @@ function renderMaker(app, makers, ins, key) {
       ` · recalls filed under ${m.n_spellings} firm spelling${m.n_spellings === 1 ? "" : "s"}`),
     memory || "",
     el("section", {}, el("h2", {}, "Recalls against peers"), summary,
-      m.rolling ? el("div", { id: "mk-roll", class: "panel chart" }) : null,
-      m.rolling ? el("p", { class: "muted small" }, "Recall events per 100 product lines a year, over the three years ending each year. Product lines are clearances and approvals from the ten years before.") : null),
+      showRoll ? el("div", { id: "mk-roll", class: "panel chart" }) : null,
+      showRoll ? el("p", { class: "muted small" }, "Recall events per 100 product lines a year, over the three years ending each year. Product lines are clearances and approvals from the ten years before.") : null),
     el("section", {}, el("h2", {}, "How serious, and how long they stay open"), sev),
     el("section", {}, el("h2", {}, "Why recalls happened"),
       el("p", { class: "context" }, `FDA's root cause for each recall event since ${ins.last_year - 9}. The marker shows the share for all established makers.`), causes),
     c1 || "", peers || "", pay,
     el("p", { class: "muted small" }, `Firm spellings matched: ${m.spellings.map(show).join("; ")}${m.n_spellings > m.spellings.length ? " and others" : ""}.`));
 
-  if (m.rolling) {
+  if (showRoll) {
     chart($("#mk-roll")).setOption({
       grid: { left: 44, right: 12, top: 30, bottom: 24 },
       legend: { top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: css("--muted"), fontSize: 11 } },

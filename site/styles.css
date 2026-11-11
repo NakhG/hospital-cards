@@ -388,10 +388,6 @@ a.mk-row:hover strong { color: var(--accent); }
   .mk-irow .mk-iname { grid-column: 1 / -1; white-space: normal; }
   .mk-irow .badge { justify-self: start; }
 }
-.mk-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.mk-k { font-weight: 600; }
-.mk-v { font: 600 22px var(--mono); margin: 2px 0; }
-.mk-facts .basis { color: var(--muted); font-size: 13px; line-height: 1.3; }
 .mk-cause { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 180px) 52px 64px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .mk-cause:last-child { border-bottom: 0; }
 .mk-bar { position: relative; height: 10px; background: var(--track); border-radius: 5px; }

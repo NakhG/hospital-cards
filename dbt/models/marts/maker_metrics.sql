@@ -9,10 +9,6 @@ with fields as (
         events as events,
         events_premarket as events_premarket,
         exposure_10y as exposure_10y,
-        events_std as events_std,
-        expected_events as expected_events,
-        class1_std as class1_std,
-        expected_class1 as expected_class1,
         class1_events as class1_events,
         class_known_events as class_known_events,
         followable_2y as followable_2y,
@@ -28,8 +24,6 @@ metrics as (
         parent,
         year,
         100.0 * SUM(events_premarket) / NULLIF(SUM(exposure_10y), 0) as recall_rate,
-        SUM(events_std) / NULLIF(SUM(expected_events), 0) as standardized_recall_ratio,
-        SUM(class1_std) / NULLIF(SUM(expected_class1), 0) as class1_ratio,
         SUM(class1_events) / NULLIF(SUM(class_known_events), 0) as class1_share,
         SUM(terminated_2y) / NULLIF(SUM(followable_2y), 0) as terminated_within_2y,
         SUM(general_payments) as general_payments_total,
@@ -42,8 +36,6 @@ metrics as (
 select
     *,
     coalesce(recall_rate < 0 or recall_rate > 1000, false) as recall_rate_implausible,
-    coalesce(standardized_recall_ratio < 0 or standardized_recall_ratio > 25, false) as standardized_recall_ratio_implausible,
-    coalesce(class1_ratio < 0 or class1_ratio > 50, false) as class1_ratio_implausible,
     coalesce(class1_share < 0 or class1_share > 1, false) as class1_share_implausible,
     coalesce(terminated_within_2y < 0 or terminated_within_2y > 1, false) as terminated_within_2y_implausible
 from metrics

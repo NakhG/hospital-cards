@@ -10,6 +10,7 @@ select
     nullif(product_code, '')                                      as product_code,
     coalesce(k_numbers not in ('null', '[]'), false)
         or coalesce(pma_numbers not in ('null', '[]'), false)    as has_premarket_number,
+    nullif(json_extract_string(k_numbers, '$[0]'), '')            as first_k_number,
     try_cast(event_date_initiated as date)                        as initiated_date,
     try_cast(event_date_posted as date)                           as posted_date,
     try_cast(event_date_terminated as date)                       as terminated_date,

@@ -6,11 +6,7 @@
 --   product code table, falling back to the submission's own advisory committee.
 -- Events: recall events whose product code needs a 510(k) or PMA, so numerator
 --   and denominator cover the same kind of product.
--- Expected events: exposure times the recall rate of every other established
---   company in the same panel and year (indirect standardization). Established
---   means 20 or more clearances and approvals in the prior ten years across all
---   panels: thousands of small applicants that never recall would otherwise set
---   the benchmark. The company itself is left out of its own benchmark.
+-- Peers and benchmarks are built in export/export_devices.py from these counts.
 
 {{ config(materialized='table') }}
 
@@ -71,32 +67,9 @@ rolled as (
 kept as (
     select * from rolled
     where year >= 2003 and (exposure_10y > 0 or events_premarket > 0 or clearances > 0)
-),
-
-established as (
-    select parent, year, sum(exposure_10y) >= 20 as is_established
-    from kept
-    group by 1, 2
-),
-
-flagged as (
-    select k.*, e.is_established from kept k join established e using (parent, year)
-),
-
-totals as (
-    select panel, year, sum(exposure_10y) as t_exposure, sum(events_premarket) as t_events, sum(class1_premarket) as t_class1
-    from flagged
-    where is_established
-    group by 1, 2
 )
 
 select
-    k.parent || '|' || k.panel || '|' || k.year                                      as maker_panel_year_id,
-    k.*,
-    -- an established company is taken out of its own benchmark; others were never in it
-    k.exposure_10y * (t.t_events - case when k.is_established then k.events_premarket else 0 end)
-        / nullif(t.t_exposure - case when k.is_established then k.exposure_10y else 0 end, 0) as expected_events,
-    k.exposure_10y * (t.t_class1 - case when k.is_established then k.class1_premarket else 0 end)
-        / nullif(t.t_exposure - case when k.is_established then k.exposure_10y else 0 end, 0) as expected_class1
-from flagged k
-left join totals t using (panel, year)
+    parent || '|' || panel || '|' || year as maker_panel_year_id,
+    *
+from kept

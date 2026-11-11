@@ -2,10 +2,7 @@
 -- for every company with at least one dated recall event.
 --
 -- Recall counts are by event start year. Class counts are only meaningful from
--- 2013 (see fct_maker_recall_event). Exposure and expected events come from
--- int_maker_panel_year; the standardized pair (events_std, expected_events)
--- leaves out events in an unknown specialty, which have no exposure to set
--- against them.
+-- 2013 (see fct_maker_recall_event). Exposure comes from int_maker_panel_year.
 -- Duration: events old enough to have been followed for two years by the
 -- file's last start date, and how many of those were terminated within two years.
 -- Payments: Open Payments program years 2019 on. An entity belongs to a parent
@@ -48,11 +45,7 @@ ev_year as (
 std as (
     select parent, year,
         sum(clearances)                                                 as clearances,
-        sum(exposure_10y)                                               as exposure_10y,
-        sum(events_premarket) filter (where panel <> 'unknown')         as events_std,
-        sum(class1_premarket) filter (where panel <> 'unknown')         as class1_std,
-        sum(expected_events)                                            as expected_events,
-        sum(expected_class1)                                            as expected_class1
+        sum(exposure_10y)                                               as exposure_10y
     from {{ ref('int_maker_panel_year') }}
     group by 1, 2
 ),
@@ -95,10 +88,6 @@ select
     coalesce(e.terminated_2y, 0)                    as terminated_2y,
     coalesce(t.clearances, 0)                       as clearances,
     coalesce(t.exposure_10y, 0)                     as exposure_10y,
-    coalesce(t.events_std, 0)                       as events_std,
-    coalesce(t.class1_std, 0)                       as class1_std,
-    coalesce(t.expected_events, 0)                  as expected_events,
-    coalesce(t.expected_class1, 0)                  as expected_class1,
     p.general_payments,
     p.research_payments,
     p.ownership_payments,
