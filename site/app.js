@@ -301,6 +301,47 @@ async function renderHome() {
 }
 
 
+// The squeeze verdict at the top of a general acute card.
+function squeezePanel(r, summary) {
+  const body = el("div", {});
+  const share = () => pct(scenario.values.gap_close);
+  const pts = (v) => `${(v * 100).toFixed(1)} points`;
+  function paint() {
+    const a = scenario.values;
+    const x = verdict(r, a);
+    const lines = [];
+    if (x.v === "incomplete") {
+      lines.push(el("p", {}, "This hospital's latest report is missing revenue, operating income, supply, drug or Medicaid figures, so the squeeze cannot be sized."));
+    } else {
+      const parts = [["supplies", r.s * (a.supply_price + a.tariff_supply)], ["drugs", r.d * a.drug_price], ["Medicaid revenue", r.m * a.medicaid_cut]];
+      lines.push(el("p", { class: "verdict " + x.v }, el("strong", {}, VERDICTS[x.v].label), " ", el("span", { class: "muted" }, VERDICTS[x.v].note)));
+      lines.push(el("dl", { class: "sq" },
+        el("dt", {}, "Exposure"), el("dd", {}, `${money(x.shock)} a year, ${pts(x.shock / r.npr)} of margin (`,
+          parts.map(([k, v]) => `${k} ${money(v)}`).join(", "), ")"),
+        el("dt", {}, "Patient services margin"), el("dd", {}, `${pct(r.oi / r.npr, 1)} before, ${pct(x.after / r.npr, 1)} after (${money(r.oi)} to ${money(x.after)})`),
+        el("dt", {}, "Gap against peers"), el("dd", {}, r.gp == null
+          ? "Not measured: supply or drug spend could not be benchmarked, or sits outside the plausible range."
+          : r.gp === 0 ? `None: it spends at or below comparable hospitals (${signedPct(r.gap_pct)}).`
+          : `${money(r.gp)} above comparable hospitals on supplies and drugs (${signedPct(r.gap_pct)}). Closing ${share()} of it is worth ${money(x.offset)} a year.`),
+        el("dt", {}, "Inside its system"), el("dd", {}, systemLine(r))));
+    }
+    body.replaceChildren(...lines);
+  }
+  function systemLine(r) {
+    if (!r.sys) return "Standalone in the cost report (no home office).";
+    if (r.gs == null) return `${titleCase(r.sys_name || "Its system")} has fewer than five benchmarked hospitals, too few for an internal benchmark.`;
+    if (!r.sister) return [`This hospital is the internal benchmark for `, el("a", { href: `#/systems/${r.sys}` }, titleCase(r.sys_name)), ": the one nearest the system's best quartile against peers."];
+    return [el("a", { href: `#/${r.sister.ccn}` }, titleCase(r.sister.name)), ` sits at `, el("a", { href: `#/systems/${r.sys}` }, titleCase(r.sys_name)),
+      `'s best quartile (${signedPct(r.sister.gap_pct)} against its peers). Matching that position is worth ${money(r.gs)} a year.`];
+  }
+  paint();
+  return el("section", { class: "panel squeeze" },
+    el("p", { class: "eyebrow" }, `The 2026 to 2028 squeeze, on its ${r.year} report`),
+    body,
+    sliders(summary, paint, { compact: true }),
+    el("p", { class: "muted small" }, el("a", { href: "#/" }, "How the squeeze is built"), ". Gaps are where to look, not proof of waste."));
+}
+
 // ------------------------------------------------------------------ card
 function spendRow(card, cat, i, mode) {
   const s = spendAt(card, cat.key, i, mode);
@@ -475,7 +516,8 @@ function paintCard() {
     return [el("h3", {}, g), ...ms.map((m) => contextRow(m, card, yi))];
   });
 
-  $("#app").replaceChildren(...head, controls, spendSection,
+  const sq = view.sq && card.type === "STH" ? squeezePanel(view.sq, view.sqSummary) : null;
+  $("#app").replaceChildren(...head, sq || "", controls, spendSection,
     turnaroundPanel(card, yi, mode) || "",
     peersPanel(card, yi) || "",
     el("section", {},
@@ -487,7 +529,10 @@ function paintCard() {
 async function renderCard(ccn, year) {
   const entry = store.index.find((h) => h.c === ccn);
   if (!entry) { $("#app").replaceChildren(el("p", {}, "No hospital with that number.")); return; }
-  const [cards, tx] = await Promise.all([loadState(entry.s || "XX"), getJSON("data/transplant/by_ccn.json").catch(() => ({}))]);
+  const [cards, tx, sqd] = await Promise.all([loadState(entry.s || "XX"), getJSON("data/transplant/by_ccn.json").catch(() => ({})),
+    loadSqueeze().catch(() => null)]);
+  view.sq = sqd ? sqd.byCcn.get(ccn) || null : null;
+  view.sqSummary = sqd ? sqd.summary : null;
   view.ccn = ccn;
   view.card = cards[ccn];
   view.transplant = tx[ccn] || [];
