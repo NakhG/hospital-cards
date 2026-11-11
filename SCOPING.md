@@ -470,6 +470,18 @@ Section `#/transplant`, built on the shared architecture: `dbt/models/transplant
 - One OPO in the county list (DCTC, Washington DC) is absent from the tier report and shows with its code only.
 - Not yet done: modeling the OPO cost reports (each OPO's own cost per organ procured and its standard acquisition charges), which would test the fee explanation directly.
 
+## Point of view, from two personas (2026-11-11)
+
+George's critique: the site has no point of view and no findings a PE operating partner or an operations and M&A lead would act on. The questions those personas ask, put to the benchmark (`python probes/persona_probe.py`; general acute hospitals, supplies plus drugs, peers matched on case mix):
+
+- **Gaps are chronic, so they are worth fixing.** A hospital's gap rank correlates 0.80 with itself a year later and 0.57 five years later. Of hospitals in the top fifth above peers, half are still there five years on and 17% have reached the median.
+- **The gap is material to the P&L.** In 2023 the median hospital above its peers was $9.3M over on supplies and drugs, 3.3 points of margin. For 133 of the 1,087 hospitals losing money on patient services, the gap is larger than the loss.
+- **The biggest money is inside systems, against their own hospitals.** In 65 systems with five or more benchmarked hospitals, the hospital at a system's 75th percentile sits a median 32 points further above peers than the one at its 25th. Bringing each hospital to its own system's best quartile is worth $7.2B a year. HCA alone is $938M by that measure, though its whole range sits near or below peers.
+- **Ownership changes do not close gaps on average** (84 sold hospitals, 1.2 points better than similar unsold hospitals). Sold hospitals that started 15% or more above peers fell 19 points against 9 expected, but that rests on 31 hospitals.
+- **Turnarounds are not explained by structure.** Hospitals that closed a supply gap were barely more likely than others to have been sold (3% against 2%), joined a system (6% against 5%) or grown volume (+1% against -1%). Whatever they did, it was internal.
+
+Proposed thesis: supply cost gaps are chronic, worth margin points, and mostly an internal management problem; the largest prize is the variation inside systems that already own hospitals doing it better.
+
 ## Next steps
 
 1. George reviews the benchmark version of the site.
