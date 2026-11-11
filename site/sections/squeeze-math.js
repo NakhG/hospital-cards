@@ -7,7 +7,7 @@ export const VERDICTS = {
   covers: { label: "Gap close covers it", note: "Turns negative, but closing the chosen share of its supply and drug gap against peers brings it back to zero or better." },
   short: { label: "Gap too small to cover it", note: "Turns negative, and closing the chosen share of its gap against peers is not enough." },
   nogap: { label: "Turns negative, gap not measured", note: "Turns negative; its supply and drug spend could not be benchmarked against peers." },
-  losing: { label: "Already losing money", note: "Patient services margin was below zero before any shock." },
+  losing: { label: "Below zero on patient care already", note: "Patient services margin was below zero before any shock. Other income (investments, donations, cafeteria and parking, grants) can still put the hospital in the black overall." },
   incomplete: { label: "Not enough data", note: "Missing revenue, operating income, supply, drug or Medicaid figures." },
 };
 

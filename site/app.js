@@ -118,11 +118,6 @@ function benchmarkBlock() {
   });
   const eq = c("equipment");
 
-  const random = () => {
-    const pool = store.index.filter((h) => !h.x && h.t === "STH" && h.y >= 2022);
-    location.hash = `#/${pool[Math.floor(Math.random() * pool.length)].c}`;
-  };
-
   const node = el("section", { class: "bench" },
     el("p", { class: "eyebrow" }, "The benchmark underneath"),
     el("h2", { class: "big" }, `Hospitals that outspend their closest peers on supplies, drugs, blood and linen did so by ${money(totalAbove)} in ${ins.year}`),
@@ -132,7 +127,6 @@ function benchmarkBlock() {
     el("p", { class: "lede" },
       "Some of that gap is waste and some is mission: a transplant or cancer program spends more for reasons a cost report cannot see. Each card shows where to look, how big it is, whether it is getting better, and which comparable hospitals closed a gap like it."),
     el("div", { class: "try" },
-      el("button", { class: "pill", type: "button", onclick: random }, "Show a random hospital"),
       el("a", { class: "pill", href: "#/080001" }, "ChristianaCare"),
       el("a", { class: "pill", href: "#/340047" }, "North Carolina Baptist")),
     el("h2", {}, "Supply cost per hospital stay, 2011 onward"),
@@ -207,12 +201,12 @@ async function renderHome() {
       h1, deck, lede,
       el("p", { class: "lede" },
         "Three pressures arrive together. Supply and drug prices are rising faster than inflation (supply expense per adjusted discharge up about 5% and drugs about 6% in 2026 so far, by Kaufman Hall's count). ",
-        "Tariffs threaten imported supplies. And the 2025 reconciliation law limits Medicaid provider taxes and cuts state-directed payments by 10% a year from 2028. ",
+        "Tariffs threaten imported supplies. And the 2025 reconciliation law limits Medicaid provider taxes and steps down state-directed payments from 2028. How much of a given hospital's Medicaid revenue that removes is not published, so the default cut is an illustrative round number. ",
         "The sliders set the size of each. The defaults and their sources sit under each slider.")),
     sliders(summary, () => paint()),
     el("h2", {}, "Where each hospital lands"),
     vbar,
-    el("p", { class: "muted small" }, "Patient services margin leaves out investment income, donations and other non-operating income, which is why about half of hospitals are below zero on it before any shock."),
+    el("p", { class: "muted small" }, "Patient services margin is net patient revenue less operating expense. It leaves out other income (investments, donations, grants, cafeteria and parking), which is why about half of hospitals are below zero on it before any shock; with other income the median 2024 margin is about +6.5% against -0.8%."),
     el("h2", {}, "How the count grows as prices rise"),
     curveBox, curveNote,
     el("h2", {}, "Where closing the gap keeps a hospital above water"),
@@ -228,7 +222,7 @@ async function renderHome() {
           `Bringing each hospital to its own system's best quartile is worth ${money(sys.standardization_total)} a year at ${yr} volumes, with a model to copy inside the same company. `,
           el("a", { href: "#/systems" }, "See the systems."))),
       el("div", { class: "finding" }, el("h3", {}, "A new owner does not close it alone"),
-        el("p", {}, "84 hospitals sold with their provider number kept improved 1.2 points more against peers than similar unsold hospitals, a difference within noise. Hospitals that did close a gap were barely more likely to have been sold, joined a system or grown. The fix is operational, which is what an operating partner or a system's supply chain team controls.")),
+        el("p", {}, "84 hospitals sold with their provider number kept improved 1.2 points more against peers than similar unsold hospitals, a small difference. Hospitals that did close a gap were barely more likely to have been sold, joined a system or grown, so whatever they changed was inside the hospital.")),
       el("div", { class: "finding" }, el("h3", {}, "How to read this"),
         el("p", {}, `Figures are as filed on each hospital's latest full-year cost report (${yr} for ${summary.coverage.hospitals.toLocaleString()} general acute hospitals). `,
           "A gap is a place to look, not proof of waste: a cancer or transplant program spends more for reasons a cost report cannot see. ",

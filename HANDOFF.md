@@ -54,9 +54,9 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 28. The formulas live in two places: the docstring of `export/export_squeeze.py` and `site/sections/squeeze-math.js`. Change both. The home page sets `window.__squeezeParity`; it must be true.
 29. Peer gap and gap to the system's best quartile overlap. Never add them.
 30. 340B is "likely eligible" (nonprofit or government, DSH percentage above 0.1175), never "participates". HRSA's OPAIS report has no download endpoint.
-31. Group systems by home office number, never by name: filers spell the same system differently, and grouping by name split systems and understated the within-system opportunity.
+31. Group systems by home office number, never by name: filers spell the same system differently, and grouping by name split systems and understated the within-system opportunity. Top 15 numbers checked: names are spelling variants of one system, except one hospital under Tenet's number (Adventist Health Sierra Vista, formerly Tenet).
 32. Patient services margin leaves out non-operating income, so about half of hospitals are below zero on it. Say so wherever counts of losing hospitals appear.
-33. Tariff figure: a Black Book survey (taken before the 2025 tariffs were set) quoted by AHA. Do not call it an AHA survey. The Kaufman Hall 5% and 6% come from a Becker's recap of the report through June 2026.
+33. Tariff figure: a Black Book survey (taken before the 2025 tariffs were set) quoted by AHA. Do not call it an AHA survey. The Kaufman Hall 5% and 6% are as quoted by Becker's; that page blocks automated reading, so they were not checked on the page. Kaufman Hall's own release gives no percentages. Check by hand before publishing.
 34. Latest reports older than the latest data year are mostly hospitals that closed or switched to partial-year filing; they are kept in the mart (`is_current = false`) and left off the site.
 
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
