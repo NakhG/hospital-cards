@@ -58,3 +58,26 @@ export const signedPct = (v) => (v === null || v === undefined || !isFinite(v) ?
 export const charts = [];
 export const disposeCharts = () => { charts.splice(0).forEach((c) => c.dispose()); };
 export const chart = (node) => { const c = echarts.init(node); charts.push(c); return c; };
+
+// Scenario assumptions for the margin squeeze, shared by the home page, hospital
+// cards, systems and the screen. Defaults come from data/squeeze/summary.json;
+// the reader's last setting is remembered in this browser when storage allows.
+const SCENARIO_KEY = "squeeze-scenario-v1";
+export const scenario = { values: null, defaults: null };
+export function initScenario(defaults) {
+  if (scenario.defaults) return scenario.values;
+  scenario.defaults = { ...defaults };
+  scenario.values = { ...defaults };
+  try {
+    const saved = JSON.parse(localStorage.getItem(SCENARIO_KEY) || "null");
+    if (saved) for (const k of Object.keys(defaults)) if (typeof saved[k] === "number") scenario.values[k] = saved[k];
+  } catch { /* storage unavailable: defaults only */ }
+  return scenario.values;
+}
+export function setScenario(patch) {
+  Object.assign(scenario.values, patch);
+  try { localStorage.setItem(SCENARIO_KEY, JSON.stringify(scenario.values)); } catch { /* ignore */ }
+  return scenario.values;
+}
+export const isDefaultScenario = () =>
+  Object.keys(scenario.defaults || {}).every((k) => Math.abs(scenario.values[k] - scenario.defaults[k]) < 1e-9);

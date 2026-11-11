@@ -405,3 +405,22 @@ a.mk-row:hover strong { color: var(--accent); }
   .nav { gap: 12px; flex-wrap: wrap; }
   .search { flex-basis: 100%; max-width: none; }
 }
+
+/* margin squeeze */
+.scenario { padding: 14px 18px 10px; margin: 8px 0 10px; }
+.scenario .eyebrow { margin-top: 0; }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 22px; }
+.slider .slabel { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 500; }
+.slider output { font: 600 14px var(--mono); color: var(--accent); }
+.slider input[type=range] { width: 100%; accent-color: var(--accent); }
+.slider .src summary { font-size: 12px; color: var(--muted); cursor: pointer; }
+.slider .src p { font-size: 12px; color: var(--muted); margin: 4px 0 0; overflow-wrap: anywhere; }
+.scenario.compact .sliders { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
+.chart.vbar { height: 230px; }
+h2.big { font-size: 28px; margin-top: 8px; }
+.bench { margin-top: 56px; padding-top: 8px; border-top: 1px solid var(--line); }
+ol.plain { padding-left: 22px; }
+ol.plain li { margin-bottom: 6px; }
+@media (max-width: 640px) { .chart.vbar { height: 260px; } .intro h1 { font-size: 30px; } }
+.deck { font: 600 20px/1.4 var(--display); max-width: 62ch; margin: 4px 0 14px; color: var(--ink); }
