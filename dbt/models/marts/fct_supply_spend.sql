@@ -47,6 +47,8 @@ select
     f.movable_equip_purchases                                                   as equipment_purchases,
     f.operating_expense,
     f.net_patient_revenue,
+    f.medicaid_net_revenue,
+    f.operating_income,
 
     -- structure, for peer matching
     f.beds,

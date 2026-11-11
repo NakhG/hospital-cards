@@ -74,6 +74,8 @@ select
     s.salaries,
     s.contract_labor,
 
+    s.medicaid_net_revenue,
+    s.medicaid_charges,
     s.charity_care_cost,
     s.bad_debt_expense,
     s.uncompensated_care_cost,

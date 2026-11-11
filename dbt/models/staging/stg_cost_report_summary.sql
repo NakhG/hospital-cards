@@ -53,6 +53,8 @@ select
     "Contract Labor: Direct Patient Care"                 as contract_labor,
 
     -- uncompensated care
+    "Net Revenue from Medicaid"                           as medicaid_net_revenue,
+    "Medicaid Charges"                                    as medicaid_charges,
     "Cost of Charity Care"                                as charity_care_cost,
     "Total Bad Debt Expense"                              as bad_debt_expense,
     "Cost of Uncompensated Care"                          as uncompensated_care_cost,
