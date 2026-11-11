@@ -15,7 +15,7 @@ Public-data models of US hospital finances and supply costs, built on a laptop w
 | `probes/` | Read-only analysis scripts behind the findings in `SCOPING.md` |
 | `metrics/` | Card metric definitions in Apache Ossie format, the pinned schema, and the compiler that generates the dbt model |
 | `export/` | Writes the JSON files the site reads |
-| `site/` | The static site: one HTML page, one stylesheet, one script |
+| `site/` | The static site: one HTML page, one stylesheet, `app.js` (home and hospital cards), `lib.js` (shared helpers and scenario state), and a module per section in `site/sections/` |
 | `build.sh` | Metric check, dbt build and site data export in one command |
 
 Data, the DuckDB file and the Python environment live outside the repo in `HC_DATA_DIR`.
@@ -57,7 +57,11 @@ HC_DATA_DIR="$HOME/hc-data" ./build.sh
 
 Then open http://localhost:8765. The data files under `site/data/` are generated and git-ignored.
 
+Pages: the home page (the 2026 to 2028 margin squeeze, with assumption sliders), hospital cards (`#/<provider number>`, with a squeeze verdict for general acute hospitals), `#/screen`, `#/systems`, `#/transplant`, `#/makers`.
+
 ## Other tables
+
+- `fct_hospital_squeeze`: latest full-year report per general acute hospital with the inputs for the margin squeeze (revenue, operating income, supplies, drugs, Medicaid revenue, likely 340B eligibility, system). Scenario defaults and their sources are in `dbt/seeds/squeeze_assumptions.csv`; the formulas are in `export/export_squeeze.py`.
 
 - `hospital_card_metrics`: 14 card metrics per hospital and year, generated from `metrics/hospital_cards.ossie.yaml`.
 - `fct_supply_spend`: supply spend per unit of activity, case mix and structure, per hospital and year.

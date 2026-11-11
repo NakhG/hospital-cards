@@ -114,7 +114,7 @@ function drawOpoChart(ins) {
       return `${e.opo_name || e.opo_code}<br>${signedPct(e.effect)} (unshrunk ${signedPct(e.effect_raw)})<br>${e.programs} kidney programs · federal tier ${e.tier ?? "not published"}`;
     } },
     xAxis: { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => `${Math.round(v * 100)}%` }, splitLine: { lineStyle: { color: css("--line") } } },
-    yAxis: { type: "category", data: rows.map((e) => { const n = e.opo_name || e.opo_code; return `${n.length > 34 ? n.slice(0, 33) + "…" : n} · tier ${e.tier ?? "–"}`; }),
+    yAxis: { type: "category", data: rows.map((e) => { const n = e.opo_name || e.opo_code || "OPO not named"; return `${n.length > 34 ? n.slice(0, 33) + "…" : n} · tier ${e.tier ?? "–"}`; }),
       axisLabel: { color: css("--ink"), fontSize: 11 }, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--line") } } },
     series: [{ type: "bar", barWidth: 12, data: rows.map((e) => ({ value: e.effect, itemStyle: { color: e.effect > 0 ? css("--bad") : css("--good"), borderRadius: 3 } })),
       label: { show: true, position: "right", color: css("--muted"), fontSize: 11, formatter: (p) => signedPct(p.value) } }],

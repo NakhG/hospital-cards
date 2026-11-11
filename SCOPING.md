@@ -476,7 +476,7 @@ George's critique: the site has no point of view and no findings a PE operating 
 
 - **Gaps are chronic, so they are worth fixing.** A hospital's gap rank correlates 0.80 with itself a year later and 0.57 five years later. Of hospitals in the top fifth above peers, half are still there five years on and 17% have reached the median.
 - **The gap is material to the P&L.** In 2023 the median hospital above its peers was $9.3M over on supplies and drugs, 3.3 points of margin. For 133 of the 1,087 hospitals losing money on patient services, the gap is larger than the loss.
-- **The biggest money is inside systems, against their own hospitals.** In 65 systems with five or more benchmarked hospitals, the hospital at a system's 75th percentile sits a median 32 points further above peers than the one at its 25th. Bringing each hospital to its own system's best quartile is worth $7.2B a year. HCA alone is $938M by that measure, though its whole range sits near or below peers.
+- **The biggest money is inside systems, against their own hospitals.** In 82 systems with five or more benchmarked hospitals, the hospital at a system's 75th percentile sits a median 34 points further above peers than the one at its 25th. Bringing each hospital to its own system's best quartile is worth $11.0B a year. HCA alone is $1.29B by that measure, though its whole range sits near or below peers. (Corrected 2026-11-11: the first run grouped systems by number and name, which split systems whose filers spell the name differently, and reported $7.2B across 65 systems.)
 - **Ownership changes do not close gaps on average** (84 sold hospitals, 1.2 points better than similar unsold hospitals). Sold hospitals that started 15% or more above peers fell 19 points against 9 expected, but that rests on 31 hospitals.
 - **Turnarounds are not explained by structure.** Hospitals that closed a supply gap were barely more likely than others to have been sold (3% against 2%), joined a system (6% against 5%) or grown volume (+1% against -1%). Whatever they did, it was internal.
 
@@ -498,9 +498,21 @@ From recaps of JPM Healthcare (January 2026), HFMA Annual (June 2026), AHRMM26 (
 
 **Implication.** The point of view should be the squeeze itself: 2026 to 2028 brings non-labor inflation, a tariff shock and Medicaid cuts at once. For each hospital: how exposed is it, how much margin does it have, and how much of the hit could closing its supply and drug gap (against outside peers and against its own sister hospitals) offset? That one question serves both personas. Shock sizes become reader-set assumptions, shown as such, as the project's rules already require for modeled inputs.
 
+## Margin squeeze: built (2026-11-11)
+
+The site now leads with the squeeze. Stress test on each general acute hospital's latest full-year cost report (2024 for 3,055 hospitals; 2,816 with every input), revenue, volume and costs held as filed. Default assumptions: supplies +5%, drugs +6% (Kaufman Hall, through June 2026), tariffs 0% (range to 15%), Medicaid net revenue -10% (scenario for the 2025 reconciliation law), half of the supply and drug gap closed.
+
+- The defaults take $24.5B a year out of patient services margins, a median 1.65 points per hospital (90th percentile 3.0).
+- 1,473 hospitals are already below zero on patient services (that margin leaves out non-operating income). Of the 1,343 above zero, 147 go negative. Closing half the supply and drug gap against peers covers it for 43; for 56 it is not enough; 48 have no measurable gap.
+- Hospitals above their peers on supplies and drugs are $25.3B over in 2024. Within systems, 77 systems with five or more benchmarked hospitals would save $12.3B a year by bringing each hospital to its own best quartile (HCA $1.49B, AdventHealth $501M, BJC $487M, Trinity $450M, Tenet $401M). Peer and system figures overlap.
+- 1,256 current hospitals are likely 340B-eligible by the cost-report test. HRSA's participation list could not be downloaded.
+- Checks: browser scenario math reproduces the export exactly at defaults; five hospitals' inputs match the warehouse field for field (080001, 020001, 450044, 330101, 050454).
+
+Limits: one uniform Medicaid cut for every state; the price shock applies to own spend and the gap stays in today's dollars; purchased services are not visible.
+
 ## Next steps
 
-1. George reviews the benchmark version of the site.
+1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).
 2. Decide the launch piece. Candidates: organ acquisition cost per transplant; aging equipment and falling reinvestment; recalls per device maker.
 3. Decide how to publish: create the GitHub repo, and whether the site data is committed.
 4. Load the case mix index and adjust the supply and drug measures.

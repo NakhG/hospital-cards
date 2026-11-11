@@ -2,10 +2,12 @@
 
 For whoever picks this up next, human or model. `SCOPING.md` has the findings and their numbers. This file has the rules those findings imply, the traps already hit, and specs for the next pieces of work.
 
-## State on 2026-11-10
+## State on 2026-11-11
+
+- The site's point of view is now the 2026 to 2028 margin squeeze (WORKLOG.md has the build log). Home page, a verdict panel on each general acute card, `#/systems` and `#/screen`. Mart `fct_hospital_squeeze`, export `export/export_squeeze.py`, scenario math `site/sections/squeeze-math.js`.
 
 - Pipeline: `ingest/fetch.py` (summary, hcris, provider, drg), `ingest/fetch_opo.py`, `ingest/fetch_devices.py` into DuckDB via dbt. `./build.sh` runs the metric check, dbt build (2 expected warnings: Worksheet A lines that do not foot, transplant organs that do not balance) and every site data export.
-- Site sections: hospitals (home, `#/<ccn>`), `#/transplant`, `#/makers`.
+- Site sections: hospitals (home, `#/<ccn>`), `#/screen`, `#/systems`, `#/transplant`, `#/makers`.
 - Marts: `fct_hospital_year`, `hospital_card_metrics` (generated from the Ossie file), `dim_hospital_exit`, `fct_supply_spend`. Benchmark engine: `export/benchmark.py`.
 - Site: `site/`, static, no build step. Works end to end. George has started reviewing it and his first three notes are applied (see Site design below).
 - Not published. No GitHub remote. Publishing needs George's go-ahead.
@@ -45,6 +47,18 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 23. Turnaround episodes drop cases where unit cost halved or doubled, or ended 40%+ on the favorable side. Before that filter, the top "turnarounds" were bookkeeping.
 24. Every dollar gap is a starting point for a question, not proof of waste. Say so wherever totals appear.
 25. Procurement organization effects: shown for kidney only. For other organs, too few programs share an OPO. The federal tier does not predict acquisition cost; do not imply it does.
+
+**Margin squeeze (2026-11-11)**
+26. The site's point of view is the 2026 to 2028 squeeze: how exposed each general acute hospital is, how much margin it has, and how much closing its supply and drug gap would offset. It is a stress test on each hospital's latest full-year report with revenue, volume and costs held fixed. Never call it a forecast.
+27. Shock sizes are reader-set assumptions in `dbt/seeds/squeeze_assumptions.csv`, each with a source and a status (sourced default, scenario, assumption). Any scenario number on the site sits next to the sliders or says which assumptions it uses.
+28. The formulas live in two places: the docstring of `export/export_squeeze.py` and `site/sections/squeeze-math.js`. Change both. The home page sets `window.__squeezeParity`; it must be true.
+29. Peer gap and gap to the system's best quartile overlap. Never add them.
+30. 340B is "likely eligible" (nonprofit or government, DSH percentage above 0.1175), never "participates". HRSA's OPAIS report has no download endpoint.
+31. Group systems by home office number, never by name: filers spell the same system differently, and grouping by name split systems and understated the within-system opportunity.
+32. Patient services margin leaves out non-operating income, so about half of hospitals are below zero on it. Say so wherever counts of losing hospitals appear.
+33. Tariff figure: a Black Book survey (taken before the 2025 tariffs were set) quoted by AHA. Do not call it an AHA survey. The Kaufman Hall 5% and 6% come from a Becker's recap of the report through June 2026.
+34. Latest reports older than the latest data year are mostly hospitals that closed or switched to partial-year filing; they are kept in the mart (`is_current = false`) and left off the site.
+
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 
 ## Site design, as George asked for it (2026-11-10)
@@ -66,7 +80,7 @@ Every side project (domain) plugs into the same pieces. Nobody creates a second 
 | dbt | one project in `dbt/`, one profile | `dbt/models/<domain>/` for staging and marts, `dbt/models/<domain>/<domain>.yml` for tests and docs |
 | Metrics | `metrics/compile.py`, pinned `ossie-schema.json` | `metrics/<domain>.ossie.yaml`; the compiler generates its dbt model |
 | Export | `build.sh` runs every `export/export_*.py` | `export/export_<domain>.py` writing to `site/data/<domain>/` |
-| Site | `site/index.html`, `site/app.js` (home, hospital cards, router), `site/lib.js` (helpers), `site/styles.css` | `site/sections/<domain>.js`, one line in `site/sections/index.js`; styles appended, classes prefixed with the domain |
+| Site | `site/index.html`, `site/app.js` (home, hospital cards, router), `site/lib.js` (helpers, scenario state), `site/styles.css` | `site/sections/<domain>.js`, one line in `site/sections/index.js`; styles appended, classes prefixed with the domain |
 | Warehouse | `$HC_DATA_DIR/warehouse.duckdb` | a parallel session sets `HC_WAREHOUSE` to its own file so builds don't lock each other |
 
 Shared keys across domains: hospital `ccn`; manufacturer parent from the dbt seed `manufacturer_parents`; year `file_year`.
@@ -93,7 +107,9 @@ Rules for a parallel session:
 ## Next work, in order
 
 ### 1. George looks at the site
-Start the `hospital-cards` preview and walk through a card with him. Expect design changes. Do not polish before this.
+Start the `hospital-cards` preview and walk through the squeeze home page, a card, a system and the screen with him. Expect design changes. Do not polish before this.
+
+Open questions for him: state-specific Medicaid cut sizes (only a uniform percentage today); whether 340B participation is worth a browser-automation fetch of the HRSA report; whether to add purchased services (only linen and contract labor are visible).
 
 ### 2. Launch piece: recommend organ acquisition cost
 Why this one: it is a complete population (about 240 transplant hospitals), the trend is large (median kidney acquisition cost per transplant $79,613 in 2011 to $135,449 in 2024), it is timely (2026 is a decertification cycle for procurement organizations), it sits squarely in George's supply interest, and the worksheet layout is verified against the form instructions.
