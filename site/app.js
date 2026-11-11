@@ -1,5 +1,5 @@
 // Hospital Cards. Plain ES modules, no build step. Reads the JSON written by export/export_*.py.
-import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario } from "./lib.js";
+import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario, orgName } from "./lib.js";
 import sections from "./sections/index.js";
 import { loadSqueeze, sliders } from "./sections/squeeze-ui.js";
 import { headline, curve, verdict, VERDICTS } from "./sections/squeeze-math.js";
@@ -293,7 +293,7 @@ async function renderHome() {
     const list = rows.map((r) => ({ r, x: verdict(r, a) })).filter((o) => o.x.v === "covers")
       .sort((p, q) => q.r.gp - p.r.gp).slice(0, 8);
     covers.replaceChildren(...(list.length ? list.map(({ r, x }) => el("li", {},
-      el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), ` (${titleCase(r.city || "")}, ${r.state}${r.sys_name ? ", " + titleCase(r.sys_name) : ""}): `,
+      el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), ` (${titleCase(r.city || "")}, ${r.state}${r.sys_name ? ", " + orgName(r.sys_name) : ""}): `,
       `${money(x.after)} on patient services after the shock; ${share} of its gap is ${money(x.offset)}.`))
       : [el("li", {}, "None under these assumptions.")]));
   }
@@ -329,9 +329,9 @@ function squeezePanel(r, summary) {
   }
   function systemLine(r) {
     if (!r.sys) return "Standalone in the cost report (no home office).";
-    if (r.gs == null) return `${titleCase(r.sys_name || "Its system")} has fewer than five benchmarked hospitals, too few for an internal benchmark.`;
-    if (!r.sister) return [`This hospital is the internal benchmark for `, el("a", { href: `#/systems/${r.sys}` }, titleCase(r.sys_name)), ": the one nearest the system's best quartile against peers."];
-    return [el("a", { href: `#/${r.sister.ccn}` }, titleCase(r.sister.name)), ` sits at `, el("a", { href: `#/systems/${r.sys}` }, titleCase(r.sys_name)),
+    if (r.gs == null) return `${orgName(r.sys_name || "Its system")} has fewer than five benchmarked hospitals, too few for an internal benchmark.`;
+    if (!r.sister) return [`This hospital is the internal benchmark for `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)), ": the one nearest the system's best quartile against peers."];
+    return [el("a", { href: `#/${r.sister.ccn}` }, titleCase(r.sister.name)), ` sits at `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)),
       `'s best quartile (${signedPct(r.sister.gap_pct)} against its peers). Matching that position is worth ${money(r.gs)} a year.`];
   }
   paint();

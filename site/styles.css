@@ -434,3 +434,22 @@ ol.plain li { margin-bottom: 6px; }
 dl.sq { display: grid; grid-template-columns: 190px 1fr; gap: 6px 16px; margin: 0 0 6px; font-size: 15px; }
 dl.sq dt { color: var(--muted); font-weight: 500; } dl.sq dd { margin: 0; }
 @media (max-width: 640px) { dl.sq { grid-template-columns: 1fr; } dl.sq dd { margin-bottom: 6px; } }
+.tablewrap { overflow-x: auto; padding: 0; margin: 10px 0; }
+.sq-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sq-table th { text-align: left; font: 600 12px var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+.sq-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sq-table tr:last-child td { border-bottom: 0; }
+.sq-table .num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+.sq-table th.num { font-family: var(--sans); white-space: normal; }
+.sq-table .strong { font-weight: 600; }
+.sq-table .meta { color: var(--muted); font-size: 12px; }
+.sq-table tr.hl td { background: color-mix(in srgb, var(--good) 10%, transparent); }
+.vtag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: var(--track); color: var(--muted); }
+.vtag.absorbs { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.vtag.covers { background: var(--accent-soft); color: var(--accent); }
+.vtag.short { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.vtag.losing { background: var(--flag-bg); color: var(--flag); }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 18px; padding: 12px 16px; margin: 10px 0; }
+.fl { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+.fl select { font: 14px var(--sans); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.screenbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }

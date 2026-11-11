@@ -1,0 +1,110 @@
+// Health systems: how far each system's hospitals spread on supply and drug spend against peers,
+// and what bringing each to the system's own best quartile is worth.
+// Data: site/data/squeeze/{systems,hospitals,summary}.json from export/export_squeeze.py.
+import { el, css, money, pct, signedPct, titleCase, orgName, chart, scenario } from "../lib.js";
+import { loadSqueeze, sliders } from "./squeeze-ui.js";
+import { verdict, VERDICTS } from "./squeeze-math.js";
+
+export default {
+  path: "systems",
+  nav: "Systems",
+  async render(app, params) {
+    const sq = await loadSqueeze();
+    if (params[0]) return renderSystem(app, sq, decodeURIComponent(params[0]));
+    return renderLanding(app, sq);
+  },
+};
+
+const turnNeg = (rows, a) => rows.filter((r) => ["covers", "short", "nogap"].includes(verdict(r, a).v)).length;
+
+function renderLanding(app, sq) {
+  const { summary, systems, byCcn } = sq;
+  const S = summary.systems;
+  const body = el("tbody");
+  const paint = () => {
+    const a = scenario.values;
+    body.replaceChildren(...systems.map((s) => {
+      const rows = s.hospitals.map((c) => byCcn.get(c)).filter(Boolean);
+      return el("tr", {},
+        el("td", {}, el("a", { href: `#/systems/${s.num}` }, orgName(s.name))),
+        el("td", { class: "num" }, `${s.n_benchmarked} of ${s.n_hospitals}`),
+        el("td", { class: "num" }, `${signedPct(s.q25)} to ${signedPct(s.q75)}`),
+        el("td", {}, el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name))),
+        el("td", { class: "num strong" }, money(s.standardization)),
+        el("td", { class: "num" }, String(turnNeg(rows, a))));
+    }));
+  };
+  paint();
+  app.replaceChildren(
+    el("section", { class: "intro" },
+      el("p", { class: "eyebrow" }, "Health systems"),
+      el("h1", {}, `Bringing each hospital to its own system's best quartile is worth ${money(S.standardization_total)} a year`),
+      el("p", { class: "deck" }, `${S.n} systems have five or more general acute hospitals with a supply and drug benchmark. Inside a typical one, the hospital at the 75th percentile sits ${Math.round(S.median_spread * 100)} points further above its peers than the one at the 25th.`),
+      el("p", { class: "lede" }, "Each hospital is compared with the 25 hospitals most like it in size, teaching, outpatient mix, payer mix, setting and case mix, wherever they are. ",
+        "The system's best quartile is the 25th percentile of its hospitals on that comparison. Dollars are what each hospital above that point would save by matching it, at its own volume. ",
+        "The benchmark hospital is the one nearest that point: a sister hospital, on the same contracts and in the same company, already doing it.")),
+    el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
+      el("thead", {}, el("tr", {}, el("th", {}, "System"), el("th", { class: "num" }, "Benchmarked"), el("th", { class: "num" }, "Best to worst quartile, against peers"),
+        el("th", {}, "Internal benchmark"), el("th", { class: "num" }, "To best quartile, a year"), el("th", { class: "num" }, "Turn negative under the scenario"))),
+      body)),
+    el("p", { class: "muted small" }, `Systems are grouped by the home office number on each hospital's ${summary.data_year} cost report. Hospitals whose supply or drug gap is outside the plausible range are left out. The last column uses the assumptions below.`),
+    sliders(summary, paint, { compact: true }));
+}
+
+function renderSystem(app, sq, num) {
+  const { summary, systems, rows: all } = sq;
+  const s = systems.find((x) => x.num === num);
+  const members = all.filter((r) => r.sys === num);
+  if (!members.length) { app.replaceChildren(el("p", {}, "No system with that home office number. ", el("a", { href: "#/systems" }, "All systems"))); return; }
+  const name = orgName(members[0].sys_name || num);
+  const ranked = [...members].sort((p, q) => (q.gap_pct ?? -9) - (p.gap_pct ?? -9));
+  const body = el("tbody");
+  const head = el("p", { class: "deck" });
+  const paint = () => {
+    const a = scenario.values;
+    const vs = ranked.map((r) => verdict(r, a));
+    const neg = vs.filter((x) => ["covers", "short", "nogap"].includes(x.v)).length;
+    head.textContent = s
+      ? `${s.n_benchmarked} of its ${s.n_hospitals} general acute hospitals are benchmarked. Its best quartile sits ${signedPct(s.q25)} against peers and its worst ${signedPct(s.q75)}. Under the current assumptions, ${neg} of its hospitals that make money on patient care would go negative.`
+      : `Fewer than five of its ${members.length} hospitals have a supply and drug benchmark, too few for an internal one. Under the current assumptions, ${neg} of its hospitals that make money on patient care would go negative.`;
+    body.replaceChildren(...ranked.map((r, i) => {
+      const x = vs[i];
+      return el("tr", { class: s && r.ccn === s.benchmark.ccn ? "hl" : null },
+        el("td", {}, el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), el("div", { class: "meta" }, `${titleCase(r.city || "")}, ${r.state}`)),
+        el("td", { class: "num" }, r.gap_pct == null ? "n/a" : signedPct(r.gap_pct)),
+        el("td", { class: "num" }, r.gp == null ? "n/a" : money(r.gp)),
+        el("td", { class: "num strong" }, r.gs == null ? "n/a" : money(r.gs)),
+        el("td", { class: "num" }, x.v === "incomplete" ? "n/a" : `${pct(r.oi / r.npr, 1)} to ${pct(x.after / r.npr, 1)}`),
+        el("td", {}, el("span", { class: "vtag " + x.v }, VERDICTS[x.v].label)));
+    }));
+  };
+  const strip = el("div", { class: "panel chart" });
+  app.replaceChildren(
+    el("p", { class: "facts" }, el("a", { href: "#/systems" }, "Systems")),
+    el("h1", {}, name),
+    s ? el("p", { class: "lede" }, `Matching the system's own best quartile is worth ${money(s.standardization)} a year. Its benchmark hospital is `,
+      el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name)), ` (${signedPct(s.benchmark.gap_pct)} against its peers).`) : "",
+    head,
+    s ? strip : "",
+    el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
+      el("thead", {}, el("tr", {}, el("th", {}, "Hospital"), el("th", { class: "num" }, "Supplies and drugs against peers"), el("th", { class: "num" }, "Above peers, a year"),
+        el("th", { class: "num" }, "To system best quartile"), el("th", { class: "num" }, "Margin before to after"), el("th", {}, "Verdict"))),
+      body)),
+    el("p", { class: "muted small" }, "Peer and system figures overlap; do not add them. Gaps are where to look, not proof of waste. The benchmark hospital is highlighted."),
+    sliders(summary, paint, { compact: true }));
+  paint();
+  if (s) {
+    const pts = ranked.filter((r) => r.gap_pct != null);
+    const c = chart(strip);
+    c.setOption({
+      grid: { left: 16, right: 16, top: 24, bottom: 36, containLabel: true },
+      tooltip: { trigger: "item", formatter: (p) => `${titleCase(p.data.name)}<br>${signedPct(p.data.value[0])} against peers` },
+      xAxis: { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => signedPct(v) }, splitLine: { lineStyle: { color: css("--line") } } },
+      yAxis: { type: "category", show: false, data: ["x"] },
+      series: [{ type: "scatter", symbolSize: 13,
+        data: pts.map((r) => ({ name: r.name, value: [r.gap_pct, "x"], itemStyle: { color: r.ccn === s.benchmark.ccn ? css("--good") : css("--accent"), opacity: 0.75 } })),
+        markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: css("--muted") },
+          label: { color: css("--muted"), formatter: (p) => p.name }, data: [{ xAxis: s.q25, name: "best quartile" }, { xAxis: 0, name: "peers" }] } }],
+    });
+  }
+}

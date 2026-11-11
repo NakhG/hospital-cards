@@ -81,3 +81,6 @@ export function setScenario(patch) {
 }
 export const isDefaultScenario = () =>
   Object.keys(scenario.defaults || {}).every((k) => Math.abs(scenario.values[k] - scenario.defaults[k]) < 1e-9);
+
+// Organization names: keep short all-capital acronyms (HCA, BJC) as filed, title-case the rest.
+export const orgName = (s) => (s && /^[A-Z&]{2,5}$/.test(s.trim()) ? s.trim() : titleCase(s));

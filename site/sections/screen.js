@@ -1,0 +1,92 @@
+// Screen: every current general acute hospital under the squeeze scenario, filterable, with CSV.
+// Data: site/data/squeeze/{hospitals,summary}.json from export/export_squeeze.py.
+import { el, money, pct, signedPct, titleCase, orgName, scenario } from "../lib.js";
+import { loadSqueeze, sliders } from "./squeeze-ui.js";
+import { verdict, VERDICTS } from "./squeeze-math.js";
+
+const SHOW = 150;
+const SORTS = {
+  exposure: ["Exposure, dollars", (o) => o.x.shock ?? -Infinity],
+  points: ["Exposure, margin points", (o) => (o.x.shock == null ? -Infinity : o.x.shock / o.r.npr)],
+  gap: ["Gap above peers", (o) => o.r.gp ?? -Infinity],
+  sys: ["Gap to system best quartile", (o) => o.r.gs ?? -Infinity],
+  after: ["Margin after, lowest first", (o) => (o.x.after == null ? -Infinity : -o.x.after / o.r.npr)],
+};
+
+export default {
+  path: "screen",
+  nav: "Screen",
+  async render(app) {
+    const { summary, rows } = await loadSqueeze();
+    const states = [...new Set(rows.map((r) => r.state))].sort();
+    const f = { state: "", own: "", b340: "", beds: 0, mcd: 0, v: "", sort: "exposure" };
+    const sel = (key, opts, label) => el("label", { class: "fl" }, el("span", {}, label),
+      el("select", { onchange: (e) => { f[key] = e.target.value; paint(); } },
+        ...opts.map(([v, t]) => el("option", { value: v, selected: String(f[key]) === String(v) || null }, t))));
+    const filters = el("div", { class: "filters panel" },
+      sel("state", [["", "All states"], ...states.map((s) => [s, s])], "State"),
+      sel("own", [["", "All"], ["sys", "In a system"], ["alone", "Standalone"]], "Ownership"),
+      sel("b340", [["", "All"], ["y", "Likely eligible"], ["n", "Not eligible"]], "340B"),
+      sel("beds", [[0, "Any"], [100, "100+"], [250, "250+"], [500, "500+"]], "Beds"),
+      sel("mcd", [[0, "Any"], [0.1, "10%+"], [0.2, "20%+"]], "Medicaid share of revenue"),
+      sel("v", [["", "All"], ...Object.entries(VERDICTS).map(([k, x]) => [k, x.label])], "Verdict"),
+      sel("sort", Object.entries(SORTS).map(([k, x]) => [k, x[0]]), "Sort by"));
+    const count = el("p", { class: "muted small" });
+    const body = el("tbody");
+    let current = [];
+    const csv = el("button", { type: "button", class: "pill", onclick: () => download(current) }, "Download CSV");
+
+    function paint() {
+      const a = scenario.values;
+      current = rows.map((r) => ({ r, x: verdict(r, a) })).filter(({ r, x }) =>
+        (!f.state || r.state === f.state) &&
+        (!f.own || (f.own === "sys") === !!r.sys) &&
+        (!f.b340 || (f.b340 === "y") === r.b340) &&
+        (!+f.beds || (r.beds || 0) >= +f.beds) &&
+        (!+f.mcd || (r.m != null && r.npr > 0 && r.m / r.npr >= +f.mcd)) &&
+        (!f.v || x.v === f.v));
+      const key = SORTS[f.sort][1];
+      current.sort((p, q) => key(q) - key(p) || p.r.ccn.localeCompare(q.r.ccn));
+      count.textContent = `${current.length.toLocaleString()} hospitals match${current.length > SHOW ? `; showing the first ${SHOW}. The CSV has all of them.` : "."}`;
+      body.replaceChildren(...current.slice(0, SHOW).map(({ r, x }) => el("tr", {},
+        el("td", {}, el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), el("div", { class: "meta" },
+          `${titleCase(r.city || "")}, ${r.state} · ${r.beds ?? "?"} beds${r.b340 ? " · 340B likely" : ""}`,
+          r.sys ? [" · ", el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name))] : "")),
+        el("td", { class: "num" }, r.m == null || !r.npr ? "n/a" : pct(r.m / r.npr)),
+        el("td", { class: "num" }, x.shock == null ? "n/a" : money(x.shock)),
+        el("td", { class: "num" }, x.after == null ? "n/a" : `${pct(r.oi / r.npr, 1)} to ${pct(x.after / r.npr, 1)}`),
+        el("td", { class: "num strong" }, r.gp == null ? "n/a" : money(r.gp)),
+        el("td", { class: "num" }, r.gs == null ? "n/a" : money(r.gs)),
+        el("td", {}, el("span", { class: "vtag " + x.v }, VERDICTS[x.v].label)))));
+    }
+
+    function download(list) {
+      const a = scenario.values;
+      const cols = ["ccn", "name", "city", "state", "beds", "system", "likely_340b_eligible", "net_patient_revenue", "operating_income",
+        "medicaid_net_revenue", "exposure", "operating_income_after", "gap_above_peers", "gap_pct_vs_peers", "gap_to_system_best_quartile", "verdict"];
+      const q = (v) => (v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+      const lines = [cols.join(","), ...list.map(({ r, x }) => [r.ccn, r.name, r.city, r.state, r.beds, r.sys_name, r.b340, r.npr, r.oi, r.m,
+        x.shock == null ? null : Math.round(x.shock), x.after == null ? null : Math.round(x.after), r.gp, r.gap_pct, r.gs, VERDICTS[x.v].label].map(q).join(","))];
+      const note = `# Assumptions: ${Object.entries(a).map(([k, v]) => `${k}=${v}`).join("; ")}. ${summary.data_year} cost reports, as filed. Stress test, not a forecast.`;
+      const blob = new Blob([note + "\n" + lines.join("\n") + "\n"], { type: "text/csv" });
+      const link = el("a", { href: URL.createObjectURL(blob), download: "hospital-squeeze-screen.csv" });
+      document.body.append(link); link.click(); link.remove();
+    }
+
+    app.replaceChildren(
+      el("section", { class: "intro" },
+        el("p", { class: "eyebrow" }, "Screen"),
+        el("h1", {}, "Find the hospitals most exposed to the squeeze, and the ones with a gap to close"),
+        el("p", { class: "lede" }, `Every general acute hospital with a ${summary.data_year} cost report. Exposure is what the assumptions below take out of its patient services margin. `,
+          "Gap above peers is supply and drug spend above the 25 most comparable hospitals; gap to system best quartile is the same against its own sister hospitals. The two overlap.")),
+      sliders(summary, paint, { compact: true }),
+      filters,
+      el("div", { class: "screenbar" }, count, csv),
+      el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Hospital"), el("th", { class: "num" }, "Medicaid share"), el("th", { class: "num" }, "Exposure, a year"),
+          el("th", { class: "num" }, "Margin before to after"), el("th", { class: "num" }, "Gap above peers"), el("th", { class: "num" }, "To system best quartile"), el("th", {}, "Verdict"))),
+        body)),
+      el("p", { class: "muted small" }, "340B eligibility is inferred from the cost report (nonprofit or government, DSH percentage above 11.75%), not HRSA's participation list. Gaps are where to look, not proof of waste."));
+    paint();
+  },
+};
