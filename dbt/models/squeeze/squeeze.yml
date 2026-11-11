@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: fct_hospital_squeeze
+    description: Latest full-year report per general acute hospital from 2022 on, with the inputs for the margin squeeze scenario.
+    columns:
+      - name: ccn
+        tests: [unique, not_null]
+      - name: likely_340b_eligible
+        description: Nonprofit or government control and DSH percentage above 11.75%. Eligibility from the cost report, not HRSA participation.
+        tests: [not_null]
+      - name: is_current
+        description: Latest report is from the latest year in the data. Older latest reports are mostly closed or non-filing hospitals.
