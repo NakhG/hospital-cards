@@ -47,16 +47,20 @@ def clean(name):
 
 
 PARENTS = []
-with open(HERE / "manufacturer_parents.csv", encoding="utf-8", newline="") as f:
+EXCLUDE = {}   # parent pattern -> names it must not take (an exclude column in the seed)
+with open(HERE.parent / "dbt" / "seeds" / "manufacturer_parents.csv", encoding="utf-8", newline="") as f:
     for row in csv.DictReader(f):
         PARENTS.append((re.compile(row["pattern"]), row["parent"]))
+        if row.get("exclude"):
+            EXCLUDE[row["pattern"]] = re.compile(row["exclude"])
 
 
 def company(name):
     """Curated parent if a pattern matches, else the cleaned name itself."""
     c = clean(name)
     for pat, parent in PARENTS:
-        if pat.search(c + " "):
+        ex = EXCLUDE.get(pat.pattern)
+        if pat.search(c + " ") and not (ex and ex.search(c + " ")):
             return parent
     return c
 
