@@ -1,0 +1,121 @@
+version: 2
+
+seeds:
+  - name: manufacturer_parents
+    description: >
+      Curated map from cleaned firm names to parent companies, matched as regular
+      expressions against the cleaned name plus a trailing space. status "name" means
+      the parent is the firm's own name; "from memory" rows need a cited source before
+      publication. scope "fda" rows apply to FDA files only. Moved from probes/.
+    config:
+      column_types:
+        pattern: varchar
+        exclude: varchar
+        parent: varchar
+        basis: varchar
+        status: varchar
+        scope: varchar
+    columns:
+      - name: pattern
+        data_tests: [unique, not_null]
+      - name: parent
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [name, from memory, sourced]
+      - name: scope
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [all, fda]
+
+models:
+  - name: stg_device_recall
+    description: FDA device recalls, one row per recalled product.
+    columns:
+      - name: product_res_number
+        data_tests: [unique, not_null]
+      - name: res_event_number
+        data_tests: [not_null]
+
+  - name: stg_device_enforcement
+    description: FDA device enforcement reports, one row per product recall number, carrying the recall class.
+    columns:
+      - name: product_res_number
+        data_tests: [unique, not_null]
+
+  - name: stg_device_510k
+    description: FDA 510(k) clearances.
+    columns:
+      - name: k_number
+        data_tests: [unique, not_null]
+
+  - name: stg_device_pma
+    description: FDA PMA approvals and supplements.
+
+  - name: stg_device_classification
+    description: FDA product code table.
+    columns:
+      - name: product_code
+        data_tests: [unique, not_null]
+
+  - name: stg_open_payments_entity_year
+    description: Open Payments totals per reporting entity and program year.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "entity_id || '-' || program_year"
+
+  - name: stg_open_payments_entity
+    description: Open Payments reporting entities, one row per entity and reported name.
+
+  - name: int_device_firm_parent
+    description: Every distinct firm name in recalls, clearances, approvals and payments, mapped to one parent.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "source || '|' || firm_name"
+    columns:
+      - name: parent
+        data_tests: [not_null]
+      - name: n_matches
+        description: Seed rows with different parents that claim the name. More than one would double count.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+  - name: fct_maker_recall_event
+    description: One row per FDA device recall event, with parent company, class, product code, specialty, root cause and dates.
+    columns:
+      - name: res_event_number
+        data_tests: [unique, not_null]
+      - name: parent
+        data_tests: [not_null]
+      - name: recall_class
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3]
+                quote: false
+
+  - name: int_maker_panel_year
+    description: Exposure (clearances in the prior ten years) and recall events per parent, specialty and year.
+    columns:
+      - name: maker_panel_year_id
+        data_tests: [unique, not_null]
+
+  - name: fct_maker_year
+    description: One row per parent company and year with recall counts, exposure, time to close and Open Payments totals.
+    columns:
+      - name: maker_year_id
+        data_tests: [unique, not_null]
+
+  - name: maker_metrics
+    description: Device maker metrics per parent and year. Generated from metrics/devices.ossie.yaml.
+    columns:
+      - name: maker_year_id
+        data_tests: [unique, not_null]

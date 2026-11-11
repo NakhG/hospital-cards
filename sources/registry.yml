@@ -286,3 +286,57 @@ sources:
     caveats:
       - Pinned to commit c1a33181 (2026-11-09), spec version 0.3.0.dev0, unreleased and subject to change.
       - The released version is 0.1.1, which has a different document shape.
+
+  # ---- device makers (ingest/fetch_devices.py); recall and enforcement entries above cover the same files
+
+  - id: openfda_device_510k_bulk
+    name: FDA premarket notifications (510(k) clearances), full file
+    publisher: FDA
+    landing: https://api.fda.gov/download.json
+    file: https://download.open.fda.gov/device/510k/device-510k-0001-of-0001.json.zip
+    status: verified
+    checked: 2026-11-10
+    sample:
+      rows: 176625
+      sha256: eb479de53bcb8b48 (prefix; full hash in manifest.json)
+    caveats:
+      - Cleared submissions only. Applicant is free text, like recalling firm, and uses the parent seed.
+      - Counts product lines, not units sold. Many class I and some class II devices are exempt and never appear here.
+      - Record count reconciles to FDA's download index.
+
+  - id: openfda_device_pma_bulk
+    name: FDA premarket approvals (PMA), originals and supplements
+    publisher: FDA
+    file: https://download.open.fda.gov/device/pma/device-pma-0001-of-0001.json.zip
+    status: verified
+    checked: 2026-11-10
+    sample:
+      rows: 57487
+      originals: 1484
+    caveats:
+      - Supplements (56,003) are changes to approved devices and are not counted as product lines.
+
+  - id: openfda_device_classification
+    name: FDA device product code classification table
+    publisher: FDA
+    file: https://download.open.fda.gov/device/classification/device-classification-0001-of-0001.json.zip
+    status: verified
+    checked: 2026-11-10
+    sample:
+      rows: 7098
+    caveats:
+      - review_panel is the specialty used for recalls and clearances alike. submission_type_id 1 and 2 mark codes that need a 510(k) or PMA.
+
+  - id: open_payments_entity_files_devices
+    name: Open Payments reporting entity summary and profile, as loaded for device makers
+    publisher: CMS
+    file: https://download.cms.gov/openpayments/SMRY_RPTS_P06302026_06032026/PBLCTN_RPTG_ORG_SMRY_P06302026_06032026.csv
+    status: verified
+    checked: 2026-11-10
+    sample:
+      rows: 16041
+      program_years: 2019-2025
+    caveats:
+      - Same files as open_payments_reporting_entities, refetched under raw/devices.
+      - Dollar amounts are split by payment type (general, research, ownership). Only transaction counts are split by recipient type.
+      - Drug and device makers alike; a company selling both reports both under its entities.

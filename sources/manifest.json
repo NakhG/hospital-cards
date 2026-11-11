@@ -97,6 +97,67 @@
     "sha256": "bde32414133a7b4ae0bb092654f805ad9d20335764cb4f91feeb4ca129c4e782",
     "url": "https://data.cms.gov/sites/default/files/2026-10/46b1f5a0-a9dd-4431-beee-2ee7194b4135/CostReport_2024_Final.csv"
   },
+  "devices/device-510k.json.zip": {
+    "bytes": 249963096,
+    "last_modified": "Tue, 10 Nov 2026 15:49:11 GMT",
+    "records_stated_by_fda": 176625,
+    "retrieved": "2026-11-10",
+    "rows": 176625,
+    "sha256": "eb479de53bcb8b48c73c9a5ecaf6eea75eb84a00431ac0c04000090005c663c9",
+    "url": "https://download.open.fda.gov/device/510k/device-510k-0001-of-0001.json.zip"
+  },
+  "devices/device-classification.json.zip": {
+    "bytes": 3282279,
+    "last_modified": "Tue, 10 Nov 2026 15:49:11 GMT",
+    "records_stated_by_fda": 7098,
+    "retrieved": "2026-11-10",
+    "rows": 7098,
+    "sha256": "39e9a87e05db7ee61f79dad6989679be5fda6313119b90be1942b1f8c4a6e676",
+    "url": "https://download.open.fda.gov/device/classification/device-classification-0001-of-0001.json.zip"
+  },
+  "devices/device-enforcement.json.zip": {
+    "bytes": 95522573,
+    "copied_from": "$HC_DATA_DIR/raw/supplier_probe/device-enforcement.json.zip",
+    "records_stated_by_fda": 40481,
+    "retrieved": "2026-11-10",
+    "rows": 40481,
+    "sha256": "e3aff38d5d229cde21ef0c65698504742addaf87b9c2ac51d217fca752da3bb1",
+    "url": "https://download.open.fda.gov/device/enforcement/device-enforcement-0001-of-0001.json.zip"
+  },
+  "devices/device-pma.json.zip": {
+    "bytes": 22266689,
+    "last_modified": "Tue, 10 Nov 2026 15:49:40 GMT",
+    "records_stated_by_fda": 57487,
+    "retrieved": "2026-11-10",
+    "rows": 57487,
+    "sha256": "8255e22b62a14d486b7850003ff20188ced2192928f478d0f44cf5bf2eb93345",
+    "url": "https://download.open.fda.gov/device/pma/device-pma-0001-of-0001.json.zip"
+  },
+  "devices/device-recall.json.zip": {
+    "bytes": 289909622,
+    "copied_from": "$HC_DATA_DIR/raw/supplier_probe/device-recall.json.zip",
+    "records_stated_by_fda": 59705,
+    "retrieved": "2026-11-10",
+    "rows": 59705,
+    "sha256": "43ad58e48065aa6429527b68895ab34328fdc0507c392188e83a6e4980d801cb",
+    "url": "https://download.open.fda.gov/device/recall/device-recall-0001-of-0001.json.zip"
+  },
+  "devices/op_entity_profile.csv": {
+    "bytes": 184353,
+    "copied_from": "$HC_DATA_DIR/raw/supplier_probe/op_reporting_entity_profile.csv",
+    "retrieved": "2026-11-10",
+    "rows": 2960,
+    "sha256": "a71cb672091b92b778630b25d0b17754d8403eeca9e9b5efaf0f2f57ab41062d",
+    "url": "https://download.cms.gov/openpayments/SMRY_RPTS_P06302026_06032026/PBLCTN_RPTG_ORG_PRFL_SRCH_P06302026_06032026.csv"
+  },
+  "devices/op_entity_summary.csv": {
+    "bytes": 1841319,
+    "copied_from": "$HC_DATA_DIR/raw/supplier_probe/op_reporting_entity_summary.csv",
+    "retrieved": "2026-11-10",
+    "rows": 16041,
+    "sha256": "a03c5175ea0a4be05d75414f036e02206f97a9c1e022b2fb153a9a6b9668cd9a",
+    "url": "https://download.cms.gov/openpayments/SMRY_RPTS_P06302026_06032026/PBLCTN_RPTG_ORG_SMRY_P06302026_06032026.csv"
+  },
   "drg/2013": {
     "bytes": 53623052,
     "last_modified": "Tue, 02 May 2023 12:55:02 GMT",

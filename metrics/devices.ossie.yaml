@@ -1,0 +1,99 @@
+# Device maker metrics, defined once.
+#
+# Format: Apache Ossie (incubating) semantic model, spec 0.3.0.dev0, validated
+# against metrics/ossie-schema.json (see metrics/NOTICE.md). metrics/compile.py
+# generates dbt/models/marts/maker_metrics.sql from this file.
+#
+# Each metric carries a custom extension (vendor HC_CARDS): label, unit, basis,
+# plausible range and caveat, as in hospital_cards.ossie.yaml. The site sums the
+# same fields over three-year windows; the ratios here are the per-year values.
+
+version: 0.3.0.dev0
+name: device_makers
+description: FDA device recalls per parent company set against the products it has on the market, with recall severity, time to close, and Open Payments totals.
+
+custom_extensions:
+  - vendor_name: HC_CARDS
+    data: '{"dbt_model":"maker_metrics"}'
+
+datasets:
+  - name: maker_year
+    source: main.fct_maker_year
+    primary_key: [maker_year_id]
+    description: One row per parent company and calendar year. Recall events by start year; exposure is clearances and approvals in the prior ten years.
+
+    fields:
+      - name: maker_year_id
+        expression: {sql: maker_year_id}
+        dimension: {is_time: false}
+      - name: parent
+        expression: {sql: parent}
+        dimension: {is_time: false}
+      - name: year
+        expression: {sql: year}
+        dimension: {is_time: false}
+        datatype: Integer
+      - name: events
+        expression: {sql: events}
+        description: Recall events begun in the year, any product.
+      - name: events_premarket
+        expression: {sql: events_premarket}
+        description: Recall events involving a product whose code needs a 510(k) or PMA.
+      - name: exposure_10y
+        expression: {sql: exposure_10y}
+        description: 510(k) clearances plus original PMA approvals decided in the ten prior years.
+      - name: class1_events
+        expression: {sql: class1_events}
+        description: Class I recall events, any product.
+      - name: class_known_events
+        expression: {sql: class_known_events}
+        description: Recall events with a published class.
+      - name: followable_2y
+        expression: {sql: followable_2y}
+        description: Events begun at least two years before the file's last start date.
+      - name: terminated_2y
+        expression: {sql: terminated_2y}
+        description: Of those, events FDA terminated within two years of starting.
+      - name: general_payments
+        expression: {sql: general_payments}
+        description: Open Payments general payments by the company's reporting entities.
+      - name: research_payments
+        expression: {sql: research_payments}
+        description: Open Payments research payments by the company's reporting entities.
+
+    metrics:
+      - name: recall_rate
+        expression: {sql: "100.0 * SUM(events_premarket) / NULLIF(SUM(exposure_10y), 0)"}
+        description: Recall events per 100 product lines on the market.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"Recalls per 100 product lines","unit":"ratio","basis":"recall events per 100 clearances and approvals from the prior ten years","lo":0,"hi":1000,"caveat":"Counts only recalls of products that need a clearance. Clearances filed under an acquired firm''s name count only where the parent list names that firm."}'
+      - name: class1_share
+        expression: {sql: "SUM(class1_events) / NULLIF(SUM(class_known_events), 0)"}
+        description: Share of recall events in class I, the class FDA uses when a product could cause serious injury or death.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"Class I share","unit":"percent","basis":"of recall events with a published class","lo":0,"hi":1,"caveat":"Class is published from 2013. The industry-wide share roughly tripled from 2016 to 2025, so compare a maker with the same years."}'
+      - name: terminated_within_2y
+        expression: {sql: "SUM(terminated_2y) / NULLIF(SUM(followable_2y), 0)"}
+        description: Share of recall events FDA terminated within two years of starting.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"Closed within two years","unit":"percent","basis":"of recall events begun at least two years before the file date","lo":0,"hi":1,"caveat":"FDA terminates a recall once it judges the correction or removal complete. Open events are counted as not closed, never dropped."}'
+      - name: general_payments_total
+        expression: {sql: "SUM(general_payments)"}
+        description: Open Payments general payments (meals, travel, consulting, royalties and the like) by the company's reporting entities.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"General payments","unit":"dollars","basis":"to physicians, other practitioners and teaching hospitals, all of the company''s reporting entities","caveat":"Open Payments covers drug makers too, so a company that also sells drugs reports those payments here. Royalties to inventing surgeons are general payments."}'
+      - name: research_payments_total
+        expression: {sql: "SUM(research_payments)"}
+        description: Open Payments research payments by the company's reporting entities.
+        datatype: Float
+        custom_extensions:
+          - vendor_name: HC_CARDS
+            data: '{"label":"Research payments","unit":"dollars","basis":"for research involving physicians and teaching hospitals, all of the company''s reporting entities","caveat":"Includes payments routed through research institutions where a physician is named."}'

@@ -4,7 +4,8 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 ## State on 2026-11-10
 
-- Pipeline: `ingest/fetch.py` (summary, hcris, provider) into DuckDB via dbt. `./build.sh` runs the metric check, dbt build (38 pass, 1 expected warning) and the site data export.
+- Pipeline: `ingest/fetch.py` (summary, hcris, provider, drg), `ingest/fetch_opo.py`, `ingest/fetch_devices.py` into DuckDB via dbt. `./build.sh` runs the metric check, dbt build (2 expected warnings: Worksheet A lines that do not foot, transplant organs that do not balance) and every site data export.
+- Site sections: hospitals (home, `#/<ccn>`), `#/transplant`, `#/makers`.
 - Marts: `fct_hospital_year`, `hospital_card_metrics` (generated from the Ossie file), `dim_hospital_exit`, `fct_supply_spend`. Benchmark engine: `export/benchmark.py`.
 - Site: `site/`, static, no build step. Works end to end. George has started reviewing it and his first three notes are applied (see Site design below).
 - Not published. No GitHub remote. Publishing needs George's go-ahead.
@@ -34,7 +35,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 14. Count recalls by event (22,706), not by record (59,705). Class comes from the enforcement file.
 15. Medicare DME files name billing dealers. Medicare revenue cannot be attributed to a manufacturer.
 16. Recall records already carry product code and device class. Linking to device identifier records is only needed for item-level questions; if needed, try the identifier printed in the recall text first.
-17. `probes/manufacturer_parents.csv` is from memory. Every row marked "from memory" needs a source before publication.
+17. `dbt/seeds/manufacturer_parents.csv` (moved from `probes/`) has rows marked "from memory". Each needs a source before publication; maker cards that rest on one already say so.
 
 **Direction**
 18. George decided (2026-11-10, revised): the site is a supply spend benchmark. Each card answers "where does this hospital spend more than comparable hospitals, by how many dollars and margin points, is it getting better, and who closed a gap like it". Supply means the broad sense: supplies and implants, drugs, linen, blood, equipment (organs to come). Other measures are context. Distress modeling is parked; "left Medicare" is not shown as an outcome.
@@ -68,7 +69,7 @@ Every side project (domain) plugs into the same pieces. Nobody creates a second 
 | Site | `site/index.html`, `site/app.js` (home, hospital cards, router), `site/lib.js` (helpers), `site/styles.css` | `site/sections/<domain>.js`, one line in `site/sections/index.js`; styles appended, classes prefixed with the domain |
 | Warehouse | `$HC_DATA_DIR/warehouse.duckdb` | a parallel session sets `HC_WAREHOUSE` to its own file so builds don't lock each other |
 
-Shared keys across domains: hospital `ccn`; manufacturer parent from `probes/manufacturer_parents.csv` (to become a seed); year `file_year`.
+Shared keys across domains: hospital `ccn`; manufacturer parent from the dbt seed `manufacturer_parents`; year `file_year`.
 
 Rules for a parallel session:
 - Touch only your domain's files, plus one line in `site/sections/index.js`, appended registry entries, and appended CSS.

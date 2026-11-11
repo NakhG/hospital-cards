@@ -363,3 +363,45 @@ details.rows > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .tx-v { font: 600 18px var(--mono); }
 .eyebrow a { color: inherit; }
 .tx-opo { height: auto; }
+
+/* ---- device makers section (mk-) ---- */
+.mk-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.mk-row:last-child { border-bottom: 0; }
+a.mk-row:hover strong { color: var(--accent); }
+.mk-row .meta { color: var(--muted); font-size: 13px; }
+.mk-row .grow { flex: 1; min-width: 0; }
+.mk-fig { font: 700 17px var(--mono); text-align: right; white-space: nowrap; }
+.mk-fig .basis { font: 400 12px var(--sans); color: var(--muted); }
+.mk-up { color: var(--bad); }
+.mk-down { color: var(--good); }
+.mk-filter { width: 100%; max-width: 420px; padding: 9px 13px; margin: 4px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; }
+.mk-filter:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+.mk-index { max-height: 520px; overflow: auto; padding: 4px 18px; }
+.mk-irow { display: grid; grid-template-columns: minmax(0, 1fr) 110px 110px 190px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.mk-irow:last-child { border-bottom: 0; }
+.mk-irow:hover .mk-iname { color: var(--accent); }
+.mk-iname { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-inum { font: 600 14px var(--mono); text-align: right; }
+.mk-inum .basis, .mk-num.basis { font: 400 12px var(--sans); color: var(--muted); }
+.mk-irow .badge { justify-self: end; }
+@media (max-width: 640px) {
+  .mk-irow { grid-template-columns: 1fr auto; row-gap: 2px; }
+  .mk-irow .mk-iname { grid-column: 1 / -1; white-space: normal; }
+  .mk-irow .badge { justify-self: start; }
+}
+.mk-cause { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 180px) 52px 64px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mk-cause:last-child { border-bottom: 0; }
+.mk-bar { position: relative; height: 10px; background: var(--track); border-radius: 5px; }
+.mk-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 5px; }
+.mk-bar b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--twin); border-radius: 2px; }
+.mk-num { font: 600 14px var(--mono); text-align: right; }
+@media (max-width: 560px) { .mk-cause { grid-template-columns: 1fr 52px 64px; } .mk-cause .mk-bar { grid-column: 1 / -1; grid-row: 2; } }
+.chart.mk-short { height: 240px; }
+.summary .badge { margin-left: 2px; }
+
+/* ---- header at phone width: brand and nav on one line, search below ---- */
+@media (max-width: 640px) {
+  header.site { flex-wrap: wrap; row-gap: 8px; padding: 10px 16px; }
+  .nav { gap: 12px; flex-wrap: wrap; }
+  .search { flex-basis: 100%; max-width: none; }
+}
