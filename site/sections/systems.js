@@ -42,7 +42,7 @@ function renderLanding(app, sq) {
       el("p", { class: "deck" }, `${S.n} systems have five or more general acute hospitals with a supply and drug benchmark. Inside a typical one, the hospital at the 75th percentile sits ${Math.round(S.median_spread * 100)} points further above its peers than the one at the 25th.`),
       el("p", { class: "lede" }, "Each hospital is compared with the 25 hospitals most like it in size, teaching, outpatient mix, payer mix, setting and case mix, wherever they are. ",
         "The system's best quartile is the 25th percentile of its hospitals on that comparison. Dollars are what each hospital above that point would save by matching it, at its own volume. ",
-        "The benchmark hospital is the one nearest that point: a sister hospital, on the same contracts and in the same company, already doing it.")),
+        "The benchmark hospital is the one nearest that point: a sister hospital in the same company, on the same contracts, already close to it. In small systems it can sit some way from the point itself.")),
     el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
       el("thead", {}, el("tr", {}, el("th", {}, "System"), el("th", { class: "num" }, "Benchmarked"), el("th", { class: "num" }, "Best to worst quartile, against peers"),
         el("th", {}, "Internal benchmark"), el("th", { class: "num" }, "To best quartile, a year"), el("th", { class: "num" }, "Turn negative under the scenario"))),
@@ -82,8 +82,8 @@ function renderSystem(app, sq, num) {
   app.replaceChildren(
     el("p", { class: "facts" }, el("a", { href: "#/systems" }, "Systems")),
     el("h1", {}, name),
-    s ? el("p", { class: "lede" }, `Matching the system's own best quartile is worth ${money(s.standardization)} a year. Its benchmark hospital is `,
-      el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name)), ` (${signedPct(s.benchmark.gap_pct)} against its peers).`) : "",
+    s ? el("p", { class: "lede" }, `Matching the system's own best quartile is worth ${money(s.standardization)} a year. The hospital nearest that position, its internal benchmark, is `,
+      el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name)), ` (${signedPct(s.benchmark.gap_pct)} against its peers, with the best quartile at ${signedPct(s.q25)}). In a small system the nearest hospital can sit some way from that point.`) : "",
     head,
     s ? strip : "",
     el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
@@ -97,14 +97,14 @@ function renderSystem(app, sq, num) {
     const pts = ranked.filter((r) => r.gap_pct != null);
     const c = chart(strip);
     c.setOption({
-      grid: { left: 16, right: 16, top: 24, bottom: 36, containLabel: true },
+      grid: { left: 16, right: 16, top: 28, bottom: 28, containLabel: true },
       tooltip: { trigger: "item", formatter: (p) => `${titleCase(p.data.name)}<br>${signedPct(p.data.value[0])} against peers` },
       xAxis: { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => signedPct(v) }, splitLine: { lineStyle: { color: css("--line") } } },
       yAxis: { type: "category", show: false, data: ["x"] },
       series: [{ type: "scatter", symbolSize: 13,
         data: pts.map((r) => ({ name: r.name, value: [r.gap_pct, "x"], itemStyle: { color: r.ccn === s.benchmark.ccn ? css("--good") : css("--accent"), opacity: 0.75 } })),
         markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: css("--muted") },
-          label: { color: css("--muted"), formatter: (p) => p.name }, data: [{ xAxis: s.q25, name: "best quartile" }, { xAxis: 0, name: "peers" }] } }],
+          label: { color: css("--muted"), formatter: (p) => p.name }, data: [{ xAxis: s.q25, name: "best quartile", label: { position: "end" } }, { xAxis: 0, name: "peers", label: { position: "insideStartTop" } }] } }],
     });
   }
 }

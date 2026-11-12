@@ -453,3 +453,5 @@ dl.sq dt { color: var(--muted); font-weight: 500; } dl.sq dd { margin: 0; }
 .fl { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
 .fl select { font: 14px var(--sans); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
 .screenbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sq-table td:first-child { min-width: 210px; }
+@media (max-width: 640px) { .sq-table td:first-child { min-width: 160px; } }

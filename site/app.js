@@ -325,8 +325,9 @@ function squeezePanel(r, summary) {
     if (!r.sys) return "Standalone in the cost report (no home office).";
     if (r.gs == null) return `${orgName(r.sys_name || "Its system")} has fewer than five benchmarked hospitals, too few for an internal benchmark.`;
     if (!r.sister) return [`This hospital is the internal benchmark for `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)), ": the one nearest the system's best quartile against peers."];
-    return [el("a", { href: `#/${r.sister.ccn}` }, titleCase(r.sister.name)), ` sits at `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)),
-      `'s best quartile (${signedPct(r.sister.gap_pct)} against its peers). Matching that position is worth ${money(r.gs)} a year.`];
+    const q25 = view.sqSys ? ` (${signedPct(view.sqSys.q25)} against peers)` : "";
+    return [`Matching the best quartile of `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)), `${q25} is worth ${money(r.gs)} a year. `,
+      `The sister hospital nearest that position is `, el("a", { href: `#/${r.sister.ccn}` }, titleCase(r.sister.name)), ` (${signedPct(r.sister.gap_pct)} against its peers).`];
   }
   paint();
   return el("section", { class: "panel squeeze" },
@@ -527,6 +528,7 @@ async function renderCard(ccn, year) {
     loadSqueeze().catch(() => null)]);
   view.sq = sqd ? sqd.byCcn.get(ccn) || null : null;
   view.sqSummary = sqd ? sqd.summary : null;
+  view.sqSys = sqd && view.sq && view.sq.sys ? sqd.systems.find((x) => x.num === view.sq.sys) || null : null;
   view.ccn = ccn;
   view.card = cards[ccn];
   view.transplant = tx[ccn] || [];
