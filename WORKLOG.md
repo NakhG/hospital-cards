@@ -44,3 +44,18 @@ Rules that still bind: values as filed; gaps are where to look, not proof of was
 ## Results
 
 Done (2026-11-11). All ten steps built, verified and committed in one session; the hourly resume task was not needed and has been deleted. Nothing pushed or published. Open questions for George are in HANDOFF.md under Next work, item 1.
+
+## Phase 2: point of view (started 2026-11-11)
+
+George: the tabs read as a data dump with no point of view. Adopt the reframing that the data supports (see the conversation of 2026-11-11). No persona or archetype names; plain, declarative labels.
+
+Thesis, tested (`probes/system_spread_probe.py`): hospitals in one system spread nearly as widely on supply and drug cost against peers as random same-size groups of system hospitals (median within-system spread 37 points against 40 random; 10% of random draws as tight). By category systems are modestly tighter than chance (supplies 43 against 49, drugs 47 against 55, both p < 0.02), and 65% of supply and 80% of drug variation sits within systems. So most of the gap money sits inside systems that already own a better-run sister hospital. Systems with 5 to 9 benchmarked hospitals have a median spread of 32 points; 10 or more, 42.
+
+Rules for this phase: keep "below zero on patient care" (never "losing money"); no "payer mix" inside a verdict label (false when the Medicaid slider is 0); acquisitions are a supporting line with n = 31, not a pillar; 340B is a filter only, no inferred missed savings; inspect any system before naming it (Baptist Health South Florida's spread is one flagship's drugs plus two later additions); keep "where to look, not proof of waste" wherever totals appear.
+
+- [ ] **11. Export and verdicts.** In `export/export_squeeze.py`: signed supplies and drugs gap (percent and dollars, summing to the signed combined gap), peer spend by category, a flag when the two categories have opposite signs and offset, other income. New verdict keys: `lean` (goes negative, combined gap at or below peers) split from `short`; `below_gap` (below zero before the shock and 15%+ above peers) split from `losing`. One `turnsNegative` helper in `squeeze-math.js` used everywhere; parity check covers every count. Commit the probe as `probes/system_spread_probe.py`.
+- [ ] **12. Home page.** Thesis first: headline claim, three to four supporting claims each with its number and a link, then the squeeze test with sliders, then a transplant case-study link. Collapse the old benchmark summary into a closed details block. Update `index.html` title and description.
+- [ ] **13. Card.** Where the gap is: supplies and drugs separately (percent, dollars), the sister hospital's category percentages beside them (dollars stay on the best-quartile basis), offsetting-sign warning, a transplant-program note.
+- [ ] **14. Systems.** Lead with the thesis and the random-grouping test. Columns: benchmarked n, spread, dollars per benchmarked hospital, total. Sort by spread, per hospital or total; default per hospital. Show n wherever a spread appears.
+- [ ] **15. Screen.** Preset lists as buttons (below zero and 15%+ above peers; below zero even after other income and 15%+ above peers; supply gap covers the hit; likely 340B-eligible and 15%+ above peers on drugs), drug and supply gap columns and filters.
+- [ ] **16. Verify and record.** Build, parity, all pages desktop and 375px, spot-check; update HANDOFF (rule 18 and new rules), SCOPING, README, SITE_SUMMARY.md; commit.
