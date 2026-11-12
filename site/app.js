@@ -194,6 +194,10 @@ async function renderHome() {
     && totalMargin(r) >= IMPLAUSIBLE_MARGIN && r.gap_pct != null && r.gap_pct >= 0.15);
   const turnTop = [...turnaround].sort((p, q) => q.gp - p.gp).slice(0, 6);
   const drugs = rows.filter((r) => r.b340 && r.dp != null && r.dp >= 0.15 && !r.mixed);
+  const owners = summary.contract_pharmacy_owners || [];
+  const arrTotal = owners.reduce((t, o) => t + o.arrangements, 0);
+  const pbm = owners.filter((o) => o.owner_type === "insurer or PBM owned");
+  const pbmLine = arrTotal ? `Across all hospitals in 340B, ${pct(pbm.reduce((t, o) => t + o.arrangements, 0) / arrTotal)} of active contract pharmacy arrangements are with pharmacies owned by an insurer or its PBM (${pbm.slice(0, 3).map((o) => `${o.parent} ${pct(o.arrangements / arrTotal)}`).join(", ")}).` : "";
   const drugTop = [...drugs].sort((p, q) => q.dg - p.dg).slice(0, 6);
   const uneven = systems.filter((s) => !s.one_hospital && s.n_benchmarked >= 8).sort((p, q) => q.spread - p.spread);
   const unevenTop = uneven.slice(0, 6);
@@ -204,9 +208,10 @@ async function renderHome() {
     turnTop.map((r) => el("tr", {}, el("td", {}, ...hosp(r)), el("td", { class: "num" }, pct(totalMargin(r), 1)),
       el("td", { class: "num strong" }, money(r.gp)), el("td", { class: "num" }, money(r.sg), el("div", { class: "meta" }, signedPct(r.sp))),
       el("td", { class: "num" }, money(r.dg), el("div", { class: "meta" }, signedPct(r.dp))))));
-  const listDrug = table([["Hospital"], ["Drugs against peers", 1], ["Drug spend above peers, a year", 1], ["Contract pharmacies", 1], ["Margin on patient care", 1]],
+  const listDrug = table([["Hospital"], ["Drugs against peers", 1], ["Drug spend above peers, a year", 1], ["Contract pharmacies", 1], ["Owned by insurers or PBMs", 1], ["Margin on patient care", 1]],
     drugTop.map((r) => el("tr", {}, el("td", {}, ...hosp(r)), el("td", { class: "num" }, signedPct(r.dp)),
       el("td", { class: "num strong" }, money(r.dg)), el("td", { class: "num" }, r.cp == null ? "n/a" : String(r.cp)),
+      el("td", { class: "num" }, r.cpp == null ? "n/a" : pct(r.cpp)),
       el("td", { class: "num" }, r.npr ? pct(r.oi / r.npr, 1) : "n/a"))));
   const listSys = table([["System"], ["Spread", 1], ["Nearest its best quartile"], ["Furthest above peers"], ["To best quartile, a year", 1]],
     unevenTop.map((s) => el("tr", {}, el("td", {}, el("a", { href: `#/systems/${s.num}` }, orgName(s.name)), el("div", { class: "meta" }, `${s.n_benchmarked} hospitals benchmarked`)),
@@ -251,7 +256,7 @@ async function renderHome() {
     listTurn,
     el("p", { class: "more" }, el("a", { href: "#/screen/below_gap_other" }, "See the full list")),
     el("h2", {}, "340B hospitals with the largest drug gaps against other 340B hospitals"),
-    el("p", { class: "muted small" }, `Drug peers for a 340B hospital are other 340B hospitals in the same region with the same transplant status. ${drugs.length} of them still spend 15% or more above those peers on drugs. 340B hospitals with ten or more contract pharmacies run a median 12% above their peers on drugs, against 4% below for those with fewer, so a large network goes with a higher drug line. A gap here can also mean outpatient infusion and oncology volume or cost booked on the drug line; the cost report cannot tell these apart. Contract pharmacy counts are from HRSA. Hospitals whose supplies and drugs point in opposite directions are left off.`),
+    el("p", { class: "muted small" }, `Drug peers for a 340B hospital are other 340B hospitals in the same region with the same transplant status. ${drugs.length} of them still spend 15% or more above those peers on drugs. 340B hospitals with ten or more contract pharmacies run a median 12% above their peers on drugs, against 4% below for those with fewer, so a large network goes with a higher drug line. A gap here can also mean outpatient infusion and oncology volume or cost booked on the drug line; the cost report cannot tell these apart. Contract pharmacy counts are from HRSA. ${pbmLine} Hospitals whose supplies and drugs point in opposite directions are left off.`),
     listDrug,
     el("p", { class: "more" }, el("a", { href: "#/screen/drugs340" }, "See the full list")),
     el("h2", {}, "The most uneven systems"),
@@ -379,7 +384,9 @@ function squeezePanel(r, summary) {
           : [r.gp === 0 ? `None overall: it spends at or below comparable hospitals (${signedPct(r.gap_pct)}).`
             : `${money(r.gp)} above comparable hospitals on supplies and drugs (${signedPct(r.gap_pct)}). Closing ${share()} of it is worth ${money(x.offset)} a year.`,
             gapTable(r)]),
-        el("dt", {}, "Inside its system"), el("dd", {}, systemLine(r))));
+        el("dt", {}, "Inside its system"), el("dd", {}, systemLine(r)),
+        r.b340 ? el("dt", {}, "340B") : null,
+        r.b340 ? el("dd", {}, `In the program as ${r.b340t}${r.b340y ? ` since ${r.b340y}` : ""}, with ${r.cp} active contract pharmacies${r.cpp != null && r.cp ? `, ${pct(r.cpp)} of them owned by an insurer or its PBM` : ""} (HRSA). Drug peers are other 340B hospitals.`) : null));
     }
     body.replaceChildren(...lines);
   }

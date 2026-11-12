@@ -66,7 +66,7 @@ export default {
       count.textContent = `${current.length.toLocaleString()} hospitals match${current.length > SHOW ? `; showing the first ${SHOW}. The CSV has all of them.` : "."}`;
       body.replaceChildren(...current.slice(0, SHOW).map(({ r, x }) => el("tr", {},
         el("td", {}, el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), el("div", { class: "meta" },
-          `${titleCase(r.city || "")}, ${r.state} · ${r.beds ?? "?"} beds${r.b340 ? ` · 340B (${r.b340t}), ${r.cp} contract pharmacies` : ""}`,
+          `${titleCase(r.city || "")}, ${r.state} · ${r.beds ?? "?"} beds${r.b340 ? ` · 340B (${r.b340t}), ${r.cp} contract pharmacies${r.cpp != null && r.cp ? `, ${Math.round(r.cpp * 100)}% insurer or PBM owned` : ""}` : ""}`,
           r.sys ? [" · ", el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name))] : "")),
         el("td", { class: "num" }, r.m == null || !r.npr ? "n/a" : pct(r.m / r.npr)),
         el("td", { class: "num" }, x.shock == null ? "n/a" : money(x.shock)),
@@ -79,10 +79,10 @@ export default {
 
     function download(list) {
       const a = scenario.values;
-      const cols = ["ccn", "name", "city", "state", "beds", "system", "in_340b", "entity_type_340b", "contract_pharmacies_340b", "net_patient_revenue", "operating_income",
+      const cols = ["ccn", "name", "city", "state", "beds", "system", "in_340b", "entity_type_340b", "contract_pharmacies_340b", "contract_pharmacies_insurer_pbm_share", "net_patient_revenue", "operating_income",
         "medicaid_net_revenue", "exposure", "operating_income_after", "gap_above_peers", "gap_pct_vs_peers", "gap_to_system_best_quartile", "verdict"];
       const q = (v) => (v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
-      const lines = [cols.join(","), ...list.map(({ r, x }) => [r.ccn, r.name, r.city, r.state, r.beds, r.sys_name, r.b340, r.b340t, r.cp, r.npr, r.oi, r.m,
+      const lines = [cols.join(","), ...list.map(({ r, x }) => [r.ccn, r.name, r.city, r.state, r.beds, r.sys_name, r.b340, r.b340t, r.cp, r.cpp, r.npr, r.oi, r.m,
         x.shock == null ? null : Math.round(x.shock), x.after == null ? null : Math.round(x.after), r.gp, r.gap_pct, r.gs, VERDICTS[x.v].label].map(q).join(","))];
       const note = `# Assumptions: ${Object.entries(a).map(([k, v]) => `${k}=${v}`).join("; ")}. ${summary.data_year} cost reports, as filed. Stress test, not a forecast.`;
       const blob = new Blob([note + "\n" + lines.join("\n") + "\n"], { type: "text/csv" });

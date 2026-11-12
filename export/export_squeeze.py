@@ -181,10 +181,13 @@ def main():
     cols = ["ccn", "file_year", "hospital_name", "city", "state", "rural_urban", "beds", "home_office_number",
             "home_office_name", "case_mix_index", "net_patient_revenue", "operating_income", "other_income", "supplies_implants_cost",
             "drugs_cost", "medicaid_net_revenue", "medicaid_implausible", "dsh_percentage", "likely_340b_eligible",
-            "participates_340b", "entity_type_340b", "contract_pharmacies_340b",
+            "participates_340b", "entity_type_340b", "contract_pharmacies_340b", "participating_since_340b",
+            "contract_pharmacies_pbm_share",
             "fy_end_date"]
     mart = [dict(zip(cols, r)) for r in con.sql(
         f"select {', '.join(cols)} from fct_hospital_squeeze where is_current order by ccn").fetchall()]
+    pharm = [{"parent": p, "owner_type": o, "arrangements": int(n)} for p, o, n in con.sql(
+        "select parent, owner_type, count(*) from stg_340b_contract_pharmacy group by 1, 2 order by 3 desc, 1").fetchall()]
     con.close()
 
     # net combined supply+drug gap per benchmark row, as in probes/persona_probe.py
@@ -224,7 +227,9 @@ def main():
             "npr": dollars(h["net_patient_revenue"]), "oi": dollars(h["operating_income"]),
             "s": dollars(h["supplies_implants_cost"]), "d": dollars(h["drugs_cost"]), "m": m,
             "b340": bool(h["participates_340b"]), "b340t": h["entity_type_340b"],
-            "cp": None if h["contract_pharmacies_340b"] is None else int(h["contract_pharmacies_340b"]), "gap_pct": pct(gp_pct),
+            "cp": None if h["contract_pharmacies_340b"] is None else int(h["contract_pharmacies_340b"]),
+            "cpp": pct(h["contract_pharmacies_pbm_share"], 3) if h["contract_pharmacies_pbm_share"] is not None else None,
+            "b340y": h["participating_since_340b"].year if h["participating_since_340b"] else None, "gap_pct": pct(gp_pct),
             "_peer_spend": peer_spend, "_gap_signed": dollars(gp_pct * peer_spend) if np.isfinite(gp_pct) else None,
             "gp": max(0, dollars(gp_pct * peer_spend)) if np.isfinite(gp_pct) else None,
             "gs": None, "sister": None, "year": int(h["file_year"]),
@@ -271,7 +276,7 @@ def main():
         r.pop("_peer_spend")
         r.pop("_gap_signed")
     cols_out = ["ccn", "name", "city", "state", "rural", "beds", "cmi", "sys", "sys_name", "npr", "oi", "s", "d", "m",
-                "b340", "b340t", "cp", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
+                "b340", "b340t", "cp", "cpp", "b340y", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
     table = {"columns": cols_out, "rows": [[r[c] for c in cols_out] for r in rows]}
 
     A = assumptions()
@@ -321,6 +326,7 @@ def main():
         },
         "system_test": system_test(systems, hs),
         "below_gap": below_gap_facts(hs, a),
+        "contract_pharmacy_owners": pharm,
         "peer_gap_total_above": int(sum(h["gp"] for h in hs if h["gp"] is not None)),
     }
     sizes["systems.json"] = write(OUT / "systems.json", systems)

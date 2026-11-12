@@ -61,10 +61,18 @@ select
     )                                                              as likely_340b_eligible,
     coalesce(b.participating, false)                               as participates_340b,
     case when b.participating then b.entity_type end               as entity_type_340b,
-    case when b.participating then b.active_contract_pharmacies end as contract_pharmacies_340b
+    case when b.participating then b.active_contract_pharmacies end as contract_pharmacies_340b,
+    case when b.participating then cast(b.participating_since as date) end as participating_since_340b,
+    cp.pbm_owned_share                                             as contract_pharmacies_pbm_share
 from ranked r
 join {{ ref('fct_supply_spend') }} s
   on s.hospital_year_id = r.hospital_year_id
 left join {{ ref('stg_340b_hospital') }} b
   on b.ccn = r.ccn
+left join (
+    select ccn, avg(case when owner_type = 'insurer or PBM owned' then 1.0 else 0.0 end) as pbm_owned_share
+    from {{ ref('stg_340b_contract_pharmacy') }}
+    group by 1
+) cp
+  on cp.ccn = r.ccn
 where r.rn = 1

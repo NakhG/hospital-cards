@@ -1,0 +1,10 @@
+pattern,parent,owner_type,status
+CVS|LONGS DRUG|HOOK.?SUPERX|CAREMARK|OMNICARE|CORAM|PROCARE PHARMACY,CVS Health,insurer or PBM owned,from memory: CVS Health owns Caremark (PBM) and Aetna; ProCare Pharmacy is the legal name of CVS Specialty
+OPTUM|GENOA|BRIOVA|AVELLA,UnitedHealth (Optum),insurer or PBM owned,from memory: UnitedHealth Group owns Optum Rx and Genoa Healthcare
+ACCREDO|EXPRESS SCRIPTS|ESI MAIL|EVERNORTH|CURASCRIPT,Cigna (Express Scripts),insurer or PBM owned,from memory: Cigna owns Express Scripts and Accredo through Evernorth
+BIOPLUS|CARELON,Elevance (CarelonRx),insurer or PBM owned,from memory: Elevance Health acquired BioPlus in 2023
+CENTERWELL,Humana (CenterWell),insurer or PBM owned,from memory: Humana owns CenterWell Pharmacy
+WALGREEN|BOND DRUG|DUANE READE|ALLIANCE ?RX,Walgreens,retail chain,from memory
+WAL.?MART|SAM.?S CLUB,Walmart,retail chain,from memory
+KROGER|FRED MEYER|KING SOOPERS|RALPHS|HARRIS TEETER|DILLON|SMITH.?S FOOD|FRY.?S FOOD|MARIANO,Kroger,retail chain,from memory
+SAFEWAY|ALBERTSONS|JEWEL|VONS|ACME MARKETS,Albertsons,retail chain,from memory

@@ -69,6 +69,8 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 41. Drug peers are stratified by census region, transplant status and 340B status that year (benchmark.py `stratify`, `stg_340b_spell`), with region dropped where a group has under 30 hospitals; supplies are not. Within 340B, ten or more contract pharmacies still goes with a higher drug line (+12% against -4%); say so beside any 340B drug list, never claim the mechanism. The thesis is stated on the combined gap, where systems are no more alike than random; line by line they show a house style. Say both.
 42. HRSA OPAIS is Blazor Server (checked 2026-11-11): no __VIEWSTATE postback is possible, so a scripted fetch needs a headless browser.
 
+43. Contract pharmacy owners come from name patterns in `dbt/seeds/pharmacy_parents.csv`; every row is "from memory" and needs a source before publication (same rule as manufacturer parents). Unmatched names count as Other.
+
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 
 ## Site design, as George asked for it (2026-11-10)
