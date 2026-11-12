@@ -16,7 +16,7 @@ const SORTS = {
   exposure: ["Exposure, dollars", (o) => o.x.shock ?? -Infinity],
   points: ["Exposure, margin points", (o) => (o.x.shock == null ? -Infinity : o.x.shock / o.r.npr)],
   gap: ["Gap above peers", (o) => o.r.gp ?? -Infinity],
-  sys: ["Gap to system best quartile", (o) => o.r.gs ?? -Infinity],
+  sys: ["Gap to system leanest quarter", (o) => o.r.gs ?? -Infinity],
   after: ["Margin after, lowest first", (o) => (o.x.after == null ? -Infinity : -o.x.after / o.r.npr)],
 };
 
@@ -95,7 +95,7 @@ export default {
         el("p", { class: "eyebrow" }, "Screen"),
         el("h1", {}, preset ? preset.label : "Every general acute hospital, ranked by how much rising supply costs and Medicaid cuts would take from its margin"),
         el("p", { class: "lede" }, `${PRESSURES} Exposure is what those pressures, at the sizes set below, would take out of each hospital's patient care margin on its ${summary.data_year} cost report. `,
-          "Gap above peers is supply and drug spend above the 25 most comparable hospitals, split into supplies and drugs underneath; gap to system best quartile is the same against its own sister hospitals. The two overlap. Gaps are where to look, not proof of waste.")),
+          "Gap above peers is supply and drug spend above the 25 most comparable hospitals, split into supplies and drugs underneath; gap to system leanest quarter is the same against its own sister hospitals. The two overlap. Gaps are where to look, not proof of waste.")),
       el("div", { class: "presets" }, el("span", { class: "muted small" }, "Start from: "),
         ...Object.entries(PRESETS).map(([k, x]) => el("a", { class: "pill" + (params[0] === k ? " on" : ""), href: `#/screen/${k}` }, x.label)),
         params[0] ? el("a", { class: "pill", href: "#/screen" }, "Clear") : null),
@@ -104,7 +104,7 @@ export default {
       el("div", { class: "screenbar" }, count, csv),
       el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
         el("thead", {}, el("tr", {}, el("th", {}, "Hospital"), el("th", { class: "num" }, "Medicaid share"), el("th", { class: "num" }, "Exposure, a year"),
-          el("th", { class: "num" }, "Margin before to after"), el("th", { class: "num" }, "Gap above peers"), el("th", { class: "num" }, "To system best quartile"), el("th", {}, "Verdict"))),
+          el("th", { class: "num" }, "Margin before to after"), el("th", { class: "num" }, "Gap above peers"), el("th", { class: "num" }, "To system leanest quarter"), el("th", {}, "Verdict"))),
         body)),
       el("p", { class: "muted small" }, "340B participation, entity type and active contract pharmacies come from HRSA's covered entity daily export. Gaps are where to look, not proof of waste."));
     paint();

@@ -119,7 +119,7 @@ function benchmarkBlock() {
   const eq = c("equipment");
 
   const node = el("section", { class: "bench" },
-    el("p", { class: "eyebrow" }, "The benchmark underneath"),
+    el("p", { class: "eyebrow" }, "Medical inputs and equipment, by category"),
     el("h2", { class: "big" }, `Hospitals that outspend their closest peers on supplies, drugs, blood and linen did so by ${money(totalAbove)} in ${ins.year}`),
     el("p", { class: "lede" },
       "Every hospital that takes Medicare files a cost report. This site compares each hospital's supply spend with the 25 hospitals most like it in size, teaching, outpatient mix, payer mix, setting and case mix, ",
@@ -213,7 +213,7 @@ async function renderHome() {
       el("td", { class: "num strong" }, money(r.dg)), el("td", { class: "num" }, r.cp == null ? "n/a" : String(r.cp)),
       el("td", { class: "num" }, r.cpp == null ? "n/a" : pct(r.cpp)),
       el("td", { class: "num" }, r.npr ? pct(r.oi / r.npr, 1) : "n/a"))));
-  const listSys = table([["System"], ["Spread", 1], ["Nearest its best quartile"], ["Furthest above peers"], ["To best quartile, a year", 1]],
+  const listSys = table([["System"], ["Spread", 1], ["Nearest its leanest quarter"], ["Furthest above peers"], ["To leanest quarter, a year", 1]],
     unevenTop.map((s) => el("tr", {}, el("td", {}, el("a", { href: `#/systems/${s.num}` }, orgName(s.name)), el("div", { class: "meta" }, `${s.n_benchmarked} hospitals benchmarked`)),
       el("td", { class: "num" }, `${pts(s.spread)} pts`),
       el("td", {}, el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name)), el("div", { class: "meta" }, `${signedPct(s.benchmark.gap_pct)} against peers`)),
@@ -245,18 +245,19 @@ async function renderHome() {
 
   $("#app").replaceChildren(
     el("section", { class: "intro" },
-      el("p", { class: "eyebrow" }, `Hospital supply and drug spend, ${yr} Medicare cost reports`),
+      el("p", { class: "eyebrow" }, `What hospitals spend on medical inputs and equipment, ${yr} Medicare cost reports`),
       el("h1", {}, "Health systems do not run their hospitals like one company"),
       el("p", { class: "deck" },
-        `Across ${T.systems} systems, sister hospitals are no more alike in total supply and drug spending than random groups of unrelated hospitals: a ${pts(T.combined.real)}-point spread against ${pts(T.combined.random)} by chance, and the same among hospitals with close peers and no transplant or major teaching program. `,
-        `That leaves ${money(S.standardization_total)} a year of gaps inside systems that already own a leaner hospital. `,
-        `When supply inflation and Medicaid cuts arrive in 2026 to 2028, ${H.covered_by_gap_close} hospitals could cover the whole hit by closing half their gap against peers, and ${H.counts.lean || 0} have no supply gap to close.`)),
-    el("h2", {}, "Below zero even after other income, with the largest supply and drug gaps"),
-    el("p", { class: "muted small" }, `${turnaround.length} hospitals are below zero on patient care and overall, and spend 15% or more above comparable hospitals. Largest dollar gaps first. Hospitals with total margins below -50%, usually a filing problem, are left off.`),
+        `Each hospital's spending on supplies and drugs is measured against the 25 hospitals most like it in size, teaching, patient mix and case mix. `,
+        `Inside ${T.systems} health systems, the middle half of a system's hospitals sits ${pts(T.combined.real)} percentage points apart on that measure; random groups of the same hospitals sit ${pts(T.combined.random)} apart. `,
+        `Bringing each hospital down to the level of its own system's leanest quarter would be worth ${money(S.standardization_total)} a year. `,
+        `That money matters more from 2026, when supply prices, tariffs and Medicaid cuts press on margins at once: closing half its excess would keep ${H.covered_by_gap_close} hospitals from going below zero on patient care, while ${H.counts.lean || 0} others have no excess to close.`)),
+    el("h2", {}, "Losing money overall, and spending the most above comparable hospitals"),
+    el("p", { class: "muted small" }, `${turnaround.length} hospitals lose money on patient care and still lose money after investment income, donations and other income, while spending 15% or more above comparable hospitals on supplies and drugs. Largest dollar gaps first. Total margins below -50%, usually a filing problem, are left off.`),
     listTurn,
     el("p", { class: "more" }, el("a", { href: "#/screen/below_gap_other" }, "See the full list")),
     el("h2", {}, "340B hospitals with the largest drug gaps against other 340B hospitals"),
-    el("p", { class: "muted small" }, `Drug peers for a 340B hospital are other 340B hospitals in the same region with the same transplant status. ${drugs.length} of them still spend 15% or more above those peers on drugs. 340B hospitals with ten or more contract pharmacies run a median 12% above their peers on drugs, against 4% below for those with fewer, so a large network goes with a higher drug line. A gap here can also mean outpatient infusion and oncology volume or cost booked on the drug line; the cost report cannot tell these apart. Contract pharmacy counts are from HRSA. ${pbmLine} Hospitals whose supplies and drugs point in opposite directions are left off.`),
+    el("p", { class: "muted small" }, `${drugs.length} hospitals in the federal 340B drug discount program spend 15% or more on drugs above other 340B hospitals in the same region with the same transplant status. 340B hospitals with ten or more contract pharmacies run a median 12% above their peers on drugs, against 4% below for those with fewer, so a large network goes with a higher drug line. A gap here can also mean outpatient infusion and oncology volume or cost booked on the drug line; the cost report cannot tell these apart. Contract pharmacy counts are from HRSA. ${pbmLine} Hospitals whose supplies and drugs point in opposite directions are left off.`),
     listDrug,
     el("p", { class: "more" }, el("a", { href: "#/screen/drugs340" }, "See the full list")),
     el("h2", {}, "The most uneven systems"),
@@ -281,12 +282,12 @@ async function renderHome() {
       el("div", { class: "method" },
         el("p", {}, `Figures are as filed on each general acute hospital's latest full-year Medicare cost report (${yr} for ${summary.coverage.hospitals.toLocaleString()} hospitals). Nothing is audited or corrected.`),
         el("p", {}, "Peers are the 25 hospitals most like each one in beds, teaching, outpatient share, Medicaid share, rural or urban setting and estimated case mix, never in spending. The gap is the hospital's own spend minus the peers' median cost per adjusted discharge times its own volume, for supplies and implants and for drugs and pharmacy. Drug peers must also share the census region, transplant status and 340B status that year. Gaps beyond -60% or +150% of peers are left out as booking differences."),
-        el("p", {}, `A system is the home office number on the cost report. Its best quartile is the 25th percentile of its hospitals on the combined gap. The spread test reshuffles the same ${T.systems} systems' hospitals into random groups of the same sizes ${T.draws} times.`),
+        el("p", {}, `A system is the home office number on the cost report. Its leanest quarter is the 25th percentile of its hospitals on the combined gap. The spread test reshuffles the same ${T.systems} systems' hospitals into random groups of the same sizes ${T.draws} times.`),
         el("p", {}, "The squeeze is a stress test: revenue, volume and costs held as filed, then supply and drug prices, a tariff on supplies and a cut to net Medicaid revenue applied. It is not a forecast. Patient services margin leaves out other income (investments, donations, grants, cafeteria and parking), which is why about half of hospitals are below zero on it; with other income the median 2024 margin is about +6.5%."),
         el("p", {}, "Gaps are where to look, not proof of waste. A cancer or transplant program spends more for reasons a cost report cannot show. 340B participation and contract pharmacies come from HRSA's covered entity daily export, as of the export date. The Medicaid cut is one percentage for every state."),
         el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10), Medicare inpatient discharges by DRG, the CMS Provider of Services file, the HRSA 340B covered entity daily export; scenario defaults from Kaufman Hall, AHA and HFMA, cited under each slider."))),
     el("details", { class: "benchwrap", ontoggle: (e) => { if (e.target.open && !benchDrawn) { benchDrawn = true; bench.draw(); } } },
-      el("summary", {}, "The full supply benchmark, by category"),
+      el("summary", {}, "Medical inputs and equipment, by category: supplies, drugs, linen, blood and equipment"),
       bench.node));
 
   const vChart = chart(vbar), cChart = chart(curveBox);
@@ -393,9 +394,9 @@ function squeezePanel(r, summary) {
   function systemLine(r) {
     if (!r.sys) return "Standalone in the cost report (no home office).";
     if (r.gs == null) return `${orgName(r.sys_name || "Its system")} has fewer than five benchmarked hospitals, too few for an internal benchmark.`;
-    if (!r.sister) return [`This hospital is the internal benchmark for `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)), ": the one nearest the system's best quartile against peers."];
+    if (!r.sister) return [`This hospital is the internal benchmark for `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)), ": the one nearest the system's leanest quarter against peers."];
     const q25 = view.sqSys ? ` (${signedPct(view.sqSys.q25)} against peers)` : "";
-    return [`Matching the best quartile of `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)), `${q25} is worth ${money(r.gs)} a year. `,
+    return [`Bringing it to the level of the leanest quarter of `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)), `${q25} is worth ${money(r.gs)} a year. `,
       `The sister hospital nearest that position is `, el("a", { href: `#/${r.sister.ccn}` }, titleCase(r.sister.name)), ` (${signedPct(r.sister.gap_pct)} against its peers).`];
   }
   paint();
@@ -404,7 +405,7 @@ function squeezePanel(r, summary) {
     el("p", { class: "muted small" }, `${PRESSURES} Applied to this hospital's ${r.year} cost report:`),
     body,
     sliders(summary, paint, { compact: true }),
-    el("p", { class: "muted small" }, el("a", { href: "#/" }, "How the squeeze is built"), ". Gaps are where to look, not proof of waste."));
+    el("p", { class: "muted small" }, el("a", { href: "#/" }, "How this is calculated"), ". Gaps are where to look, not proof of waste."));
 }
 
 // ------------------------------------------------------------------ card
@@ -565,13 +566,13 @@ function paintCard() {
   const cats = store.metrics.spend_categories;
   const anySpend = cats.some((c) => spendAt(card, c.key, yi, mode));
   const spendSection = anySpend ? el("section", {},
-    el("h2", {}, "Supply spend against peers"),
+    el("h2", {}, "Medical inputs and equipment against peers"),
     summary(card, yi, mode),
     el("div", { class: "panel spend" },
       el("div", { class: "shead" }, el("span", {}, ""), el("span", {}, "This hospital"), el("span", { class: "c" }, "Less than peers · More than peers"), el("span", {}, "Gap"), el("span", {}, "")),
       ...cats.map((c) => spendRow(card, c, yi, mode))),
     el("p", { class: "muted small" }, "Select a line to see its history against the peer median. Green means the favorable side: spending less, or reinvesting more.")) :
-    el("section", {}, el("h2", {}, "Supply spend against peers"),
+    el("section", {}, el("h2", {}, "Medical inputs and equipment against peers"),
       el("p", { class: "context muted" }, card.type === "STH" || card.type === "CAH"
         ? "No benchmark for this year. Peers need a full-year report with beds, teaching, outpatient and payer mix filed."
         : "Benchmarks cover general acute and critical access hospitals only."));
@@ -704,7 +705,7 @@ function renderFooter() {
   const m = store.meta;
   const cr = m.sources["hcris_hosp10/2024"] || {};
   $("#footer").replaceChildren(
-    el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10); Medicare inpatient discharges by hospital and DRG; the CMS Provider of Services file. All public."),
+    el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10); organ procurement organization cost reports (CMS form 216-94); Medicare inpatient discharges by hospital and DRG; the CMS Provider of Services file; the HRSA 340B covered entity export; FDA recall and device data. All public."),
     el("p", {}, `Cost report data retrieved ${cr.retrieved || "n/a"}. Site built ${m.built}. Values are as filed and have not been audited or corrected here.`));
 }
 

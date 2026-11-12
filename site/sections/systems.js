@@ -56,18 +56,19 @@ function renderLanding(app, sq) {
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Health systems"),
       el("h1", {}, "On total supply and drug spend, a health system's hospitals are no more alike than random groups of hospitals"),
-      el("p", { class: "deck" }, `In ${T.systems} systems with five or more benchmarked hospitals, the middle half of a system's hospitals spans a median ${pts(T.combined.real)} points against their peers. `,
+      el("p", { class: "deck" }, `Each hospital's supply and drug spending is measured as a percentage above or below the 25 hospitals most like it in size, teaching, patient mix and case mix (for drugs, also in the same region with the same transplant and 340B status). `,
+        `In ${T.systems} systems with five or more such hospitals, the middle half of a system's hospitals sits a median ${pts(T.combined.real)} percentage points apart on that measure. `,
         `Shuffle the same hospitals into random groups of the same sizes ${T.draws} times and the figure is ${pts(T.combined.random)}. `,
         `Line by line, systems do show a house style: supplies ${pts(T.supplies.real)} points against ${pts(T.supplies.random)} by chance, drugs ${pts(T.drugs.real)} against ${pts(T.drugs.random)}. `,
         "But a system's position on drugs says nothing about its position on supplies, so on total dollars the house style washes out. ",
         "The result holds when flagships are set aside: among hospitals with close peers, no transplant program and no major teaching program (50 systems, 2024), 36 points against 37."),
-      el("p", { class: "lede" }, `So most of the opportunity sits within systems. Bringing every hospital to its own system's best quartile is worth ${money(S.standardization_total)} a year, against peers that are the 25 hospitals most like each one, anywhere. `,
-        "Each system already owns a hospital near that best quartile, on the same contracts and in the same company. Where to look, not proof of waste: a flagship with a cancer or transplant program spends more for reasons a cost report cannot show.")),
-    el("div", { class: "screenbar" }, el("p", { class: "muted small" }, "Sort by dollars to best quartile per benchmarked hospital, by spread, or by total. Spreads in systems with few hospitals rest on few points; the count is in the second column. Where one hospital carries half or more of the dollars, the opportunity is that hospital, often a flagship with a specialty program, not the system."), seg),
+      el("p", { class: "lede" }, `So most of the opportunity sits within systems. Bringing every hospital to its own system's leanest quarter is worth ${money(S.standardization_total)} a year. `,
+        "Each system already owns a hospital near that leanest quarter, on the same contracts and in the same company. These are places to look, not proof of waste. A flagship with a cancer or transplant program spends more for reasons a cost report cannot show.")),
+    el("div", { class: "screenbar" }, el("p", { class: "muted small" }, "Sort by dollars to leanest quarter per benchmarked hospital, by spread, or by total. Spreads in systems with few hospitals rest on few points; the count is in the second column. Where one hospital carries half or more of the dollars, the opportunity is that hospital, often a flagship with a specialty program, not the system."), seg),
     el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
       el("thead", {}, el("tr", {}, el("th", {}, "System"), el("th", { class: "num" }, "Benchmarked"), el("th", { class: "num" }, "Spread, middle half"),
-        el("th", { class: "num" }, "To best quartile, per hospital"), el("th", { class: "num" }, "To best quartile, total"),
-        el("th", {}, "Hospital nearest best quartile"), el("th", {}, "Where the dollars come from"), el("th", { class: "num" }, "Go below zero if costs rise and Medicaid is cut (settings below)"))),
+        el("th", { class: "num" }, "To leanest quarter, per hospital"), el("th", { class: "num" }, "To leanest quarter, total"),
+        el("th", {}, "Hospital nearest leanest quarter"), el("th", {}, "Where the dollars come from"), el("th", { class: "num" }, "Go below zero if costs rise and Medicaid is cut (settings below)"))),
       body)),
     el("p", { class: "muted small" }, `Systems are grouped by the home office number on each hospital's ${summary.data_year} cost report. Hospitals whose supply or drug gap is outside the plausible range are left out. The last column counts hospitals above zero on patient care today that would go below it if supply and drug prices rise and Medicaid is cut by the amounts set below.`),
     sliders(summary, paint, { compact: true }));
@@ -87,8 +88,8 @@ function renderSystem(app, sq, num) {
     const vs = ranked.map((r) => verdict(r, a));
     const neg = vs.filter((x) => turnsNegative(x.v)).length;
     head.textContent = s
-      ? `${s.n_benchmarked} of its ${s.n_hospitals} general acute hospitals are benchmarked. Its best quartile sits ${signedPct(s.q25)} against peers and its worst ${signedPct(s.q75)}. Under the current assumptions, ${neg} of its hospitals that make money on patient care would go negative.`
-      : `Fewer than five of its ${members.length} hospitals have a supply and drug benchmark, too few for an internal one. Under the current assumptions, ${neg} of its hospitals that make money on patient care would go negative.`;
+      ? `${s.n_benchmarked} of its ${s.n_hospitals} general acute hospitals are benchmarked. Against the 25 hospitals most like each one, its leanest quarter sits ${signedPct(s.q25)} and its costliest quarter ${signedPct(s.q75)}. If supply costs rise and Medicaid is cut as set below, ${neg} of its hospitals that make money on patient care would go below zero.`
+      : `Fewer than five of its ${members.length} hospitals have a supply and drug benchmark, too few for an internal one. If supply costs rise and Medicaid is cut as set below, ${neg} of its hospitals that make money on patient care would go below zero.`;
     body.replaceChildren(...ranked.map((r, i) => {
       const x = vs[i];
       return el("tr", { class: s && r.ccn === s.benchmark.ccn ? "hl" : null },
@@ -104,13 +105,13 @@ function renderSystem(app, sq, num) {
   app.replaceChildren(
     el("p", { class: "facts" }, el("a", { href: "#/systems" }, "Systems")),
     el("h1", {}, name),
-    s ? el("p", { class: "lede" }, `Matching the system's own best quartile is worth ${money(s.standardization)} a year. The hospital nearest that position, its internal benchmark, is `,
-      el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name)), ` (${signedPct(s.benchmark.gap_pct)} against its peers, with the best quartile at ${signedPct(s.q25)}). In a small system the nearest hospital can sit some way from that point.`) : "",
     head,
+    s ? el("p", { class: "lede" }, `Bringing each hospital to the level of the system's leanest quarter is worth ${money(s.standardization)} a year. The hospital nearest that position, its internal benchmark, is `,
+      el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name)), ` (${signedPct(s.benchmark.gap_pct)} against its peers, with the leanest quarter at ${signedPct(s.q25)}). In a small system the nearest hospital can sit some way from that point.`) : "",
     s ? strip : "",
     el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
       el("thead", {}, el("tr", {}, el("th", {}, "Hospital"), el("th", { class: "num" }, "Supplies and drugs against peers"), el("th", { class: "num" }, "Above peers, a year"),
-        el("th", { class: "num" }, "To system best quartile"), el("th", { class: "num" }, "Margin before to after"), el("th", {}, "Verdict"))),
+        el("th", { class: "num" }, "To system leanest quarter"), el("th", { class: "num" }, "Margin before to after"), el("th", {}, "Verdict"))),
       body)),
     el("p", { class: "muted small" }, "Peer and system figures overlap; do not add them. Gaps are where to look, not proof of waste. The benchmark hospital is highlighted."),
     sliders(summary, paint, { compact: true }));
@@ -126,7 +127,7 @@ function renderSystem(app, sq, num) {
       series: [{ type: "scatter", symbolSize: 13,
         data: pts.map((r) => ({ name: r.name, value: [r.gap_pct, "x"], itemStyle: { color: r.ccn === s.benchmark.ccn ? css("--good") : css("--accent"), opacity: 0.75 } })),
         markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: css("--muted") },
-          label: { color: css("--muted"), formatter: (p) => p.name }, data: [{ xAxis: s.q25, name: "best quartile", label: { position: "end" } }, { xAxis: 0, name: "peers", label: { position: "insideStartTop" } }] } }],
+          label: { color: css("--muted"), formatter: (p) => p.name }, data: [{ xAxis: s.q25, name: "leanest quarter", label: { position: "end" } }, { xAxis: 0, name: "peers", label: { position: "insideStartTop" } }] } }],
     });
   }
 }

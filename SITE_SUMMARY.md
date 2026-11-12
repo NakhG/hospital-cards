@@ -1,8 +1,8 @@
 # What the site shows
 
-Hospital Cards is a static site built from public Medicare cost reports. It argues one point and lets the reader test it.
+Hospital Cards is a static site about what US hospitals spend on medical inputs and equipment (supplies and implants, drugs, linen, blood and organs, capital equipment), built from public Medicare cost reports. It argues one point and lets the reader test it.
 
-**The point of view.** On total supply and drug spend, hospitals in the same health system are no more alike than random groups of hospitals. So most of the money sits inside systems that already own a better-run hospital: $13.1B a year if every hospital matched its own system's best quartile. From 2026, supply inflation, tariffs and Medicaid cuts squeeze margins at once, which makes that money matter more. Closing the supply gap helps more against price shocks than against Medicaid cuts.
+**The point of view.** On total supply and drug spend, hospitals in the same health system are no more alike than random groups of hospitals. So most of the money sits inside systems that already own a better-run hospital: $13.1B a year if every hospital matched its own system's leanest quarter. From 2026, supply inflation, tariffs and Medicaid cuts squeeze margins at once, which makes that money matter more. Closing the supply gap helps more against price shocks than against Medicaid cuts.
 
 It is written for two readers:
 - **A healthcare PE operating partner**, looking for where to start: hospitals below zero with a large gap, and systems with wide internal spread.
@@ -46,7 +46,7 @@ Figures come from each hospital's latest full-year cost report (2024 for 3,055 g
 - **Three named lists**, six rows each, each with a link to the full list:
   - **Below zero even after other income, with the largest supply and drug gaps** (175 hospitals; the screen list has 178 because it keeps the implausible margins). Shows margin with other income, dollars above peers, and supplies and drugs split. Total margins below -50% are left off as filing problems. Led by Virginia Mason ($137M) and Bellevue Hospital Center ($78M).
   - **340B hospitals with the largest drug gaps against other 340B hospitals** (HRSA participation; drug peers share region, transplant and 340B status; opposite-sign booking left off). Shows HRSA contract pharmacy counts and states that hospitals with ten or more contract pharmacies run a median +12% on drugs against -4% for those with fewer. Led by Massachusetts General, OU Medical Center and University of Iowa.
-  - **The most uneven systems:** eight or more benchmarked hospitals, ranked by spread, leaving off systems where one hospital carries half or more of the dollars. Each row pairs the hospital nearest the best quartile with the one furthest above peers. Led by CommonSpirit Mountain, Ardent Health Services and Sutter Health.
+  - **The most uneven systems:** eight or more benchmarked hospitals, ranked by spread, leaving off systems where one hospital carries half or more of the dollars. Each row pairs the hospital nearest the leanest quarter with the one furthest above peers. Led by CommonSpirit Mountain, Ardent Health Services and Sutter Health.
 - **Test the 2026 to 2028 squeeze:** three scenario buttons (Base case, Tariff spike, Severe Medicaid cut), with sliders behind "Edit assumptions". Then the verdict chart, the price curve, and the hospitals the gap covers. The Severe Medicaid cut scenario sends 294 below zero, and closing half the gap covers 61.
 - Transplant case study card.
 - **How this is calculated:** one closed drawer with method, caveats and sources.
@@ -66,7 +66,7 @@ For general acute hospitals, a panel at the top shows:
 - **Exposure** in dollars and margin points, split into supplies, drugs and Medicaid.
 - **Margin** before and after the shock.
 - **Where the gap is**: supplies and drugs separately, in percent and dollars, beside the sister hospital's position on each. A notice appears when the two lines point opposite ways by 15% or more, which usually means cost booked on the other line. A note appears for hospitals with transplant programs.
-- **Inside its system**: what matching the system's best quartile is worth, and the sister hospital nearest that position.
+- **Inside its system**: what matching the system's leanest quarter is worth, and the sister hospital nearest that position.
 
 Below the panel is the full benchmark by category, with trends, turnarounds and peers.
 
@@ -75,8 +75,8 @@ Below the panel is the full benchmark by category, with trends, turnarounds and 
 - The table shows, for each system:
   - benchmarked hospitals (n)
   - spread across the middle half, in points and quartiles
-  - dollars to best quartile, per hospital and in total
-  - the hospital nearest the best quartile
+  - dollars to leanest quarter, per hospital and in total
+  - the hospital nearest the leanest quarter
   - how many hospitals go below zero under the scenario
 - A column shows where each system's dollars come from: mostly one hospital (39 of 77 systems, where one hospital carries half or more) or across the system.
 - Sorts by per hospital (the default), spread or total. The top by per hospital are The Methodist Hospital system ($52.9M), BJC ($49.0M), Baptist Health South Florida ($44.7M) and MUSC ($44.2M).
@@ -100,7 +100,7 @@ Below the panel is the full benchmark by category, with trends, turnarounds and 
 
 - **Peers:** the 25 hospitals nearest in beds, teaching, outpatient share, Medicaid share, setting and estimated case mix. Drug peers must also share the census region, transplant status and 340B status that year (HRSA registration spells). Peers are never matched on spending.
 - **Gap:** own spend minus peer median unit cost times own volume, for supplies and drugs. The supplies and drugs dollar gaps sum to the combined gap. A hospital is left out if either line is beyond -60% or +150% of peers.
-- **System best quartile:** the 25th percentile of a system's hospitals on the combined gap. Systems are grouped by home office number. Peer and system figures overlap and are never added.
+- **System leanest quarter:** the 25th percentile of a system's hospitals on the combined gap. Systems are grouped by home office number. Peer and system figures overlap and are never added.
 - **Shock:** supplies × (price + tariff) + drugs × price + Medicaid net revenue × cut.
 
 ## Caveats on the site
