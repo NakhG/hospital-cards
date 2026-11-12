@@ -549,6 +549,14 @@ OPO cost reports (CMS-216-94) loaded (`fct_opo_cost_year`). Median cost per viab
 
 Organs passed on (D-4 Part IV: acquired less transplanted, research and unusable): 12,430 of 54,981 organs in 2019 (23%) to 18,783 of 72,859 in 2024 (26%); kidneys 7,937 (24%) to 12,098 (28%). These count as Medicare usable under CMS guidance; HHS OIG (OAS-25-07-124, September 2026) estimated about $380M paid over 2017 to 2022 for organs not used in Medicare transplants. The site shows the trend and each program's share, never a claim that a given organ was improper.
 
+## Linen: in-house against outsourced, and metros (2026-11-12)
+
+Tested two pasted theses (regional co-ops; "farm out the in-house industrial fleet") in `probes/linen_probe.py`, 2023, general acute hospitals.
+
+- Running your own laundry is not the trap the farm-out thesis claims. After overhead allocation (Worksheet B, so the plant's capital and benefits are included), in-house laundries (linen salaries a quarter or more of direct cost, 380 hospitals) cost a median $10.95 per adjusted patient day against $11.78 for hospitals with no linen salaries (1,716). Under 150 beds it is even ($11.98 against $12.00); at 150 beds and up in-house runs 13% to 18% lower. Before allocation the gap looks larger ($6.37 against $8.47) because the plant's overheads sit elsewhere.
+- Hospitals in the same metro pay nearly as differently for linen as random groups (relative spread 0.59 against 0.62; 157 CBSAs with five or more hospitals), the same pattern as systems. A local market does not equalize what hospitals pay, which is the co-op thesis's premise; the cost report cannot show who uses which vendor, so whether pooling would save money is untested.
+- Not testable here: warehouse and fleet capital (not separable on A-7), carve-out economics, distributor markups.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).
