@@ -455,3 +455,19 @@ dl.sq dt { color: var(--muted); font-weight: 500; } dl.sq dd { margin: 0; }
 .screenbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .sq-table td:first-child { min-width: 210px; }
 @media (max-width: 640px) { .sq-table td:first-child { min-width: 160px; } }
+.vtag.below_gap { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.vtag.lean { background: var(--track); color: var(--ink); }
+.verdict.below_gap strong { color: var(--bad); } .verdict.lean strong { color: var(--ink); }
+ol.claims { list-style: none; padding: 0; margin: 18px 0 8px; display: grid; gap: 14px; max-width: 76ch; }
+.claim { display: grid; grid-template-columns: 40px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px 6px 14px; }
+.claim .cn { font: 700 22px var(--display); color: var(--accent); line-height: 1.2; }
+.claim h3 { font: 700 18px/1.3 var(--display); margin: 0 0 4px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.claim h3::before { display: none; }
+.claim p { margin: 0 0 8px; }
+.case { padding: 12px 18px; margin: 28px 0 10px; border-left: 4px solid var(--twin); }
+.case h3 { font: 700 18px var(--display); margin: 0 0 4px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.case h3::before { display: none; }
+.benchwrap { margin-top: 36px; }
+.benchwrap > summary { font: 700 18px var(--display); cursor: pointer; padding: 10px 0; }
+.benchwrap .bench { margin-top: 10px; border-top: 0; }
+@media (max-width: 640px) { .chart.vbar { height: 300px; } }

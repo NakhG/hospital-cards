@@ -44,6 +44,7 @@ select
 
     r.net_patient_revenue,
     r.operating_income,
+    r.other_income,
     r.operating_income / nullif(r.net_patient_revenue, 0)          as patient_services_margin,
     s.supplies_implants_cost,
     s.drugs_cost,

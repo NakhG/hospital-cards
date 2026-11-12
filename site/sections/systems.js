@@ -3,7 +3,7 @@
 // Data: site/data/squeeze/{systems,hospitals,summary}.json from export/export_squeeze.py.
 import { el, css, money, pct, signedPct, titleCase, orgName, chart, scenario } from "../lib.js";
 import { loadSqueeze, sliders } from "./squeeze-ui.js";
-import { verdict, VERDICTS } from "./squeeze-math.js";
+import { verdict, VERDICTS, turnsNegative } from "./squeeze-math.js";
 
 export default {
   path: "systems",
@@ -15,7 +15,7 @@ export default {
   },
 };
 
-const turnNeg = (rows, a) => rows.filter((r) => ["covers", "short", "nogap"].includes(verdict(r, a).v)).length;
+const turnNeg = (rows, a) => rows.filter((r) => turnsNegative(verdict(r, a).v)).length;
 
 function renderLanding(app, sq) {
   const { summary, systems, byCcn } = sq;
@@ -63,7 +63,7 @@ function renderSystem(app, sq, num) {
   const paint = () => {
     const a = scenario.values;
     const vs = ranked.map((r) => verdict(r, a));
-    const neg = vs.filter((x) => ["covers", "short", "nogap"].includes(x.v)).length;
+    const neg = vs.filter((x) => turnsNegative(x.v)).length;
     head.textContent = s
       ? `${s.n_benchmarked} of its ${s.n_hospitals} general acute hospitals are benchmarked. Its best quartile sits ${signedPct(s.q25)} against peers and its worst ${signedPct(s.q75)}. Under the current assumptions, ${neg} of its hospitals that make money on patient care would go negative.`
       : `Fewer than five of its ${members.length} hospitals have a supply and drug benchmark, too few for an internal one. Under the current assumptions, ${neg} of its hospitals that make money on patient care would go negative.`;

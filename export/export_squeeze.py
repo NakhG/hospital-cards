@@ -27,13 +27,23 @@ curve from hospitals.json at the default assumptions and compares to summary.jso
     offset = a.gap_close * gp
   Verdict, in order:
     incomplete  any of npr, oi, s, d, m is null, or npr <= 0
-    losing      oi < 0 (already losing money on patient services before the shock)
+    below_gap   oi < 0 and gap_pct >= 0.15 (below zero on patient care before the
+                shock, and 15% or more above peers on supplies and drugs)
+    losing      oi < 0 otherwise (below zero on patient care before the shock)
     absorbs     after >= 0
     covers      gp is not null and after + offset >= 0
     nogap       gp is null (turns negative; no peer gap measured)
+    lean        gap_pct <= 0 (turns negative; at or below peers, nothing to close)
     short       otherwise (turns negative; closing the gap share is not enough)
+  Turning negative means covers, nogap, lean or short.
   Headline: among hospitals not incomplete and with oi >= 0, the count that turn
-  negative (covers + nogap + short) and the count of those that a gap close covers.
+  negative and the count of those that a gap close covers.
+
+Category split: sp and dp are supplies and drugs against peers (unit cost over
+peer median, minus 1); sg and dg are the same in dollars at own volume, signed,
+and sg + dg equals the signed combined gap. mixed is true when the two have
+opposite signs and each is 15% or more from peers, which usually means cost is
+booked on the other line.
 
 Gap method (export/benchmark.py, case-mix peers): own supplies+drugs spend minus
 peers' median unit cost times own volume, using only hospitals where both
@@ -60,6 +70,8 @@ WAREHOUSE = pathlib.Path(os.environ.get("HC_WAREHOUSE", DATA / "warehouse.duckdb
 OUT = REPO / "site" / "data" / "squeeze"
 MIN_SYSTEM = 5
 MODE = "cmi"
+ABOVE = 0.15
+NULL_DRAWS = 300
 
 
 def write(path, obj):
@@ -94,31 +106,80 @@ def verdict(h, a):
     shock = s * (a["supply_price"] + a["tariff_supply"]) + d * a["drug_price"] + m * a["medicaid_cut"]
     after = oi - shock
     if oi < 0:
-        v = "losing"
+        v = "below_gap" if h["gap_pct"] is not None and h["gap_pct"] >= ABOVE else "losing"
     elif after >= 0:
         v = "absorbs"
     elif gp is not None and after + a["gap_close"] * gp >= 0:
         v = "covers"
     elif gp is None:
         v = "nogap"
+    elif h["gap_pct"] <= 0:
+        v = "lean"
     else:
         v = "short"
     return v, shock, after
 
 
+TURNS = ("covers", "nogap", "lean", "short")
+
+
 def headline(rows, a):
     c = collections.Counter(verdict(h, a)[0] for h in rows)
-    positive = c["absorbs"] + c["covers"] + c["nogap"] + c["short"]
-    turn = c["covers"] + c["nogap"] + c["short"]
-    return {"counts": dict(sorted(c.items())), "positive_before": positive, "turn_negative": turn,
-            "covered_by_gap_close": c["covers"], "turn_negative_with_gap_measured": c["covers"] + c["short"]}
+    turn = sum(c[k] for k in TURNS)
+    return {"counts": dict(sorted(c.items())), "positive_before": c["absorbs"] + turn, "turn_negative": turn,
+            "covered_by_gap_close": c["covers"], "turn_negative_with_gap_measured": c["covers"] + c["lean"] + c["short"]}
+
+
+def system_test(systems, rows):
+    """Are a system's hospitals more alike than random groups of system hospitals?
+
+    For systems with 5+ benchmarked hospitals: median spread between the 25th and
+    75th percentile hospital, against NULL_DRAWS random regroupings of the same
+    hospitals into groups of the same sizes. Also the share of variance that lies
+    within systems. Same method as probes/system_spread_probe.py.
+    """
+    by = {r["ccn"]: r for r in rows}
+    groups = [[by[c] for c in s["hospitals"] if by[c]["gap_pct"] is not None] for s in systems]
+    groups = [g for g in groups if len(g) >= MIN_SYSTEM]
+    sizes = [len(g) for g in groups]
+    rng = np.random.default_rng(0)
+    out = {"systems": len(groups), "draws": NULL_DRAWS}
+
+    def spread(v):
+        return float(np.subtract(*np.quantile(v, [0.75, 0.25])))
+
+    for key, name in (("gap_pct", "combined"), ("sp", "supplies"), ("dp", "drugs")):
+        vals = [np.array([h[key] for h in g], dtype=float) for g in groups]
+        real = float(np.median([spread(v) for v in vals]))
+        pool = np.concatenate(vals)
+        sims = []
+        for _ in range(NULL_DRAWS):
+            p = rng.permutation(pool)
+            k, ss = 0, []
+            for s in sizes:
+                ss.append(spread(p[k:k + s]))
+                k += s
+            sims.append(np.median(ss))
+        sims = np.array(sims)
+        means = np.array([v.mean() for v in vals])
+        out[name] = {"real": round(real, 4), "random": round(float(np.median(sims)), 4),
+                     "share_random_as_tight": round(float(np.mean(sims <= real)), 3),
+                     "within_share": round(1 - float(means.var() / pool.var()), 3)}
+    return out
+
+
+def below_gap_facts(hs, a):
+    bg = [h for h in hs if verdict(h, a)[0] == "below_gap"]
+    still = [h for h in bg if h["ot"] is not None and h["oi"] + h["ot"] < 0]
+    return {"n": len(bg), "below_zero_with_other_income": len(still),
+            "gap_above_peers": int(sum(h["gp"] for h in bg))}
 
 
 def main():
     con = duckdb.connect(str(WAREHOUSE), read_only=True)
     B, R, _ = bm.compute(con, types=("STH",))
     cols = ["ccn", "file_year", "hospital_name", "city", "state", "rural_urban", "beds", "home_office_number",
-            "home_office_name", "case_mix_index", "net_patient_revenue", "operating_income", "supplies_implants_cost",
+            "home_office_name", "case_mix_index", "net_patient_revenue", "operating_income", "other_income", "supplies_implants_cost",
             "drugs_cost", "medicaid_net_revenue", "medicaid_implausible", "dsh_percentage", "likely_340b_eligible",
             "fy_end_date"]
     mart = [dict(zip(cols, r)) for r in con.sql(
@@ -130,6 +191,7 @@ def main():
     both = np.ones(n, dtype=bool)
     own = np.zeros(n)
     peer = np.zeros(n)
+    cat_g, cat_peer = {}, {}
     for k in ("supplies", "drugs"):
         cat = bm.CATEGORIES[k]
         pm = R[MODE][k]["peer_med"]
@@ -138,6 +200,8 @@ def main():
         both &= ok
         own += np.where(ok, B["unit_" + k] * B[cat["denom"]], 0)
         peer += np.where(ok, pm * B[cat["denom"]], 0)
+        cat_g[k] = g
+        cat_peer[k] = pm * B[cat["denom"]]
     gap_p = np.where(both, own / np.where(peer > 0, peer, np.nan) - 1, np.nan)
     pos = {(c, int(y)): i for i, (c, y) in enumerate(zip(B["ccn"], B["year"]))}
 
@@ -147,6 +211,11 @@ def main():
         gp_pct = gap_p[i] if i is not None else np.nan
         peer_spend = peer[i] if i is not None and np.isfinite(gp_pct) else np.nan
         m = None if h["medicaid_implausible"] else dollars(h["medicaid_net_revenue"])
+        has = i is not None and np.isfinite(gp_pct)
+        sp = cat_g["supplies"][i] if has else np.nan
+        dp = cat_g["drugs"][i] if has else np.nan
+        sg = dollars(sp * cat_peer["supplies"][i]) if has else None
+        dg = dollars(dp * cat_peer["drugs"][i]) if has else None
         rows.append({
             "ccn": h["ccn"], "name": h["hospital_name"], "city": h["city"], "state": h["state"],
             "rural": h["rural_urban"] == "R", "beds": dollars(h["beds"]), "cmi": pct(h["case_mix_index"], 3),
@@ -157,6 +226,9 @@ def main():
             "_peer_spend": peer_spend, "_gap_signed": dollars(gp_pct * peer_spend) if np.isfinite(gp_pct) else None,
             "gp": max(0, dollars(gp_pct * peer_spend)) if np.isfinite(gp_pct) else None,
             "gs": None, "sister": None, "year": int(h["file_year"]),
+            "sp": pct(sp), "dp": pct(dp), "sg": sg, "dg": dg,
+            "mixed": bool(has and sp * dp < 0 and abs(sp) >= ABOVE and abs(dp) >= ABOVE),
+            "ot": dollars(h["other_income"]),
         })
 
     # within-system: each hospital against its own system's best-quartile gap
@@ -180,7 +252,8 @@ def main():
         all_members = sorted((r for r in rows if r["sys"] == num), key=lambda r: r["ccn"])
         systems.append({
             "num": num, "name": members[0]["sys_name"], "n_hospitals": len(all_members), "n_benchmarked": len(members),
-            "q25": pct(q25), "q75": pct(q75), "standardization": total,
+            "q25": pct(q25), "q75": pct(q75), "spread": pct(q75 - q25), "standardization": total,
+            "per_hospital": int(round(total / len(members))),
             "benchmark": {"ccn": bench["ccn"], "name": bench["name"], "gap_pct": bench["gap_pct"]},
             "peer_gap_above": sum(r["gp"] for r in members),
             "hospitals": [r["ccn"] for r in all_members],
@@ -191,7 +264,7 @@ def main():
         r.pop("_peer_spend")
         r.pop("_gap_signed")
     cols_out = ["ccn", "name", "city", "state", "rural", "beds", "cmi", "sys", "sys_name", "npr", "oi", "s", "d", "m",
-                "b340", "gap_pct", "gp", "gs", "sister", "year"]
+                "b340", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
     table = {"columns": cols_out, "rows": [[r[c] for c in cols_out] for r in rows]}
 
     A = assumptions()
@@ -239,6 +312,8 @@ def main():
             "median_spread": round(float(np.median([s["q75"] - s["q25"] for s in systems])), 4),
             "top": [{"num": s["num"], "name": s["name"], "standardization": s["standardization"]} for s in systems[:5]],
         },
+        "system_test": system_test(systems, hs),
+        "below_gap": below_gap_facts(hs, a),
         "peer_gap_total_above": int(sum(h["gp"] for h in hs if h["gp"] is not None)),
     }
     sizes["systems.json"] = write(OUT / "systems.json", systems)
