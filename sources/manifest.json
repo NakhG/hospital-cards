@@ -1,4 +1,11 @@
 {
+  "340b/covered_entities": {
+    "bytes": 28552507,
+    "last_modified": null,
+    "retrieved": "2026-11-11",
+    "sha256": "905784dfaad2cbf00d534e3afe1b4c98708350c1e17150c87df53d0affe36181",
+    "url": "https://340bopais.hrsa.gov/Reports (Covered Entity Daily Export (JSON) button)"
+  },
   "cost_report_summary/2011": {
     "bytes": 4151511,
     "last_modified": "Thu, 24 Sep 2026 19:09:41 GMT",

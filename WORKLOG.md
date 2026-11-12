@@ -82,3 +82,9 @@ From a second pasted critique: lead with the thesis, then named hospitals and sy
   - Done: parity true, no console errors, no overflow at 375px on home, systems, a system, a screen list and a card; SITE_SUMMARY and HANDOFF rule 40 updated.
 
 Phase 3 done (2026-11-11). Nothing pushed or published.
+
+## 340B participation (2026-11-11)
+
+- `ingest/fetch_340b.py` drives headless Chromium (Playwright) to click HRSA's "Covered Entity Daily Export (JSON)"; the page is Blazor Server. It saves a zip and extracts a 278 MB JSON.
+- `stg_340b_hospital`: one row per CCN, hospital entity types only; contact names and phones not loaded. Of 3,055 current general acute hospitals, 1,331 participate (DSH 969, RRC 203, SCH 156, CAN 3). Against the old proxy: 1,134 agree, 197 participants the proxy missed (mostly RRC and SCH), 122 proxy hospitals that do not participate.
+- Open question being tested: drug gaps track 340B participation (non-340B -7% to -13% against peers in every bed band; 340B with 10+ contract pharmacies +13% to +24%; supplies show no such pattern). Before changing drug peers, separate 340B from ownership (for-profits cannot join). The home 340B drug list and the drugs340 preset are on hold until this is settled.

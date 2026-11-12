@@ -181,6 +181,7 @@ def main():
     cols = ["ccn", "file_year", "hospital_name", "city", "state", "rural_urban", "beds", "home_office_number",
             "home_office_name", "case_mix_index", "net_patient_revenue", "operating_income", "other_income", "supplies_implants_cost",
             "drugs_cost", "medicaid_net_revenue", "medicaid_implausible", "dsh_percentage", "likely_340b_eligible",
+            "participates_340b", "entity_type_340b", "contract_pharmacies_340b",
             "fy_end_date"]
     mart = [dict(zip(cols, r)) for r in con.sql(
         f"select {', '.join(cols)} from fct_hospital_squeeze where is_current order by ccn").fetchall()]
@@ -222,7 +223,8 @@ def main():
             "sys": h["home_office_number"], "sys_name": h["home_office_name"],
             "npr": dollars(h["net_patient_revenue"]), "oi": dollars(h["operating_income"]),
             "s": dollars(h["supplies_implants_cost"]), "d": dollars(h["drugs_cost"]), "m": m,
-            "b340": bool(h["likely_340b_eligible"]), "gap_pct": pct(gp_pct),
+            "b340": bool(h["participates_340b"]), "b340t": h["entity_type_340b"],
+            "cp": None if h["contract_pharmacies_340b"] is None else int(h["contract_pharmacies_340b"]), "gap_pct": pct(gp_pct),
             "_peer_spend": peer_spend, "_gap_signed": dollars(gp_pct * peer_spend) if np.isfinite(gp_pct) else None,
             "gp": max(0, dollars(gp_pct * peer_spend)) if np.isfinite(gp_pct) else None,
             "gs": None, "sister": None, "year": int(h["file_year"]),
@@ -269,7 +271,7 @@ def main():
         r.pop("_peer_spend")
         r.pop("_gap_signed")
     cols_out = ["ccn", "name", "city", "state", "rural", "beds", "cmi", "sys", "sys_name", "npr", "oi", "s", "d", "m",
-                "b340", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
+                "b340", "b340t", "cp", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
     table = {"columns": cols_out, "rows": [[r[c] for c in cols_out] for r in rows]}
 
     A = assumptions()
@@ -303,7 +305,7 @@ def main():
             "missing_medicaid": sum(1 for h in hs if h["m"] is None),
             "peer_gap_measured": sum(1 for h in hs if h["gp"] is not None),
             "in_system_benchmark": sum(1 for h in hs if h["gs"] is not None),
-            "likely_340b": sum(1 for h in hs if h["b340"]),
+            "participates_340b": sum(1 for h in hs if h["b340"]),
         },
         "shock_default": {
             "total": int(sum(shocks)),

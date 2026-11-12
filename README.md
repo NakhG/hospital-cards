@@ -40,6 +40,7 @@ python ingest/fetch.py hcris 2011 2024
 python ingest/fetch.py provider
 python ingest/fetch.py drg
 python ingest/fetch_opo.py
+python ingest/fetch_340b.py   # needs: python -m playwright install chromium
 python metrics/compile.py
 cd dbt && dbt build --profiles-dir .
 ```

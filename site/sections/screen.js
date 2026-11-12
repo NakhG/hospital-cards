@@ -10,7 +10,7 @@ const PRESETS = {
   below_gap: { label: "Below zero on patient care, 15%+ above peers", f: { v: "below_gap", sort: "gap" } },
   below_gap_other: { label: "Same, and still below zero after other income", f: { v: "below_gap", oth: "neg", sort: "gap" } },
   covers: { label: "Supply gap covers the hit", f: { v: "covers", sort: "gap" } },
-  drugs340: { label: "Likely 340B-eligible, 15%+ above peers on drugs", f: { b340: "y", dmin: 0.15, sort: "gap" } },
+  drugs340: { label: "In 340B, 15%+ above peers on drugs", f: { b340: "y", dmin: 0.15, sort: "gap" } },
 };
 const SORTS = {
   exposure: ["Exposure, dollars", (o) => o.x.shock ?? -Infinity],
@@ -27,14 +27,15 @@ export default {
     const { summary, rows } = await loadSqueeze();
     const states = [...new Set(rows.map((r) => r.state))].sort();
     const preset = PRESETS[params[0]];
-    const f = { state: "", own: "", b340: "", beds: 0, mcd: 0, v: "", smin: 0, dmin: 0, oth: "", sort: "exposure", ...(preset ? preset.f : {}) };
+    const f = { state: "", own: "", b340: "", cpb: "", beds: 0, mcd: 0, v: "", smin: 0, dmin: 0, oth: "", sort: "exposure", ...(preset ? preset.f : {}) };
     const sel = (key, opts, label) => el("label", { class: "fl" }, el("span", {}, label),
       el("select", { onchange: (e) => { f[key] = e.target.value; paint(); } },
         ...opts.map(([v, t]) => el("option", { value: v, selected: String(f[key]) === String(v) || null }, t))));
     const filters = el("div", { class: "filters panel" },
       sel("state", [["", "All states"], ...states.map((s) => [s, s])], "State"),
       sel("own", [["", "All"], ["sys", "In a system"], ["alone", "Standalone"]], "Ownership"),
-      sel("b340", [["", "All"], ["y", "Likely eligible"], ["n", "Not eligible"]], "340B"),
+      sel("b340", [["", "All"], ["y", "In 340B"], ["n", "Not in 340B"]], "340B"),
+      sel("cpb", [["", "Any"], ["0", "None"], ["1", "1 to 9"], ["10", "10 or more"]], "340B contract pharmacies"),
       sel("beds", [[0, "Any"], [100, "100+"], [250, "250+"], [500, "500+"]], "Beds"),
       sel("mcd", [[0, "Any"], [0.1, "10%+"], [0.2, "20%+"]], "Medicaid share of revenue"),
       sel("smin", [[0, "Any"], [0.15, "15%+ above"], [0.3, "30%+ above"]], "Supplies against peers"),
@@ -53,6 +54,7 @@ export default {
         (!f.state || r.state === f.state) &&
         (!f.own || (f.own === "sys") === !!r.sys) &&
         (!f.b340 || (f.b340 === "y") === r.b340) &&
+        (!f.cpb || (r.cp != null && (f.cpb === "0" ? r.cp === 0 : f.cpb === "1" ? r.cp >= 1 && r.cp <= 9 : r.cp >= 10))) &&
         (!+f.beds || (r.beds || 0) >= +f.beds) &&
         (!+f.mcd || (r.m != null && r.npr > 0 && r.m / r.npr >= +f.mcd)) &&
         (!+f.smin || (r.sp != null && r.sp >= +f.smin)) &&
@@ -64,7 +66,7 @@ export default {
       count.textContent = `${current.length.toLocaleString()} hospitals match${current.length > SHOW ? `; showing the first ${SHOW}. The CSV has all of them.` : "."}`;
       body.replaceChildren(...current.slice(0, SHOW).map(({ r, x }) => el("tr", {},
         el("td", {}, el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), el("div", { class: "meta" },
-          `${titleCase(r.city || "")}, ${r.state} · ${r.beds ?? "?"} beds${r.b340 ? " · 340B likely" : ""}`,
+          `${titleCase(r.city || "")}, ${r.state} · ${r.beds ?? "?"} beds${r.b340 ? ` · 340B (${r.b340t}), ${r.cp} contract pharmacies` : ""}`,
           r.sys ? [" · ", el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name))] : "")),
         el("td", { class: "num" }, r.m == null || !r.npr ? "n/a" : pct(r.m / r.npr)),
         el("td", { class: "num" }, x.shock == null ? "n/a" : money(x.shock)),
@@ -77,10 +79,10 @@ export default {
 
     function download(list) {
       const a = scenario.values;
-      const cols = ["ccn", "name", "city", "state", "beds", "system", "likely_340b_eligible", "net_patient_revenue", "operating_income",
+      const cols = ["ccn", "name", "city", "state", "beds", "system", "in_340b", "entity_type_340b", "contract_pharmacies_340b", "net_patient_revenue", "operating_income",
         "medicaid_net_revenue", "exposure", "operating_income_after", "gap_above_peers", "gap_pct_vs_peers", "gap_to_system_best_quartile", "verdict"];
       const q = (v) => (v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
-      const lines = [cols.join(","), ...list.map(({ r, x }) => [r.ccn, r.name, r.city, r.state, r.beds, r.sys_name, r.b340, r.npr, r.oi, r.m,
+      const lines = [cols.join(","), ...list.map(({ r, x }) => [r.ccn, r.name, r.city, r.state, r.beds, r.sys_name, r.b340, r.b340t, r.cp, r.npr, r.oi, r.m,
         x.shock == null ? null : Math.round(x.shock), x.after == null ? null : Math.round(x.after), r.gp, r.gap_pct, r.gs, VERDICTS[x.v].label].map(q).join(","))];
       const note = `# Assumptions: ${Object.entries(a).map(([k, v]) => `${k}=${v}`).join("; ")}. ${summary.data_year} cost reports, as filed. Stress test, not a forecast.`;
       const blob = new Blob([note + "\n" + lines.join("\n") + "\n"], { type: "text/csv" });
@@ -104,7 +106,7 @@ export default {
         el("thead", {}, el("tr", {}, el("th", {}, "Hospital"), el("th", { class: "num" }, "Medicaid share"), el("th", { class: "num" }, "Exposure, a year"),
           el("th", { class: "num" }, "Margin before to after"), el("th", { class: "num" }, "Gap above peers"), el("th", { class: "num" }, "To system best quartile"), el("th", {}, "Verdict"))),
         body)),
-      el("p", { class: "muted small" }, "340B eligibility is inferred from the cost report (nonprofit or government, DSH percentage above 11.75%), not HRSA's participation list. Gaps are where to look, not proof of waste."));
+      el("p", { class: "muted small" }, "340B participation, entity type and active contract pharmacies come from HRSA's covered entity daily export. Gaps are where to look, not proof of waste."));
     paint();
   },
 };

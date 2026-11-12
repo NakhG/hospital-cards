@@ -5,7 +5,10 @@
 -- the site) because the shock sizes are reader-set. Gaps against peers need
 -- the Python benchmark, so they are added there too.
 --
--- likely_340b_eligible is the statutory disproportionate-share test applied to
+-- participates_340b, entity_type_340b and contract_pharmacies_340b come from HRSA's
+-- covered entity export (stg_340b_hospital), as of the export date.
+--
+-- likely_340b_eligible (kept for comparison) is the statutory disproportionate-share test applied to
 -- the cost report: nonprofit or government control and a DSH percentage above
 -- 11.75%. HRSA's participation list could not be downloaded, so this is
 -- eligibility, never confirmed participation.
@@ -55,8 +58,13 @@ select
     coalesce(
         r.control_type_code in (1, 2, 8, 9, 10, 11, 12, 13) and r.dsh_percentage > 0.1175,
         false
-    )                                                              as likely_340b_eligible
+    )                                                              as likely_340b_eligible,
+    coalesce(b.participating, false)                               as participates_340b,
+    case when b.participating then b.entity_type end               as entity_type_340b,
+    case when b.participating then b.active_contract_pharmacies end as contract_pharmacies_340b
 from ranked r
 join {{ ref('fct_supply_spend') }} s
   on s.hospital_year_id = r.hospital_year_id
+left join {{ ref('stg_340b_hospital') }} b
+  on b.ccn = r.ccn
 where r.rn = 1

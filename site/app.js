@@ -204,9 +204,10 @@ async function renderHome() {
     turnTop.map((r) => el("tr", {}, el("td", {}, ...hosp(r)), el("td", { class: "num" }, pct(totalMargin(r), 1)),
       el("td", { class: "num strong" }, money(r.gp)), el("td", { class: "num" }, money(r.sg), el("div", { class: "meta" }, signedPct(r.sp))),
       el("td", { class: "num" }, money(r.dg), el("div", { class: "meta" }, signedPct(r.dp))))));
-  const listDrug = table([["Hospital"], ["Drugs against peers", 1], ["Drug spend above peers, a year", 1], ["Margin on patient care", 1]],
+  const listDrug = table([["Hospital"], ["Drugs against peers", 1], ["Drug spend above peers, a year", 1], ["Contract pharmacies", 1], ["Margin on patient care", 1]],
     drugTop.map((r) => el("tr", {}, el("td", {}, ...hosp(r)), el("td", { class: "num" }, signedPct(r.dp)),
-      el("td", { class: "num strong" }, money(r.dg)), el("td", { class: "num" }, r.npr ? pct(r.oi / r.npr, 1) : "n/a"))));
+      el("td", { class: "num strong" }, money(r.dg)), el("td", { class: "num" }, r.cp == null ? "n/a" : String(r.cp)),
+      el("td", { class: "num" }, r.npr ? pct(r.oi / r.npr, 1) : "n/a"))));
   const listSys = table([["System"], ["Spread", 1], ["Nearest its best quartile"], ["Furthest above peers"], ["To best quartile, a year", 1]],
     unevenTop.map((s) => el("tr", {}, el("td", {}, el("a", { href: `#/systems/${s.num}` }, orgName(s.name)), el("div", { class: "meta" }, `${s.n_benchmarked} hospitals benchmarked`)),
       el("td", { class: "num" }, `${pts(s.spread)} pts`),
@@ -249,8 +250,8 @@ async function renderHome() {
     el("p", { class: "muted small" }, `${turnaround.length} hospitals are below zero on patient care and overall, and spend 15% or more above comparable hospitals. Largest dollar gaps first. Hospitals with total margins below -50%, usually a filing problem, are left off.`),
     listTurn,
     el("p", { class: "more" }, el("a", { href: "#/screen/below_gap_other" }, "See the full list")),
-    el("h2", {}, "Likely 340B-eligible, with the largest drug gaps"),
-    el("p", { class: "muted small" }, `${drugs.length} likely 340B-eligible hospitals spend 15% or more above comparable hospitals on drugs. A large gap here can mean outpatient infusion and oncology volume, how much drug spend runs through 340B pricing, or cost booked on the drug line; the cost report cannot tell these apart. Hospitals whose supplies and drugs point in opposite directions are left off.`),
+    el("h2", {}, "340B hospitals with the largest drug gaps"),
+    el("p", { class: "muted small" }, `${drugs.length} hospitals in the 340B program spend 15% or more above comparable hospitals on drugs. A large gap here can mean outpatient infusion and oncology volume, how much drug spend runs through 340B pricing, or cost booked on the drug line; the cost report cannot tell these apart. The contract pharmacy count is from HRSA. Hospitals whose supplies and drugs point in opposite directions are left off.`),
     listDrug,
     el("p", { class: "more" }, el("a", { href: "#/screen/drugs340" }, "See the full list")),
     el("h2", {}, "The most uneven systems"),
@@ -277,8 +278,8 @@ async function renderHome() {
         el("p", {}, "Peers are the 25 hospitals most like each one in beds, teaching, outpatient share, Medicaid share, rural or urban setting and estimated case mix, never in spending. The gap is the hospital's own spend minus the peers' median cost per adjusted discharge times its own volume, for supplies and implants and for drugs and pharmacy. Gaps beyond -60% or +150% of peers are left out as booking differences."),
         el("p", {}, `A system is the home office number on the cost report. Its best quartile is the 25th percentile of its hospitals on the combined gap. The spread test reshuffles the same ${T.systems} systems' hospitals into random groups of the same sizes ${T.draws} times.`),
         el("p", {}, "The squeeze is a stress test: revenue, volume and costs held as filed, then supply and drug prices, a tariff on supplies and a cut to net Medicaid revenue applied. It is not a forecast. Patient services margin leaves out other income (investments, donations, grants, cafeteria and parking), which is why about half of hospitals are below zero on it; with other income the median 2024 margin is about +6.5%."),
-        el("p", {}, "Gaps are where to look, not proof of waste. A cancer or transplant program spends more for reasons a cost report cannot show. 340B status is likely eligibility from the cost report (nonprofit or government, DSH percentage above 11.75%), not HRSA participation. The Medicaid cut is one percentage for every state."),
-        el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10), Medicare inpatient discharges by DRG, the CMS Provider of Services file; scenario defaults from Kaufman Hall, AHA and HFMA, cited under each slider."))),
+        el("p", {}, "Gaps are where to look, not proof of waste. A cancer or transplant program spends more for reasons a cost report cannot show. 340B participation and contract pharmacies come from HRSA's covered entity daily export, as of the export date. The Medicaid cut is one percentage for every state."),
+        el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10), Medicare inpatient discharges by DRG, the CMS Provider of Services file, the HRSA 340B covered entity daily export; scenario defaults from Kaufman Hall, AHA and HFMA, cited under each slider."))),
     el("details", { class: "benchwrap", ontoggle: (e) => { if (e.target.open && !benchDrawn) { benchDrawn = true; bench.draw(); } } },
       el("summary", {}, "The full supply benchmark, by category"),
       bench.node));

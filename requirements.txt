@@ -4,3 +4,4 @@ PyYAML
 jsonschema
 scikit-learn
 openpyxl
+playwright

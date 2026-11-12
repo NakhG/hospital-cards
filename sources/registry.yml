@@ -342,11 +342,13 @@ sources:
       - Drug and device makers alike; a company selling both reports both under its entities.
 
   - id: hrsa_340b_participation
-    name: 340B covered entity daily report (participation)
+    name: 340B covered entity daily export (participation and contract pharmacies)
     publisher: HRSA
     landing: https://340bopais.hrsa.gov/Reports
-    status: not loaded
+    status: loaded
     checked: 2026-11-11
+    fetch: ingest/fetch_340b.py (headless Chromium clicks "Covered Entity Daily Export (JSON)"; the page is Blazor Server with no static URL)
     caveats:
-      - The report is produced by a button in an interactive web app (Blazor). HRSA states there is no API; vendors use browser automation.
-      - In its place, hospitals are flagged as likely 340B-eligible from the cost report (nonprofit or government control, DSH percentage above 11.75%), the statutory test for disproportionate share hospitals. This is eligibility, not participation.
+      - A zip holding OPA_CE_DAILY_PUBLIC.JSON (about 280 MB unzipped). Joined to cost reports on cmsCertificationNumber.
+      - Contact names and phone numbers are in the export; they are not loaded.
+      - Participation is as of the export date, while cost reports are 2024. A hospital that joined or left since will not line up with its report year.
