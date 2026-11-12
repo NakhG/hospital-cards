@@ -5,6 +5,13 @@ import { loadSqueeze, sliders } from "./squeeze-ui.js";
 import { verdict, VERDICTS } from "./squeeze-math.js";
 
 const SHOW = 150;
+// Starting lists, each a set of filters. #/screen/<key> opens one.
+const PRESETS = {
+  below_gap: { label: "Below zero on patient care, 15%+ above peers", f: { v: "below_gap", sort: "gap" } },
+  below_gap_other: { label: "Same, and still below zero after other income", f: { v: "below_gap", oth: "neg", sort: "gap" } },
+  covers: { label: "Supply gap covers the hit", f: { v: "covers", sort: "gap" } },
+  drugs340: { label: "Likely 340B-eligible, 15%+ above peers on drugs", f: { b340: "y", dmin: 0.15, sort: "gap" } },
+};
 const SORTS = {
   exposure: ["Exposure, dollars", (o) => o.x.shock ?? -Infinity],
   points: ["Exposure, margin points", (o) => (o.x.shock == null ? -Infinity : o.x.shock / o.r.npr)],
@@ -16,10 +23,11 @@ const SORTS = {
 export default {
   path: "screen",
   nav: "Screen",
-  async render(app) {
+  async render(app, params = []) {
     const { summary, rows } = await loadSqueeze();
     const states = [...new Set(rows.map((r) => r.state))].sort();
-    const f = { state: "", own: "", b340: "", beds: 0, mcd: 0, v: "", sort: "exposure" };
+    const preset = PRESETS[params[0]];
+    const f = { state: "", own: "", b340: "", beds: 0, mcd: 0, v: "", smin: 0, dmin: 0, oth: "", sort: "exposure", ...(preset ? preset.f : {}) };
     const sel = (key, opts, label) => el("label", { class: "fl" }, el("span", {}, label),
       el("select", { onchange: (e) => { f[key] = e.target.value; paint(); } },
         ...opts.map(([v, t]) => el("option", { value: v, selected: String(f[key]) === String(v) || null }, t))));
@@ -29,6 +37,9 @@ export default {
       sel("b340", [["", "All"], ["y", "Likely eligible"], ["n", "Not eligible"]], "340B"),
       sel("beds", [[0, "Any"], [100, "100+"], [250, "250+"], [500, "500+"]], "Beds"),
       sel("mcd", [[0, "Any"], [0.1, "10%+"], [0.2, "20%+"]], "Medicaid share of revenue"),
+      sel("smin", [[0, "Any"], [0.15, "15%+ above"], [0.3, "30%+ above"]], "Supplies against peers"),
+      sel("dmin", [[0, "Any"], [0.15, "15%+ above"], [0.3, "30%+ above"]], "Drugs against peers"),
+      sel("oth", [["", "Any"], ["neg", "Below zero even with it"]], "Other income"),
       sel("v", [["", "All"], ...Object.entries(VERDICTS).map(([k, x]) => [k, x.label])], "Verdict"),
       sel("sort", Object.entries(SORTS).map(([k, x]) => [k, x[0]]), "Sort by"));
     const count = el("p", { class: "muted small" });
@@ -44,6 +55,9 @@ export default {
         (!f.b340 || (f.b340 === "y") === r.b340) &&
         (!+f.beds || (r.beds || 0) >= +f.beds) &&
         (!+f.mcd || (r.m != null && r.npr > 0 && r.m / r.npr >= +f.mcd)) &&
+        (!+f.smin || (r.sp != null && r.sp >= +f.smin)) &&
+        (!+f.dmin || (r.dp != null && r.dp >= +f.dmin)) &&
+        (!f.oth || (r.oi != null && r.ot != null && r.oi + r.ot < 0)) &&
         (!f.v || x.v === f.v));
       const key = SORTS[f.sort][1];
       current.sort((p, q) => key(q) - key(p) || p.r.ccn.localeCompare(q.r.ccn));
@@ -55,7 +69,8 @@ export default {
         el("td", { class: "num" }, r.m == null || !r.npr ? "n/a" : pct(r.m / r.npr)),
         el("td", { class: "num" }, x.shock == null ? "n/a" : money(x.shock)),
         el("td", { class: "num" }, x.after == null ? "n/a" : `${pct(r.oi / r.npr, 1)} to ${pct(x.after / r.npr, 1)}`),
-        el("td", { class: "num strong" }, r.gp == null ? "n/a" : money(r.gp)),
+        el("td", { class: "num strong" }, r.gp == null ? "n/a" : money(r.gp),
+          r.sp == null ? null : el("div", { class: "meta" }, `supplies ${signedPct(r.sp)}, drugs ${signedPct(r.dp)}`)),
         el("td", { class: "num" }, r.gs == null ? "n/a" : money(r.gs)),
         el("td", {}, el("span", { class: "vtag " + x.v }, VERDICTS[x.v].label)))));
     }
@@ -76,9 +91,12 @@ export default {
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "Screen"),
-        el("h1", {}, "Find the hospitals most exposed to the squeeze, and the ones with a gap to close"),
+        el("h1", {}, preset ? preset.label : "Every general acute hospital, ranked by exposure to the squeeze"),
         el("p", { class: "lede" }, `Every general acute hospital with a ${summary.data_year} cost report. Exposure is what the assumptions below take out of its patient services margin. `,
-          "Gap above peers is supply and drug spend above the 25 most comparable hospitals; gap to system best quartile is the same against its own sister hospitals. The two overlap.")),
+          "Gap above peers is supply and drug spend above the 25 most comparable hospitals, split into supplies and drugs underneath; gap to system best quartile is the same against its own sister hospitals. The two overlap. Gaps are where to look, not proof of waste.")),
+      el("div", { class: "presets" }, el("span", { class: "muted small" }, "Start from: "),
+        ...Object.entries(PRESETS).map(([k, x]) => el("a", { class: "pill" + (params[0] === k ? " on" : ""), href: `#/screen/${k}` }, x.label)),
+        params[0] ? el("a", { class: "pill", href: "#/screen" }, "Clear") : null),
       sliders(summary, paint, { compact: true }),
       filters,
       el("div", { class: "screenbar" }, count, csv),

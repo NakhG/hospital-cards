@@ -475,3 +475,6 @@ ol.claims { list-style: none; padding: 0; margin: 18px 0 8px; display: grid; gap
 .sq-table.gaps td, .sq-table.gaps th { padding: 6px 10px 6px 0; }
 .sq-table .num.bad { color: var(--bad); } .sq-table .num.good { color: var(--good); }
 .notice.small { font-size: 13px; padding: 6px 10px; margin: 6px 0; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
+.presets .pill { font-size: 13px; padding: 5px 12px; }
+.presets .pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
