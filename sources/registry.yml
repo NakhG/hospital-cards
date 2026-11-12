@@ -352,3 +352,15 @@ sources:
       - A zip holding OPA_CE_DAILY_PUBLIC.JSON (about 280 MB unzipped). Joined to cost reports on cmsCertificationNumber.
       - Contact names and phone numbers are in the export; they are not loaded.
       - Participation is as of the export date, while cost reports are 2024. A hospital that joined or left since will not line up with its report year.
+
+  - id: cms_opo_cost_reports
+    name: Organ procurement organization cost reports (form CMS-216-94, HCRIS OPO94)
+    publisher: CMS
+    landing: https://www.cms.gov/data-research/statistics-trends-reports/cost-reports/organ-procurement-organization
+    status: loaded
+    checked: 2026-11-12
+    fetch: ingest/fetch_opo_cost.py
+    caveats:
+      - Independent OPOs only (about 50); hospital-based OPOs do not file this form. Periods from October 2018.
+      - Matched to OPTN OPO codes through dbt/seeds/opo_cost_crosswalk.csv (state and name, checked by hand).
+      - Cell meanings from Provider Reimbursement Manual Part II chapter 33, saved with the data.

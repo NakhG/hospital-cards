@@ -543,6 +543,12 @@ HRSA's OPAIS export loaded (`ingest/fetch_340b.py`, `stg_340b_hospital`, `stg_34
 
 Drug gaps tracked 340B status, and not because of ownership: among nonprofit and government hospitals of the same size, participants ran 11 to 20 points higher on drugs than non-participants; for-profits (who cannot join) sat at -21%. Supplies showed no such pattern. Drug peers now also share 340B status that year. After the rebuild, non-participants and participants with under ten contract pharmacies both sit at -4% on drugs; participants with ten or more still run +12%. Thesis unchanged (combined spread 38 against 38 by chance; well-matched 36 against 37, 50 systems). Squeeze at defaults: 147 below zero, 49 covered, 42 with no gap. Below zero and 15%+ above peers: 413; 178 after other income. System best quartile $13.1B.
 
+## Organ procurement costs and organs passed on (2026-11-12)
+
+OPO cost reports (CMS-216-94) loaded (`fct_opo_cost_year`). Median cost per viable kidney across independent OPOs: $37,270 (2019) to $60,560 (2024), +62%; livers $39,140 to $52,140; hearts $39,030 to $45,440. In 2024 the range ran from Tennessee Donor Services ($40,690) to Life Connection of Ohio ($82,400). OPOs that spend more per kidney serve programs that pay more: rank correlation 0.39 across 24 OPOs with four or more kidney programs (3% of random pairings as high).
+
+Organs passed on (D-4 Part IV: acquired less transplanted, research and unusable): 12,430 of 54,981 organs in 2019 (23%) to 18,783 of 72,859 in 2024 (26%); kidneys 7,937 (24%) to 12,098 (28%). These count as Medicare usable under CMS guidance; HHS OIG (OAS-25-07-124, September 2026) estimated about $380M paid over 2017 to 2022 for organs not used in Medicare transplants. The site shows the trend and each program's share, never a claim that a given organ was improper.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).

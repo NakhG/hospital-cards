@@ -102,6 +102,86 @@ def opo_effects(D, ok, organ_name, years=(2019, 2024), min_programs=4):
     return {"share": r4(share), "programs": N, "opos": k, "effects": effects}
 
 
+def opo_costs_and_passed_on(ins):
+    """What OPOs spend (fct_opo_cost_year) and organs transplant centers pass on.
+
+    OPO cost per viable organ: Worksheet B total cost for the organ over organs
+    retrieved less nonviable. Trend: median across OPOs, full-year reports, years
+    with 45 or more OPOs filed. Latest: every OPO's full-year report for the last year in the trend (one year, so rising costs do not mix).
+    Test: across OPOs serving four or more kidney programs, rank correlation of the
+    OPO's own mean cost per viable kidney (2019 to 2024) with the estimated effect
+    of being in its area on programs' kidney cost (opo_effects, unshrunk).
+
+    Passed on (Worksheet D-4 Part IV): organs a transplant center acquired and sent
+    to other centers or OPOs = disposed - transplanted - research - unusable. Under
+    CMS guidance these count as Medicare usable organs; HHS OIG (OAS-25-07-124,
+    September 2026) estimated Medicare paid about $380M over 2017 to 2022 for organs
+    not used in Medicare transplants.
+    """
+    con = duckdb.connect(str(WAREHOUSE), read_only=True)
+    trend_rows = con.sql("""
+        select file_year, count(*), median(cost_per_viable_kidney), median(cost_per_viable_liver),
+               median(cost_per_viable_heart), median(cost_per_viable_lung), sum(kidneys_viable), sum(total_cost)
+        from fct_opo_cost_year where not is_partial_year group by 1 having count(*) >= 45 order by 1""").fetchall()
+    ly = max(r[0] for r in trend_rows)
+    latest = con.sql(f"""
+        select l.opo_code, o.opo_name, o.tier_2023, l.file_year, l.cost_per_viable_kidney, l.kidneys_viable,
+               l.kidneys_exported, l.cost_per_viable_liver, l.cost_per_viable_heart, l.cost_per_viable_lung, l.total_cost
+        from fct_opo_cost_year l left join stg_opo o using (opo_code)
+        where not l.is_partial_year and l.opo_code is not null and l.file_year = {ly}
+        order by l.cost_per_viable_kidney desc nulls last, l.opo_code""").fetchall()
+    mean_cost = dict(con.sql("""
+        select opo_code, avg(cost_per_viable_kidney) from fct_opo_cost_year
+        where not is_partial_year and opo_code is not null and file_year between 2019 and 2024 group by 1""").fetchall())
+    po = con.sql("""
+        select file_year, organ, sum(acquired), sum(transplanted),
+               sum(disposed - transplanted - coalesce(research, 0) - coalesce(unusable, 0)),
+               sum(usable_organs), sum(medicare_usable_organs)
+        from fct_transplant_program_year where not is_partial_year and file_year >= 2013
+        group by 1, 2 order by 1, 2""").fetchall()
+    per_prog = con.sql("""
+        select ccn, organ, file_year, acquired, transplanted,
+               disposed - transplanted - coalesce(research, 0) - coalesce(unusable, 0)
+        from fct_transplant_program_year where not is_partial_year and file_year >= 2019 order by 1, 2, 3""").fetchall()
+    con.close()
+
+    trend = {str(y): {"opos": n, "kidney": r4(k), "liver": r4(lv), "heart": r4(h), "lung": r4(lu),
+                      "viable_kidneys": int(vk or 0), "total_cost": r4(tc)}
+             for y, n, k, lv, h, lu, vk, tc in trend_rows}
+    rows = [{"opo_code": c, "opo_name": nm, "tier": t, "year": y, "kidney": r4(k), "viable_kidneys": int(vk or 0),
+             "exported_share": r4(ex / vk) if vk and ex is not None else None, "liver": r4(lv), "heart": r4(h), "lung": r4(lu), "total_cost": r4(tc)}
+            for c, nm, t, y, k, vk, ex, lv, h, lu, tc in latest]
+    test = None
+    eff = (ins.get("opo") or {}).get("kidney") or {}
+    pairs = [(mean_cost[e["opo_code"]], e["effect_raw"]) for e in eff.get("effects", [])
+             if e.get("opo_code") in mean_cost and mean_cost[e["opo_code"]] is not None and e.get("effect_raw") is not None]
+    if len(pairs) >= 10:
+        a = np.array(pairs, dtype=float)
+        ra, rb = np.argsort(np.argsort(a[:, 0])), np.argsort(np.argsort(a[:, 1]))
+        rho = float(np.corrcoef(ra, rb)[0, 1])
+        rng = np.random.default_rng(5)
+        null = [np.corrcoef(ra, rng.permutation(rb))[0, 1] for _ in range(5000)]
+        test = {"opos": len(pairs), "rank_corr": r4(rho), "share_of_shuffles_as_high": r4(float(np.mean(np.array(null) >= rho)))}
+    costs = {"trend": trend, "latest": rows, "cost_vs_program_effect": test,
+             "source": "CMS cost reports of independent OPOs (form CMS-216-94, HCRIS OPO94)"}
+
+    by_year = collections.defaultdict(lambda: {"acquired": 0, "transplanted": 0, "passed_on": 0, "usable": 0, "medicare_usable": 0})
+    by_year_kidney = {}
+    for y, o, acq, tx, pas, us, mus in po:
+        for key, bucket in ((str(y), by_year[str(y)]),):
+            bucket["acquired"] += int(acq or 0); bucket["transplanted"] += int(tx or 0); bucket["passed_on"] += int(pas or 0)
+            bucket["usable"] += int(us or 0); bucket["medicare_usable"] += int(mus or 0)
+        if o == "kidney":
+            by_year_kidney[str(y)] = {"acquired": int(acq or 0), "transplanted": int(tx or 0), "passed_on": int(pas or 0)}
+    passed = {"all_organs": dict(by_year), "kidney": by_year_kidney,
+              "oig": {"estimate": 379.9e6, "low": 220.4e6, "high": 539.4e6, "years": "2017 to 2022", "report": "OAS-25-07-124",
+                      "url": "https://oig.hhs.gov/reports/all/2026/conflicting-cms-guidance-and-federal-statutory-requirements-cost-medicare-380-million-over-a-6-year-period-for-organs-not-transplanted-into-medicare-enrollees/"}}
+    by_prog = collections.defaultdict(dict)
+    for c, o, y, acq, tx, pas in per_prog:
+        by_prog[f"{c}|{o}"][str(y)] = [int(acq or 0), int(tx or 0), int(pas or 0)]
+    return costs, passed, dict(sorted(by_prog.items()))
+
+
 def main():
     con = duckdb.connect(str(WAREHOUSE), read_only=True)
     rows = con.sql("""
@@ -267,7 +347,9 @@ def main():
         ins["opo_tier_test"] = {"organ": "kidney", "tier1_vs_rest": r4(np.exp(diff) - 1),
                                 "share_of_shuffles_as_low": r4(float(np.mean(np.array(perm) <= diff))),
                                 "opos_tier1": int((tier == 1).sum()), "opos_other": int((tier != 1).sum())}
+    ins["opo_costs"], ins["passed_on"], passed_by_program = opo_costs_and_passed_on(ins)
     sizes = {"programs.json": write(OUT / "programs.json", programs),
+             "passed_on.json": write(OUT / "passed_on.json", passed_by_program),
              "by_ccn.json": write(OUT / "by_ccn.json", {k: sorted(v) for k, v in sorted(by_ccn.items())}),
              "insights.json": write(OUT / "insights.json", {**ins, "built": datetime.date.today().isoformat(),
                                                              "method": {"k": K, "above": ABOVE, "closed": CLOSED,

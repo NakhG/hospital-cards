@@ -1,17 +1,18 @@
 // Transplant programs: organ acquisition cost against comparable programs.
-// Data: site/data/transplant/{programs,insights}.json from export/export_transplant.py.
+// Data: site/data/transplant/{programs,insights,passed_on}.json from export/export_transplant.py.
 import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, chart } from "../lib.js";
 
 const ORGANS = ["kidney", "liver", "heart", "lung", "pancreas"];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const load = () => Promise.all([getJSON("data/transplant/programs.json"), getJSON("data/transplant/insights.json")]);
+const load = () => Promise.all([getJSON("data/transplant/programs.json"), getJSON("data/transplant/insights.json"),
+  getJSON("data/transplant/passed_on.json").catch(() => ({}))]);
 
 export default {
   path: "transplant",
   nav: "Transplant programs",
   async render(app, params) {
-    const [programs, ins] = await load();
-    if (params[0]) return renderProgram(app, programs, ins, params[0], params[1]);
+    const [programs, ins, passed] = await load();
+    if (params[0]) return renderProgram(app, programs, ins, params[0], params[1], passed);
     return renderLanding(app, programs, ins);
   },
 };
@@ -61,11 +62,15 @@ function renderLanding(app, programs, ins) {
     el("h2", {}, "Programs furthest above their peers"),
     tabs, leadsBox,
     ...opoSection(ins),
+    ...opoCostSection(ins),
+    ...passedOnSection(ins),
     el("h2", {}, "How to read this"),
     el("p", {}, "Cost per usable organ includes organs a program procures and passes on to others, so each card also shows cost per organ transplanted here. Peers are matched on volume, the share of organs bought from procurement organizations, the share transplanted here, living-donor share, beds and teaching, never on cost."),
     el("p", {}, "A gap is a question to ask, not proof of waste: the procurement organization a program depends on sets much of its cost, and that is a regional fact, not a management choice.")));
 
   drawOpoChart(ins);
+  drawOpoCostCharts(ins);
+  drawPassedOn(ins);
   const palette = [css("--accent"), css("--twin"), css("--good"), css("--bad"), css("--muted")];
   const years = Object.keys(o.kidney.trend_cost_per_transplant);
   chart($("#tx-trend")).setOption({
@@ -121,6 +126,108 @@ function drawOpoChart(ins) {
   });
 }
 
+// ------------------------------------------------- what OPOs themselves spend
+function opoCostSection(ins) {
+  const c = ins.opo_costs;
+  if (!c || !c.latest.length) return [];
+  const yrs = Object.keys(c.trend);
+  const y0 = yrs[0], y1 = yrs[yrs.length - 1];
+  const k0 = c.trend[y0].kidney, k1 = c.trend[y1].kidney;
+  const ranked = c.latest.filter((r) => r.kidney);
+  const hi = ranked[0], lo = ranked[ranked.length - 1];
+  const t = c.cost_vs_program_effect;
+  return [
+    el("h2", {}, `Procurement organizations' own cost per kidney rose ${pct(k1 / k0 - 1)} in ${yrs.length - 1} years`),
+    el("p", { class: "context" },
+      `Independent procurement organizations file their own Medicare cost reports. The median organization spent ${unitMoney(k0)} per viable kidney in ${y0} and ${unitMoney(k1)} in ${y1}; `,
+      `livers went from ${unitMoney(c.trend[y0].liver)} to ${unitMoney(c.trend[y1].liver)}, hearts from ${unitMoney(c.trend[y0].heart)} to ${unitMoney(c.trend[y1].heart)}. `,
+      `In ${y1}, ${hi.opo_name} spent ${unitMoney(hi.kidney)} per viable kidney and ${lo.opo_name} ${unitMoney(lo.kidney)}. `,
+      t ? `Organizations that spend more per kidney serve transplant programs that pay more for kidneys: across ${t.opos} organizations the rank correlation is ${t.rank_corr.toFixed(2)}, which random pairings reach ${pct(t.share_of_shuffles_as_high)} of the time.` : ""),
+    el("div", { id: "tx-opo-trend", class: "panel chart" }),
+    el("div", { id: "tx-opo-cost", class: "panel chart tx-opo" }),
+    el("p", { class: "muted small" },
+      `Cost per viable organ is the organization's total acquisition cost for that organ, after overhead, over organs recovered that were not found unusable (form CMS-216-94, Worksheet B column 11 and Worksheet S-1). `,
+      `Full-year reports; ${c.latest.length} independent organizations in ${y1}. Hospital-based organizations do not file this form. Dollars of each year, not adjusted for inflation.`),
+  ];
+}
+
+function drawOpoCostCharts(ins) {
+  const c = ins.opo_costs;
+  if (!c || !$("#tx-opo-trend")) return;
+  const yrs = Object.keys(c.trend);
+  const palette = [css("--accent"), css("--twin"), css("--good"), css("--bad")];
+  chart($("#tx-opo-trend")).setOption({
+    grid: { left: 64, right: 90, top: 16, bottom: 28 },
+    tooltip: { trigger: "axis", valueFormatter: (v) => unitMoney(v) },
+    xAxis: { type: "category", data: yrs, axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => `$${Math.round(v / 1000)}K` }, splitLine: { lineStyle: { color: css("--line") } } },
+    series: ["kidney", "liver", "heart", "lung"].map((k, i) => ({
+      type: "line", name: cap(k), symbolSize: 4, data: yrs.map((y) => c.trend[y][k]),
+      lineStyle: { width: 2.5, color: palette[i] }, itemStyle: { color: palette[i] },
+      endLabel: { show: true, formatter: cap(k), color: palette[i], fontWeight: 600 } })),
+  });
+  const rows = c.latest.filter((r) => r.kidney).reverse();
+  const node = $("#tx-opo-cost");
+  node.style.height = `${Math.max(260, rows.length * 18 + 40)}px`;
+  const med = c.trend[yrs[yrs.length - 1]].kidney;
+  chart(node).setOption({
+    grid: { left: 250, right: 60, top: 10, bottom: 24 },
+    tooltip: { trigger: "item", formatter: (p) => { const r = rows[p.dataIndex];
+      return `${r.opo_name || r.opo_code}<br>${unitMoney(r.kidney)} per viable kidney, ${r.viable_kidneys} viable kidneys<br>federal tier ${r.tier ?? "not published"}`; } },
+    xAxis: { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => `$${Math.round(v / 1000)}K` }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "category", data: rows.map((r) => { const n = r.opo_name || r.opo_code; return n.length > 34 ? n.slice(0, 33) + "…" : n; }),
+      axisLabel: { color: css("--ink"), fontSize: 11 }, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--line") } } },
+    series: [{ type: "bar", barWidth: 10, data: rows.map((r) => ({ value: r.kidney, itemStyle: { color: r.kidney > med ? css("--twin") : css("--accent"), borderRadius: 3 } })),
+      label: { show: true, position: "right", color: css("--muted"), fontSize: 10, formatter: (p) => `$${Math.round(p.value / 1000)}K` },
+      markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: css("--muted") }, label: { formatter: "median", color: css("--muted") }, data: [{ xAxis: med }] } }],
+  });
+}
+
+// ------------------------------------------------- organs passed on
+function passedOnSection(ins) {
+  const po = ins.passed_on;
+  if (!po) return [];
+  const yrs = Object.keys(po.kidney);
+  const y0 = "2019", y1 = yrs[yrs.length - 1];
+  const k = po.kidney, a = po.all_organs;
+  const share = (x) => x.passed_on / x.acquired;
+  return [
+    el("h2", {}, `Transplant centers passed on ${a[y1].passed_on.toLocaleString()} organs in ${y1}, ${pct(share(a[y1]))} of those they acquired`),
+    el("p", { class: "context" },
+      `A transplant center that recovers or buys an organ and sends it to another center or procurement organization still books the cost, and under CMS guidance the organ counts as usable for Medicare's share. `,
+      `For kidneys, centers passed on ${k[y1].passed_on.toLocaleString()} in ${y1} against ${k[y0].passed_on.toLocaleString()} in ${y0} (${pct(share(k[y1]))} of kidneys acquired, from ${pct(share(k[y0]))}). `,
+      `In September 2026 the HHS Office of Inspector General estimated that Medicare paid about ${money(po.oig.estimate)} over ${po.oig.years} (90% range ${money(po.oig.low)} to ${money(po.oig.high)}) for organs that were not used in Medicare transplants, because that guidance conflicts with the statute. `,
+      el("a", { href: po.oig.url, target: "_blank", rel: "noopener" }, "OIG report."),
+      " Organs passed on are where that question starts; the cost report does not show where each one went."),
+    el("div", { id: "tx-passed", class: "panel chart" }),
+    el("p", { class: "muted small" }, "Worksheet D-4 Part IV: organs acquired, less transplanted here, sent to research and found unusable. Full-year reports of Medicare-certified transplant centers."),
+  ];
+}
+
+function drawPassedOn(ins) {
+  const po = ins.passed_on;
+  if (!po || !$("#tx-passed")) return;
+  const yrs = Object.keys(po.all_organs);
+  chart($("#tx-passed")).setOption({
+    grid: { left: 54, right: 110, top: 16, bottom: 28 },
+    tooltip: { trigger: "axis", valueFormatter: (v) => pct(v) },
+    xAxis: { type: "category", data: yrs, axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => pct(v) }, splitLine: { lineStyle: { color: css("--line") } } },
+    series: [["All organs", po.all_organs, css("--accent")], ["Kidneys", po.kidney, css("--twin")]].map(([n, d, col]) => ({
+      type: "line", name: n, symbolSize: 4, data: yrs.map((y) => (d[y] ? d[y].passed_on / d[y].acquired : null)),
+      lineStyle: { width: 2.5, color: col }, itemStyle: { color: col }, endLabel: { show: true, formatter: `${n} passed on`, color: col, fontWeight: 600 } })),
+  });
+}
+
+function passedLine(d, organ) {
+  if (!d) return null;
+  const ys = Object.keys(d).sort();
+  const y = ys[ys.length - 1];
+  const [acq, , pas] = d[y];
+  if (!acq) return null;
+  return el("p", {}, `In ${y} it acquired ${acq} ${organ}s and passed on ${pas} to other centers or procurement organizations (${pct(pas / acq)}), which count as Medicare usable under CMS guidance.`);
+}
+
 function opoLine(p, ins) {
   if (!p.opo) return null;
   const tier = p.opo.tier ? `federal tier ${p.opo.tier}` : "tier not published";
@@ -132,10 +239,13 @@ function opoLine(p, ins) {
   } else if (kidney) {
     note = `Kidney programs in that area run within ${pct(Math.max(Math.abs(eff.effect), 0.01))} of comparable programs elsewhere, so the organization explains little of this program's position.`;
   }
-  return el("p", {}, `It sits in the service area of ${p.opo.name || p.opo.code} (${tier}). `, note);
+  const own = (ins.opo_costs?.latest || []).find((r) => r.opo_code === p.opo.code);
+  const ranked = (ins.opo_costs?.latest || []).filter((r) => r.kidney);
+  const ownLine = own && own.kidney ? `That organization spent ${unitMoney(own.kidney)} per viable kidney in ${own.year}, ${ranked.indexOf(own) + 1} of ${ranked.length} independent organizations from the most expensive. ` : "";
+  return el("p", {}, `It sits in the service area of ${p.opo.name || p.opo.code} (${tier}). `, ownLine, note);
 }
 
-function renderProgram(app, programs, ins, ccn, organ) {
+function renderProgram(app, programs, ins, ccn, organ, passed = {}) {
   const keys = Object.keys(programs).filter((k) => k.startsWith(`${ccn}-`));
   if (!keys.length) { app.replaceChildren(el("p", {}, "No transplant program with that provider number.")); return; }
   const p = programs[`${ccn}-${organ}`] || programs[keys[0]];
@@ -160,7 +270,7 @@ function renderProgram(app, programs, ins, ccn, organ) {
         dollars > 0 ? `so roughly ${money(dollars * (1 - (p.s_medicare[at] || 0)))} of the gap falls on other payers and the hospital.` : "."),
       before !== null ? el("p", {}, `Three years earlier it was ${signedPct(before)} against its peers, so the gap is `,
         el("strong", {}, gap < before - 0.05 ? "narrowing" : gap > before + 0.05 ? "widening" : "holding"), ".") : null,
-      opoLine(p, ins));
+      opoLine(p, ins), passedLine(passed[`${ccn}|${organ}`], organ));
 
   const turn = p.turnaround ? el("section", {},
     el("h2", {}, "Programs that closed a gap like this"),
