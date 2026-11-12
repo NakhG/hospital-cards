@@ -17,35 +17,52 @@ export default {
 
 const turnNeg = (rows, a) => rows.filter((r) => turnsNegative(verdict(r, a).v)).length;
 
+const SYS_SORTS = {
+  per: ["Per benchmarked hospital", (s) => s.per_hospital],
+  spread: ["Spread", (s) => s.spread],
+  total: ["Total", (s) => s.standardization],
+};
+let sysSort = "per";
+
 function renderLanding(app, sq) {
   const { summary, systems, byCcn } = sq;
-  const S = summary.systems;
+  const S = summary.systems, T = summary.system_test;
+  const pts = (v) => Math.round(v * 100);
   const body = el("tbody");
+  const seg = el("div", { class: "seg", role: "group", "aria-label": "Sort systems" });
+  const paintSeg = () => seg.replaceChildren(...Object.entries(SYS_SORTS).map(([k, [lbl]]) =>
+    el("button", { type: "button", "aria-pressed": sysSort === k ? "true" : "false", onclick: () => { sysSort = k; paintSeg(); paint(); } }, lbl)));
   const paint = () => {
     const a = scenario.values;
-    body.replaceChildren(...systems.map((s) => {
+    const key = SYS_SORTS[sysSort][1];
+    body.replaceChildren(...[...systems].sort((p, q) => key(q) - key(p) || p.num.localeCompare(q.num)).map((s) => {
       const rows = s.hospitals.map((c) => byCcn.get(c)).filter(Boolean);
       return el("tr", {},
         el("td", {}, el("a", { href: `#/systems/${s.num}` }, orgName(s.name))),
         el("td", { class: "num" }, `${s.n_benchmarked} of ${s.n_hospitals}`),
-        el("td", { class: "num" }, `${signedPct(s.q25)} to ${signedPct(s.q75)}`),
+        el("td", { class: "num" + (sysSort === "spread" ? " strong" : "") }, `${pts(s.spread)} pts`, el("div", { class: "meta" }, `${signedPct(s.q25)} to ${signedPct(s.q75)}`)),
+        el("td", { class: "num" + (sysSort === "per" ? " strong" : "") }, money(s.per_hospital)),
+        el("td", { class: "num" + (sysSort === "total" ? " strong" : "") }, money(s.standardization)),
         el("td", {}, el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name))),
-        el("td", { class: "num strong" }, money(s.standardization)),
         el("td", { class: "num" }, String(turnNeg(rows, a))));
     }));
   };
+  paintSeg();
   paint();
   app.replaceChildren(
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Health systems"),
-      el("h1", {}, `Bringing each hospital to its own system's best quartile is worth ${money(S.standardization_total)} a year`),
-      el("p", { class: "deck" }, `${S.n} systems have five or more general acute hospitals with a supply and drug benchmark. Inside a typical one, the hospital at the 75th percentile sits ${Math.round(S.median_spread * 100)} points further above its peers than the one at the 25th.`),
-      el("p", { class: "lede" }, "Each hospital is compared with the 25 hospitals most like it in size, teaching, outpatient mix, payer mix, setting and case mix, wherever they are. ",
-        "The system's best quartile is the 25th percentile of its hospitals on that comparison. Dollars are what each hospital above that point would save by matching it, at its own volume. ",
-        "The benchmark hospital is the one nearest that point: a sister hospital in the same company, on the same contracts, already close to it. In small systems it can sit some way from the point itself.")),
+      el("h1", {}, "A health system's hospitals spend about as differently on supplies and drugs as random groups of hospitals"),
+      el("p", { class: "deck" }, `In ${T.systems} systems with five or more benchmarked hospitals, the middle half of a system's hospitals spans a median ${pts(T.combined.real)} points against their peers. `,
+        `Shuffle the same hospitals into random groups of the same sizes ${T.draws} times and the figure is ${pts(T.combined.random)}. `,
+        `Supplies alone come out a little tighter than chance (${pts(T.supplies.real)} against ${pts(T.supplies.random)}); drugs do not (${pts(T.drugs.real)} against ${pts(T.drugs.random)}).`),
+      el("p", { class: "lede" }, `So most of the opportunity sits within systems. Bringing every hospital to its own system's best quartile is worth ${money(S.standardization_total)} a year, against peers that are the 25 hospitals most like each one, anywhere. `,
+        "Each system already owns a hospital near that best quartile, on the same contracts and in the same company. Where to look, not proof of waste: a flagship with a cancer or transplant program spends more for reasons a cost report cannot show.")),
+    el("div", { class: "screenbar" }, el("p", { class: "muted small" }, "Sort by dollars to best quartile per benchmarked hospital, by spread, or by total. Spreads in systems with few hospitals rest on few points; the count is in the second column."), seg),
     el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
-      el("thead", {}, el("tr", {}, el("th", {}, "System"), el("th", { class: "num" }, "Benchmarked"), el("th", { class: "num" }, "Best to worst quartile, against peers"),
-        el("th", {}, "Internal benchmark"), el("th", { class: "num" }, "To best quartile, a year"), el("th", { class: "num" }, "Turn negative under the scenario"))),
+      el("thead", {}, el("tr", {}, el("th", {}, "System"), el("th", { class: "num" }, "Benchmarked"), el("th", { class: "num" }, "Spread, middle half"),
+        el("th", { class: "num" }, "To best quartile, per hospital"), el("th", { class: "num" }, "To best quartile, total"),
+        el("th", {}, "Hospital nearest best quartile"), el("th", { class: "num" }, "Go below zero under the scenario"))),
       body)),
     el("p", { class: "muted small" }, `Systems are grouped by the home office number on each hospital's ${summary.data_year} cost report. Hospitals whose supply or drug gap is outside the plausible range are left out. The last column uses the assumptions below.`),
     sliders(summary, paint, { compact: true }));
