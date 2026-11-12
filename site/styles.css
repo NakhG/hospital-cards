@@ -478,3 +478,8 @@ ol.claims { list-style: none; padding: 0; margin: 18px 0 8px; display: grid; gap
 .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
 .presets .pill { font-size: 13px; padding: 5px 12px; }
 .presets .pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+p.more { margin: 4px 0 28px; font-weight: 500; }
+p.more a::after { content: " \2192"; }
+details.edit { margin: 10px 0 14px; }
+details.edit > summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+.method p { max-width: 76ch; font-size: 15px; }

@@ -44,6 +44,9 @@ function renderLanding(app, sq) {
         el("td", { class: "num" + (sysSort === "per" ? " strong" : "") }, money(s.per_hospital)),
         el("td", { class: "num" + (sysSort === "total" ? " strong" : "") }, money(s.standardization)),
         el("td", {}, el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name))),
+        el("td", {}, s.one_hospital
+          ? [el("span", { class: "vtag short" }, "Mostly one hospital"), el("div", { class: "meta" }, `largest single hospital ${pts(s.top_share)}% of the dollars`)]
+          : [el("span", { class: "vtag absorbs" }, "Across the system"), el("div", { class: "meta" }, `largest single hospital ${pts(s.top_share)}% of the dollars`)]),
         el("td", { class: "num" }, String(turnNeg(rows, a))));
     }));
   };
@@ -58,11 +61,11 @@ function renderLanding(app, sq) {
         `Supplies alone come out a little tighter than chance (${pts(T.supplies.real)} against ${pts(T.supplies.random)}); drugs do not (${pts(T.drugs.real)} against ${pts(T.drugs.random)}).`),
       el("p", { class: "lede" }, `So most of the opportunity sits within systems. Bringing every hospital to its own system's best quartile is worth ${money(S.standardization_total)} a year, against peers that are the 25 hospitals most like each one, anywhere. `,
         "Each system already owns a hospital near that best quartile, on the same contracts and in the same company. Where to look, not proof of waste: a flagship with a cancer or transplant program spends more for reasons a cost report cannot show.")),
-    el("div", { class: "screenbar" }, el("p", { class: "muted small" }, "Sort by dollars to best quartile per benchmarked hospital, by spread, or by total. Spreads in systems with few hospitals rest on few points; the count is in the second column."), seg),
+    el("div", { class: "screenbar" }, el("p", { class: "muted small" }, "Sort by dollars to best quartile per benchmarked hospital, by spread, or by total. Spreads in systems with few hospitals rest on few points; the count is in the second column. Where one hospital carries half or more of the dollars, the opportunity is that hospital, often a flagship with a specialty program, not the system."), seg),
     el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
       el("thead", {}, el("tr", {}, el("th", {}, "System"), el("th", { class: "num" }, "Benchmarked"), el("th", { class: "num" }, "Spread, middle half"),
         el("th", { class: "num" }, "To best quartile, per hospital"), el("th", { class: "num" }, "To best quartile, total"),
-        el("th", {}, "Hospital nearest best quartile"), el("th", { class: "num" }, "Go below zero under the scenario"))),
+        el("th", {}, "Hospital nearest best quartile"), el("th", {}, "Where the dollars come from"), el("th", { class: "num" }, "Go below zero under the scenario"))),
       body)),
     el("p", { class: "muted small" }, `Systems are grouped by the home office number on each hospital's ${summary.data_year} cost report. Hospitals whose supply or drug gap is outside the plausible range are left out. The last column uses the assumptions below.`),
     sliders(summary, paint, { compact: true }));

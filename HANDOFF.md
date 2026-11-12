@@ -65,6 +65,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 37. Verdict keys: absorbs, covers, short, lean, nogap, below_gap, losing, incomplete. "Going below zero" is covers, short, lean, nogap (`turnsNegative` in `squeeze-math.js`, `TURNS` in the export). Never write "losing money" for below_gap; never put "payer mix" in a label.
 38. Acquisitions are a supporting line with n = 31, not a headline. The pasted "M&A synergy myth" framing was tested and rejected: buyers of high-gap hospitals closed more of the gap than expected.
 39. Before naming a system in prose, list its members and their supplies and drugs gaps. Baptist Health South Florida's spread is one flagship's drugs plus two later additions; ProMedica lists Insight Hospital under its number.
+40. The home page names hospitals and systems (phase 3). Named lists exclude total margins below -50% (filing problems), opposite-sign booking for the drug list, and systems where one hospital carries half or more of the dollars. The 340B list says what a drug gap can mean and that the cost report cannot tell; it never claims leakage.
 
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 

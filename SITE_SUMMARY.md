@@ -41,10 +41,15 @@ Figures come from each hospital's latest full-year cost report (2024 for 3,055 g
 ## Pages
 
 ### Home (`#/`)
-- The thesis headline and the four claims above. Each claim has its number and a link: systems, the screen list, and the squeeze test.
-- **The squeeze, hospital by hospital.** Sliders, then a bar chart of where every hospital lands, then a chart of how the count grows as prices rise, then the hospitals the gap would cover.
-- A case study link to transplant programs: kidney acquisition cost per transplant is up about 70% since 2011, and the procurement organization explains part of the difference.
-- The full supply benchmark by category, in a closed section.
+- **Thesis:** "Health systems do not run their hospitals like one company", with a three-sentence deck. It states the 37 against 38 spread test, the $12.3B, and the base-case result: 43 hospitals covered by closing half their gap, 36 with no supply gap to close.
+- **Three named lists**, six rows each, each with a link to the full list:
+  - **Below zero even after other income, with the largest supply and drug gaps** (183 hospitals; the screen list has 188 because it keeps the implausible margins). Shows margin with other income, dollars above peers, and supplies and drugs split. Total margins below -50% are left off as filing problems. Led by Virginia Mason ($137M) and Boca Raton Regional ($132M).
+  - **Likely 340B-eligible, with the largest drug gaps** (hospitals 15%+ above peers on drugs, without opposite-sign booking). The page says what a large gap can mean (infusion and oncology volume, 340B pricing share, booking) and that the cost report cannot tell these apart. Led by UCSF, OU Medical Center and UC Davis.
+  - **The most uneven systems:** eight or more benchmarked hospitals, ranked by spread, leaving off systems where one hospital carries half or more of the dollars. Each row pairs the hospital nearest the best quartile with the one furthest above peers. Led by Baylor Scott & White, Advocate Aurora and Providence.
+- **Test the 2026 to 2028 squeeze:** three scenario buttons (Base case, Tariff spike, Severe Medicaid cut), with sliders behind "Edit assumptions". Then the verdict chart, the price curve, and the hospitals the gap covers. The Severe Medicaid cut scenario sends 294 below zero, and closing half the gap covers 60.
+- Transplant case study card.
+- **How this is calculated:** one closed drawer with method, caveats and sources.
+- The full supply benchmark, in a closed drawer.
 
 ### Hospital card (`#/<provider number>`)
 For general acute hospitals, a panel at the top shows:
@@ -72,6 +77,7 @@ Below the panel is the full benchmark by category, with trends, turnarounds and 
   - dollars to best quartile, per hospital and in total
   - the hospital nearest the best quartile
   - how many hospitals go below zero under the scenario
+- A column shows where each system's dollars come from: mostly one hospital (37 of 77 systems, where one hospital carries half or more) or across the system.
 - Sorts by per hospital (the default), spread or total. The top by per hospital are Baptist Health South Florida ($65.5M, 6 hospitals), BJC ($48.7M), Inova ($44.6M) and UPMC ($36.3M).
 - Each system's page has a strip chart of its hospitals against their peers and a table with verdicts.
 

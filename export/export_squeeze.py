@@ -255,6 +255,11 @@ def main():
             "q25": pct(q25), "q75": pct(q75), "spread": pct(q75 - q25), "standardization": total,
             "per_hospital": int(round(total / len(members))),
             "benchmark": {"ccn": bench["ccn"], "name": bench["name"], "gap_pct": bench["gap_pct"]},
+            # is the opportunity one hospital or the whole system?
+            "top_share": round(max(r["gs"] for r in members) / total, 3) if total > 0 else None,
+            "one_hospital": bool(total > 0 and max(r["gs"] for r in members) >= 0.5 * total),
+            "furthest": (lambda w: {"ccn": w["ccn"], "name": w["name"], "gap_pct": w["gap_pct"],
+                                    "sp": w["sp"], "dp": w["dp"]})(max(members, key=lambda r: (r["gap_pct"], r["ccn"]))),
             "peer_gap_above": sum(r["gp"] for r in members),
             "hospitals": [r["ccn"] for r in all_members],
         })

@@ -28,10 +28,13 @@ export const getJSON = (path) => {
 
 // Names in federal files are often in capitals. Title-case them for reading.
 const SMALL = new Set(["of", "the", "and", "at", "for", "in", "de", "la"]);
+// Acronyms common in hospital and system names that contain a vowel, so the rule below misses them.
+const ACRONYMS = new Set(["uc", "ucsf", "uci", "ucla", "ucsd", "ou", "nyu", "osu", "uab", "uva", "unc", "upmc", "musc", "ut", "utmb", "uams", "ohsu", "usc", "lsu", "osf", "hca", "uf", "ui", "uw", "ucf", "nyc", "ccf", "suny", "va"]);
 export function titleCase(s) {
   if (!s) return "";
   return s.toLowerCase().split(/(\s+|-)/).map((w, i) => {
     if (/^\s+$|^-$/.test(w)) return w;
+    if (ACRONYMS.has(w.replace(/[^a-z]/g, ""))) return w.toUpperCase();
     if (i > 0 && SMALL.has(w)) return w;
     if (/^(st|mt|dr)\.?$/.test(w)) return w[0].toUpperCase() + w.slice(1);
     if (/^[a-z]{2,4}$/.test(w) && !/[aeiouy]/.test(w)) return w.toUpperCase();

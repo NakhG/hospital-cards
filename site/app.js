@@ -1,5 +1,5 @@
 // Hospital Cards. Plain ES modules, no build step. Reads the JSON written by export/export_*.py.
-import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario, orgName } from "./lib.js";
+import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario, orgName, setScenario } from "./lib.js";
 import sections from "./sections/index.js";
 import { loadSqueeze, sliders } from "./sections/squeeze-ui.js";
 import { headline, curve, verdict, VERDICTS } from "./sections/squeeze-math.js";
@@ -167,6 +167,7 @@ function benchmarkBlock() {
 const VERDICT_ORDER = ["absorbs", "covers", "short", "lean", "nogap", "below_gap", "losing", "incomplete"];
 const VERDICT_COLOR = { absorbs: "--good", covers: "--accent", short: "--twin", lean: "--muted", nogap: "--line",
   below_gap: "--bad", losing: "--flag", incomplete: "--track" };
+const IMPLAUSIBLE_MARGIN = -0.5;   // total margins below this are usually a filing problem; left off named lists
 let homeToken = 0;
 
 async function renderHome() {
@@ -174,7 +175,7 @@ async function renderHome() {
   const token = ++homeToken;
   const sq = await loadSqueeze();
   if (token !== homeToken || location.hash.split("/")[1]) return;
-  const { summary, rows } = sq;
+  const { summary, rows, systems } = sq;
 
   // The scenario math in the browser must reproduce the export at the defaults, count for count.
   const check = headline(rows, summary.defaults);
@@ -183,65 +184,101 @@ async function renderHome() {
     && ["positive_before", "turn_negative", "covered_by_gap_close", "turn_negative_with_gap_measured"].every((k) => check[k] === summary.headline[k]);
   if (!window.__squeezeParity) console.error("Squeeze math differs from the export", check, summary.headline);
 
-  const yr = summary.data_year, sys = summary.systems, st = summary.system_test, bg = summary.below_gap;
+  const yr = summary.data_year, S = summary.systems, T = summary.system_test, H = summary.headline, d = summary.defaults;
   const pts = (v) => Math.round(v * 100);
-  const deck = el("span", {});
-  const sqHead = el("h2", {});
+  const hosp = (r) => [el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), el("div", { class: "meta" }, `${titleCase(r.city || "")}, ${r.state}`)];
+
+  // ---- named lists (as filed; scenario does not change them)
+  const totalMargin = (r) => (r.oi + r.ot) / r.npr;
+  const turnaround = rows.filter((r) => r.oi != null && r.ot != null && r.npr > 0 && r.oi < 0 && r.oi + r.ot < 0
+    && totalMargin(r) >= IMPLAUSIBLE_MARGIN && r.gap_pct != null && r.gap_pct >= 0.15);
+  const turnTop = [...turnaround].sort((p, q) => q.gp - p.gp).slice(0, 6);
+  const drugs = rows.filter((r) => r.b340 && r.dp != null && r.dp >= 0.15 && !r.mixed);
+  const drugTop = [...drugs].sort((p, q) => q.dg - p.dg).slice(0, 6);
+  const uneven = systems.filter((s) => !s.one_hospital && s.n_benchmarked >= 8).sort((p, q) => q.spread - p.spread);
+  const unevenTop = uneven.slice(0, 6);
+
+  const table = (head, body) => el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
+    el("thead", {}, el("tr", {}, ...head.map(([t, num]) => el("th", { class: num ? "num" : null }, t)))), el("tbody", {}, ...body)));
+  const listTurn = table([["Hospital"], ["Margin with other income", 1], ["Above peers, a year", 1], ["Supplies", 1], ["Drugs", 1]],
+    turnTop.map((r) => el("tr", {}, el("td", {}, ...hosp(r)), el("td", { class: "num" }, pct(totalMargin(r), 1)),
+      el("td", { class: "num strong" }, money(r.gp)), el("td", { class: "num" }, money(r.sg), el("div", { class: "meta" }, signedPct(r.sp))),
+      el("td", { class: "num" }, money(r.dg), el("div", { class: "meta" }, signedPct(r.dp))))));
+  const listDrug = table([["Hospital"], ["Drugs against peers", 1], ["Drug spend above peers, a year", 1], ["Margin on patient care", 1]],
+    drugTop.map((r) => el("tr", {}, el("td", {}, ...hosp(r)), el("td", { class: "num" }, signedPct(r.dp)),
+      el("td", { class: "num strong" }, money(r.dg)), el("td", { class: "num" }, r.npr ? pct(r.oi / r.npr, 1) : "n/a"))));
+  const listSys = table([["System"], ["Spread", 1], ["Nearest its best quartile"], ["Furthest above peers"], ["To best quartile, a year", 1]],
+    unevenTop.map((s) => el("tr", {}, el("td", {}, el("a", { href: `#/systems/${s.num}` }, orgName(s.name)), el("div", { class: "meta" }, `${s.n_benchmarked} hospitals benchmarked`)),
+      el("td", { class: "num" }, `${pts(s.spread)} pts`),
+      el("td", {}, el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name)), el("div", { class: "meta" }, `${signedPct(s.benchmark.gap_pct)} against peers`)),
+      el("td", {}, el("a", { href: `#/${s.furthest.ccn}` }, titleCase(s.furthest.name)), el("div", { class: "meta" }, `${signedPct(s.furthest.gap_pct)}: supplies ${signedPct(s.furthest.sp)}, drugs ${signedPct(s.furthest.dp)}`)),
+      el("td", { class: "num strong" }, money(s.standardization)))));
+
+  // ---- squeeze
+  const SCENARIOS = {
+    base: ["Base case", {}],
+    tariff: ["Tariff spike", { tariff_supply: 0.15 }],
+    medicaid: ["Severe Medicaid cut", { medicaid_cut: 0.3 }],
+  };
+  const sqHead = el("h3", {});
+  const sqLine = el("p", {});
   const vbar = el("div", { class: "panel chart vbar" });
   const curveBox = el("div", { class: "panel chart" });
   const curveNote = el("p", { class: "muted small" });
   const covers = el("ol", { class: "plain" });
+  const sliderSlot = el("div", {});
+  const scenSeg = el("div", { class: "seg", role: "group", "aria-label": "Scenario" });
+  const sameScen = (patch) => Object.keys(d).every((k) => Math.abs(scenario.values[k] - (k in patch ? patch[k] : d[k])) < 1e-9);
+  const paintSeg = () => scenSeg.replaceChildren(...Object.entries(SCENARIOS).map(([k, [lbl, patch]]) =>
+    el("button", { type: "button", "aria-pressed": sameScen(patch) ? "true" : "false",
+      onclick: () => { setScenario({ ...d, ...patch }); sliderSlot.replaceChildren(sliders(summary, onSlide)); paint(); } }, lbl)));
+  const onSlide = () => paint();
+  sliderSlot.append(sliders(summary, onSlide));
   const bench = benchmarkBlock();
   let benchDrawn = false;
 
-  const random = () => {
-    const pool = store.index.filter((h) => !h.x && h.t === "STH" && h.y >= 2022);
-    location.hash = `#/${pool[Math.floor(Math.random() * pool.length)].c}`;
-  };
-  const claim = (n, title, ...body) => el("li", { class: "claim" }, el("span", { class: "cn" }, String(n)),
-    el("div", {}, el("h3", {}, title), el("p", {}, ...body)));
-
   $("#app").replaceChildren(
     el("section", { class: "intro" },
-      el("p", { class: "eyebrow" }, `Hospital supply and drug spend, ${yr} cost reports`),
-      el("h1", {}, "Hospitals in the same health system spend as differently on supplies and drugs as hospitals picked at random"),
-      el("p", { class: "deck" }, `So most of the money sits inside systems that already own a better-run hospital. If every hospital matched its own system's best quartile, that would be worth ${money(sys.standardization_total)} a year. `,
-        "From 2026, supply inflation, tariffs and Medicaid cuts squeeze margins at once, which makes that money matter more.")),
-    el("ol", { class: "claims" },
-      claim(1, "Owning hospitals together does little to make them spend alike",
-        `In ${st.systems} systems with five or more benchmarked hospitals, the middle half of a system's hospitals spans ${pts(st.combined.real)} points against their peers. Random groups of the same hospitals span ${pts(st.combined.random)}. `,
-        `Supplies come out a little tighter than chance (${pts(st.supplies.real)} points against ${pts(st.supplies.random)}); drugs do not. Three quarters of the variation lies within systems. `,
-        el("a", { href: "#/systems" }, "Compare systems.")),
-      claim(2, "The gaps last for years",
-        "A hospital's rank against its peers correlates 0.80 with its rank a year later and 0.57 five years later (2013 to 2023). Of hospitals in the top fifth, half are still there five years on. ",
-        "Buyers have closed large ones: sold hospitals that started 15% or more above peers fell 19 points against 9 for similar unsold hospitals, though that rests on 31 hospitals."),
-      claim(3, `${bg.n.toLocaleString()} hospitals are below zero on patient care and spend 15% or more above their peers`,
-        `Together they spend ${money(bg.gap_above_peers)} a year more than comparable hospitals on supplies and drugs. ${bg.below_zero_with_other_income} of them stay below zero even after investment income, donations and other income. `,
-        "Where to look first, not proof of waste. ", el("a", { href: "#/screen/below_gap" }, "See the list.")),
-      claim(4, "Closing the supply gap covers more of a price shock than of a Medicaid cut", deck,
-        el("a", { href: "#/", onclick: (e) => { e.preventDefault(); $("#squeeze").scrollIntoView({ behavior: "smooth" }); } }, "Run the test below."))),
-    el("div", { class: "try" },
-      el("a", { class: "pill", href: "#/systems" }, "Compare systems"),
-      el("a", { class: "pill", href: "#/screen" }, "Screen hospitals"),
-      el("button", { class: "pill", type: "button", onclick: random }, "Show a random hospital")),
-    el("h2", { id: "squeeze" }, "The 2026 to 2028 squeeze, hospital by hospital"),
-    el("p", { class: "lede" },
-      "Supply and drug prices are rising faster than inflation (about 5% and 6% per adjusted discharge in 2026 so far, by Kaufman Hall's count), tariffs threaten imported supplies, and the 2025 reconciliation law limits Medicaid provider taxes and steps down state-directed payments from 2028. ",
-      "How much Medicaid revenue a given hospital loses is not published, so that default is a round illustrative number. Set each one below."),
-    sqHead,
-    sliders(summary, () => paint()),
-    vbar,
-    el("p", { class: "muted small" }, "Patient services margin is net patient revenue less operating expense. It leaves out other income (investments, donations, grants, cafeteria and parking), which is why about half of hospitals are below zero on it before any shock; with other income the median 2024 margin is about +6.5% against -0.8%."),
+      el("p", { class: "eyebrow" }, `Hospital supply and drug spend, ${yr} Medicare cost reports`),
+      el("h1", {}, "Health systems do not run their hospitals like one company"),
+      el("p", { class: "deck" },
+        `Across ${T.systems} systems, sister hospitals vary in supply and drug spending almost as much as random groups of unrelated hospitals: a ${pts(T.combined.real)}-point spread against ${pts(T.combined.random)} by chance. `,
+        `That leaves ${money(S.standardization_total)} a year of gaps inside systems that already own a leaner hospital. `,
+        `When supply inflation and Medicaid cuts arrive in 2026 to 2028, ${H.covered_by_gap_close} hospitals could cover the whole hit by closing half their gap against peers, and ${H.counts.lean || 0} have no supply gap to close.`)),
+    el("h2", {}, "Below zero even after other income, with the largest supply and drug gaps"),
+    el("p", { class: "muted small" }, `${turnaround.length} hospitals are below zero on patient care and overall, and spend 15% or more above comparable hospitals. Largest dollar gaps first. Hospitals with total margins below -50%, usually a filing problem, are left off.`),
+    listTurn,
+    el("p", { class: "more" }, el("a", { href: "#/screen/below_gap_other" }, "See the full list")),
+    el("h2", {}, "Likely 340B-eligible, with the largest drug gaps"),
+    el("p", { class: "muted small" }, `${drugs.length} likely 340B-eligible hospitals spend 15% or more above comparable hospitals on drugs. A large gap here can mean outpatient infusion and oncology volume, how much drug spend runs through 340B pricing, or cost booked on the drug line; the cost report cannot tell these apart. Hospitals whose supplies and drugs point in opposite directions are left off.`),
+    listDrug,
+    el("p", { class: "more" }, el("a", { href: "#/screen/drugs340" }, "See the full list")),
+    el("h2", {}, "The most uneven systems"),
+    el("p", { class: "muted small" }, `Systems with eight or more benchmarked hospitals, ranked by the spread of their middle half against peers. Systems where one hospital carries half or more of the dollars (${systems.filter((s) => s.one_hospital).length} of ${systems.length}) are left off; that is one hospital, not the system.`),
+    listSys,
+    el("p", { class: "more" }, el("a", { href: "#/systems" }, `All ${systems.length} systems`)),
+    el("h2", { id: "squeeze" }, "Test the 2026 to 2028 squeeze"),
+    el("p", {}, "Supply and drug prices are rising faster than inflation, tariffs threaten imported supplies, and the 2025 reconciliation law limits Medicaid provider taxes and steps down state-directed payments from 2028. Pick a scenario, or set each assumption yourself."),
+    el("div", { class: "screenbar" }, scenSeg),
+    el("details", { class: "edit" }, el("summary", {}, "Edit assumptions"), sliderSlot),
+    sqHead, sqLine, vbar,
     el("h3", {}, "As supply and drug prices rise"),
     curveBox, curveNote,
     el("h3", {}, "Where the supply gap covers the hit"),
-    el("p", {}, "These hospitals go below zero under the current assumptions, and the chosen share of their supply and drug gap against comparable hospitals brings them back. Largest gaps first."),
     covers,
     el("section", { class: "panel case" },
       el("p", { class: "eyebrow" }, "Case study"),
       el("h3", {}, "The same kidney costs very different amounts depending on who procures it"),
       el("p", {}, "The cost a transplant hospital records for acquiring a kidney has risen about 70% since 2011, and the organ procurement organization serving a program explains part of the difference between programs. ",
         el("a", { href: "#/transplant" }, "Transplant programs."))),
+    el("details", { class: "benchwrap" }, el("summary", {}, "How this is calculated"),
+      el("div", { class: "method" },
+        el("p", {}, `Figures are as filed on each general acute hospital's latest full-year Medicare cost report (${yr} for ${summary.coverage.hospitals.toLocaleString()} hospitals). Nothing is audited or corrected.`),
+        el("p", {}, "Peers are the 25 hospitals most like each one in beds, teaching, outpatient share, Medicaid share, rural or urban setting and estimated case mix, never in spending. The gap is the hospital's own spend minus the peers' median cost per adjusted discharge times its own volume, for supplies and implants and for drugs and pharmacy. Gaps beyond -60% or +150% of peers are left out as booking differences."),
+        el("p", {}, `A system is the home office number on the cost report. Its best quartile is the 25th percentile of its hospitals on the combined gap. The spread test reshuffles the same ${T.systems} systems' hospitals into random groups of the same sizes ${T.draws} times.`),
+        el("p", {}, "The squeeze is a stress test: revenue, volume and costs held as filed, then supply and drug prices, a tariff on supplies and a cut to net Medicaid revenue applied. It is not a forecast. Patient services margin leaves out other income (investments, donations, grants, cafeteria and parking), which is why about half of hospitals are below zero on it; with other income the median 2024 margin is about +6.5%."),
+        el("p", {}, "Gaps are where to look, not proof of waste. A cancer or transplant program spends more for reasons a cost report cannot show. 340B status is likely eligibility from the cost report (nonprofit or government, DSH percentage above 11.75%), not HRSA participation. The Medicaid cut is one percentage for every state."),
+        el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10), Medicare inpatient discharges by DRG, the CMS Provider of Services file; scenario defaults from Kaufman Hall, AHA and HFMA, cited under each slider."))),
     el("details", { class: "benchwrap", ontoggle: (e) => { if (e.target.open && !benchDrawn) { benchDrawn = true; bench.draw(); } } },
       el("summary", {}, "The full supply benchmark, by category"),
       bench.node));
@@ -250,19 +287,14 @@ async function renderHome() {
   const axis = { axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } }, splitLine: { lineStyle: { color: css("--line") } } };
 
   function paint() {
+    paintSeg();
     const a = scenario.values;
     const h = headline(rows, a);
     const share = pct(a.gap_close);
-    const lean = h.counts.lean || 0;
-    deck.textContent = `Under the assumptions below, ${h.turn_negative.toLocaleString()} of the ${h.positive_before.toLocaleString()} hospitals above zero on patient care go below it. `
-      + `Closing ${share} of the supply and drug gap covers ${h.covered_by_gap_close.toLocaleString()} of them. ${lean} are already at or below their peers and have no gap to close. `
-      + (() => {
-        const hp = headline(rows, { ...a, medicaid_cut: 0 });
-        const hm = headline(rows, { ...a, supply_price: 0, drug_price: 0, tariff_supply: 0 });
-        const r = (x) => (x.turn_negative ? `${x.covered_by_gap_close} of ${x.turn_negative}` : "none of none");
-        return `With these price increases alone it covers ${r(hp)}; with this Medicaid cut alone, ${r(hm)}. `;
-      })();
-    sqHead.textContent = `${h.turn_negative.toLocaleString()} hospitals go below zero; the supply gap covers ${h.covered_by_gap_close.toLocaleString()}`;
+    const hp = headline(rows, { ...a, medicaid_cut: 0 });
+    const hm = headline(rows, { ...a, supply_price: 0, drug_price: 0, tariff_supply: 0 });
+    sqHead.textContent = `${h.turn_negative.toLocaleString()} of ${h.positive_before.toLocaleString()} hospitals above zero on patient care go below it; closing ${share} of the supply gap covers ${h.covered_by_gap_close.toLocaleString()}`;
+    sqLine.textContent = `${h.counts.lean || 0} of them are already at or below their peers, with no supply gap to close. The gap does more against prices than against Medicaid: with these price increases alone it covers ${hp.covered_by_gap_close} of ${hp.turn_negative}; with this Medicaid cut alone, ${hm.covered_by_gap_close} of ${hm.turn_negative}.`;
 
     const counts = VERDICT_ORDER.map((k) => h.counts[k] || 0);
     vChart.setOption({

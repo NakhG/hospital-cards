@@ -67,3 +67,18 @@ Rules for this phase: keep "below zero on patient care" (never "losing money"); 
   - Done: full build passes (109 pass, 2 expected warnings); parity true on every count; nine pages render with no errors and no horizontal overflow at 375px; benchmark section draws when opened. HANDOFF rules 35 to 39, SCOPING phase 2 section, README and SITE_SUMMARY.md updated.
 
 Phase 2 done (2026-11-11). The hourly resume task for this phase could not be created (blocked by the auto-mode permission check), so none needs deleting. Nothing pushed or published.
+
+## Phase 3: named targets first (2026-11-11)
+
+From a second pasted critique: lead with the thesis, then named hospitals and systems, then the squeeze as a test with presets; method and caveats in one drawer. Neutral wording for the 340B list (no leakage claim); "no supply gap to close" for lean hospitals.
+
+- [x] **17. Export.** Per system: share of the best-quartile dollars from its single largest hospital, the hospital furthest above peers, and a flag when one hospital carries half or more of the dollars.
+  - Done: top_share, one_hospital (37 of 77 systems), furthest (with supplies and drugs) in systems.json.
+- [x] **18. Home.** Thesis in three sentences; three named lists (below zero after other income by gap; likely 340B-eligible by drug gap; most uneven systems not driven by one hospital, with nearest-best and furthest-above hospitals) each with a link to the full list; squeeze with three presets and sliders behind "Edit assumptions"; transplant card; one "How this is calculated" drawer; benchmark drawer.
+  - Done: thesis h1 and deck, three named lists, scenario buttons with sliders behind Edit assumptions (Severe Medicaid cut: 294 below zero, 60 covered), one How this is calculated drawer. Named lists exclude total margins below -50% (Gundersen showed -90.8%) and opposite-sign drug booking. titleCase now keeps hospital acronyms (UCSF, OU, UC).
+- [x] **19. Systems.** Column showing whether the dollars come from one hospital or are spread across the system.
+  - Done: Where the dollars come from column (mostly one hospital / across the system, with the largest hospital's share).
+- [x] **20. Verify and record.**
+  - Done: parity true, no console errors, no overflow at 375px on home, systems, a system, a screen list and a card; SITE_SUMMARY and HANDOFF rule 40 updated.
+
+Phase 3 done (2026-11-11). Nothing pushed or published.
