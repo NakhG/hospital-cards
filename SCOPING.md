@@ -519,6 +519,15 @@ George found the tabs a data dump. A pasted critique proposed an "M&A synergy my
 - **The gap helps more against prices than against Medicaid.** At default prices alone, 65 hospitals go below zero and closing half the gap covers 26 (40%); a 10% Medicaid cut alone sends 80 below zero and covers 26 (32%); a 30% cut, 223 and 51 (23%).
 - **Categories:** 537 benchmarked hospitals have supplies and drugs pointing opposite ways by 15%+ each, often drugs low and supplies high (common across HCA), which usually reflects where cost is booked.
 
+## Peer match quality (2026-11-11)
+
+A pasted critique argued the within-system spread might be peer-matching error: flagships with no close peers, transplant and infusion drug volume, regional costs. Tested in `probes/peer_quality_probe.py` (2024, 1,978 hospitals with a combined gap):
+
+- **Sparse corners: not a problem.** The matching features explain 1% of the remaining gap variance (supplies 0.7%, drugs 2.2%). Hospitals in the fifth with the most distant peers (40% major teaching) have the same width of gaps as the closest fifth (middle half 0.49 against 0.47). Major teaching hospitals look like everyone else (median +6% against +7%).
+- **Service lines: real for drugs.** Transplant hospitals run a median +17% on drugs against -1% for others (172 hospitals); supplies +9% against +4%. High outpatient share adds little (+4% against 0% on drugs).
+- **Geography: real for drugs.** 12.6% of drug gap variance lies between states, against 2.4% for random state labels; supplies 4.6% against 2.5%. Sister hospitals mostly share a state, so this makes systems look more alike, not less.
+- **The thesis, on well-matched hospitals only** (closest 80% by peer distance, no transplant program, not major teaching; 54 systems, 587 hospitals): combined spread 35 points against 38 random, now tighter than chance (2% of draws as tight); supplies 43 against 47; drugs 48 against 50. Systems are a little more alike than random groups once flagships are set aside, and most of the variation is still within systems.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).
