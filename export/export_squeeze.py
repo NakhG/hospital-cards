@@ -168,6 +168,25 @@ def system_test(systems, rows):
     return out
 
 
+def inventory_facts(hs, by_type):
+    """Days of supplies and drugs on hand, measured on peer-level spend.
+
+    invd = inventory / (own supplies and drugs spend / (1 + combined gap) / days in
+    period): stock against what comparable hospitals would spend in a day. Measured
+    on a hospital's own spend instead, days fall mechanically as spend rises, which
+    hides the relation. Quartiles are of the combined gap against peers.
+    """
+    pts = [(h["gap_pct"], h["invd"]) for h in hs if h["gap_pct"] is not None and h["invd"] is not None]
+    g = np.array([p[0] for p in pts]); d = np.array([p[1] for p in pts])
+    rank = lambda v: np.argsort(np.argsort(v))
+    q = np.quantile(g, [0.25, 0.5, 0.75])
+    band = np.searchsorted(q, g)
+    return {"hospitals": len(pts), "rank_corr": round(float(np.corrcoef(rank(g), rank(d))[0, 1]), 3),
+            "median_days_by_gap_quarter": [round(float(np.median(d[band == b])), 1) for b in range(4)],
+            "near_peers_median_days": round(float(np.median(d[np.abs(g) <= 0.05])), 1),
+            "by_type": by_type}
+
+
 def below_gap_facts(hs, a):
     bg = [h for h in hs if verdict(h, a)[0] == "below_gap"]
     still = [h for h in bg if h["ot"] is not None and h["oi"] + h["ot"] < 0]
@@ -200,6 +219,19 @@ def main():
         from fct_hospital_year
         where facility_type = 'STH' and not is_partial_year and file_year between 2012 and 2024
         group by 1 order by 1""").fetchall()]
+    # Inventory (Worksheet G) for each current report, and days on hand by type and year.
+    inventory = {c: (float(i), int(pd)) for c, i, pd in con.sql("""
+        select q.ccn, f.inventory, f.period_days
+        from fct_hospital_squeeze q
+        join fct_hospital_year f on f.ccn = q.ccn and f.file_year = q.file_year and not f.is_partial_year
+        where q.is_current and f.inventory > 0""").fetchall()}
+    inv_by_type = [{"type": t, "year": int(y), "hospitals": int(n), "median_days": round(float(m), 1)} for t, y, n, m in con.sql("""
+        select f.facility_type, f.file_year, count(*),
+               median(f.inventory / ((s.supplies_implants_cost + s.drugs_cost) / f.period_days))
+        from fct_hospital_year f join fct_supply_spend s using (hospital_year_id)
+        where not f.is_partial_year and f.facility_type in ('STH', 'CAH') and f.file_year between 2018 and 2024
+          and f.inventory > 0 and s.supplies_implants_cost + s.drugs_cost > 0
+        group by 1, 2 order by 1, 2""").fetchall()]
     pharm = [{"parent": p, "owner_type": o, "arrangements": int(n)} for p, o, n in con.sql(
         "select parent, owner_type, count(*) from stg_340b_contract_pharmacy group by 1, 2 order by 3 desc, 1").fetchall()]
     con.close()
@@ -243,6 +275,8 @@ def main():
             "b340": bool(h["participates_340b"]), "b340t": h["entity_type_340b"],
             "cp": None if h["contract_pharmacies_340b"] is None else int(h["contract_pharmacies_340b"]),
             "cpp": pct(h["contract_pharmacies_pbm_share"], 3) if h["contract_pharmacies_pbm_share"] is not None else None,
+            "invd": (round(inventory[h["ccn"]][0] / ((dollars(h["supplies_implants_cost"]) + dollars(h["drugs_cost"])) / (1 + gp_pct) / inventory[h["ccn"]][1]), 1)
+                     if h["ccn"] in inventory and np.isfinite(gp_pct) and h["supplies_implants_cost"] and h["drugs_cost"] else None),
             "b340y": h["participating_since_340b"].year if h["participating_since_340b"] else None, "gap_pct": pct(gp_pct),
             "_peer_spend": peer_spend, "_gap_signed": dollars(gp_pct * peer_spend) if np.isfinite(gp_pct) else None,
             "gp": max(0, dollars(gp_pct * peer_spend)) if np.isfinite(gp_pct) else None,
@@ -290,7 +324,7 @@ def main():
         r.pop("_peer_spend")
         r.pop("_gap_signed")
     cols_out = ["ccn", "name", "city", "state", "rural", "beds", "cmi", "sys", "sys_name", "npr", "oi", "s", "d", "m",
-                "b340", "b340t", "cp", "cpp", "b340y", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
+                "b340", "b340t", "cp", "cpp", "b340y", "invd", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
     table = {"columns": cols_out, "rows": [[r[c] for c in cols_out] for r in rows]}
 
     A = assumptions()
@@ -342,6 +376,7 @@ def main():
         "below_gap": below_gap_facts(hs, a),
         "contract_pharmacy_owners": pharm,
         "equipment": equipment,
+        "inventory": inventory_facts(hs, inv_by_type),
         "peer_gap_total_above": int(sum(h["gp"] for h in hs if h["gp"] is not None)),
     }
     sizes["systems.json"] = write(OUT / "systems.json", systems)

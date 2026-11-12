@@ -164,6 +164,22 @@ function benchmarkBlock() {
 
 
 // ------------------------------------------------------------------ home
+// Inventory: stock on hand against what comparable hospitals would spend.
+function inventoryCard(inv) {
+  if (!inv) return "";
+  const q = inv.median_days_by_gap_quarter;
+  const sth = inv.by_type.filter((r) => r.type === "STH"), cah = inv.by_type.filter((r) => r.type === "CAH");
+  const last = (rows) => rows[rows.length - 1];
+  return el("section", { class: "panel case" },
+    el("p", { class: "eyebrow" }, "Inventory"),
+    el("h3", {}, "Hospitals that spend most above their peers also keep the most stock on hand"),
+    el("p", {}, `Inventory on the balance sheet, set against what comparable hospitals would spend on supplies and drugs in a day: hospitals in the quarter furthest above their peers hold a median ${q[3]} days, those in the leanest quarter ${q[0]}, and those within 5% of their peers ${inv.near_peers_median_days}. `,
+      `Across ${inv.hospitals.toLocaleString()} general acute hospitals the rank correlation is ${inv.rank_corr.toFixed(2)}, so spending more and stocking more tend to go together, which ties up cash. `,
+      sth.length && cah.length ? `Critical access hospitals, mostly small and rural, hold far more: a median ${last(cah).median_days} days of their own spend in ${last(cah).year}, against ${last(sth).median_days} for general acute hospitals. ` : "",
+      "Some systems hold stock in a central warehouse instead of on each hospital's books, which this does not see."),
+    el("p", { class: "muted small" }, "Worksheet G inventory over supplies and drugs spend per day of the report period. Full-year reports."));
+}
+
 // Equipment: purchases, leases and age, general acute hospitals.
 function equipmentCard(eq) {
   if (!eq || eq.length < 2) return "";
@@ -315,6 +331,7 @@ async function renderHome() {
       el("p", {}, "The cost a transplant hospital records for acquiring a kidney has risen about 70% since 2011, and the organ procurement organization serving a program explains part of the difference between programs. ",
         el("a", { href: "#/transplant" }, "Transplant programs."))),
     equipmentCard(summary.equipment),
+    inventoryCard(summary.inventory),
     el("details", { class: "benchwrap" }, el("summary", {}, "How this is calculated"),
       el("div", { class: "method" },
         el("p", {}, `Figures are as filed on each general acute hospital's latest full-year Medicare cost report (${yr} for ${summary.coverage.hospitals.toLocaleString()} hospitals). Nothing is audited or corrected.`),
@@ -424,6 +441,8 @@ function squeezePanel(r, summary) {
             : `${money(r.gp)} above comparable hospitals on supplies and drugs (${signedPct(r.gap_pct)}). Closing ${share()} of it is worth ${money(x.offset)} a year.`,
             gapTable(r)]),
         el("dt", {}, "Inside its system"), el("dd", {}, systemLine(r)),
+        r.invd != null ? el("dt", {}, "Supplies and drugs on hand") : null,
+        r.invd != null ? el("dd", {}, `${r.invd} days of what comparable hospitals spend in a day${view.sqSummary?.inventory ? ` (hospitals within 5% of their peers hold a median ${view.sqSummary.inventory.near_peers_median_days})` : ""}.`) : null,
         r.b340 ? el("dt", {}, "340B") : null,
         r.b340 ? el("dd", {}, `In the program as ${r.b340t}${r.b340y ? ` since ${r.b340y}` : ""}, with ${r.cp} active contract pharmacies${r.cpp != null && r.cp ? `, ${pct(r.cpp)} of them owned by an insurer or its PBM` : ""} (HRSA). Drug peers are other 340B hospitals.`) : null));
     }
