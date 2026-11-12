@@ -15,6 +15,13 @@ Method
              category; it "closed the gap" if three years later it was within
              5% of its peers or below them.
 
+Drug peers are also drawn only from hospitals in the same census region with the
+same transplant status (any transplant program that year or none). Tested in
+probes/peer_quality_probe.py: transplant hospitals ran a median +17% on drugs
+against -1% for others, and 12.6% of drug gap variance lay between states against
+2.4% by chance. Supplies are matched on structure alone (the matching features
+explain under 1% of the remaining supply gap variance).
+
 Values outside each year's 1st to 99th percentile are not used, either as a
 peer or for a gap. Everything is as filed.
 """
@@ -36,8 +43,8 @@ CATEGORIES = {
                      unit="per adjusted discharge", direction="lower",
                      note="Central supply, medical supplies and implantable devices. Worksheet A lines 14, 71 and 72, column 7."),
     "drugs": dict(label="Drugs and pharmacy", cost="drugs_cost", denom="adjusted_discharges",
-                  unit="per adjusted discharge", direction="lower",
-                  note="Pharmacy and drugs charged to patients. Worksheet A lines 15 and 73, column 7. Outpatient infusion and oncology raise it in ways inpatient case mix does not capture."),
+                  unit="per adjusted discharge", direction="lower", stratify=True,
+                  note="Pharmacy and drugs charged to patients. Worksheet A lines 15 and 73, column 7. Peers also share the census region and transplant status. Outpatient infusion and oncology raise it in ways inpatient case mix does not capture."),
     "linen": dict(label="Laundry and linen", cost="linen_cost", denom="adjusted_patient_days",
                   unit="per adjusted patient day", direction="lower",
                   note="Worksheet A line 8, column 7. About a third of the variation is between health systems."),
@@ -48,6 +55,15 @@ CATEGORIES = {
                       unit="of opening equipment balance", direction="higher", rate=True, turnarounds=False,
                       note="Movable equipment bought in the year as a share of the opening balance. Worksheet A-7 Part I line 6. A gap below peers means equipment is ageing faster than at comparable hospitals."),
 }
+# Census regions, for drug peers.
+REGION = {}
+for _r, _states in (("northeast", "CT ME MA NH RI VT NJ NY PA"),
+                    ("midwest", "IL IN MI OH WI IA KS MN MO NE ND SD"),
+                    ("south", "DE DC FL GA MD NC SC VA WV AL KY MS TN AR LA OK TX PR VI"),
+                    ("west", "AZ CO ID MT NV NM UT WY AK CA HI OR WA GU AS MP")):
+    for _st in _states.split():
+        REGION[_st] = _r
+
 STRUCT = ["log_beds", "residents_per_bed", "outpatient_share", "medicaid_day_share", "rural"]
 MODES = {"cmi": STRUCT + ["log_cmi"], "basic": STRUCT}
 
@@ -61,13 +77,16 @@ def r4(v):
 def load(con):
     cols = ["ccn", "file_year", "facility_type", "is_partial_year", "beds", "residents_per_bed",
             "outpatient_share", "medicaid_day_share", "rural_urban", "case_mix_index",
-            "adjusted_discharges", "adjusted_patient_days", "equipment_opening_balance", "net_patient_revenue"]
+            "adjusted_discharges", "adjusted_patient_days", "equipment_opening_balance", "net_patient_revenue", "state"]
     cols += sorted({c["cost"] for c in CATEGORIES.values()})
     rows = con.sql(f"select {', '.join(cols)} from fct_supply_spend order by ccn, file_year").fetchall()
     d = {c: np.array([r[i] for r in rows], dtype=object) for i, c in enumerate(cols)}
     f = lambda c: np.array([np.nan if v is None else float(v) for v in d[c]])
     out = {"ccn": d["ccn"].astype(str), "year": f("file_year").astype(int), "type": d["facility_type"].astype(str),
            "partial": np.array([bool(v) for v in d["is_partial_year"]])}
+    tx = {(r[0], int(r[1])) for r in con.sql("select distinct ccn, file_year from fct_transplant_program_year").fetchall()}
+    out["stratum"] = np.array([f"{REGION.get(st or '', 'other')}|{'tx' if (c, int(y)) in tx else 'no'}"
+                               for c, y, st in zip(out["ccn"], out["year"], d["state"])])
     out["log_beds"] = np.log(np.where(f("beds") > 0, f("beds"), np.nan))
     out["residents_per_bed"] = np.clip(f("residents_per_bed"), 0, 1.5)
     out["outpatient_share"] = f("outpatient_share")
@@ -127,14 +146,34 @@ def compute(con, types=("STH", "CAH")):
                 Z = robust_scale(X)
                 nn = NearestNeighbors(n_neighbors=min(len(g), POOL + 1)).fit(Z)
                 _, idx = nn.kneighbors(Z)
+                plain = [k for k in CATEGORIES if not CATEGORIES[k].get("stratify")]
                 for row, cand in zip(g, idx):
                     cand = g[cand]
                     cand = cand[D["ccn"][cand] != D["ccn"][row]]
-                    for k in CATEGORIES:
+                    for k in plain:
                         ok = cand[D["ok_" + k][cand]][:K_PEERS]
                         if len(ok) >= 10:
                             res[mode][k]["peer_med"][row] = np.median(D["unit_" + k][ok])
                             res[mode][k]["peers"][row] = ok
+                # stratified categories: nearest neighbours within the same stratum only
+                lab = D["stratum"][g]
+                for st in np.unique(lab):
+                    sub = np.where(lab == st)[0]
+                    if len(sub) < 11:
+                        continue
+                    nn2 = NearestNeighbors(n_neighbors=min(len(sub), POOL + 1)).fit(Z[sub])
+                    _, idx2 = nn2.kneighbors(Z[sub])
+                    for r_local, c_local in zip(sub, idx2):
+                        row = g[r_local]
+                        cand = g[sub[c_local]]
+                        cand = cand[D["ccn"][cand] != D["ccn"][row]]
+                        for k in CATEGORIES:
+                            if not CATEGORIES[k].get("stratify"):
+                                continue
+                            ok = cand[D["ok_" + k][cand]][:K_PEERS]
+                            if len(ok) >= 10:
+                                res[mode][k]["peer_med"][row] = np.median(D["unit_" + k][ok])
+                                res[mode][k]["peers"][row] = ok
     # how well do peers predict a hospital's unit cost, against the plain year median?
     for k in CATEGORIES:
         checks[k] = {}

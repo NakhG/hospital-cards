@@ -242,7 +242,7 @@ async function renderHome() {
       el("p", { class: "eyebrow" }, `Hospital supply and drug spend, ${yr} Medicare cost reports`),
       el("h1", {}, "Health systems do not run their hospitals like one company"),
       el("p", { class: "deck" },
-        `Across ${T.systems} systems, sister hospitals vary in supply and drug spending almost as much as random groups of unrelated hospitals: a ${pts(T.combined.real)}-point spread against ${pts(T.combined.random)} by chance. `,
+        `Across ${T.systems} systems, sister hospitals are no more alike in total supply and drug spending than random groups of unrelated hospitals: a ${pts(T.combined.real)}-point spread against ${pts(T.combined.random)} by chance, and the same among hospitals with close peers and no transplant or major teaching program. `,
         `That leaves ${money(S.standardization_total)} a year of gaps inside systems that already own a leaner hospital. `,
         `When supply inflation and Medicaid cuts arrive in 2026 to 2028, ${H.covered_by_gap_close} hospitals could cover the whole hit by closing half their gap against peers, and ${H.counts.lean || 0} have no supply gap to close.`)),
     el("h2", {}, "Below zero even after other income, with the largest supply and drug gaps"),

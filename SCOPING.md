@@ -528,6 +528,15 @@ A pasted critique argued the within-system spread might be peer-matching error: 
 - **Geography: real for drugs.** 12.6% of drug gap variance lies between states, against 2.4% for random state labels; supplies 4.6% against 2.5%. Sister hospitals mostly share a state, so this makes systems look more alike, not less.
 - **The thesis, on well-matched hospitals only** (closest 80% by peer distance, no transplant program, not major teaching; 54 systems, 587 hospitals): combined spread 35 points against 38 random, now tighter than chance (2% of draws as tight); supplies 43 against 47; drugs 48 against 50. Systems are a little more alike than random groups once flagships are set aside, and most of the variation is still within systems.
 
+## Drug peers stratified by region and transplant (2026-11-11)
+
+Acting on the peer-quality findings, drug peers now come only from hospitals in the same census region with the same transplant status (`export/benchmark.py`). After the rebuild:
+
+- Transplant hospitals' drug premium fell from +17% to +6%; drug variance between states from 12.6% to 8.2% (2.5% by chance).
+- System test on the combined gap: 38 points against 37.5 random (62% of draws as tight); among well-matched hospitals 37 against 37.5. Line by line systems are tighter than chance (supplies 41 against 48; drugs 47 against 49, and 40 against 47 among well-matched hospitals). Supplies and drug gaps are nearly uncorrelated within systems (0.10) and system means are uncorrelated across the two lines (-0.04), so line-level house styles cancel on the total.
+- Squeeze at defaults: 147 go below zero (unchanged); the gap covers 49 (was 43); 31 have no gap (was 36). Below zero and 15%+ above peers: 408 (was 444); 183 after other income (was 188). System best quartile: $13.3B (was $12.3B).
+- Persona probe: rank persistence 0.81 at one year, 0.58 at five; sold high-gap hospitals fell 17 points against 8 expected (31); within-system 2023 by this method $11.3B across 83 systems.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).

@@ -66,6 +66,8 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 38. Acquisitions are a supporting line with n = 31, not a headline. The pasted "M&A synergy myth" framing was tested and rejected: buyers of high-gap hospitals closed more of the gap than expected.
 39. Before naming a system in prose, list its members and their supplies and drugs gaps. Baptist Health South Florida's spread is one flagship's drugs plus two later additions; ProMedica lists Insight Hospital under its number.
 40. The home page names hospitals and systems (phase 3). Named lists exclude total margins below -50% (filing problems), opposite-sign booking for the drug list, and systems where one hospital carries half or more of the dollars. The 340B list says what a drug gap can mean and that the cost report cannot tell; it never claims leakage.
+41. Drug peers are stratified by census region and transplant status (benchmark.py `stratify`); supplies are not. The thesis is stated on the combined gap, where systems are no more alike than random; line by line they show a house style. Say both.
+42. HRSA OPAIS is Blazor Server (checked 2026-11-11): no __VIEWSTATE postback is possible, so a scripted fetch needs a headless browser.
 
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 
