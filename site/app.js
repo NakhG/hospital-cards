@@ -1,7 +1,7 @@
 // Hospital Cards. Plain ES modules, no build step. Reads the JSON written by export/export_*.py.
 import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario, orgName, setScenario } from "./lib.js";
 import sections from "./sections/index.js";
-import { loadSqueeze, sliders } from "./sections/squeeze-ui.js";
+import { loadSqueeze, sliders, PRESSURES } from "./sections/squeeze-ui.js";
 import { headline, curve, verdict, VERDICTS } from "./sections/squeeze-math.js";
 
 const TYPE = {
@@ -263,7 +263,7 @@ async function renderHome() {
     el("p", { class: "muted small" }, `Systems with eight or more benchmarked hospitals, ranked by the spread of their middle half against peers. Systems where one hospital carries half or more of the dollars (${systems.filter((s) => s.one_hospital).length} of ${systems.length}) are left off; that is one hospital, not the system.`),
     listSys,
     el("p", { class: "more" }, el("a", { href: "#/systems" }, `All ${systems.length} systems`)),
-    el("h2", { id: "squeeze" }, "Test the 2026 to 2028 squeeze"),
+    el("h2", { id: "squeeze" }, "What rising supply costs and Medicaid cuts would do, 2026 to 2028"),
     el("p", {}, "Supply and drug prices are rising faster than inflation, tariffs threaten imported supplies, and the 2025 reconciliation law limits Medicaid provider taxes and steps down state-directed payments from 2028. Pick a scenario, or set each assumption yourself."),
     el("div", { class: "screenbar" }, scenSeg),
     el("details", { class: "edit" }, el("summary", {}, "Edit assumptions"), sliderSlot),
@@ -400,7 +400,8 @@ function squeezePanel(r, summary) {
   }
   paint();
   return el("section", { class: "panel squeeze" },
-    el("p", { class: "eyebrow" }, `The 2026 to 2028 squeeze, on its ${r.year} report`),
+    el("p", { class: "eyebrow" }, `If supply costs rise and Medicaid is cut, 2026 to 2028`),
+    el("p", { class: "muted small" }, `${PRESSURES} Applied to this hospital's ${r.year} cost report:`),
     body,
     sliders(summary, paint, { compact: true }),
     el("p", { class: "muted small" }, el("a", { href: "#/" }, "How the squeeze is built"), ". Gaps are where to look, not proof of waste."));

@@ -71,6 +71,8 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 43. Contract pharmacy owners come from name patterns in `dbt/seeds/pharmacy_parents.csv`; every row is "from memory" and needs a source before publication (same rule as manufacturer parents). Unmatched names count as Other.
 
+44. Every page must read on its own: a reader can land on any card, system or list from a link. Define a term before using it (the 2026 to 2028 pressures are stated in `PRESSURES`, squeeze-ui.js, before any page refers to them). George caught "ranked by exposure to the squeeze" opening the screen with no definition.
+
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 
 ## Site design, as George asked for it (2026-11-10)

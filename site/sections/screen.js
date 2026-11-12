@@ -1,7 +1,7 @@
 // Screen: every current general acute hospital under the squeeze scenario, filterable, with CSV.
 // Data: site/data/squeeze/{hospitals,summary}.json from export/export_squeeze.py.
 import { el, money, pct, signedPct, titleCase, orgName, scenario } from "../lib.js";
-import { loadSqueeze, sliders } from "./squeeze-ui.js";
+import { loadSqueeze, sliders, PRESSURES } from "./squeeze-ui.js";
 import { verdict, VERDICTS } from "./squeeze-math.js";
 
 const SHOW = 150;
@@ -93,8 +93,8 @@ export default {
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "Screen"),
-        el("h1", {}, preset ? preset.label : "Every general acute hospital, ranked by exposure to the squeeze"),
-        el("p", { class: "lede" }, `Every general acute hospital with a ${summary.data_year} cost report. Exposure is what the assumptions below take out of its patient services margin. `,
+        el("h1", {}, preset ? preset.label : "Every general acute hospital, ranked by how much rising supply costs and Medicaid cuts would take from its margin"),
+        el("p", { class: "lede" }, `${PRESSURES} Exposure is what those pressures, at the sizes set below, would take out of each hospital's patient care margin on its ${summary.data_year} cost report. `,
           "Gap above peers is supply and drug spend above the 25 most comparable hospitals, split into supplies and drugs underneath; gap to system best quartile is the same against its own sister hospitals. The two overlap. Gaps are where to look, not proof of waste.")),
       el("div", { class: "presets" }, el("span", { class: "muted small" }, "Start from: "),
         ...Object.entries(PRESETS).map(([k, x]) => el("a", { class: "pill" + (params[0] === k ? " on" : ""), href: `#/screen/${k}` }, x.label)),

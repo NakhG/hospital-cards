@@ -2,6 +2,9 @@
 import { el, getJSON, pct, initScenario, setScenario, scenario, isDefaultScenario } from "../lib.js";
 import { rowsOf } from "./squeeze-math.js";
 
+// The pressures, stated before any page uses a word for them.
+export const PRESSURES = "From 2026 to 2028 hospitals face three pressures at once: supply and drug prices rising faster than inflation, possible tariffs on imported supplies, and Medicaid cuts under the 2025 reconciliation law.";
+
 let cache = null;
 export function loadSqueeze() {
   if (!cache) {

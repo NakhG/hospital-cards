@@ -67,9 +67,9 @@ function renderLanding(app, sq) {
     el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
       el("thead", {}, el("tr", {}, el("th", {}, "System"), el("th", { class: "num" }, "Benchmarked"), el("th", { class: "num" }, "Spread, middle half"),
         el("th", { class: "num" }, "To best quartile, per hospital"), el("th", { class: "num" }, "To best quartile, total"),
-        el("th", {}, "Hospital nearest best quartile"), el("th", {}, "Where the dollars come from"), el("th", { class: "num" }, "Go below zero under the scenario"))),
+        el("th", {}, "Hospital nearest best quartile"), el("th", {}, "Where the dollars come from"), el("th", { class: "num" }, "Go below zero if costs rise and Medicaid is cut (settings below)"))),
       body)),
-    el("p", { class: "muted small" }, `Systems are grouped by the home office number on each hospital's ${summary.data_year} cost report. Hospitals whose supply or drug gap is outside the plausible range are left out. The last column uses the assumptions below.`),
+    el("p", { class: "muted small" }, `Systems are grouped by the home office number on each hospital's ${summary.data_year} cost report. Hospitals whose supply or drug gap is outside the plausible range are left out. The last column counts hospitals above zero on patient care today that would go below it if supply and drug prices rise and Medicaid is cut by the amounts set below.`),
     sliders(summary, paint, { compact: true }));
 }
 
