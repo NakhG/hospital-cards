@@ -471,3 +471,7 @@ ol.claims { list-style: none; padding: 0; margin: 18px 0 8px; display: grid; gap
 .benchwrap > summary { font: 700 18px var(--display); cursor: pointer; padding: 10px 0; }
 .benchwrap .bench { margin-top: 10px; border-top: 0; }
 @media (max-width: 640px) { .chart.vbar { height: 300px; } }
+.sq-table.gaps { margin: 8px 0 4px; font-size: 14px; }
+.sq-table.gaps td, .sq-table.gaps th { padding: 6px 10px 6px 0; }
+.sq-table .num.bad { color: var(--bad); } .sq-table .num.good { color: var(--good); }
+.notice.small { font-size: 13px; padding: 6px 10px; margin: 6px 0; }

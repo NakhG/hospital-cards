@@ -306,6 +306,23 @@ async function renderHome() {
   paint();
 }
 
+// Supplies and drugs separately, with the sister hospital's position beside them.
+function gapTable(r) {
+  if (r.sp == null) return null;
+  const sis = r.sister && view.sqBy ? view.sqBy.get(r.sister.ccn) : null;
+  const cell = (v) => el("td", { class: "num " + (v > 0.15 ? "bad" : v < -0.15 ? "good" : "") }, signedPct(v));
+  const row = (label, p, d, sp) => el("tr", {}, el("td", {}, label), cell(p), el("td", { class: "num" }, money(d)),
+    sis ? (sp == null ? el("td", { class: "num" }, "n/a") : cell(sp)) : null);
+  return el("div", {},
+    el("table", { class: "sq-table gaps" },
+      el("thead", {}, el("tr", {}, el("th", {}, "Where the gap is"), el("th", { class: "num" }, "Against peers"), el("th", { class: "num" }, "Dollars a year"),
+        sis ? el("th", { class: "num" }, `${titleCase(sis.name)}, against its peers`) : null)),
+      el("tbody", {}, row("Supplies and implants", r.sp, r.sg, sis && sis.sp), row("Drugs and pharmacy", r.dp, r.dg, sis && sis.dp))),
+    r.mixed ? el("p", { class: "notice small" }, "Supplies and drugs point in opposite directions by 15% or more. Hospitals often book the same cost on different lines, so read the combined figure before either one.") : null,
+    view.transplant && view.transplant.length ? el("p", { class: "muted small" }, `This hospital runs transplant programs (${view.transplant.join(", ")}). Transplant care raises supply and drug spend in ways most peers do not share.`) : null,
+    el("p", { class: "muted small" }, "Where to look, not proof of waste. Peers are the 25 hospitals most like it in size, teaching, outpatient and payer mix, setting and case mix."));
+}
+
 // The squeeze verdict at the top of a general acute card.
 function squeezePanel(r, summary) {
   const body = el("div", {});
@@ -326,8 +343,9 @@ function squeezePanel(r, summary) {
         el("dt", {}, "Patient services margin"), el("dd", {}, `${pct(r.oi / r.npr, 1)} before, ${pct(x.after / r.npr, 1)} after (${money(r.oi)} to ${money(x.after)})`),
         el("dt", {}, "Gap against peers"), el("dd", {}, r.gp == null
           ? "Not measured: supply or drug spend could not be benchmarked, or sits outside the plausible range."
-          : r.gp === 0 ? `None: it spends at or below comparable hospitals (${signedPct(r.gap_pct)}).`
-          : `${money(r.gp)} above comparable hospitals on supplies and drugs (${signedPct(r.gap_pct)}). Closing ${share()} of it is worth ${money(x.offset)} a year.`),
+          : [r.gp === 0 ? `None overall: it spends at or below comparable hospitals (${signedPct(r.gap_pct)}).`
+            : `${money(r.gp)} above comparable hospitals on supplies and drugs (${signedPct(r.gap_pct)}). Closing ${share()} of it is worth ${money(x.offset)} a year.`,
+            gapTable(r)]),
         el("dt", {}, "Inside its system"), el("dd", {}, systemLine(r))));
     }
     body.replaceChildren(...lines);
@@ -539,6 +557,7 @@ async function renderCard(ccn, year) {
     loadSqueeze().catch(() => null)]);
   view.sq = sqd ? sqd.byCcn.get(ccn) || null : null;
   view.sqSummary = sqd ? sqd.summary : null;
+  view.sqBy = sqd ? sqd.byCcn : null;
   view.sqSys = sqd && view.sq && view.sq.sys ? sqd.systems.find((x) => x.num === view.sq.sys) || null : null;
   view.ccn = ccn;
   view.card = cards[ccn];
