@@ -4,7 +4,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 ## State on 2026-11-11
 
-- The site's point of view is now the 2026 to 2028 margin squeeze (WORKLOG.md has the build log). Home page, a verdict panel on each general acute card, `#/systems` and `#/screen`. Mart `fct_hospital_squeeze`, export `export/export_squeeze.py`, scenario math `site/sections/squeeze-math.js`.
+- The site's point of view (phase 2, rule 35): hospitals in one system spend about as differently as random groups, so the money is inside systems; the 2026 to 2028 squeeze makes it matter. WORKLOG.md has the build log; SITE_SUMMARY.md describes every page. Home page, a verdict panel on each general acute card, `#/systems` and `#/screen`. Mart `fct_hospital_squeeze`, export `export/export_squeeze.py`, scenario math `site/sections/squeeze-math.js`.
 
 - Pipeline: `ingest/fetch.py` (summary, hcris, provider, drg), `ingest/fetch_opo.py`, `ingest/fetch_devices.py` into DuckDB via dbt. `./build.sh` runs the metric check, dbt build (2 expected warnings: Worksheet A lines that do not foot, transplant organs that do not balance) and every site data export.
 - Site sections: hospitals (home, `#/<ccn>`), `#/screen`, `#/systems`, `#/transplant`, `#/makers`.
@@ -40,7 +40,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 17. `dbt/seeds/manufacturer_parents.csv` (moved from `probes/`) has rows marked "from memory". Each needs a source before publication; maker cards that rest on one already say so.
 
 **Direction**
-18. George decided (2026-11-10, revised): the site is a supply spend benchmark. Each card answers "where does this hospital spend more than comparable hospitals, by how many dollars and margin points, is it getting better, and who closed a gap like it". Supply means the broad sense: supplies and implants, drugs, linen, blood, equipment (organs to come). Other measures are context. Distress modeling is parked; "left Medicare" is not shown as an outcome.
+18. Superseded in part by rule 35. George decided (2026-11-10, revised): the site is a supply spend benchmark. Each card answers "where does this hospital spend more than comparable hospitals, by how many dollars and margin points, is it getting better, and who closed a gap like it". Supply means the broad sense: supplies and implants, drugs, linen, blood, equipment (organs to come). Other measures are context. Distress modeling is parked; "left Medicare" is not shown as an outcome.
 20. Benchmark peers are matched on structure (beds, teaching, outpatient share, Medicaid share, rural, and case mix), never on the spending being compared. That was the flaw in the earlier "runs like it" twins, which are gone.
 21. Case mix comes from `int_case_mix`, estimated from Medicare discharges by DRG (2013 on, general acute only). It correlates 0.88 to 0.97 with CMS's official index. It explains 34% of supply cost per adjusted discharge, 8% of drugs.
 22. Gaps beyond -60% or +150% of the peer median are almost always booking differences (e.g. a hospital whose drugs sit in a separate pharmacy entity). Show them with a warning and leave them out of every total.
@@ -58,6 +58,13 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 32. Patient services margin leaves out non-operating income, so about half of hospitals are below zero on it. Say so wherever counts of losing hospitals appear.
 33. Tariff figure: a Black Book survey (taken before the 2025 tariffs were set) quoted by AHA. Do not call it an AHA survey. The Kaufman Hall 5% and 6% are as quoted by Becker's; that page blocks automated reading, so they were not checked on the page. Kaufman Hall's own release gives no percentages. Check by hand before publishing.
 34. Latest reports older than the latest data year are mostly hospitals that closed or switched to partial-year filing; they are kept in the mart (`is_current = false`) and left off the site.
+
+**Point of view (2026-11-11, phase 2)**
+35. The site argues one thesis: hospitals in the same system spend about as differently on supplies and drugs as random groups of hospitals, so most of the gap money sits inside systems that already own a better-run hospital; the 2026 to 2028 squeeze makes it matter more. Every page opens with a claim, then the data that tests it. George rejected "data dump" pages and also rejected cute persona or archetype names: labels are plain statements of fact.
+36. The thesis rests on the random-grouping test in `export/export_squeeze.py` (`system_test`, written to summary.json). If a rebuild moves it (combined spread no longer near the random figure), rewrite the headline before anything else.
+37. Verdict keys: absorbs, covers, short, lean, nogap, below_gap, losing, incomplete. "Going below zero" is covers, short, lean, nogap (`turnsNegative` in `squeeze-math.js`, `TURNS` in the export). Never write "losing money" for below_gap; never put "payer mix" in a label.
+38. Acquisitions are a supporting line with n = 31, not a headline. The pasted "M&A synergy myth" framing was tested and rejected: buyers of high-gap hospitals closed more of the gap than expected.
+39. Before naming a system in prose, list its members and their supplies and drugs gaps. Baptist Health South Florida's spread is one flagship's drugs plus two later additions; ProMedica lists Insight Hospital under its number.
 
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 

@@ -510,6 +510,15 @@ The site now leads with the squeeze. Stress test on each general acute hospital'
 
 Limits: one uniform Medicaid cut for every state; the price shock applies to own spend and the gap stays in today's dollars; purchased services are not visible.
 
+## Point of view, phase 2 (2026-11-11)
+
+George found the tabs a data dump. A pasted critique proposed an "M&A synergy myth" lead and persona archetypes; tested against the data, the synergy framing failed (buyers of high-gap hospitals closed more of the gap than expected, 31 cases) and George rejected the archetype names. What held:
+
+- **Systems barely standardize supply cost.** For 77 systems with 5+ benchmarked hospitals, the median spread between a system's 25th and 75th percentile hospital is 37 points against peers; 300 random regroupings of the same 919 hospitals into same-size groups give 38 (31% of draws as tight). Supplies alone: 43 against 49 (3% as tight). Drugs: 47 against 49 (16%). 75% of the variance in the combined gap lies within systems.
+- **Below zero with a large gap:** 444 hospitals are below zero on patient care and 15%+ above peers, $13.2B above peers in total; 188 stay below zero after other income.
+- **The gap helps more against prices than against Medicaid.** At default prices alone, 65 hospitals go below zero and closing half the gap covers 26 (40%); a 10% Medicaid cut alone sends 80 below zero and covers 26 (32%); a 30% cut, 223 and 51 (23%).
+- **Categories:** 537 benchmarked hospitals have supplies and drugs pointing opposite ways by 15%+ each, often drugs low and supplies high (common across HCA), which usually reflects where cost is booked.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).

@@ -1,91 +1,111 @@
 # What the site shows
 
-Hospital Cards is a static site built from public Medicare data. It helps a reader decide which US general acute hospitals are most exposed to the 2026 to 2028 margin squeeze, and how much of the hit each could offset by bringing its supply and drug spending in line with comparable hospitals, including its own sister hospitals.
+Hospital Cards is a static site built from public Medicare cost reports. It argues one point and lets the reader test it.
+
+**The point of view.** Hospitals in the same health system spend about as differently on supplies and drugs as random groups of hospitals. So most of the money sits inside systems that already own a better-run hospital: $12.3B a year if every hospital matched its own system's best quartile. From 2026, supply inflation, tariffs and Medicaid cuts squeeze margins at once, which makes that money matter more. Closing the supply gap helps more against price shocks than against Medicaid cuts.
 
 It is written for two readers:
-- **A healthcare private equity operating partner**, looking for exposed hospitals with a gap that can be fixed.
-- **An operations or M&A lead inside a system**, looking for an offset plan and a sister hospital to copy.
+- **A healthcare PE operating partner**, looking for where to start: hospitals below zero with a large gap, and systems with wide internal spread.
+- **An operations or M&A lead inside a system**, looking for which line carries the gap (supplies or drugs) and which sister hospital to copy.
 
-Figures are as of each hospital's latest full-year Medicare cost report (2024 for 3,055 general acute hospitals). The scenario is a stress test with revenue, volume and costs held as filed. It is not a forecast.
+Figures come from each hospital's latest full-year cost report (2024 for 3,055 general acute hospitals), as filed. The squeeze is a stress test with revenue, volume and costs held fixed. It is not a forecast. Gaps are where to look, not proof of waste.
 
-## The argument in four numbers (default assumptions)
+## The evidence behind the claims
 
-- The shocks take **$24.5B a year** out of patient services margins, a median of **1.65 margin points** per hospital.
-- Of **1,343** hospitals that make money on patient care, **147** would go negative.
-- Closing half of their supply and drug gap against comparable hospitals covers the hit for **43** of them. For 56 it is not enough, and 48 cannot be benchmarked.
-- Inside **77** health systems, bringing each hospital to its own system's best quartile is worth **$12.3B a year**.
+1. **Owning hospitals together does little to make them spend alike.** There are 77 systems with five or more benchmarked hospitals.
+   - Spread: the middle half of a system's hospitals spans a median 37 points against peers. Shuffling the same hospitals into random groups of the same sizes, 300 times, gives 38 (31% of draws are as tight).
+   - Supplies alone are modestly tighter than chance (43 against 49 points; 3% of draws as tight). Drugs are not (47 against 49).
+   - Three quarters of the variance lies within systems.
+2. **The gaps last for years.**
+   - A hospital's rank against peers correlates 0.80 one year later and 0.57 five years later (2013 to 2023).
+   - Of hospitals in the top fifth, half are still there five years on.
+   - Buyers have closed large gaps: sold hospitals that started 15%+ above peers fell 19 points, against 9 for similar unsold hospitals. That rests on 31 hospitals.
+3. **444 hospitals are below zero on patient care and spend 15% or more above their peers.**
+   - Together that is $13.2B a year above comparable hospitals.
+   - 188 of them stay below zero even after investment income, donations and other income.
+4. **Closing the supply gap covers more of a price shock than of a Medicaid cut.**
+   - At the default assumptions, 147 of the 1,343 hospitals above zero go below it. Closing half the gap covers 43 of them, and 36 have no gap to close.
+   - Price increases alone push 65 below zero, and the gap covers 26.
+   - A 10% Medicaid cut alone pushes 80 below zero, and the gap covers 26.
 
-Moving the sliders to the severe case (tariffs at 15%, Medicaid cut at 30%) sends 365 hospitals negative. A gap close then covers only 58. Supply discipline offsets price inflation well, but it cannot offset a large Medicaid cut.
-
-## The assumptions (reader-set sliders)
+## The assumptions (sliders, shared across pages)
 
 | Assumption | Default | Range | Basis |
 |---|---|---|---|
-| Supply cost increase | 5% | 0 to 15% | Kaufman Hall, 2026 year to date through June, as quoted by Becker's (not yet checked on the page) |
+| Supply cost increase | 5% | 0 to 15% | Kaufman Hall, 2026 through June, as quoted by Becker's (not yet checked on the page) |
 | Drug cost increase | 6% | 0 to 20% | Same |
-| Tariff add-on to supplies | 0% | 0 to 15% | Black Book survey quoted by AHA: 82% expected tariffs to raise hospital costs 15% or more. The default is 0 because import share per hospital is unknown |
-| Medicaid revenue reduction | 10% | 0 to 30% | Illustrative scenario for the 2025 reconciliation law (provider-tax limits, state-directed payments stepped down from 2028). The cut per hospital is not published |
-| Share of supply and drug gap closed | 50% | 0 to 100% | Reader's choice. Gaps are where to look, not proof of waste |
-
-The sliders are shared by every page and remembered in the browser. Each one shows its source.
+| Tariff add-on to supplies | 0% | 0 to 15% | Black Book survey quoted by AHA (82% expected hospital costs up 15%+); 0 by default because import share is unknown |
+| Medicaid revenue reduction | 10% | 0 to 30% | Illustrative scenario for the 2025 reconciliation law; the cut per hospital is not published |
+| Share of supply and drug gap closed | 50% | 0 to 100% | Reader's choice |
 
 ## Pages
 
 ### Home (`#/`)
-- A headline and supporting line that recompute as the sliders move.
-- A bar chart of where every hospital lands: absorbs it, gap close covers it, gap too small, gap not measured, below zero on patient care already, or not enough data.
-- A line chart of how many hospitals turn negative as supply and drug prices rise from 0 to 20%, with and without closing the chosen share of the gap.
-- The hospitals a gap close would keep above water, largest gaps first.
-- Four findings from the benchmark:
-  - **Gaps last.** A hospital's rank against its peers correlates 0.80 with its rank a year later and 0.57 five years later.
-  - **The largest prize is inside systems.** In a typical system, the hospital at the 75th percentile sits 37 points further above its peers than the one at the 25th.
-  - **A new owner does not close the gap on its own.** Hospitals that were sold improved only slightly more than similar hospitals that were not.
-  - **How to read this.** Notes on what the figures can and cannot show.
-- Underneath, the supply benchmark in its own right: spend trends since 2011, gaps by category, turnaround examples, and equipment reinvestment.
+- The thesis headline and the four claims above. Each claim has its number and a link: systems, the screen list, and the squeeze test.
+- **The squeeze, hospital by hospital.** Sliders, then a bar chart of where every hospital lands, then a chart of how the count grows as prices rise, then the hospitals the gap would cover.
+- A case study link to transplant programs: kidney acquisition cost per transplant is up about 70% since 2011, and the procurement organization explains part of the difference.
+- The full supply benchmark by category, in a closed section.
 
 ### Hospital card (`#/<provider number>`)
-For general acute hospitals, a squeeze panel at the top:
-- A **verdict**: absorbs it / gap close covers it / gap too small to cover it / gap not measured / below zero on patient care already.
+For general acute hospitals, a panel at the top shows:
+- **Verdict** under the current assumptions. Possible verdicts:
+  - absorbs the hit
+  - supply gap covers the hit
+  - supply gap too small to cover it
+  - goes below zero, already at or below peers
+  - goes below zero, spend not benchmarked
+  - below zero on patient care and 15%+ above peers
+  - below zero on patient care already
+  - not enough data
 - **Exposure** in dollars and margin points, split into supplies, drugs and Medicaid.
-- **Patient services margin** before and after the shock.
-- **Gap against peers**: dollars and percent above the 25 most comparable hospitals, and what closing the chosen share is worth.
-- **Inside its system**: what matching the system's best quartile is worth, and the sister hospital nearest that position, named and linked.
-- Compact sliders.
+- **Margin** before and after the shock.
+- **Where the gap is**: supplies and drugs separately, in percent and dollars, beside the sister hospital's position on each. A notice appears when the two lines point opposite ways by 15% or more, which usually means cost booked on the other line. A note appears for hospitals with transplant programs.
+- **Inside its system**: what matching the system's best quartile is worth, and the sister hospital nearest that position.
 
-Below the panel is the full supply benchmark: spend by category (supplies and implants, drugs, linen, blood, equipment) against peers, trend against peers, comparable hospitals that closed a similar gap, the peer list and context measures.
+Below the panel is the full benchmark by category, with trends, turnarounds and peers.
 
-### Systems (`#/systems`, `#/systems/<home office number>`)
-- **All systems**: the 77 systems with five or more benchmarked hospitals, ranked by the dollars to reach their own best quartile. Each row shows the spread from best to worst quartile, the internal benchmark hospital, and how many hospitals turn negative under the scenario. At the top are HCA ($1.49B), AdventHealth, BJC, Trinity and Tenet.
-- **One system**: a strip chart of every member hospital against its peers, with the best-quartile line marked, and a table with each hospital's gap, the dollars to the best quartile, its margin before and after, and its verdict.
+### Systems (`#/systems`)
+- Leads with the random-grouping test.
+- The table shows, for each system:
+  - benchmarked hospitals (n)
+  - spread across the middle half, in points and quartiles
+  - dollars to best quartile, per hospital and in total
+  - the hospital nearest the best quartile
+  - how many hospitals go below zero under the scenario
+- Sorts by per hospital (the default), spread or total. The top by per hospital are Baptist Health South Florida ($65.5M, 6 hospitals), BJC ($48.7M), Inova ($44.6M) and UPMC ($36.3M).
+- Each system's page has a strip chart of its hospitals against their peers and a table with verdicts.
 
-### Screen (`#/screen`)
-- Every current general acute hospital in one table.
-- **Filters**: state, in a system or standalone, likely 340B-eligible, beds, Medicaid share of revenue, verdict.
-- **Sorts**: exposure in dollars, exposure in margin points, gap above peers, gap to system best quartile, lowest margin after.
-- A CSV download of the filtered list, with the assumptions written in its header.
+### Screen (`#/screen`, `#/screen/<list>`)
+- **Starting lists:**
+  - below zero and 15%+ above peers (444)
+  - the same and still below zero after other income (188)
+  - supply gap covers the hit (43)
+  - likely 340B-eligible and 15%+ above peers on drugs (438)
+- **Filters:** state, ownership, 340B, beds, Medicaid share, supplies and drugs against peers, other income, verdict.
+- **Sorts:** five orderings, such as exposure in dollars or in margin points, or gap above peers.
+- **Download:** a CSV of the full filtered list, with the assumptions in its header.
 
 ### Other sections
-- **Transplant programs (`#/transplant`)**: organ acquisition cost per transplant against peer programs. Kidney cost rose from about $80K to $137K per transplant. Shows the effect of each organ procurement organization.
-- **Device makers (`#/makers`)**: recall rates per manufacturer against makers of similar devices.
+- **Transplant programs (`#/transplant`)**: organ acquisition cost against peer programs and procurement organization effects.
+- **Device makers (`#/makers`)**: recall rates against makers of similar devices.
 
-## How the numbers are made
+## Method in brief
 
-- **Peers**: the 25 hospitals nearest in beds, teaching intensity, outpatient share, Medicaid share, rural or urban setting, and estimated case mix. Peers are never matched on spending.
-- **Gap**: own supplies-plus-drugs spend minus the peer median unit cost times own volume. It is left out when either category is beyond -60% or +150% of the peer median, which usually means the cost is booked elsewhere.
-- **Within-system gap**: each hospital's gap compared with the 25th percentile of its own system's hospitals. Systems are grouped by home office number. Peer and system gaps overlap and are never added together.
-- **Shock**: supplies × (price + tariff) + drugs × price + Medicaid net revenue × cut.
+- **Peers:** the 25 hospitals nearest in beds, teaching, outpatient share, Medicaid share, setting and estimated case mix. Peers are never matched on spending.
+- **Gap:** own spend minus peer median unit cost times own volume, for supplies and drugs. The supplies and drugs dollar gaps sum to the combined gap. A hospital is left out if either line is beyond -60% or +150% of peers.
+- **System best quartile:** the 25th percentile of a system's hospitals on the combined gap. Systems are grouped by home office number. Peer and system figures overlap and are never added.
+- **Shock:** supplies × (price + tariff) + drugs × price + Medicaid net revenue × cut.
 
-## Caveats shown on the site
+## Caveats on the site
 
-- Patient services margin leaves out other income (investments, donations, grants, cafeteria and parking). That is why about half of hospitals are below zero on it. Including other income, the median 2024 margin is about +6.5% rather than -0.8%.
-- 340B status is **likely eligibility** from the cost report (nonprofit or government, DSH percentage above 11.75%). It is not HRSA participation, because HRSA's list cannot be downloaded.
-- The Medicaid cut is applied uniformly to every state. Purchased services are not visible in the data.
-- Medicaid revenue is missing for 193 hospitals, and the supply and drug gap cannot be measured for 1,077.
-- A gap is a place to look, not proof of waste. A cancer or transplant program spends more for reasons a cost report cannot show.
+- Patient services margin leaves out other income. With other income, the median 2024 margin is about +6.5%, not -0.8%.
+- 340B is likely eligibility from the cost report, not HRSA participation.
+- The Medicaid cut is one percentage for every state. Purchased services are not visible.
+- A flagship with a cancer or transplant program spends more for reasons a cost report cannot show.
 
-## Not yet done
+## Open
 
 - Check the Kaufman Hall 5% and 6% figures by hand.
-- Test the CSV download button.
-- Decide on state-specific Medicaid cuts, a 340B participation fetch, and purchased services.
-- Publishing (not done; needs your go-ahead).
+- Test the CSV button.
+- Before naming a system in prose, inspect its members. Baptist Health South Florida's spread comes from one flagship's drugs plus two later additions, and ProMedica lists a hospital (Insight) that may be misfiled.
+- Decide on state-specific Medicaid cuts, a 340B participation fetch, purchased services, and publishing.

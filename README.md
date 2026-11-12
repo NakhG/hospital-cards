@@ -57,7 +57,7 @@ HC_DATA_DIR="$HOME/hc-data" ./build.sh
 
 Then open http://localhost:8765. The data files under `site/data/` are generated and git-ignored.
 
-Pages: the home page (the 2026 to 2028 margin squeeze, with assumption sliders), hospital cards (`#/<provider number>`, with a squeeze verdict for general acute hospitals), `#/screen`, `#/systems`, `#/transplant`, `#/makers`.
+Pages: the home page (the thesis that systems barely standardize supply cost, then the 2026 to 2028 margin squeeze with assumption sliders), hospital cards (`#/<provider number>`, with a squeeze verdict for general acute hospitals), `#/screen` (with starting lists at `#/screen/<list>`), `#/systems`, `#/transplant`, `#/makers`.
 
 ## Other tables
 
