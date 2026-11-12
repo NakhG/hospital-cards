@@ -7,7 +7,7 @@
 -- SCH (sole community), RRC (rural referral), PED (children's), CAN (free-standing
 -- cancer). A hospital registers a parent entry and child entries for outpatient
 -- sites; all carry the same CCN. Participating means HRSA marks it participating
--- and it has no termination date. Contract pharmacies count distinct pharmacies
+-- and it has no termination date, or one in the future. Contract pharmacies count distinct pharmacies
 -- with no termination date, or one after the export date, across parent and
 -- child entries. Contact names and phone numbers in the export are not loaded.
 
@@ -25,7 +25,7 @@ hosp as (
         e.id340B                                    as id_340b,
         e.entityType                                as entity_type,
         e.parentId340B is null                      as is_parent,
-        upper(e.participating) = 'TRUE' and e.terminationDate is null as is_participating,
+        upper(e.participating) = 'TRUE' and (e.terminationDate is null or e.terminationDate > current_date) as is_participating,
         e.participatingStartDate                    as start_date,
         e.terminationDate                           as termination_date,
         e.contractPharmacies                        as pharmacies

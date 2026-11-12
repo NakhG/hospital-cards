@@ -537,6 +537,12 @@ Acting on the peer-quality findings, drug peers now come only from hospitals in 
 - Squeeze at defaults: 147 go below zero (unchanged); the gap covers 49 (was 43); 31 have no gap (was 36). Below zero and 15%+ above peers: 408 (was 444); 183 after other income (was 188). System best quartile: $13.3B (was $12.3B).
 - Persona probe: rank persistence 0.81 at one year, 0.58 at five; sold high-gap hospitals fell 17 points against 8 expected (31); within-system 2023 by this method $11.3B across 83 systems.
 
+## 340B participation and drug peers (2026-11-11)
+
+HRSA's OPAIS export loaded (`ingest/fetch_340b.py`, `stg_340b_hospital`, `stg_340b_spell`). 1,346 current general acute hospitals participate (DSH, RRC, SCH, CAN). The old DSH proxy agreed on 1,134, missed 197 participants (mostly rural referral and sole community) and flagged 122 non-participants.
+
+Drug gaps tracked 340B status, and not because of ownership: among nonprofit and government hospitals of the same size, participants ran 11 to 20 points higher on drugs than non-participants; for-profits (who cannot join) sat at -21%. Supplies showed no such pattern. Drug peers now also share 340B status that year. After the rebuild, non-participants and participants with under ten contract pharmacies both sit at -4% on drugs; participants with ten or more still run +12%. Thesis unchanged (combined spread 38 against 38 by chance; well-matched 36 against 37, 50 systems). Squeeze at defaults: 147 below zero, 49 covered, 42 with no gap. Below zero and 15%+ above peers: 413; 178 after other income. System best quartile $13.1B.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).

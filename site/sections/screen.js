@@ -10,7 +10,7 @@ const PRESETS = {
   below_gap: { label: "Below zero on patient care, 15%+ above peers", f: { v: "below_gap", sort: "gap" } },
   below_gap_other: { label: "Same, and still below zero after other income", f: { v: "below_gap", oth: "neg", sort: "gap" } },
   covers: { label: "Supply gap covers the hit", f: { v: "covers", sort: "gap" } },
-  drugs340: { label: "In 340B, 15%+ above peers on drugs", f: { b340: "y", dmin: 0.15, sort: "gap" } },
+  drugs340: { label: "In 340B, 15%+ above 340B peers on drugs", f: { b340: "y", dmin: 0.15, sort: "gap" } },
 };
 const SORTS = {
   exposure: ["Exposure, dollars", (o) => o.x.shock ?? -Infinity],

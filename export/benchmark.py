@@ -15,8 +15,13 @@ Method
              category; it "closed the gap" if three years later it was within
              5% of its peers or below them.
 
-Drug peers are also drawn only from hospitals in the same census region with the
-same transplant status (any transplant program that year or none). Tested in
+Drug peers are also drawn only from hospitals in the same census region, with the
+same transplant status (any transplant program that year or none) and the same
+340B status that year (HRSA registration spells, stg_340b_spell). Where that
+group has fewer than MIN_STRATUM hospitals in a year, region is dropped. Among
+nonprofit and government hospitals of the same size, 340B participants ran 11 to
+20 points higher on drugs against peers than non-participants (2024), with no
+such pattern on supplies. Tested in
 probes/peer_quality_probe.py: transplant hospitals ran a median +17% on drugs
 against -1% for others, and 12.6% of drug gap variance lay between states against
 2.4% by chance. Supplies are matched on structure alone (the matching features
@@ -26,6 +31,7 @@ Values outside each year's 1st to 99th percentile are not used, either as a
 peer or for a gap. Everything is as filed.
 """
 import collections
+import datetime
 
 import numpy as np
 from sklearn.neighbors import NearestNeighbors
@@ -37,6 +43,7 @@ ABOVE, CLOSED = 0.15, 0.05
 # or in another entity. Such gaps are shown with a warning and left out of totals.
 EXTREME_LOW, EXTREME_HIGH = -0.6, 1.5
 HORIZON = 3
+MIN_STRATUM = 30
 
 CATEGORIES = {
     "supplies": dict(label="Supplies and implants", cost="supplies_implants_cost", denom="adjusted_discharges",
@@ -85,8 +92,16 @@ def load(con):
     out = {"ccn": d["ccn"].astype(str), "year": f("file_year").astype(int), "type": d["facility_type"].astype(str),
            "partial": np.array([bool(v) for v in d["is_partial_year"]])}
     tx = {(r[0], int(r[1])) for r in con.sql("select distinct ccn, file_year from fct_transplant_program_year").fetchall()}
-    out["stratum"] = np.array([f"{REGION.get(st or '', 'other')}|{'tx' if (c, int(y)) in tx else 'no'}"
-                               for c, y, st in zip(out["ccn"], out["year"], d["state"])])
+    # in 340B on 1 July of the report year, from HRSA registration spells
+    spells = collections.defaultdict(list)
+    for c, s, e in con.sql("select ccn, start_date, end_date from stg_340b_spell").fetchall():
+        spells[c].append((s, e))
+    def in340b(c, y):
+        mid = datetime.date(int(y), 7, 1)
+        return any(s <= mid and (e is None or e > mid) for s, e in spells.get(c, ()))
+    out["b340"] = np.array([in340b(c, y) for c, y in zip(out["ccn"], out["year"])])
+    out["stratum"] = np.array([f"{REGION.get(st or '', 'other')}|{'tx' if (c, int(y)) in tx else 'no'}|{'340b' if b else 'no340b'}"
+                               for c, y, st, b in zip(out["ccn"], out["year"], d["state"], out["b340"])])
     out["log_beds"] = np.log(np.where(f("beds") > 0, f("beds"), np.nan))
     out["residents_per_bed"] = np.clip(f("residents_per_bed"), 0, 1.5)
     out["outpatient_share"] = f("outpatient_share")
@@ -155,8 +170,12 @@ def compute(con, types=("STH", "CAH")):
                         if len(ok) >= 10:
                             res[mode][k]["peer_med"][row] = np.median(D["unit_" + k][ok])
                             res[mode][k]["peers"][row] = ok
-                # stratified categories: nearest neighbours within the same stratum only
-                lab = D["stratum"][g]
+                # stratified categories: nearest neighbours within the same stratum only;
+                # strata too thin in this year fall back to the same groups without region
+                lab = D["stratum"][g].copy()
+                vals, counts = np.unique(lab, return_counts=True)
+                thin = set(vals[counts < MIN_STRATUM])
+                lab = np.array([("any|" + v.split("|", 1)[1]) if v in thin else v for v in lab])
                 for st in np.unique(lab):
                     sub = np.where(lab == st)[0]
                     if len(sub) < 11:
