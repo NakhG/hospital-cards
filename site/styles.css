@@ -483,3 +483,4 @@ p.more a::after { content: " \2192"; }
 details.edit { margin: 10px 0 14px; }
 details.edit > summary { cursor: pointer; color: var(--accent); font-weight: 500; }
 .method p { max-width: 76ch; font-size: 15px; }
+.chart.eq { height: 260px; }

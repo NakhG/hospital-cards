@@ -186,6 +186,20 @@ def main():
             "fy_end_date"]
     mart = [dict(zip(cols, r)) for r in con.sql(
         f"select {', '.join(cols)} from fct_hospital_squeeze where is_current order by ccn").fetchall()]
+    # Movable equipment, general acute hospitals, full-year reports (Worksheet A-7 and A).
+    # Age = accumulated depreciation / annual depreciation, the usual "average age" proxy.
+    # Accumulated depreciation is filed as a negative (contra-asset) amount, hence abs().
+    equipment = [{"year": int(y), "hospitals": int(n), "purchases": float(pu), "lease": float(le),
+                  "lease_share_opex": round(float(lo), 5), "reinvestment": round(float(ri), 4), "age_years": round(float(ag), 2)}
+                 for y, n, pu, le, lo, ri, ag in con.sql("""
+        select file_year, count(*), coalesce(sum(movable_equip_purchases), 0), coalesce(sum(movable_equip_lease_cost), 0),
+               coalesce(median(movable_equip_lease_cost / nullif(operating_expense, 0)), 0),
+               median(movable_equip_purchases / nullif(movable_equip_begin, 0)),
+               median(abs(movable_equip_accum_depreciation) / movable_equip_depreciation)
+                   filter (where movable_equip_accum_depreciation <> 0 and movable_equip_depreciation > 0)
+        from fct_hospital_year
+        where facility_type = 'STH' and not is_partial_year and file_year between 2012 and 2024
+        group by 1 order by 1""").fetchall()]
     pharm = [{"parent": p, "owner_type": o, "arrangements": int(n)} for p, o, n in con.sql(
         "select parent, owner_type, count(*) from stg_340b_contract_pharmacy group by 1, 2 order by 3 desc, 1").fetchall()]
     con.close()
@@ -327,6 +341,7 @@ def main():
         "system_test": system_test(systems, hs),
         "below_gap": below_gap_facts(hs, a),
         "contract_pharmacy_owners": pharm,
+        "equipment": equipment,
         "peer_gap_total_above": int(sum(h["gp"] for h in hs if h["gp"] is not None)),
     }
     sizes["systems.json"] = write(OUT / "systems.json", systems)

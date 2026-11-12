@@ -164,6 +164,42 @@ function benchmarkBlock() {
 
 
 // ------------------------------------------------------------------ home
+// Equipment: purchases, leases and age, general acute hospitals.
+function equipmentCard(eq) {
+  if (!eq || eq.length < 2) return "";
+  const a = eq[0], b = eq[eq.length - 1];
+  return el("section", { class: "panel case" },
+    el("p", { class: "eyebrow" }, "Equipment"),
+    el("h3", {}, `Hospitals bought a record ${money(b.purchases)} of equipment in ${b.year}, and it is still getting older`),
+    el("p", {}, `General acute hospitals reported ${money(a.purchases)} of movable equipment purchases in ${a.year} and ${money(b.purchases)} in ${b.year}, before inflation, `,
+      `with purchases holding at a median ${pct(b.reinvestment, 1)} of the year's opening equipment balance. Leasing did not replace buying: the equipment lease line fell from ${pct(a.lease_share_opex, 2)} to ${pct(b.lease_share_opex, 2)} of operating expense. `,
+      `Even so, accumulated depreciation now equals a median ${b.age_years.toFixed(1)} years of annual depreciation, up from ${a.age_years.toFixed(1)}, so the equipment base keeps ageing. `,
+      "Per-scan and managed equipment service contracts may be booked as purchased services, which the cost report does not separate, so a shift to those would not show here."),
+    el("div", { id: "eq-chart", class: "chart eq" }),
+    el("p", { class: "muted small" }, `Worksheet A-7, full-year reports of general acute hospitals (${b.hospitals.toLocaleString()} in ${b.year}). Dollars of each year.`));
+}
+
+function drawEquipment(eq) {
+  const node = $("#eq-chart");
+  if (!node || !eq) return;
+  chart(node).setOption({
+    grid: { left: 56, right: 56, top: 30, bottom: 28 },
+    legend: { top: 0, textStyle: { color: css("--muted") } },
+    tooltip: { trigger: "axis" },
+    xAxis: { type: "category", data: eq.map((r) => String(r.year)), axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } } },
+    yAxis: [
+      { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => `$${v / 1e9}B` }, splitLine: { lineStyle: { color: css("--line") } } },
+      { type: "value", min: 8, axisLabel: { color: css("--muted"), formatter: (v) => `${v} yr` }, splitLine: { show: false } },
+    ],
+    series: [
+      { type: "bar", name: "Equipment purchases", data: eq.map((r) => r.purchases), itemStyle: { color: css("--accent-soft"), borderColor: css("--accent"), borderRadius: 3 },
+        tooltip: { valueFormatter: (v) => money(v) } },
+      { type: "line", name: "Age (years of depreciation)", yAxisIndex: 1, data: eq.map((r) => r.age_years), symbolSize: 5,
+        lineStyle: { width: 2.5, color: css("--twin") }, itemStyle: { color: css("--twin") }, tooltip: { valueFormatter: (v) => `${v} years` } },
+    ],
+  });
+}
+
 const VERDICT_ORDER = ["absorbs", "covers", "short", "lean", "nogap", "below_gap", "losing", "incomplete"];
 const VERDICT_COLOR = { absorbs: "--good", covers: "--accent", short: "--twin", lean: "--muted", nogap: "--line",
   below_gap: "--bad", losing: "--flag", incomplete: "--track" };
@@ -278,6 +314,7 @@ async function renderHome() {
       el("h3", {}, "The same kidney costs very different amounts depending on who procures it"),
       el("p", {}, "The cost a transplant hospital records for acquiring a kidney has risen about 70% since 2011, and the organ procurement organization serving a program explains part of the difference between programs. ",
         el("a", { href: "#/transplant" }, "Transplant programs."))),
+    equipmentCard(summary.equipment),
     el("details", { class: "benchwrap" }, el("summary", {}, "How this is calculated"),
       el("div", { class: "method" },
         el("p", {}, `Figures are as filed on each general acute hospital's latest full-year Medicare cost report (${yr} for ${summary.coverage.hospitals.toLocaleString()} hospitals). Nothing is audited or corrected.`),
@@ -290,6 +327,7 @@ async function renderHome() {
       el("summary", {}, "Medical inputs and equipment, by category: supplies, drugs, linen, blood and equipment"),
       bench.node));
 
+  drawEquipment(summary.equipment);
   const vChart = chart(vbar), cChart = chart(curveBox);
   const axis = { axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } }, splitLine: { lineStyle: { color: css("--line") } } };
 
