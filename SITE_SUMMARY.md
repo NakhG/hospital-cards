@@ -115,6 +115,6 @@ Below the panel is the full benchmark by category, with trends, turnarounds and 
 ## Open
 
 - Check the Kaufman Hall 5% and 6% figures by hand.
-- Test the CSV button.
+- Confirm AHRQ ownership codes against its technical documentation.
 - Before naming a system in prose, inspect its members (for example, ProMedica's listing of Insight Hospital).
 - Decide on state-specific Medicaid cuts, purchased services, and publishing.

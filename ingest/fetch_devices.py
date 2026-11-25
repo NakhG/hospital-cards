@@ -141,7 +141,7 @@ def fetch(refresh):
             # same file the probes fetched; reuse it and carry over its provenance
             shutil.copyfile(legacy, dest)
             meta = dict(manifest.get(f"supplier_probe/{legacy.name}", {"url": url}))
-            meta.update({"bytes": dest.stat().st_size, "sha256": sha256(dest), "copied_from": legacy.as_posix()})
+            meta.update({"bytes": dest.stat().st_size, "sha256": sha256(dest), "copied_from": "$HC_DATA_DIR/" + legacy.relative_to(DATA).as_posix()})
         else:
             meta = download(url, dest)
         if stated is not None:

@@ -1,71 +1,71 @@
-pattern,exclude,parent,basis,status,scope
-^MEDLINE ,,Medline,same company,name,all
-^CENTURION MEDICAL ,,Medline,acquisition,from memory,all
-^ZIMMER |^BIOMET |^ABBOTT SPINE ,^ZIMMER (ELEKTROMEDIZIN|MEDIZINSYSTEM),Zimmer Biomet,2015 merger and acquisitions,from memory,all
-^STRYKER|^HOWMEDICA|^PHYSIO CONTROL|^MAKO SURGICAL|^WRIGHT ?MEDICAL|^OSTEONICS|^SMALL BONE INNOVATIONS |^TORNIER |^K2M ,,Stryker,subsidiaries and acquisitions,from memory,all
-^SIEMENS |^DADE BEHRING|^DIAGNOSTIC PRODUCTS $|^BAYER DIAGNOSTICS ,^SIEMENS (HEARING|PACESETTER|ELEMA),Siemens Healthineers,same group and acquisitions,from memory,all
-^GE |^GENERAL ELECTRIC |^DATEX OHMEDA ,^GE (GLOBAL RESEARCH|RESEARCH|INFRASTRUCTURE),GE HealthCare,same group,from memory,all
-^PHILIPS |^RESPIRONICS |^VOLCANO |^INVIVO |^ADAC LABORATORIES |^MARCONI MEDICAL|^NOVAMETRIX |^SPECTRANETICS ,^INVIVO THERAPEUTICS|^PHILIPS LIGHTING,Philips,same group and acquisitions,from memory,all
-^BOSTON SCIENTIFIC ,,Boston Scientific,same company,name,all
-^MEDTRONIC|^COVIDIEN |^HEARTWARE |^MINIMED |^NELLCOR |^EV3 |^KENDALL |^UNITED STATES SURGICAL |^TYCO HEALTHCARE |^VALLEYLAB |^PUDENZ SCHULTE |^SOFAMOR DANEK ,^KENDALL MCGAW,Medtronic,acquisitions,from memory,all
-^DEPUY|^ETHICON |^SYNTHES |^ANSPACH |^MEGADYNE |^BIOSENSE |^JOHNSON AND JOHNSON |^ABIOMED |^ABBOTT MEDICAL OPTICS ,^JOHNSON AND JOHNSON (CONSUMER|CLINICAL DIAGNOSTICS),Johnson & Johnson,subsidiaries and acquisitions,from memory,all
-^BECTON |^BD |^CAREFUSION |^C R BARD |^BARD ,,BD,acquisitions,from memory,all
-^ABBOTT |^ST JUDE |^ALERE |^THORATEC |^I STAT |^BIOSITE |^ADVANCED CARDIOVASCULAR SYSTEMS |^DAIG ,^ABBOTT (MEDICAL OPTICS|SPINE),Abbott,acquisitions,from memory,all
-^BAXTER|^HILL ROM |^WELCH ALLYN |^GAMBRO |^TRAVENOL |^MORTARA INSTRUMENT |^SYNOVIS ,,Baxter,acquisitions,from memory,all
-^ICU MEDICAL |^SMITHS MEDICAL |^SMITHS INDUSTRIES MEDICAL |^MEDEX ,,ICU Medical,2022 acquisition,from memory,all
-^HOSPIRA ,,ICU Medical,Hospira infusion devices acquired in 2017; FDA files only because the Hospira name in Open Payments is Pfizer's drug business,from memory,fda
-^ARROW INT|^TELEFLEX|^VASCULAR SOLUTIONS |^RUSCH ,,Teleflex,acquisitions,from memory,all
-^CARDINAL ?HEALTH|^ALLEGIANCE HEALTHCARE ,,Cardinal Health,same company and acquisition,from memory,all
-^OLYMPUS |^AOMORI OLYMPUS |^GYRUS |^CIRCON ,,Olympus,same group and acquisitions,from memory,all
-^ROCHE |^BOEHRINGER MANNHEIM |^DISETRONIC ,,Roche,same group and acquisitions,from memory,all
-^BECKMAN COULTER |^BECKMAN INSTRUMENTS ,,Beckman Coulter,same company,name,all
-^ORTHO CLINICAL |^JOHNSON AND JOHNSON CLINICAL DIAGNOSTICS |^QUIDEL,,QuidelOrtho,2022 merger of Quidel and Ortho Clinical Diagnostics and predecessor,from memory,all
-^BIOMERIEUX |^BIOFIRE |^BIODISK |^ORGANON TEKNIKA ,,bioMerieux,same group and acquisitions,from memory,all
-^SMITH AND NEPHEW ,,Smith & Nephew,same company,name,all
-^INTUITIVE SURGICAL ,,Intuitive Surgical,same company,name,all
-^FRESENIUS KABI |^FRESENIUS PHARMA|^IVENIX ,,Fresenius Kabi,same company and acquisition,from memory,all
-^FRESENIUS |^NATIONAL MEDICAL CARE ,^FRESENIUS (KABI|PHARMA),Fresenius Medical Care,same company,from memory,all
-^B BRAUN |^AESCULAP |^MCGAW |^KENDALL MCGAW ,,B. Braun,same group and acquisition,from memory,all
-^TERUMO|^3M HEALTH CARE SARNS |^SARNS ,,Terumo,same group and acquisition,from memory,all
-^EDWARDS LIFESCIENCES,,Edwards Lifesciences,same company,name,all
-^HOLOGIC ,,Hologic,same company,name,all
-^ELEKTA |^COMPUTERIZED MEDICAL SYSTEMS |^IMPAC MEDICAL |^NUCLETRON ,,Elekta,same group and acquisitions,from memory,all
-^VARIAN ,,Varian,same company; acquired by Siemens Healthineers in 2021 and kept separate because it still sells under its own name,from memory,all
-^COOK |^WILSON COOK ,,Cook Medical,same group,from memory,all
-^DRAEGER|^DRAGER|^DRAEGAR ,,Draeger,same group and a misspelling in FDA files,name,all
-^INTEGRA LIFESCIENCES ,,Integra LifeSciences,same company,name,all
-^NUVASIVE ,,NuVasive,same company,name,all
-^CONMED|^LINVATEC ,,Conmed,same company and division,from memory,all
-^CORDIS ,,Cordis,independent company since 2021,from memory,all
-^ENCORE MEDICAL |^ENCORE ORTHOPEDICS |^DJO ,,Enovis,DJO and Encore Medical renamed,from memory,all
-^MERIT MEDICAL ,,Merit Medical,same company,name,all
-^STERIS ,,Steris,same company,name,all
-^MERGE HEALTHCARE |^AMICAS |^EMAGEON |^CAMTRONICS ,,Merge Healthcare,same company and acquisitions,from memory,all
-^REMEL ,,Remel,same company,name,all
-^EXACTECH ,,Exactech,same company,name,all
-^BIO RAD ,,Bio-Rad Laboratories,same company,name,all
-^SPACELABS ,,Spacelabs Healthcare,same company,name,all
-^RANDOX ,,Randox Laboratories,same company,name,all
-^TOSHIBA (AMERICAN? )?MED|^TOSHIBAMEDICAL|^CANON MEDICAL ,,Canon Medical Systems,Toshiba Medical became Canon Medical,from memory,all
-^DATASCOPE |^MAQUET |^GETINGE |^ATRIUM MEDICAL ,,Getinge,acquisitions,from memory,all
-^COOPERSURGICAL ,,CooperSurgical,same company,name,all
-^RAYSEARCH ,,RaySearch Laboratories,same company,name,all
-^CRYOLIFE |^ARTIVION ,,Artivion,CryoLife renamed,from memory,all
-^RADIOMETER ,,Radiometer,same company,name,all
-^ALCON ,^ALCON PHARMACEUTICALS,Alcon,same company,name,all
-^AGFA ,,Agfa,same company,name,all
-^DEROYAL ,,DeRoyal Industries,same company,name,all
-^INVACARE ,,Invacare,same company,name,all
-^ADVANCED STERILIZATION PRODUCTS ,,Advanced Sterilization Products,same company,name,all
-^LEICA ,,Leica,same group,name,all
-^SORIN |^LIVANOVA |^COBE |^DIDECO ,,LivaNova,2015 merger and predecessors,from memory,all
-^HITACHI MEDICAL |^HITACHI HEALTHCARE |^FUJIFILM |^FUJINON ,,Fujifilm,same group and acquisitions,from memory,all
-^LUMINEX |^DIASORIN ,,DiaSorin,same group and acquisition,from memory,all
-^KARL STORZ ,,Karl Storz,same group,name,all
-^MINDRAY |^SHENZHEN MINDRAY ,,Mindray,same group,name,all
-^BAUSCH AND LOMB |^BAUSCH LOMB ,,Bausch + Lomb,same company,name,all
-^MICROBIOLOGICS ,,Microbiologics,same company,name,all
-^BRAINLAB ,,Brainlab,same company,name,all
-^ION BEAM APPLICATIONS ,,IBA (Ion Beam Applications),same company,name,all
-^CARESTREAM ,,Carestream Health,same company,name,all
-^ANGIODYNAMICS ,,AngioDynamics,same company and division,name,all
+pattern,exclude,parent,basis,status,scope,source
+^MEDLINE ,,Medline,same company,name,all,
+^CENTURION MEDICAL ,,Medline,acquisition,company history,all,https://en.wikipedia.org/wiki/Medline_Industries
+^ZIMMER |^BIOMET |^ABBOTT SPINE ,^ZIMMER (ELEKTROMEDIZIN|MEDIZINSYSTEM),Zimmer Biomet,2015 merger and acquisitions,company history,all,https://en.wikipedia.org/wiki/Zimmer_Biomet
+^STRYKER|^HOWMEDICA|^PHYSIO CONTROL|^MAKO SURGICAL|^WRIGHT ?MEDICAL|^OSTEONICS|^SMALL BONE INNOVATIONS |^TORNIER |^K2M ,,Stryker,subsidiaries and acquisitions,checked,all,https://investors.stryker.com/press-releases/news-details/2014/Stryker-Completes-Acquisition-of-North-American-Assets-of-Small-Bone-Innovations-Inc/default.aspx; https://en.wikipedia.org/wiki/Stryker_Corporation
+^SIEMENS |^DADE BEHRING|^DIAGNOSTIC PRODUCTS $|^BAYER DIAGNOSTICS ,^SIEMENS (HEARING|PACESETTER|ELEMA),Siemens Healthineers,same group and acquisitions,company history,all,https://en.wikipedia.org/wiki/Siemens_Healthineers
+^GE |^GENERAL ELECTRIC |^DATEX OHMEDA ,^GE (GLOBAL RESEARCH|RESEARCH|INFRASTRUCTURE),GE HealthCare,same group,company history,all,https://en.wikipedia.org/wiki/GE_HealthCare
+^PHILIPS |^RESPIRONICS |^VOLCANO |^INVIVO |^ADAC LABORATORIES |^MARCONI MEDICAL|^NOVAMETRIX |^SPECTRANETICS ,^INVIVO THERAPEUTICS|^PHILIPS LIGHTING,Philips,same group and acquisitions,checked,all,https://sec.gov/Archives/edgar/data/780434/000092701602002305/dex992.txt; https://en.wikipedia.org/wiki/Philips
+^BOSTON SCIENTIFIC ,,Boston Scientific,same company,name,all,
+^MEDTRONIC|^COVIDIEN |^HEARTWARE |^MINIMED |^NELLCOR |^EV3 |^KENDALL |^UNITED STATES SURGICAL |^TYCO HEALTHCARE |^VALLEYLAB |^PUDENZ SCHULTE |^SOFAMOR DANEK ,^KENDALL MCGAW,Medtronic,acquisitions,checked,all,https://insights.citeline.com/MT004877/MEDTRONIC-ENTERS-CSF-SHUNT-MARKET-THROUGH-PS-MEDICAL-ACQUISITION-STOCKFOR-STOCK-TRANSACTION-ALSO-COULD-FILL-OUT-DRUG-DELIVERY-SYSTEM-OFFERINGS; https://en.wikipedia.org/wiki/Medtronic
+^DEPUY|^ETHICON |^SYNTHES |^ANSPACH |^MEGADYNE |^BIOSENSE |^JOHNSON AND JOHNSON |^ABIOMED |^ABBOTT MEDICAL OPTICS ,^JOHNSON AND JOHNSON (CONSUMER|CLINICAL DIAGNOSTICS),Johnson & Johnson,subsidiaries and acquisitions,checked,all,https://www.sec.gov/Archives/edgar/data/0000200406/000095012311064415/y91766sv4.htm; https://en.wikipedia.org/wiki/Johnson_%26_Johnson
+^BECTON |^BD |^CAREFUSION |^C R BARD |^BARD ,,BD,acquisitions,company history,all,https://en.wikipedia.org/wiki/Becton_Dickinson
+^ABBOTT |^ST JUDE |^ALERE |^THORATEC |^I STAT |^BIOSITE |^ADVANCED CARDIOVASCULAR SYSTEMS |^DAIG ,^ABBOTT (MEDICAL OPTICS|SPINE),Abbott,acquisitions,checked,all,https://www.sec.gov/Archives/edgar/data/0000203077/000020307796000018/0000203077-96-000018.txt; https://en.wikipedia.org/wiki/Abbott_Laboratories
+^BAXTER|^HILL ROM |^WELCH ALLYN |^GAMBRO |^TRAVENOL |^MORTARA INSTRUMENT |^SYNOVIS ,,Baxter,acquisitions,checked,all,https://investor.baxter.com/investors/events-and-news/news/press-release-details/2012/Baxter-Completes-Acquisition-of-Synovis/default.aspx; https://en.wikipedia.org/wiki/Baxter_International
+^ICU MEDICAL |^SMITHS MEDICAL |^SMITHS INDUSTRIES MEDICAL |^MEDEX ,,ICU Medical,2022 acquisition,company history,all,https://en.wikipedia.org/wiki/ICU_Medical
+^HOSPIRA ,,ICU Medical,Hospira infusion devices acquired in 2017; FDA files only because the Hospira name in Open Payments is Pfizer's drug business,company history,fda,https://en.wikipedia.org/wiki/ICU_Medical
+^ARROW INT|^TELEFLEX|^VASCULAR SOLUTIONS |^RUSCH ,,Teleflex,acquisitions,company history,all,https://en.wikipedia.org/wiki/Teleflex
+^CARDINAL ?HEALTH|^ALLEGIANCE HEALTHCARE ,,Cardinal Health,same company and acquisition,company history,all,https://en.wikipedia.org/wiki/Cardinal_Health
+^OLYMPUS |^AOMORI OLYMPUS |^GYRUS ,,Olympus,same group and acquisition of Gyrus ACMI (2008),checked,all,https://content.olympusamerica.com/node/2079; https://www.biospace.com/olympus-corporation-to-boost-surgery-with-1-9-billion-gyrus-group-plc-deal
+^ROCHE |^BOEHRINGER MANNHEIM |^DISETRONIC ,,Roche,same group and acquisitions,company history,all,https://en.wikipedia.org/wiki/Roche
+^BECKMAN COULTER |^BECKMAN INSTRUMENTS ,,Beckman Coulter,same company,name,all,
+^ORTHO CLINICAL |^JOHNSON AND JOHNSON CLINICAL DIAGNOSTICS |^QUIDEL,,QuidelOrtho,2022 merger of Quidel and Ortho Clinical Diagnostics and predecessor,company history,all,https://en.wikipedia.org/wiki/QuidelOrtho
+^BIOMERIEUX |^BIOFIRE |^BIODISK |^ORGANON TEKNIKA ,,bioMerieux,same group and acquisitions,checked,all,https://www.biomerieux.com/nl/en/journalists/press-releases/biomerieux-increases-its-lead-microbiology-acquisition-swedish-diagnostics-specialist-ab-biodisk.html; https://en.wikipedia.org/wiki/BioM%C3%A9rieux
+^SMITH AND NEPHEW ,,Smith & Nephew,same company,name,all,
+^INTUITIVE SURGICAL ,,Intuitive Surgical,same company,name,all,
+^FRESENIUS KABI |^FRESENIUS PHARMA|^IVENIX ,,Fresenius Kabi,same company and acquisition,company history,all,https://en.wikipedia.org/wiki/Fresenius_Kabi
+^FRESENIUS |^NATIONAL MEDICAL CARE ,^FRESENIUS (KABI|PHARMA),Fresenius Medical Care,same company,company history,all,https://en.wikipedia.org/wiki/Fresenius_Medical_Care
+^B BRAUN |^AESCULAP |^MCGAW |^KENDALL MCGAW ,,B. Braun,same group and acquisition,company history,all,https://en.wikipedia.org/wiki/B._Braun
+^TERUMO|^3M HEALTH CARE SARNS |^SARNS ,,Terumo,same group and acquisition,checked,all,https://www.terumo-europe.com/en/cardiovascular/about; https://en.wikipedia.org/wiki/Terumo
+^EDWARDS LIFESCIENCES,,Edwards Lifesciences,same company,name,all,
+^HOLOGIC ,,Hologic,same company,name,all,
+^ELEKTA |^COMPUTERIZED MEDICAL SYSTEMS |^IMPAC MEDICAL |^NUCLETRON ,,Elekta,same group and acquisitions,checked,all,https://ir.elekta.com/investors/press-releases/2008/elekta-signs-agreement-to-acquire-cms; https://en.wikipedia.org/wiki/Elekta
+^VARIAN ,,Varian,same company; acquired by Siemens Healthineers in 2021 and kept separate because it still sells under its own name,company history,all,https://en.wikipedia.org/wiki/Varian_Medical_Systems
+^COOK |^WILSON COOK ,,Cook Medical,same group,company history,all,https://en.wikipedia.org/wiki/Cook_Medical
+^DRAEGER|^DRAGER|^DRAEGAR ,,Draeger,same group and a misspelling in FDA files,name,all,
+^INTEGRA LIFESCIENCES ,,Integra LifeSciences,same company,name,all,
+^NUVASIVE ,,NuVasive,same company,name,all,
+^CONMED|^LINVATEC ,,Conmed,same company and division,company history,all,https://en.wikipedia.org/wiki/CONMED_Corporation
+^CORDIS ,,Cordis,independent company since 2021,company history,all,https://en.wikipedia.org/wiki/Cordis_(medical)
+^ENCORE MEDICAL |^ENCORE ORTHOPEDICS |^DJO ,,Enovis,DJO and Encore Medical renamed,checked,all,https://enovis.com/enovis; https://www.massdevice.com/djos-parent-company-to-be-called-enovis/
+^MERIT MEDICAL ,,Merit Medical,same company,name,all,
+^STERIS ,,Steris,same company,name,all,
+^MERGE HEALTHCARE |^AMICAS |^EMAGEON |^CAMTRONICS ,,Merge Healthcare,"acquisitions: Camtronics bought by Emageon (2005), Emageon by AMICAS (2009), AMICAS by Merge (2010)",checked,all,https://www.auntminnie.com/imaging-informatics/enterprise-imaging/pacs-vna/article/15574815/emageon-buys-camtronics; https://www.hcinnovationgroup.com/home/news/13015415/merge-healthcare-acquires-amicas
+^REMEL ,,Remel,same company,name,all,
+^EXACTECH ,,Exactech,same company,name,all,
+^BIO RAD ,,Bio-Rad Laboratories,same company,name,all,
+^SPACELABS ,,Spacelabs Healthcare,same company,name,all,
+^RANDOX ,,Randox Laboratories,same company,name,all,
+^TOSHIBA (AMERICAN? )?MED|^TOSHIBAMEDICAL|^CANON MEDICAL ,,Canon Medical Systems,Toshiba Medical became Canon Medical,company history,all,https://en.wikipedia.org/wiki/Canon_Medical_Systems
+^DATASCOPE |^MAQUET |^GETINGE |^ATRIUM MEDICAL ,,Getinge,acquisitions,company history,all,https://en.wikipedia.org/wiki/Getinge
+^COOPERSURGICAL ,,CooperSurgical,same company,name,all,
+^RAYSEARCH ,,RaySearch Laboratories,same company,name,all,
+^CRYOLIFE |^ARTIVION ,,Artivion,CryoLife renamed,company history,all,https://en.wikipedia.org/wiki/Artivion
+^RADIOMETER ,,Radiometer,same company,name,all,
+^ALCON ,^ALCON PHARMACEUTICALS,Alcon,same company,name,all,
+^AGFA ,,Agfa,same company,name,all,
+^DEROYAL ,,DeRoyal Industries,same company,name,all,
+^INVACARE ,,Invacare,same company,name,all,
+^ADVANCED STERILIZATION PRODUCTS ,,Advanced Sterilization Products,same company,name,all,
+^LEICA ,,Leica,same group,name,all,
+^SORIN |^LIVANOVA |^COBE |^DIDECO ,,LivaNova,2015 merger and predecessors,company history,all,https://en.wikipedia.org/wiki/LivaNova
+^HITACHI MEDICAL |^HITACHI HEALTHCARE |^FUJIFILM |^FUJINON ,,Fujifilm,same group and acquisitions,company history,all,https://en.wikipedia.org/wiki/Fujifilm
+^LUMINEX |^DIASORIN ,,DiaSorin,same group and acquisition,company history,all,https://en.wikipedia.org/wiki/DiaSorin
+^KARL STORZ ,,Karl Storz,same group,name,all,
+^MINDRAY |^SHENZHEN MINDRAY ,,Mindray,same group,name,all,
+^BAUSCH AND LOMB |^BAUSCH LOMB ,,Bausch + Lomb,same company,name,all,
+^MICROBIOLOGICS ,,Microbiologics,same company,name,all,
+^BRAINLAB ,,Brainlab,same company,name,all,
+^ION BEAM APPLICATIONS ,,IBA (Ion Beam Applications),same company,name,all,
+^CARESTREAM ,,Carestream Health,same company,name,all,
+^ANGIODYNAMICS ,,AngioDynamics,same company and division,name,all,

@@ -211,7 +211,7 @@ def main():
     counts = collections.Counter(r[0] for r in ev if r[3] >= since)
     cards = sorted(p for p, n in counts.items() if n >= MIN_EVENTS_CARD and p != "Firm not named")
     slugs = {p: slug(p) for p in cards}
-    seed = {r[0]: r for r in q("select parent, basis, status from manufacturer_parents order by parent")}
+    seed = {r[0]: r for r in q("select parent, any_value(basis), any_value(status), any_value(source) from manufacturer_parents group by parent order by parent")}
     spellings = collections.defaultdict(collections.Counter)
     for r in ev:
         spellings[r[0]][r[9]] += 1
@@ -237,7 +237,7 @@ def main():
         card = {"name": p, "slug": slugs[p], "years": years,
                 "events": [int(FY.get((p, y), {}).get("events", 0)) for y in years],
                 "class1": [int(FY.get((p, y), {}).get("class1", 0)) for y in years],
-                "seed": {"basis": seed[p][1], "status": seed[p][2]} if p in seed else None,
+                "seed": {"basis": seed[p][1], "status": seed[p][2], "source": seed[p][3]} if p in seed else None,
                 "spellings": [n for n, _ in sorted(spellings[p].items(), key=lambda t: (-t[1], t[0]))[:6]],
                 "n_spellings": len(spellings[p]),
                 "payers": sorted(payer_names.get(p, []))[:8], "n_payers": len(payer_names.get(p, []))}

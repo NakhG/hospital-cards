@@ -37,7 +37,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 14. Count recalls by event (22,706), not by record (59,705). Class comes from the enforcement file.
 15. Medicare DME files name billing dealers. Medicare revenue cannot be attributed to a manufacturer.
 16. Recall records already carry product code and device class. Linking to device identifier records is only needed for item-level questions; if needed, try the identifier printed in the recall text first.
-17. `dbt/seeds/manufacturer_parents.csv` (moved from `probes/`) has rows marked "from memory". Each needs a source before publication; maker cards that rest on one already say so.
+17. `dbt/seeds/manufacturer_parents.csv` (moved from `probes/`): every row now has a `source`. Status "checked" means the deal was confirmed in a filing or press release during the 2026-11-24 review; "company history" cites the parent's published history for well-documented deals. Camtronics reaches Merge through Emageon and AMICAS; Circon was dropped from Olympus (unconfirmed). Maker cards link the source.
 
 **Direction**
 18. Superseded in part by rule 35. George decided (2026-11-10, revised): the site is a supply spend benchmark. Each card answers "where does this hospital spend more than comparable hospitals, by how many dollars and margin points, is it getting better, and who closed a gap like it". Supply means the broad sense: supplies and implants, drugs, linen, blood, equipment (organs to come). Other measures are context. Distress modeling is parked; "left Medicare" is not shown as an outcome.
@@ -69,7 +69,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 41. Drug peers are stratified by census region, transplant status and 340B status that year (benchmark.py `stratify`, `stg_340b_spell`), with region dropped where a group has under 30 hospitals; supplies are not. Within 340B, ten or more contract pharmacies still goes with a higher drug line (+12% against -4%); say so beside any 340B drug list, never claim the mechanism. The thesis is stated on the combined gap, where systems are no more alike than random; line by line they show a house style. Say both.
 42. HRSA OPAIS is Blazor Server (checked 2026-11-11): no __VIEWSTATE postback is possible, so a scripted fetch needs a headless browser.
 
-43. Contract pharmacy owners come from name patterns in `dbt/seeds/pharmacy_parents.csv`; every row is "from memory" and needs a source before publication (same rule as manufacturer parents). Unmatched names count as Other.
+43. Contract pharmacy owners come from name patterns in `dbt/seeds/pharmacy_parents.csv`, each row with a source (company history). Unmatched names count as Other.
 
 44. Every page must read on its own: a reader can land on any card, system or list from a link. Define a term before using it (the 2026 to 2028 pressures are stated in `PRESSURES`, squeeze-ui.js, before any page refers to them). George caught "ranked by exposure to the squeeze" opening the screen with no definition.
 

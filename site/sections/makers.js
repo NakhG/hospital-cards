@@ -99,7 +99,7 @@ function renderLanding(app, makers, ins) {
     el("h2", {}, "How to read this"),
     el("p", { class: "context" }, "A recall is counted once per event, however many products it covers. Recall counts partly reflect how much a company sells: across makers, recalls grow faster than product lines, which is why peers are matched on size as well as specialty. A higher rate is a reason to ask a vendor about its quality system. On its own it does not show that the products are less safe."),
     el("p", { class: "context" }, "Recalls cannot be tied to a hospital. FDA publishes where a recalled product was distributed, not who bought it, so these cards say nothing about any one hospital's exposure."),
-    el("p", { class: "context" }, `Companies are grouped under today's owner from a curated list. ${ins.seed_from_memory} of these makers rest on ownership rows written from memory and not yet checked against a source; each card says so.`),
+    el("p", { class: "context" }, ins.seed_from_memory ? `Companies are grouped under today's owner from a curated list. ${ins.seed_from_memory} of these makers rest on ownership rows not yet checked against a source; each card says so.` : "Companies are grouped under today's owner from a curated list; each card links the source for its grouping."),
     el("p", { class: "context" }, `${ins.holder_suppressed.length} makers get no ratio because fewer than half of their recalled products that cite a clearance were cleared under a name matched to them, usually private-label or acquired products. Their product lines would be undercounted and their rate overstated.`));
 
   chart($("#mk-ind")).setOption({
@@ -152,7 +152,9 @@ function renderMaker(app, makers, ins, key) {
   }
 
   const memory = m.seed && m.seed.status === "from memory"
-    ? el("p", { class: "notice" }, `Grouping under ${name} (${m.seed.basis}) was written from memory and has not yet been checked against a source.`) : null;
+    ? el("p", { class: "notice" }, `Grouping under ${name} (${m.seed.basis}) was written from memory and has not yet been checked against a source.`)
+    : m.seed && m.seed.source ? el("p", { class: "muted small" }, `Grouped under ${name}: ${m.seed.basis}. Source: `,
+      ...m.seed.source.split("; ").flatMap((u, i) => [i ? ", " : "", el("a", { href: u, target: "_blank", rel: "noopener" }, new URL(u).hostname.replace(/^www\./, ""))]), ".") : null;
 
   const cmp = (a, ref, more, less) => (a === null || ref === null ? "" : a > ref * 1.15 ? more : a < ref * 0.87 ? less : "about the same as");
   const sev = el("div", { class: "context" },

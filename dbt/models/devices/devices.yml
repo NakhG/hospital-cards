@@ -24,7 +24,7 @@ seeds:
         data_tests:
           - accepted_values:
               arguments:
-                values: [name, from memory, sourced]
+                values: [name, from memory, sourced, checked, company history]
       - name: scope
         data_tests:
           - accepted_values:

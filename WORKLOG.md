@@ -10,7 +10,7 @@ A self-contained build plan. Any session (human, this chat, or the hourly schedu
 4. Continue to the next step until all are ticked or the session ends. Never push. Never publish.
 5. When every box is ticked: delete `.worklog.lock`, write a short "Done" summary at the bottom of this file, and delete the scheduled task `resume-margin-squeeze`.
 
-Environment: repo `the repository root`; data and Python venv in `$HC_DATA_DIR` (set `HC_DATA_DIR=$HC_DATA_DIR`, `PYTHONIOENCODING=utf-8`); full build `HC_DATA_DIR=$HC_DATA_DIR bash build.sh`; preview config `hospital-cards` in `the parent folder's .claude/launch.json` serves `site/` on port 8765.
+Environment: the repository root; data and Python venv in `$HC_DATA_DIR` (also set `PYTHONIOENCODING=utf-8`); full build `HC_DATA_DIR=<your data folder> bash build.sh`; preview config `hospital-cards` in the parent folder's `.claude/launch.json` serves `site/` on port 8765.
 
 ## The point of view being built
 
@@ -94,3 +94,9 @@ Phase 3 done (2026-11-11). Nothing pushed or published.
 
 - Inventory: days of supplies and drugs on hand, measured on peer-level spend (own spend biases days down as spend rises). By gap quarter, leanest to furthest above peers: 47.5, 51.3, 59.1, 68.2 days; rank correlation 0.31 over 1,856 hospitals; critical access hospitals 89 days of own spend against 53 for general acute (2024). On the home page and each card.
 - AHRQ Compendium: ahrq.gov returns 403 to scripted downloads; fetching through a headless browser was blocked as circumventing the site's block. Waiting on George to download the system file and hospital linkage file by hand into hc-data/raw/ahrq/; then run `python ingest/fetch_ahrq.py`, model the linkage (CCN to system and ownership), compare with home office numbers, and test the within-system spread by ownership type.
+
+## Pre-publish checks (2026-11-24)
+
+- Done: every manufacturer and pharmacy parent row has a source (21 deals checked against filings or press releases, the rest cite the parent's company history); one basis corrected (Camtronics went to Emageon, then AMICAS, then Merge); Circon dropped. Local paths scrubbed from tracked files and from the manifest writer. CSV download tested in the browser without saving (194 rows, 19 columns, assumptions header). Typed-in hospital names removed (two example buttons); a stale infusion caveat updated; generated name sentences reread.
+- Waiting on George: confirm Kaufman Hall's 5% and 6% (Becker's blocks automated reading); download AHRQ's 2023 Compendium technical documentation to confirm the ownership codes; decide hosting (recommend a new public repo with the site on a gh-pages branch, linked from nakhg.github.io).
+

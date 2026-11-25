@@ -126,9 +126,6 @@ function benchmarkBlock() {
       "and puts the difference in dollars and in points of margin."),
     el("p", { class: "lede" },
       "Peers share the hospital's specialty programs (cancer, cardiac surgery, transplant, burn and trauma care), so a gap is spending above hospitals that do the same kind of work. Each card shows where to look, how big it is, whether it is getting better, and which comparable hospitals closed a gap like it."),
-    el("div", { class: "try" },
-      el("a", { class: "pill", href: "#/080001" }, "ChristianaCare"),
-      el("a", { class: "pill", href: "#/340047" }, "North Carolina Baptist")),
     el("h2", {}, "Supply cost per hospital stay, 2011 onward"),
     el("div", { id: "trend", class: "panel chart" }),
     el("p", { class: "muted small" }, "Median spend per adjusted discharge across general acute hospitals, in dollars of each year. Not adjusted for inflation."),
@@ -140,7 +137,7 @@ function benchmarkBlock() {
       `${eq.above_15.toLocaleString()} general acute hospitals reinvested at least 15% less than their peers, ${money(eq.gap_dollars)} of purchases below the peer medians in total.`),
     el("h2", {}, "How to read the numbers"),
     el("p", {}, "Figures are as each hospital filed them on its Medicare cost report, in nominal dollars. A gap is a starting point for a question, not proof of waste."),
-    el("p", {}, "Drug spend includes outpatient infusion and oncology, which inpatient case mix does not capture. Hospitals with large programs of that kind will look high on drugs."));
+    el("p", {}, "Drug peers are matched on cancer programs, but outpatient infusion volume is not published per hospital, so a large infusion business can still lift the drug line."));
 
   const draw = () => {
   const trendChart = chart($("#trend"));
