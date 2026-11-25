@@ -572,6 +572,15 @@ George asked to stamp out the caveat that a cancer or transplant flagship spends
 - Thesis: 84 systems, combined spread 36 points against 38 by chance (4% of draws as tight); well-matched hospitals 32 against 37 (56 systems). Systems pull their hospitals slightly closer than chance and leave them far apart; the site now says "barely more alike".
 - Other numbers after the rebuild: within-system $12.9B; squeeze at defaults 147 below zero, 45 covered, 35 with no gap; 420 below zero and 15%+ above peers, 194 after other income; peers measured for 2,060 hospitals (was 1,993). Ownership levels: investor-owned -3.1%, Catholic +1.8%, secular nonprofit +11.3%, public +9.0%.
 
+## Buyers: finances after a sale (2026-11-25)
+
+Prompted by American Healthcare Systems (Reno; Gateway Regional, Vista Medical Center East, Wilson N. Jones). `probes/buyer_probe.py`, `export/export_buyers.py`, page `#/buyers`.
+
+- CMS change-of-ownership records, 2019 to mid-2024: 244 sales of general acute and critical access hospitals with a full-year report before, 176 also after. Warning signs (last report before against latest after): revenue down 25%+, patient care margin down 10+ points, unpaid bills over 90 days and at least doubled, cash below zero (the last two only where no home office cost statement is filed after the sale), or termination by Medicare (none in this window).
+- 11 of 176 sold hospitals (6.3%) show two or more signs; never-sold hospitals over a two-year span 1.5%. Among hospitals already losing money before: 6.7% sold against 1.4% not. Small sample; cost reports lag, so 2023 to 2024 sales are thin.
+- Strongest pattern (bills and cash together): Gateway Regional under American Healthcare Systems (revenue $98.8M to $44.8M, margin -12.5% to -103.4%, unpaid bills 31 to 181 days, cash -$0.6M to -$32.1M) and Northern Louisiana Medical Center under CLHG-Ruston. Published reporting on AHS is linked on the page; other buyers show data only.
+- AHS hospitals file no home office cost statement, so system analysis by home office never sees AHS as a system. Grouping by buyer legal name (LLCs per hospital) also splits operators; a buyer-to-operator crosswalk is the next step if this grows.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).

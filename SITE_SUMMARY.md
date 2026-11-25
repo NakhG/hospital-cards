@@ -94,6 +94,10 @@ Below the panel is the full benchmark by category, with trends, turnarounds and 
 - **Sorts:** five orderings, such as exposure in dollars or in margin points, or gap above peers.
 - **Download:** a CSV of the full filtered list, with the assumptions in its header.
 
+### Buyers (`#/buyers`)
+- Sold hospitals show financial warning signs after the sale about four times as often as hospitals that stay with their owner (6.3% of 176 sales against 1.5%; 6.7% against 1.4% among hospitals already losing money).
+- A table of the 11 sales followed by two or more signs, each with revenue, margin, unpaid-bill days and cash before and after, the buyer's legal name, and published reporting where it was read (American Healthcare Systems). All 176 sales in a closed section.
+
 ### Other sections
 - **Transplant programs (`#/transplant`)**: organ acquisition cost against peer programs and procurement organization effects.
 - **Device makers (`#/makers`)**: recall rates against makers of similar devices.

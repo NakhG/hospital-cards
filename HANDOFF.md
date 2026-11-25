@@ -79,6 +79,8 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 47. Peers match on specialty programs (int_program_mix; benchmark CATEGORIES `program`). Do not write that a flagship's spending cannot be explained by the cost report: say what is matched, that programs explain about 1% of what remains, and name the two residuals (burn units on drugs; outpatient infusion volume not published per hospital).
 
+48. Buyers page (`#/buyers`): describe what filings and published reporting show, never "scam" or "fraud". A buyer is named only as the legal buyer in CMS records; reporting links only where read. Revenue and margin drops can be deliberate service cuts; say so. Bills and cash count only without a home office cost statement (key on `home_office_number`, not the name).
+
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 
 ## Site design, as George asked for it (2026-11-10)

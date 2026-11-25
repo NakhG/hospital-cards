@@ -10,6 +10,7 @@ What US hospitals spend on medical inputs and equipment (supplies and implants, 
 - **Ownership changes how much hospitals spend, and barely how evenly.** Hospitals in investor-owned systems sit about 3% below their peers and those in secular nonprofit systems about 11% above, yet inside every ownership type sister hospitals spread almost as widely as random ones.
 - **2026 to 2028 margin pressure, hospital by hospital.** Rising supply and drug prices, possible tariffs and Medicaid cuts are applied to each hospital's 2024 cost report with reader-set assumptions. At the sourced defaults, 147 of 1,343 hospitals above zero on patient care go below it; closing half their supply and drug gap covers 45.
 - **Organ procurement costs rose 62% in five years.** Independent organ procurement organizations' cost per viable kidney went from $37,270 (2019) to $60,560 (2024), and programs served by costlier organizations pay more. Transplant centers passed on 26% of the organs they acquired in 2024, the practice a September 2026 HHS OIG audit tied to about $380M in Medicare payments.
+- **Sold hospitals show financial warning signs about four times as often** as hospitals that stay with their owner (6.3% against 1.5%: revenue collapse, falling margin, unpaid bills piling up, negative cash), even among hospitals already losing money before the sale.
 - **Half of hospital 340B contract pharmacy arrangements** are with pharmacies owned by an insurer or its PBM.
 - **Hospitals furthest above their peers also hold the most stock** (69 days of supplies and drugs on hand against 47 for the leanest quarter), and equipment keeps ageing even as purchases hit a record $30.7B.
 
@@ -77,7 +78,7 @@ HC_DATA_DIR="$HOME/hc-data" ./build.sh
 
 Then open http://localhost:8765. The data files under `site/data/` are generated and kept out of the main branch; `scripts/publish_pages.sh` publishes them with the site.
 
-Pages: the home page (the system finding, named lists, the 2026 to 2028 margin test, case studies), hospital cards (`#/<provider number>`), `#/screen` (with starting lists at `#/screen/<list>`), `#/systems`, `#/transplant`, `#/makers`.
+Pages: the home page (the system finding, named lists, the 2026 to 2028 margin test, case studies), hospital cards (`#/<provider number>`), `#/screen` (with starting lists at `#/screen/<list>`), `#/systems`, `#/buyers`, `#/transplant`, `#/makers`.
 
 ## Main tables
 
