@@ -1,28 +1,46 @@
-# healthcare-side-projects
+# Hospital Cards
 
-Public-data models of US hospital finances and supply costs, built on a laptop with DuckDB and dbt. Working repo; see `SCOPING.md` for the plan.
+What US hospitals spend on medical inputs and equipment (supplies and implants, drugs, linen, blood and organs, capital equipment) against comparable hospitals, built entirely from public federal data on a laptop.
+
+**Live site: https://nakhg.github.io/hospital-cards/**
+
+## What it finds
+
+- **Health systems barely standardize what their hospitals spend.** Each hospital's supply and drug spending is compared with the 25 hospitals most like it in size, teaching, patient mix, case mix and specialty programs. Inside 84 health systems, the middle half of a system's hospitals sits 36 percentage points apart; random groups of the same hospitals sit 38 apart. AHRQ's independent system definitions give the same result. Bringing each hospital to the level of its own system's leanest quarter would be worth $12.9B a year.
+- **Ownership changes how much hospitals spend, and barely how evenly.** Hospitals in investor-owned systems sit about 3% below their peers and those in secular nonprofit systems about 11% above, yet inside every ownership type sister hospitals spread almost as widely as random ones.
+- **2026 to 2028 margin pressure, hospital by hospital.** Rising supply and drug prices, possible tariffs and Medicaid cuts are applied to each hospital's 2024 cost report with reader-set assumptions. At the sourced defaults, 147 of 1,343 hospitals above zero on patient care go below it; closing half their supply and drug gap covers 45.
+- **Organ procurement costs rose 62% in five years.** Independent organ procurement organizations' cost per viable kidney went from $37,270 (2019) to $60,560 (2024), and programs served by costlier organizations pay more. Transplant centers passed on 26% of the organs they acquired in 2024, the practice a September 2026 HHS OIG audit tied to about $380M in Medicare payments.
+- **Half of hospital 340B contract pharmacy arrangements** are with pharmacies owned by an insurer or its PBM.
+- **Hospitals furthest above their peers also hold the most stock** (69 days of supplies and drugs on hand against 47 for the leanest quarter), and equipment keeps ageing even as purchases hit a record $30.7B.
+
+Every figure is as hospitals filed it. Gaps are where to look, not proof of waste.
+
+## How it is built
+
+- **Data:** Medicare hospital cost reports (CMS form 2552-10, 2011 to 2024), organ procurement organization cost reports (CMS-216-94), Medicare inpatient and outpatient files, the CMS Provider of Services file, HRSA's 340B covered entity export, AHRQ's Compendium of U.S. Health Systems, FDA recalls and clearances, CMS ownership changes. Every file fetched is logged with its URL, size and hash in `sources/manifest.json`; `sources/registry.yml` records each source's caveats.
+- **Warehouse:** DuckDB, modelled in one dbt project (37 models, tests including a reconciliation of raw worksheet cells against the figures CMS publishes). Card metrics are defined once in Apache Ossie YAML and compiled into a dbt model.
+- **Benchmark:** nearest-neighbour peers matched on structure and specialty programs, never on the spending compared; drug peers also share region, transplant and 340B status. Booking anomalies are excluded from totals, and every headline claim has a probe in `probes/` that tests it, including random-regrouping tests for the system finding and checks that the peer match leaves no structure behind.
+- **Site:** static HTML and ES modules with ECharts, no build step. The scenario math runs in the browser and is checked against the Python export on every load.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `sources/registry.yml` | Every dataset in scope, its official location and its review status |
-| `sources/manifest.json` | Each file actually fetched: URL, size, sha256, dates |
-| `sources/find_cms.py` | Keyword search over the CMS data catalog |
-| `ingest/fetch.py` | Downloads the data and converts raw files to Parquet |
-| `dbt/` | Models, tests and the seed mapping fields to cost report cells |
-| `spike/` | The first one-year proof of the cost report load |
-| `probes/` | Read-only analysis scripts behind the findings in `SCOPING.md` |
-| `metrics/` | Card metric definitions in Apache Ossie format, the pinned schema, and the compiler that generates the dbt model |
-| `export/` | Writes the JSON files the site reads |
-| `site/` | The static site: one HTML page, one stylesheet, `app.js` (home and hospital cards), `lib.js` (shared helpers and scenario state), and a module per section in `site/sections/` |
-| `build.sh` | Metric check, dbt build and site data export in one command |
+| `sources/` | Registry of every dataset and its review status; manifest of every file fetched |
+| `ingest/` | Fetch scripts for each source |
+| `dbt/` | Models, tests and seeds (cost report cell map, parent companies with sources, scenario assumptions) |
+| `metrics/` | Card metric definitions in Apache Ossie format and the compiler |
+| `export/` | The benchmark engine and the scripts that write the JSON the site reads |
+| `probes/` | Analysis scripts behind each finding, written up in `SCOPING.md` |
+| `site/` | The static site |
+| `build.sh` | Metric check, dbt build and every export in one command |
+| `scripts/publish_pages.sh` | Publishes `site/` with its data to the `gh-pages` branch |
 
-Data, the DuckDB file and the Python environment live outside the repo in `HC_DATA_DIR`.
+`SCOPING.md` holds the findings with their numbers, `HANDOFF.md` the settled methodological rules, and `SITE_SUMMARY.md` a page-by-page description of the site.
 
 ## Setup
 
-Requires Python 3.11 or later.
+Requires Python 3.11 or later. Data, the DuckDB file and the Python environment live outside the repo in `HC_DATA_DIR`.
 
 ```bash
 export HC_DATA_DIR="$HOME/hc-data"
@@ -39,6 +57,7 @@ python ingest/fetch.py summary
 python ingest/fetch.py hcris 2011 2024
 python ingest/fetch.py provider
 python ingest/fetch.py drg
+python ingest/fetch.py opps
 python ingest/fetch_opo.py
 python ingest/fetch_340b.py   # needs: python -m playwright install chromium
 python ingest/fetch_opo_cost.py
@@ -46,8 +65,6 @@ python ingest/fetch_ahrq.py   # after downloading two files by hand; see the scr
 python metrics/compile.py
 cd dbt && dbt build --profiles-dir .
 ```
-
-`dbt build` loads the seed, builds the models and runs the tests, including a reconciliation of raw worksheet values against the figures CMS publishes.
 
 After adding or changing columns in a seed, run `dbt build --profiles-dir . --full-refresh`.
 
@@ -58,21 +75,18 @@ HC_DATA_DIR="$HOME/hc-data" ./build.sh
 "$HC_DATA_DIR/.venv/Scripts/python" -m http.server 8765 --directory site
 ```
 
-Then open http://localhost:8765. The data files under `site/data/` are generated and git-ignored.
+Then open http://localhost:8765. The data files under `site/data/` are generated and kept out of the main branch; `scripts/publish_pages.sh` publishes them with the site.
 
-Pages: the home page (the thesis that systems barely standardize supply cost, then the 2026 to 2028 margin squeeze with assumption sliders), hospital cards (`#/<provider number>`, with a squeeze verdict for general acute hospitals), `#/screen` (with starting lists at `#/screen/<list>`), `#/systems`, `#/transplant`, `#/makers`.
+Pages: the home page (the system finding, named lists, the 2026 to 2028 margin test, case studies), hospital cards (`#/<provider number>`), `#/screen` (with starting lists at `#/screen/<list>`), `#/systems`, `#/transplant`, `#/makers`.
 
-## Other tables
+## Main tables
 
-- `fct_hospital_squeeze`: latest full-year report per general acute hospital with the inputs for the margin squeeze (revenue, operating income, supplies, drugs, Medicaid revenue, likely 340B eligibility, system). Scenario defaults and their sources are in `dbt/seeds/squeeze_assumptions.csv`; the formulas are in `export/export_squeeze.py`.
-
-- `hospital_card_metrics`: 14 card metrics per hospital and year, generated from `metrics/hospital_cards.ossie.yaml`.
-- `fct_supply_spend`: supply spend per unit of activity, case mix and structure, per hospital and year.
-- `int_case_mix`: estimated case mix index from Medicare discharges by DRG.
-- `dim_hospital_exit`: whether each hospital is still in Medicare, and if not, when and how it left.
-
-## Main table
-
-`fct_hospital_year`: one row per hospital and cost report year, 2011 onward, with volumes, income statement, balance sheet, Medicare payment components, and direct costs for medical supplies, implants, drugs, pharmacy, central supply, laundry and linen, blood and organ acquisition, plus movable equipment balances, purchases, depreciation and lease cost, and the home office (parent system) each hospital reports.
+- `fct_hospital_year`: one row per hospital and cost report year, 2011 onward, with volumes, income statement, balance sheet, Medicare payment components, direct costs for supplies, implants, drugs, linen, blood and organ acquisition, movable equipment, and the home office each hospital reports.
+- `fct_supply_spend`: spend per unit of activity, case mix and structure, per hospital and year.
+- `fct_hospital_squeeze`: latest full-year report per general acute hospital with the inputs for the margin test, 340B participation and contract pharmacies.
+- `int_program_mix`: specialty programs and service-line shares used in peer matching.
+- `fct_transplant_program_year`, `fct_opo_cost_year`: transplant programs and organ procurement organization costs.
 
 Values are as hospitals filed them. Nothing here corrects or audits a filing.
+
+Built by [George Nakhleh](https://nakhg.github.io).

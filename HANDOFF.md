@@ -56,7 +56,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 30. 340B is HRSA participation from the OPAIS daily export (`ingest/fetch_340b.py`, headless Chromium). The DSH eligibility proxy stays in the mart only for comparison.
 31. Group systems by home office number, never by name: filers spell the same system differently, and grouping by name split systems and understated the within-system opportunity. Top 15 numbers checked: names are spelling variants of one system, except one hospital under Tenet's number (Adventist Health Sierra Vista, formerly Tenet).
 32. Patient services margin leaves out non-operating income, so about half of hospitals are below zero on it. Say so wherever counts of losing hospitals appear.
-33. Tariff figure: a Black Book survey (taken before the 2025 tariffs were set) quoted by AHA. Do not call it an AHA survey. The Kaufman Hall 5% and 6% are as quoted by Becker's; that page blocks automated reading, so they were not checked on the page. Kaufman Hall's own release gives no percentages. Check by hand before publishing.
+33. Tariff figure: a Black Book survey (taken before the 2025 tariffs were set) quoted by AHA. Do not call it an AHA survey. The Kaufman Hall 5% and 6% are as quoted by Becker's; that page blocks automated reading, so they were not checked on the page. Kaufman Hall's free pages confirm the direction (June 2026 report) but publish the percentages only in a downloadable PDF; the slider cites both and says it is a reader-set default.
 34. Latest reports older than the latest data year are mostly hospitals that closed or switched to partial-year filing; they are kept in the mart (`is_current = false`) and left off the site.
 
 **Point of view (2026-11-11, phase 2)**
@@ -75,7 +75,7 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 45. Vocabulary (George, 2026-11-12): "medical inputs and equipment" is the umbrella for supplies and implants, drugs, linen, blood and organs, and capital equipment; use "supplies and drugs" when only those two lines are meant. "Leanest quarter" (never "best quartile") for a system's 25th percentile hospital on the combined gap. Opening lines were reviewed with the Clarity skill: each page states what is compared before naming results.
 
-46. AHRQ Compendium is a check on system grouping and the source of ownership; the site's system unit is still the home office number (98% agreement where both exist). Ownership labels come from codes matched to known systems; get the technical documentation before publishing.
+46. AHRQ Compendium is a check on system grouping and the source of ownership; the site's system unit is still the home office number (98% agreement where both exist). Ownership codes are confirmed against the cost report's type of control (99% agreement per code).
 
 47. Peers match on specialty programs (int_program_mix; benchmark CATEGORIES `program`). Do not write that a flagship's spending cannot be explained by the cost report: say what is matched, that programs explain about 1% of what remains, and name the two residuals (burn units on drugs; outpatient infusion volume not published per hospital).
 

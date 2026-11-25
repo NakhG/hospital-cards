@@ -40,7 +40,7 @@ function ownershipNote(o) {
     `AHRQ's Compendium of U.S. Health Systems draws system lines independently of the cost report, and with its ${o.spread_all.systems} systems the result is the same: ${pts(o.spread_all.real)} points against ${pts(o.spread_all.random)} by chance. `,
     `Ownership changes how much hospitals spend. The median hospital in an investor-owned system sits ${lv("Investor-owned")} against its peers, in a Catholic system ${lv("Catholic nonprofit")}, in a secular nonprofit system ${lv("Nonprofit")} and in a public system ${lv("Public")}. `,
     `It barely changes how evenly: inside each type, sister hospitals spread almost as widely as random hospitals of that type (investor-owned ${sp("Investor-owned")}, secular nonprofit ${sp("Nonprofit")}, Catholic ${sp("Catholic nonprofit")}). `,
-    `Of ${o.home_office_hospitals.toLocaleString()} hospitals grouped here by cost-report home office, ${o.home_office_agree.toLocaleString()} sit in the same AHRQ system as the rest of their group. Ownership is read from AHRQ's codes as matched to well-known systems.`);
+    `Of ${o.home_office_hospitals.toLocaleString()} hospitals grouped here by cost-report home office, ${o.home_office_agree.toLocaleString()} sit in the same AHRQ system as the rest of their group. AHRQ's ownership codes agree with the cost report's type of control for 99% of hospitals.`);
 }
 
 function renderLanding(app, sq) {
