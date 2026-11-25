@@ -15,6 +15,12 @@ export default {
   },
 };
 
+const ownerOf = (rows) => {
+  const c = {};
+  for (const r of rows) if (r.own) c[r.own] = (c[r.own] || 0) + 1;
+  const top = Object.entries(c).sort((p, q) => q[1] - p[1])[0];
+  return top ? top[0] : null;
+};
 const turnNeg = (rows, a) => rows.filter((r) => turnsNegative(verdict(r, a).v)).length;
 
 const SYS_SORTS = {
@@ -23,6 +29,19 @@ const SYS_SORTS = {
   total: ["Total", (s) => s.standardization],
 };
 let sysSort = "per";
+
+// What AHRQ's system definitions and ownership add (summary.ownership, export_squeeze.py).
+function ownershipNote(o) {
+  if (!o || !o.spread_all) return null;
+  const L = o.level, T = o.spread_by_type, pts = (v) => Math.round(v * 100);
+  const lv = (k) => (L[k] ? signedPct(L[k].median_gap) : "n/a");
+  const sp = (k) => (T[k] ? `${pts(T[k].real)} against ${pts(T[k].random)}` : null);
+  return el("p", { class: "lede" },
+    `AHRQ's Compendium of U.S. Health Systems draws system lines independently of the cost report, and with its ${o.spread_all.systems} systems the result is the same: ${pts(o.spread_all.real)} points against ${pts(o.spread_all.random)} by chance. `,
+    `Ownership changes how much hospitals spend. The median hospital in an investor-owned system sits ${lv("Investor-owned")} against its peers, in a Catholic system ${lv("Catholic nonprofit")}, in a secular nonprofit system ${lv("Nonprofit")} and in a public system ${lv("Public")}. `,
+    `It barely changes how evenly: inside each type, sister hospitals spread almost as widely as random hospitals of that type (investor-owned ${sp("Investor-owned")}, secular nonprofit ${sp("Nonprofit")}, Catholic ${sp("Catholic nonprofit")}). `,
+    `Of ${o.home_office_hospitals.toLocaleString()} hospitals grouped here by cost-report home office, ${o.home_office_agree.toLocaleString()} sit in the same AHRQ system as the rest of their group. Ownership is read from AHRQ's codes as matched to well-known systems.`);
+}
 
 function renderLanding(app, sq) {
   const { summary, systems, byCcn } = sq;
@@ -43,6 +62,7 @@ function renderLanding(app, sq) {
         el("td", { class: "num" + (sysSort === "spread" ? " strong" : "") }, `${pts(s.spread)} pts`, el("div", { class: "meta" }, `${signedPct(s.q25)} to ${signedPct(s.q75)}`)),
         el("td", { class: "num" + (sysSort === "per" ? " strong" : "") }, money(s.per_hospital)),
         el("td", { class: "num" + (sysSort === "total" ? " strong" : "") }, money(s.standardization)),
+        el("td", {}, ownerOf(rows) || el("span", { class: "muted" }, "n/a")),
         el("td", {}, el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name))),
         el("td", {}, s.one_hospital
           ? [el("span", { class: "vtag short" }, "Mostly one hospital"), el("div", { class: "meta" }, `largest single hospital ${pts(s.top_share)}% of the dollars`)]
@@ -63,12 +83,13 @@ function renderLanding(app, sq) {
         "But a system's position on drugs says nothing about its position on supplies, so on total dollars the house style washes out. ",
         "The result holds when flagships are set aside: among hospitals with close peers, no transplant program and no major teaching program (50 systems, 2024), 36 points against 37."),
       el("p", { class: "lede" }, `So most of the opportunity sits within systems. Bringing every hospital to its own system's leanest quarter is worth ${money(S.standardization_total)} a year. `,
-        "Each system already owns a hospital near that leanest quarter, on the same contracts and in the same company. These are places to look, not proof of waste. A flagship with a cancer or transplant program spends more for reasons a cost report cannot show.")),
+        "Each system already owns a hospital near that leanest quarter, on the same contracts and in the same company. These are places to look, not proof of waste. A flagship with a cancer or transplant program spends more for reasons a cost report cannot show."),
+      ownershipNote(summary.ownership)),
     el("div", { class: "screenbar" }, el("p", { class: "muted small" }, "Sort by dollars to leanest quarter per benchmarked hospital, by spread, or by total. Spreads in systems with few hospitals rest on few points; the count is in the second column. Where one hospital carries half or more of the dollars, the opportunity is that hospital, often a flagship with a specialty program, not the system."), seg),
     el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
       el("thead", {}, el("tr", {}, el("th", {}, "System"), el("th", { class: "num" }, "Benchmarked"), el("th", { class: "num" }, "Spread, middle half"),
         el("th", { class: "num" }, "To leanest quarter, per hospital"), el("th", { class: "num" }, "To leanest quarter, total"),
-        el("th", {}, "Hospital nearest leanest quarter"), el("th", {}, "Where the dollars come from"), el("th", { class: "num" }, "Go below zero if costs rise and Medicaid is cut (settings below)"))),
+        el("th", {}, "Owner (AHRQ)"), el("th", {}, "Hospital nearest leanest quarter"), el("th", {}, "Where the dollars come from"), el("th", { class: "num" }, "Go below zero if costs rise and Medicaid is cut (settings below)"))),
       body)),
     el("p", { class: "muted small" }, `Systems are grouped by the home office number on each hospital's ${summary.data_year} cost report. Hospitals whose supply or drug gap is outside the plausible range are left out. The last column counts hospitals above zero on patient care today that would go below it if supply and drug prices rise and Medicaid is cut by the amounts set below.`),
     sliders(summary, paint, { compact: true }));

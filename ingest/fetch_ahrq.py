@@ -9,7 +9,9 @@ $HC_DATA_DIR/raw/ahrq/:
     chsp-compendium-2023-rev.csv       system file (one row per health system)
     chsp-hospital-linkage-2023.csv     hospital linkage file (one row per hospital, with CCN)
 
-This script checks they are there and logs them in sources/manifest.json.
+This script checks they are there, logs them in sources/manifest.json, and writes
+UTF-8 copies (*.utf8.csv) with newline endings: AHRQ ships cp1252 text with
+carriage-return line endings, which DuckDB misreads.
 """
 import datetime
 import hashlib
@@ -24,6 +26,7 @@ FILES = {
     "ahrq/compendium_2023_systems": "chsp-compendium-2023-rev.csv",
     "ahrq/compendium_2023_hospital_linkage": "chsp-hospital-linkage-2023.csv",
 }
+CR, LF = chr(13), chr(10)
 
 
 def main():
@@ -37,6 +40,8 @@ def main():
         manifest[key] = {"url": f"{PAGE} ({name}, downloaded by hand)", "bytes": len(body),
                          "sha256": hashlib.sha256(body).hexdigest(), "last_modified": None,
                          "retrieved": datetime.date.today().isoformat()}
+        text = body.decode("cp1252").replace(CR + LF, LF).replace(CR, LF)
+        (folder / name.replace(".csv", ".utf8.csv")).write_text(text, encoding="utf-8", newline=LF)
         print(name, len(body))
     save_manifest(manifest)
 

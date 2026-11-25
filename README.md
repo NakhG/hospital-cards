@@ -42,6 +42,7 @@ python ingest/fetch.py drg
 python ingest/fetch_opo.py
 python ingest/fetch_340b.py   # needs: python -m playwright install chromium
 python ingest/fetch_opo_cost.py
+python ingest/fetch_ahrq.py   # after downloading two files by hand; see the script
 python metrics/compile.py
 cd dbt && dbt build --profiles-dir .
 ```

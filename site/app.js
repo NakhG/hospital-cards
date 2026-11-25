@@ -164,6 +164,22 @@ function benchmarkBlock() {
 
 
 // ------------------------------------------------------------------ home
+// Linen: in-house laundry against outsourced, after overhead allocation.
+function linenCard(L) {
+  if (!L || !L.by_beds) return "";
+  const big = L.by_beds.find((b) => b.beds === "150 beds or more"), small = L.by_beds.find((b) => b.beds === "under 150 beds");
+  const m = L.metros;
+  return el("section", { class: "panel case" },
+    el("p", { class: "eyebrow" }, "Laundry and linen"),
+    el("h3", {}, "Larger hospitals that run their own laundry spend less on linen than those that buy the service"),
+    el("p", {},
+      `Counting the plant's share of buildings, equipment and benefits, hospitals of 150 beds or more with their own laundry spent a median $${big.in_house.toFixed(2)} per adjusted patient day on linen in ${L.year}, against $${big.outsourced.toFixed(2)} for those with no laundry staff (${big.n_in_house} and ${big.n_outsourced} hospitals). `,
+      `Under 150 beds the two come out about even ($${small.in_house.toFixed(2)} against $${small.outsourced.toFixed(2)}). `,
+      `Hospitals in the same metro area are somewhat more alike on linen than hospitals picked at random, a spread of ${Math.round(m.real * 100)}% of the median against ${Math.round(m.random * 100)}%, but still far apart for a service bought from the same local market. `,
+      "The cost report does not show which vendor a hospital uses, so whether pooling volume would lower the price is untested."),
+    el("p", { class: "muted small" }, "In-house means laundry salaries are a quarter or more of direct linen cost (Worksheet A line 8); cost after overhead allocation is Worksheet B Part I line 8. General acute hospitals, full-year reports; metros are CBSAs with five or more hospitals."));
+}
+
 // Inventory: stock on hand against what comparable hospitals would spend.
 function inventoryCard(inv) {
   if (!inv) return "";
@@ -332,6 +348,7 @@ async function renderHome() {
         el("a", { href: "#/transplant" }, "Transplant programs."))),
     equipmentCard(summary.equipment),
     inventoryCard(summary.inventory),
+    linenCard(summary.linen),
     el("details", { class: "benchwrap" }, el("summary", {}, "How this is calculated"),
       el("div", { class: "method" },
         el("p", {}, `Figures are as filed on each general acute hospital's latest full-year Medicare cost report (${yr} for ${summary.coverage.hospitals.toLocaleString()} hospitals). Nothing is audited or corrected.`),

@@ -168,6 +168,114 @@ def system_test(systems, rows):
     return out
 
 
+def spread_test(groups, draws=NULL_DRAWS, seed=0):
+    """Median p75 - p25 spread of groups of 5+, against random regroupings of the same values."""
+    groups = [np.array(g, dtype=float) for g in groups if len(g) >= MIN_SYSTEM]
+    if len(groups) < 5:
+        return None
+    sp = lambda v: float(np.subtract(*np.quantile(v, [0.75, 0.25])))
+    sizes = [len(g) for g in groups]
+    real = float(np.median([sp(g) for g in groups]))
+    pool = np.concatenate(groups)
+    rng = np.random.default_rng(seed)
+    sims = []
+    for _ in range(draws):
+        p = rng.permutation(pool)
+        k, ss = 0, []
+        for s in sizes:
+            ss.append(sp(p[k:k + s]))
+            k += s
+        sims.append(np.median(ss))
+    sims = np.array(sims)
+    return {"systems": len(groups), "hospitals": int(sum(sizes)), "real": round(real, 4),
+            "random": round(float(np.median(sims)), 4), "share_random_as_tight": round(float(np.mean(sims <= real)), 3)}
+
+
+def ownership_facts(hs, ahrq):
+    """AHRQ Compendium 2023 systems and ownership (stg_ahrq_hospital).
+
+    Level: median combined gap against peers by the ownership of the hospital's AHRQ
+    system. Spread: the within-system test on AHRQ systems, overall and within each
+    ownership type (random regroupings drawn from the same type). Agreement: how often
+    hospitals sharing a cost-report home office fall in the same AHRQ system.
+    """
+    by_sys, own, level = collections.defaultdict(list), {}, collections.defaultdict(list)
+    for h in hs:
+        if h["gap_pct"] is None:
+            continue
+        a = ahrq.get(h["ccn"])
+        level[a[1] if a and a[1] else "No AHRQ system"].append(h["gap_pct"])
+        if a:
+            by_sys[a[0]].append(h["gap_pct"])
+            own[a[0]] = a[1]
+    homes = collections.defaultdict(list)
+    for h in hs:
+        if h["sys"]:
+            homes[h["sys"]].append(ahrq.get(h["ccn"], (None, None))[0])
+    in_home = sum(len(v) for v in homes.values())
+    agree = sum(collections.Counter(x for x in v if x).most_common(1)[0][1] for v in homes.values() if any(v))
+    return {
+        "level": {k: {"hospitals": len(v), "median_gap": round(float(np.median(v)), 4)} for k, v in sorted(level.items())},
+        "spread_all": spread_test(list(by_sys.values())),
+        "spread_by_type": {o: spread_test([g for s, g in by_sys.items() if own.get(s) == o])
+                           for o in ("Nonprofit", "Catholic nonprofit", "Public", "Investor-owned")},
+        "home_office_hospitals": in_home, "home_office_agree": agree,
+        "ahrq_system_no_home_office": sum(1 for h in hs if not h["sys"] and h["ccn"] in ahrq),
+    }
+
+
+def linen_facts(con):
+    """In-house against outsourced laundry, latest year with both worksheets loaded.
+
+    In-house: Worksheet A line 8 salaries are a quarter or more of direct linen cost;
+    outsourced: no linen salaries. Cost is after overhead allocation (Worksheet B Part I,
+    line 8, column 8), so an in-house plant carries its capital and benefits, per
+    adjusted patient day. Metro spread: CBSAs with 5+ hospitals, (p75 - p25) / median
+    against random regroupings. Same method as probes/linen_probe.py.
+    """
+    year = con.sql("select max(file_year) from stg_hcris_nmrc where wksht_cd = 'B000001'").fetchall()[0][0]
+    rows = con.sql(f"""
+        with r as (select rpt_rec_num, ccn from stg_hcris_rpt where file_year = {year}),
+        a as (select rpt_rec_num,
+                     sum(value) filter (where clmn_num = '00100') as sal,
+                     sum(value) filter (where clmn_num = '00200') as oth
+              from stg_hcris_nmrc where wksht_cd = 'A000000' and line_num like '008%' and file_year = {year} group by 1),
+        b as (select rpt_rec_num, sum(value) as cost from stg_hcris_nmrc
+              where wksht_cd = 'B000001' and line_num = '00800' and clmn_num = '00800' and file_year = {year} group by 1)
+        select coalesce(a.sal, 0), coalesce(a.oth, 0), b.cost, s.adjusted_patient_days, f.cbsa, f.beds
+        from a join b using (rpt_rec_num) join r using (rpt_rec_num)
+        join fct_hospital_year f on f.ccn = r.ccn and f.file_year = {year} and not f.is_partial_year and f.facility_type = 'STH'
+        join fct_supply_spend s using (hospital_year_id)
+        where b.cost > 0 and s.adjusted_patient_days > 0""").fetchall()
+    unit = [(sal, oth, cost / apd, cbsa, beds or 0) for sal, oth, cost, apd, cbsa, beds in rows]
+    inh = [u for u in unit if u[0] > 0.25 * (u[0] + u[1])]
+    out = [u for u in unit if u[0] == 0]
+    med = lambda xs: round(float(np.median(xs)), 2) if xs else None
+    bands = []
+    for lo, hi, label in ((0, 150, "under 150 beds"), (150, 100000, "150 beds or more")):
+        a = [u[2] for u in inh if lo <= u[4] < hi]
+        b = [u[2] for u in out if lo <= u[4] < hi]
+        bands.append({"beds": label, "in_house": med(a), "outsourced": med(b), "n_in_house": len(a), "n_outsourced": len(b)})
+    metros = collections.defaultdict(list)
+    for u in unit:
+        if u[3]:
+            metros[u[3]].append(np.log(u[2]))
+    rel = lambda v: float(np.subtract(*np.quantile(np.exp(v), [0.75, 0.25])) / np.median(np.exp(v)))
+    groups = [np.array(g) for g in metros.values() if len(g) >= 5]
+    real = float(np.median([rel(g) for g in groups]))
+    pool = np.concatenate(groups); sizes = [len(g) for g in groups]
+    rng = np.random.default_rng(0); sims = []
+    for _ in range(NULL_DRAWS):
+        p = rng.permutation(pool); k, ss = 0, []
+        for s in sizes:
+            ss.append(rel(p[k:k + s])); k += s
+        sims.append(np.median(ss))
+    return {"year": int(year), "in_house": {"hospitals": len(inh), "median": med([u[2] for u in inh])},
+            "outsourced": {"hospitals": len(out), "median": med([u[2] for u in out])}, "by_beds": bands,
+            "metros": {"metros": len(groups), "real": round(real, 3), "random": round(float(np.median(sims)), 3),
+                       "share_random_as_tight": round(float(np.mean(np.array(sims) <= real)), 3)}}
+
+
 def inventory_facts(hs, by_type):
     """Days of supplies and drugs on hand, measured on peer-level spend.
 
@@ -234,6 +342,9 @@ def main():
         group by 1, 2 order by 1, 2""").fetchall()]
     pharm = [{"parent": p, "owner_type": o, "arrangements": int(n)} for p, o, n in con.sql(
         "select parent, owner_type, count(*) from stg_340b_contract_pharmacy group by 1, 2 order by 3 desc, 1").fetchall()]
+    ahrq = {c: (s, o) for c, s, o in con.sql(
+        "select ccn, ahrq_system_id, ahrq_system_ownership from stg_ahrq_hospital where ahrq_system_id is not null").fetchall()}
+    linen = linen_facts(con)
     con.close()
 
     # net combined supply+drug gap per benchmark row, as in probes/persona_probe.py
@@ -275,6 +386,7 @@ def main():
             "b340": bool(h["participates_340b"]), "b340t": h["entity_type_340b"],
             "cp": None if h["contract_pharmacies_340b"] is None else int(h["contract_pharmacies_340b"]),
             "cpp": pct(h["contract_pharmacies_pbm_share"], 3) if h["contract_pharmacies_pbm_share"] is not None else None,
+            "own": ahrq[h["ccn"]][1] if h["ccn"] in ahrq else None,
             "invd": (round(inventory[h["ccn"]][0] / ((dollars(h["supplies_implants_cost"]) + dollars(h["drugs_cost"])) / (1 + gp_pct) / inventory[h["ccn"]][1]), 1)
                      if h["ccn"] in inventory and np.isfinite(gp_pct) and h["supplies_implants_cost"] and h["drugs_cost"] else None),
             "b340y": h["participating_since_340b"].year if h["participating_since_340b"] else None, "gap_pct": pct(gp_pct),
@@ -324,7 +436,7 @@ def main():
         r.pop("_peer_spend")
         r.pop("_gap_signed")
     cols_out = ["ccn", "name", "city", "state", "rural", "beds", "cmi", "sys", "sys_name", "npr", "oi", "s", "d", "m",
-                "b340", "b340t", "cp", "cpp", "b340y", "invd", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
+                "b340", "b340t", "cp", "cpp", "b340y", "invd", "own", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
     table = {"columns": cols_out, "rows": [[r[c] for c in cols_out] for r in rows]}
 
     A = assumptions()
@@ -377,6 +489,8 @@ def main():
         "contract_pharmacy_owners": pharm,
         "equipment": equipment,
         "inventory": inventory_facts(hs, inv_by_type),
+        "ownership": ownership_facts(hs, ahrq),
+        "linen": linen,
         "peer_gap_total_above": int(sum(h["gp"] for h in hs if h["gp"] is not None)),
     }
     sizes["systems.json"] = write(OUT / "systems.json", systems)

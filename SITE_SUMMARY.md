@@ -52,6 +52,8 @@ Figures come from each hospital's latest full-year cost report (2024 for 3,055 g
 - **How this is calculated:** one closed drawer with method, caveats and sources.
 - The full supply benchmark, in a closed drawer.
 
+- **Home cards on medical inputs and equipment:** transplant case study; equipment (record purchases, equipment still ageing); inventory (hospitals furthest above peers hold 68 days of supplies and drugs against 47.5 for the leanest quarter); laundry and linen (in-house laundries at 150+ beds spend $9.93 per adjusted patient day against $11.96 outsourced).
+
 ### Hospital card (`#/<provider number>`)
 For general acute hospitals, a panel at the top shows:
 - **Verdict** under the current assumptions. Possible verdicts:
@@ -71,7 +73,7 @@ For general acute hospitals, a panel at the top shows:
 Below the panel is the full benchmark by category, with trends, turnarounds and peers.
 
 ### Systems (`#/systems`)
-- Leads with the random-grouping test.
+- Leads with the random-grouping test, repeated with AHRQ's independent system definitions (36 against 39), and AHRQ ownership: investor-owned systems sit -3% against peers, Catholic -1%, secular nonprofit +10%, public +16%, with sister hospitals spread almost as widely as random inside every type. An owner column shows each system's AHRQ ownership.
 - The table shows, for each system:
   - benchmarked hospitals (n)
   - spread across the middle half, in points and quartiles

@@ -75,6 +75,8 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 45. Vocabulary (George, 2026-11-12): "medical inputs and equipment" is the umbrella for supplies and implants, drugs, linen, blood and organs, and capital equipment; use "supplies and drugs" when only those two lines are meant. "Leanest quarter" (never "best quartile") for a system's 25th percentile hospital on the combined gap. Opening lines were reviewed with the Clarity skill: each page states what is compared before naming results.
 
+46. AHRQ Compendium is a check on system grouping and the source of ownership; the site's system unit is still the home office number (98% agreement where both exist). Ownership labels come from codes matched to known systems; get the technical documentation before publishing.
+
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 
 ## Site design, as George asked for it (2026-11-10)

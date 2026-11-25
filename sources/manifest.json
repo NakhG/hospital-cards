@@ -6,6 +6,20 @@
     "sha256": "905784dfaad2cbf00d534e3afe1b4c98708350c1e17150c87df53d0affe36181",
     "url": "https://340bopais.hrsa.gov/Reports (Covered Entity Daily Export (JSON) button)"
   },
+  "ahrq/compendium_2023_hospital_linkage": {
+    "bytes": 1528734,
+    "last_modified": null,
+    "retrieved": "2026-11-12",
+    "sha256": "a86146f10c8de626fea1da3a24b756e6a68165e449ae3687f1e90d6bdf129727",
+    "url": "https://www.ahrq.gov/chsp/data-resources/compendium-2023.html (chsp-hospital-linkage-2023.csv, downloaded by hand)"
+  },
+  "ahrq/compendium_2023_systems": {
+    "bytes": 106647,
+    "last_modified": null,
+    "retrieved": "2026-11-12",
+    "sha256": "7bd62db33d2241236c662afdbd0ff9b30032da817f5ec0a2326311f77c5371b6",
+    "url": "https://www.ahrq.gov/chsp/data-resources/compendium-2023.html (chsp-compendium-2023-rev.csv, downloaded by hand)"
+  },
   "cost_report_summary/2011": {
     "bytes": 4151511,
     "last_modified": "Thu, 24 Sep 2026 19:09:41 GMT",

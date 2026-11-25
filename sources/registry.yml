@@ -364,3 +364,15 @@ sources:
       - Independent OPOs only (about 50); hospital-based OPOs do not file this form. Periods from October 2018.
       - Matched to OPTN OPO codes through dbt/seeds/opo_cost_crosswalk.csv (state and name, checked by hand).
       - Cell meanings from Provider Reimbursement Manual Part II chapter 33, saved with the data.
+
+  - id: ahrq_compendium_2023
+    name: AHRQ Compendium of U.S. Health Systems, 2023 (system file and hospital linkage file)
+    publisher: AHRQ
+    landing: https://www.ahrq.gov/chsp/data-resources/compendium-2023.html
+    status: loaded
+    checked: 2026-11-24
+    fetch: downloaded by hand (ahrq.gov answers scripted requests with 403); ingest/fetch_ahrq.py registers and normalizes them
+    caveats:
+      - Files are cp1252 with carriage-return line endings; the fetch script writes UTF-8 copies.
+      - Ownership codes read from known member systems (1 nonprofit, 2 Catholic, 3 public, 5 investor-owned); the technical documentation was not retrieved.
+

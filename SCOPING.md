@@ -557,6 +557,12 @@ Tested two pasted theses (regional co-ops; "farm out the in-house industrial fle
 - Hospitals in the same metro pay nearly as differently for linen as random groups (relative spread 0.59 against 0.62; 157 CBSAs with five or more hospitals), the same pattern as systems. A local market does not equalize what hospitals pay, which is the co-op thesis's premise; the cost report cannot show who uses which vendor, so whether pooling would save money is untested.
 - Not testable here: warehouse and fleet capital (not separable on A-7), carve-out economics, distributor markups.
 
+## AHRQ systems and ownership; inventory; linen on the site (2026-11-24)
+
+- AHRQ Compendium 2023 (`stg_ahrq_hospital`, `probes/ahrq_system_probe.py`): 1,922 of 2,080 hospitals grouped by cost-report home office sit in the same AHRQ system as the rest of their group; AHRQ places 585 more hospitals in systems that file no home office. With AHRQ's 89 systems the thesis holds: within-system spread 36 points against 39 by chance (9% of draws as tight).
+- Ownership changes the level, barely the evenness. Median combined gap against peers: investor-owned systems -2.8%, Catholic -1.3%, no AHRQ system +4.8%, secular nonprofit +10.4%, public +16.2%. Within-type spread against random within that type: investor-owned 40 against 42, secular nonprofit 36 against 37, Catholic 33 against 38 (18 systems, 5% of draws as tight); too few public systems to test.
+- Inventory and linen findings are on the home page; numbers live in summary.json (inventory, linen). Linen 2024: at 150+ beds in-house $9.93 against $11.96 outsourced; under 150 beds even; metros 55% against 63% random spread.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).
