@@ -27,6 +27,13 @@ against -1% for others, and 12.6% of drug gap variance lay between states agains
 2.4% by chance. Supplies are matched on structure alone (the matching features
 explain under 1% of the remaining supply gap variance).
 
+In case-mix mode, peers for supplies are also matched on specialty programs that
+raise supply spend (open heart surgery, burn unit, shock trauma, transplant center,
+implant-heavy share of Medicare discharges), and peers for drugs on programs that
+raise drug spend (chemotherapy, burn unit, oncology share of Medicare discharges,
+radiation therapy share of cost). From dbt int_program_mix; tested in
+probes/program_probe.py.
+
 Values outside each year's 1st to 99th percentile are not used, either as a
 peer or for a gap. Everything is as filed.
 """
@@ -48,10 +55,12 @@ MIN_STRATUM = 30
 CATEGORIES = {
     "supplies": dict(label="Supplies and implants", cost="supplies_implants_cost", denom="adjusted_discharges",
                      unit="per adjusted discharge", direction="lower",
-                     note="Central supply, medical supplies and implantable devices. Worksheet A lines 14, 71 and 72, column 7."),
+                     program=["p_open_heart", "p_burn", "p_trauma", "p_transplant_center", "implant_share"],
+                     note="Central supply, medical supplies and implantable devices. Worksheet A lines 14, 71 and 72, column 7. Peers are also matched on open heart surgery, burn and trauma units, transplant activity and implant-heavy surgery."),
     "drugs": dict(label="Drugs and pharmacy", cost="drugs_cost", denom="adjusted_discharges",
                   unit="per adjusted discharge", direction="lower", stratify=True,
-                  note="Pharmacy and drugs charged to patients. Worksheet A lines 15 and 73, column 7. Peers also share the census region and transplant status. Outpatient infusion and oncology raise it in ways inpatient case mix does not capture."),
+                  program=["p_chemo", "p_burn", "onc_share", "rad_share"],
+                  note="Pharmacy and drugs charged to patients. Worksheet A lines 15 and 73, column 7. Peers also share the census region, transplant and 340B status, and are matched on chemotherapy, burn units, cancer discharges and radiation therapy. Outpatient infusion volume is not published per hospital, so a large infusion business can still lift it."),
     "linen": dict(label="Laundry and linen", cost="linen_cost", denom="adjusted_patient_days",
                   unit="per adjusted patient day", direction="lower",
                   note="Worksheet A line 8, column 7. About a third of the variation is between health systems."),
@@ -102,6 +111,12 @@ def load(con):
     out["b340"] = np.array([in340b(c, y) for c, y in zip(out["ccn"], out["year"])])
     out["stratum"] = np.array([f"{REGION.get(st or '', 'other')}|{'tx' if (c, int(y)) in tx else 'no'}|{'340b' if b else 'no340b'}"
                                for c, y, st, b in zip(out["ccn"], out["year"], d["state"], out["b340"])])
+    prog_cols = ["p_chemo", "p_burn", "p_open_heart", "p_trauma", "p_transplant_center", "onc_share", "implant_share", "rad_share"]
+    pm = {(r[0], int(r[1])): r[2:] for r in con.sql(
+        f"select ccn, file_year, {', '.join(prog_cols)} from int_program_mix").fetchall()}
+    for j, pc in enumerate(prog_cols):
+        out[pc] = np.array([float(pm[(c, int(y))][j] or 0) if (c, int(y)) in pm else 0.0
+                            for c, y in zip(out["ccn"], out["year"])])
     out["log_beds"] = np.log(np.where(f("beds") > 0, f("beds"), np.nan))
     out["residents_per_bed"] = np.clip(f("residents_per_bed"), 0, 1.5)
     out["outpatient_share"] = f("outpatient_share")
@@ -152,47 +167,55 @@ def compute(con, types=("STH", "CAH")):
             if mode == "cmi" and t != "STH":
                 continue
             for y in np.unique(D["year"]):
-                g = np.where((D["type"] == t) & (D["year"] == y) & ~D["partial"])[0]
-                X = np.column_stack([D[f][g] for f in feats])
-                have = np.isfinite(X).all(axis=1)
-                g, X = g[have], X[have]
-                if len(g) < 50:
-                    continue
-                Z = robust_scale(X)
-                nn = NearestNeighbors(n_neighbors=min(len(g), POOL + 1)).fit(Z)
-                _, idx = nn.kneighbors(Z)
-                plain = [k for k in CATEGORIES if not CATEGORIES[k].get("stratify")]
-                for row, cand in zip(g, idx):
-                    cand = g[cand]
-                    cand = cand[D["ccn"][cand] != D["ccn"][row]]
-                    for k in plain:
-                        ok = cand[D["ok_" + k][cand]][:K_PEERS]
-                        if len(ok) >= 10:
-                            res[mode][k]["peer_med"][row] = np.median(D["unit_" + k][ok])
-                            res[mode][k]["peers"][row] = ok
-                # stratified categories: nearest neighbours within the same stratum only;
-                # strata too thin in this year fall back to the same groups without region
-                lab = D["stratum"][g].copy()
-                vals, counts = np.unique(lab, return_counts=True)
-                thin = set(vals[counts < MIN_STRATUM])
-                lab = np.array([("any|" + v.split("|", 1)[1]) if v in thin else v for v in lab])
-                for st in np.unique(lab):
-                    sub = np.where(lab == st)[0]
-                    if len(sub) < 11:
+                g0 = np.where((D["type"] == t) & (D["year"] == y) & ~D["partial"])[0]
+                # categories share a neighbour search when they share extra program features
+                sets = collections.defaultdict(list)
+                for k in CATEGORIES:
+                    extra = tuple(CATEGORIES[k].get("program", ())) if mode == "cmi" else ()
+                    sets[extra].append(k)
+                for extra, cats in sets.items():
+                    X = np.column_stack([D[f][g0] for f in list(feats) + list(extra)])
+                    have = np.isfinite(X).all(axis=1)
+                    g, X = g0[have], X[have]
+                    if len(g) < 50:
                         continue
-                    nn2 = NearestNeighbors(n_neighbors=min(len(sub), POOL + 1)).fit(Z[sub])
-                    _, idx2 = nn2.kneighbors(Z[sub])
-                    for r_local, c_local in zip(sub, idx2):
-                        row = g[r_local]
-                        cand = g[sub[c_local]]
-                        cand = cand[D["ccn"][cand] != D["ccn"][row]]
-                        for k in CATEGORIES:
-                            if not CATEGORIES[k].get("stratify"):
-                                continue
-                            ok = cand[D["ok_" + k][cand]][:K_PEERS]
-                            if len(ok) >= 10:
-                                res[mode][k]["peer_med"][row] = np.median(D["unit_" + k][ok])
-                                res[mode][k]["peers"][row] = ok
+                    Z = robust_scale(X)
+                    plain = [k for k in cats if not CATEGORIES[k].get("stratify")]
+                    strat = [k for k in cats if CATEGORIES[k].get("stratify")]
+                    if plain:
+                        nn = NearestNeighbors(n_neighbors=min(len(g), POOL + 1)).fit(Z)
+                        _, idx = nn.kneighbors(Z)
+                        for row, cand in zip(g, idx):
+                            cand = g[cand]
+                            cand = cand[D["ccn"][cand] != D["ccn"][row]]
+                            for k in plain:
+                                ok = cand[D["ok_" + k][cand]][:K_PEERS]
+                                if len(ok) >= 10:
+                                    res[mode][k]["peer_med"][row] = np.median(D["unit_" + k][ok])
+                                    res[mode][k]["peers"][row] = ok
+                    if not strat:
+                        continue
+                    # stratified categories: nearest neighbours within the same stratum only;
+                    # strata too thin in this year fall back to the same groups without region
+                    lab = D["stratum"][g].copy()
+                    vals, counts = np.unique(lab, return_counts=True)
+                    thin = set(vals[counts < MIN_STRATUM])
+                    lab = np.array([("any|" + v.split("|", 1)[1]) if v in thin else v for v in lab])
+                    for st in np.unique(lab):
+                        sub = np.where(lab == st)[0]
+                        if len(sub) < 11:
+                            continue
+                        nn2 = NearestNeighbors(n_neighbors=min(len(sub), POOL + 1)).fit(Z[sub])
+                        _, idx2 = nn2.kneighbors(Z[sub])
+                        for r_local, c_local in zip(sub, idx2):
+                            row = g[r_local]
+                            cand = g[sub[c_local]]
+                            cand = cand[D["ccn"][cand] != D["ccn"][row]]
+                            for k in strat:
+                                ok = cand[D["ok_" + k][cand]][:K_PEERS]
+                                if len(ok) >= 10:
+                                    res[mode][k]["peer_med"][row] = np.median(D["unit_" + k][ok])
+                                    res[mode][k]["peers"][row] = ok
     # how well do peers predict a hospital's unit cost, against the plain year median?
     for k in CATEGORIES:
         checks[k] = {}

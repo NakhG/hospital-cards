@@ -100,7 +100,7 @@ Below the panel is the full benchmark by category, with trends, turnarounds and 
 
 ## Method in brief
 
-- **Peers:** the 25 hospitals nearest in beds, teaching, outpatient share, Medicaid share, setting and estimated case mix. Drug peers must also share the census region, transplant status and 340B status that year (HRSA registration spells). Peers are never matched on spending.
+- **Peers:** the 25 hospitals nearest in beds, teaching, outpatient share, Medicaid share, setting and estimated case mix, plus specialty programs (open heart, burn, trauma, transplant and implant volume for supplies; chemotherapy, burn, cancer discharges and radiation therapy for drugs). After that matching, programs explain about 1% of what remains; burn units on drugs and outpatient infusion volume are the residuals. Drug peers must also share the census region, transplant status and 340B status that year (HRSA registration spells). Peers are never matched on spending.
 - **Gap:** own spend minus peer median unit cost times own volume, for supplies and drugs. The supplies and drugs dollar gaps sum to the combined gap. A hospital is left out if either line is beyond -60% or +150% of peers.
 - **System leanest quarter:** the 25th percentile of a system's hospitals on the combined gap. Systems are grouped by home office number. Peer and system figures overlap and are never added.
 - **Shock:** supplies × (price + tariff) + drugs × price + Medicaid net revenue × cut.
@@ -110,7 +110,7 @@ Below the panel is the full benchmark by category, with trends, turnarounds and 
 - Patient services margin leaves out other income. With other income, the median 2024 margin is about +6.5%, not -0.8%.
 - 340B participation and contract pharmacies come from HRSA's daily export, as of the export date (1,346 current general acute hospitals participate).
 - The Medicaid cut is one percentage for every state. Purchased services are not visible.
-- A flagship with a cancer or transplant program spends more for reasons a cost report cannot show.
+- Burn units still run about 23% above peers on drugs, and outpatient infusion volume is not published per hospital.
 
 ## Open
 

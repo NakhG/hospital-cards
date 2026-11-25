@@ -436,6 +436,86 @@
     "sha256": "df6de471bd4662bdb029790e67ec7a0d172f9cdcba381c71f8f24bb18269080d",
     "url": "https://qcor.cms.gov/documents/Public%202024%20&%202025%20OPO%20Report%20-%20July%202025.xlsx"
   },
+  "opps/2015": {
+    "bytes": 7829599,
+    "last_modified": "Tue, 09 Jun 2020 11:22:02 GMT",
+    "retrieved": "2026-11-24",
+    "rows": 33326,
+    "sha256": "2f7f351768d9bf803f81874898781e334ac34d5e498bbff2e1f62096d157a7f3",
+    "url": "https://data.cms.gov/sites/default/files/2020-06/MUP_OHP_R19_P04_V40_D15_Prov_Svc.csv"
+  },
+  "opps/2016": {
+    "bytes": 13006635,
+    "last_modified": "Tue, 09 Jun 2020 11:19:18 GMT",
+    "retrieved": "2026-11-24",
+    "rows": 54909,
+    "sha256": "e5c3e82c2ed6750723283d06d493284d4ae7c7084589192fcfd37b37a5f54626",
+    "url": "https://data.cms.gov/sites/default/files/2020-06/MUP_OHP_R19_P04_V40_D16_Prov_Svc.csv"
+  },
+  "opps/2017": {
+    "bytes": 26658032,
+    "last_modified": "Tue, 09 Jun 2020 11:17:10 GMT",
+    "retrieved": "2026-11-24",
+    "rows": 110462,
+    "sha256": "4531f1444905d980e3244967e18bb008a7e8a8bcae3ffc3131e0e3ec4558ccb3",
+    "url": "https://data.cms.gov/sites/default/files/2020-06/MUP_OHP_R19_P04_V40_D17_Prov_Svc.csv"
+  },
+  "opps/2018": {
+    "bytes": 26846994,
+    "last_modified": "Mon, 02 Nov 2020 13:19:56 GMT",
+    "retrieved": "2026-11-24",
+    "rows": 110477,
+    "sha256": "78bf77864e6d1365de0d784de5aabbbcd0d53a60ecd0945d14e6cfbb023b3ac1",
+    "url": "https://data.cms.gov/sites/default/files/2020-11/MUP_OHP_R20_P04_V10_D18_Prov_Svc.csv"
+  },
+  "opps/2019": {
+    "bytes": 28024272,
+    "last_modified": "Wed, 18 Aug 2021 18:42:20 GMT",
+    "retrieved": "2026-11-24",
+    "rows": 115507,
+    "sha256": "2ca7579cdf18615ff0e675637c7a1d4f658c29fc8f9669246dd7459b257b9a61",
+    "url": "https://data.cms.gov/sites/default/files/2021-08/MUP_OUT_RY21_P04_V10_DY19_Prov_Svc.csv"
+  },
+  "opps/2020": {
+    "bytes": 28256068,
+    "last_modified": "Mon, 03 Jun 2024 14:59:10 GMT",
+    "retrieved": "2026-11-24",
+    "rows": 116767,
+    "sha256": "dce72a27cf17fdee9195b36c1bc13d04e9499e6b2c0f485b65102e0e5764f62f",
+    "url": "https://data.cms.gov/sites/default/files/2024-06/62b3e7e6-674f-4f74-8c52-c1e32d3905eb/MUP_OUT_RY24_P04_V10_DY20_Prov_Svc.csv"
+  },
+  "opps/2021": {
+    "bytes": 28422219,
+    "last_modified": "Mon, 03 Jun 2024 14:56:44 GMT",
+    "retrieved": "2026-11-24",
+    "rows": 118087,
+    "sha256": "c663874c34b3714e587a0ec8c395f19d376ac01cc825e83b5a87cbd0828c03aa",
+    "url": "https://data.cms.gov/sites/default/files/2024-06/657f3480-6e15-4978-8e4d-78bfa03b7a79/MUP_OUT_RY24_P04_V10_DY21_Prov_Svc.csv"
+  },
+  "opps/2022": {
+    "bytes": 28215534,
+    "last_modified": "Mon, 03 Jun 2024 14:02:20 GMT",
+    "retrieved": "2026-11-24",
+    "rows": 116459,
+    "sha256": "a30571f24dc482267488621f1e1e1f5982ee30c7f8a36ef56b726f3dbbe49cea",
+    "url": "https://data.cms.gov/sites/default/files/2024-06/860428c0-6102-4fff-812d-57c7860613e5/MUP_OUT_RY24_P04_V10_DY22_Prov_Svc.csv"
+  },
+  "opps/2023": {
+    "bytes": 28172823,
+    "last_modified": "Fri, 22 Aug 2025 16:57:12 GMT",
+    "retrieved": "2026-11-24",
+    "rows": 116799,
+    "sha256": "0f61ed6800ca0b4f8344975c2ce9eae708f6cc795734b57dd329a7efc30d91aa",
+    "url": "https://data.cms.gov/sites/default/files/2025-08/bceaa5e1-e58c-4109-9f05-832fc5e6bbc8/MUP_OUT_RY25_P04_V10_DY23_Prov_Svc.csv"
+  },
+  "opps/2024": {
+    "bytes": 28075954,
+    "last_modified": "Wed, 24 Jun 2026 11:06:53 GMT",
+    "retrieved": "2026-11-24",
+    "rows": 116182,
+    "sha256": "f293918edbf675190c5ea76bbd1cdad06cca8ed4aea6ea922e34b5f28288aca7",
+    "url": "https://data.cms.gov/sites/default/files/2026-06/794975f5-e335-4cbf-8e87-982c834a9639/MUP_OUT_RY26_P04_V10_DY24_Prov_Svc.csv"
+  },
   "provider/hospital_chow.csv": {
     "bytes": 253613,
     "catalog_title": "Hospital Change of Ownership : 2026-09-01",

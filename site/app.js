@@ -125,7 +125,7 @@ function benchmarkBlock() {
       "Every hospital that takes Medicare files a cost report. This site compares each hospital's supply spend with the 25 hospitals most like it in size, teaching, outpatient mix, payer mix, setting and case mix, ",
       "and puts the difference in dollars and in points of margin."),
     el("p", { class: "lede" },
-      "Some of that gap is waste and some is mission: a transplant or cancer program spends more for reasons a cost report cannot see. Each card shows where to look, how big it is, whether it is getting better, and which comparable hospitals closed a gap like it."),
+      "Peers share the hospital's specialty programs (cancer, cardiac surgery, transplant, burn and trauma care), so a gap is spending above hospitals that do the same kind of work. Each card shows where to look, how big it is, whether it is getting better, and which comparable hospitals closed a gap like it."),
     el("div", { class: "try" },
       el("a", { class: "pill", href: "#/080001" }, "ChristianaCare"),
       el("a", { class: "pill", href: "#/340047" }, "North Carolina Baptist")),
@@ -316,7 +316,7 @@ async function renderHome() {
       el("p", { class: "eyebrow" }, `What hospitals spend on medical inputs and equipment, ${yr} Medicare cost reports`),
       el("h1", {}, "Health systems do not run their hospitals like one company"),
       el("p", { class: "deck" },
-        `Each hospital's spending on supplies and drugs is measured against the 25 hospitals most like it in size, teaching, patient mix and case mix. `,
+        `Each hospital's spending on supplies and drugs is measured against the 25 hospitals most like it in size, teaching, patient mix, case mix and specialty programs such as cancer, cardiac surgery, transplant, burn and trauma care. `,
         `Inside ${T.systems} health systems, the middle half of a system's hospitals sits ${pts(T.combined.real)} percentage points apart on that measure; random groups of the same hospitals sit ${pts(T.combined.random)} apart. `,
         `Bringing each hospital down to the level of its own system's leanest quarter would be worth ${money(S.standardization_total)} a year. `,
         `That money matters more from 2026, when supply prices, tariffs and Medicaid cuts press on margins at once: closing half its excess would keep ${H.covered_by_gap_close} hospitals from going below zero on patient care, while ${H.counts.lean || 0} others have no excess to close.`)),
@@ -355,7 +355,7 @@ async function renderHome() {
         el("p", {}, "Peers are the 25 hospitals most like each one in beds, teaching, outpatient share, Medicaid share, rural or urban setting and estimated case mix, never in spending. The gap is the hospital's own spend minus the peers' median cost per adjusted discharge times its own volume, for supplies and implants and for drugs and pharmacy. Drug peers must also share the census region, transplant status and 340B status that year. Gaps beyond -60% or +150% of peers are left out as booking differences."),
         el("p", {}, `A system is the home office number on the cost report. Its leanest quarter is the 25th percentile of its hospitals on the combined gap. The spread test reshuffles the same ${T.systems} systems' hospitals into random groups of the same sizes ${T.draws} times.`),
         el("p", {}, "The squeeze is a stress test: revenue, volume and costs held as filed, then supply and drug prices, a tariff on supplies and a cut to net Medicaid revenue applied. It is not a forecast. Patient services margin leaves out other income (investments, donations, grants, cafeteria and parking), which is why about half of hospitals are below zero on it; with other income the median 2024 margin is about +6.5%."),
-        el("p", {}, "Gaps are where to look, not proof of waste. A cancer or transplant program spends more for reasons a cost report cannot show. 340B participation and contract pharmacies come from HRSA's covered entity daily export, as of the export date. The Medicaid cut is one percentage for every state."),
+        el("p", {}, "Peers are also matched on specialty programs that raise spending: open heart surgery, burn and trauma units, transplant activity and implant-heavy surgery for supplies; chemotherapy, burn units, cancer discharges and radiation therapy for drugs (CMS Provider of Services file, Medicare discharges by DRG, cost report lines). After that matching, those programs explain about 1% of the differences that remain between hospitals (2024). Two things are left: hospitals with burn units still run about 23% above their peers on drugs, and outpatient infusion volume is not published per hospital, so a large infusion business can still lift the drug line. Gaps are where to look, not proof of waste. 340B participation and contract pharmacies come from HRSA's covered entity daily export, as of the export date. The Medicaid cut is one percentage for every state."),
         el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10), Medicare inpatient discharges by DRG, the CMS Provider of Services file, the HRSA 340B covered entity daily export; scenario defaults from Kaufman Hall, AHA and HFMA, cited under each slider."))),
     el("details", { class: "benchwrap", ontoggle: (e) => { if (e.target.open && !benchDrawn) { benchDrawn = true; bench.draw(); } } },
       el("summary", {}, "Medical inputs and equipment, by category: supplies, drugs, linen, blood and equipment"),
@@ -430,7 +430,7 @@ function gapTable(r) {
         sis ? el("th", { class: "num" }, `${titleCase(sis.name)}, against its peers`) : null)),
       el("tbody", {}, row("Supplies and implants", r.sp, r.sg, sis && sis.sp), row("Drugs and pharmacy", r.dp, r.dg, sis && sis.dp))),
     r.mixed ? el("p", { class: "notice small" }, "Supplies and drugs point in opposite directions by 15% or more. Hospitals often book the same cost on different lines, so read the combined figure before either one.") : null,
-    view.transplant && view.transplant.length ? el("p", { class: "muted small" }, `This hospital runs transplant programs (${view.transplant.join(", ")}). Transplant care raises supply and drug spend in ways most peers do not share.`) : null,
+    view.transplant && view.transplant.length ? el("p", { class: "muted small" }, `This hospital runs transplant programs (${view.transplant.join(", ")}). Its peers are matched on transplant activity, so the comparison already allows for it.`) : null,
     el("p", { class: "muted small" }, "Where to look, not proof of waste. Peers are the 25 hospitals most like it in size, teaching, outpatient and payer mix, setting and case mix."));
 }
 

@@ -196,6 +196,47 @@ def fetch_drg():
         print(f"drg {year}: {meta['rows']:,} hospital-DRG rows", flush=True)
 
 
+
+def fetch_opps():
+    """Medicare outpatient hospital services by hospital and APC, every year CMS publishes.
+
+    Used for service-line volume that inpatient case mix misses: drug administration
+    (APCs 5691-5694) and radiation therapy (5611-5627) services per hospital. Volumes,
+    not dollars, so peers matched on them are not matched on the spending compared.
+    """
+    manifest = load_manifest()
+    out_dir = DATA / "raw" / "opps"
+    catalog_path = DATA / "raw" / "cms_catalog.json"
+    download(CATALOG_URL, catalog_path)
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    for ds in catalog["dataset"]:
+        if ds.get("title", "").split(" : ")[0] != "Medicare Outpatient Hospitals - by Provider and Service":
+            continue
+        tm = ds["temporal"]
+        year = (tm[0]["startDate"] if isinstance(tm, list) else tm.split("/")[0])[:4]
+        url = next((x["downloadURL"] for x in ds.get("distribution", [])
+                    if (x.get("downloadURL") or "").lower().endswith(".csv")), None)
+        if not url:
+            print(f"opps {year}: no CSV in catalog, skipped")
+            continue
+        csv_path = out_dir / f"_opps_{year}.csv"
+        meta = download(url, csv_path)
+        text = csv_path.read_bytes().decode("cp1252", errors="replace")
+        csv_path.write_text(text, encoding="utf-8", newline="")
+        pq = out_dir / f"opps_{year}.parquet"
+        con = duckdb.connect()
+        con.execute(
+            f"""copy (select *, {year} as data_year from read_csv(?, all_varchar=true, header=true))
+                to '{pq.as_posix()}' (format parquet, compression zstd)""",
+            [csv_path.as_posix()])
+        meta["rows"] = con.execute(f"select count(*) from '{pq.as_posix()}'").fetchall()[0][0]
+        con.close()
+        csv_path.unlink()
+        manifest[f"opps/{year}"] = meta
+        save_manifest(manifest)
+        print(f"opps {year}: {meta['rows']:,} hospital-APC rows", flush=True)
+
+
 PROVIDER_FILES = {
     # catalog title -> fixed local name
     "Provider of Services File - Quality Improvement and Evaluation System": "pos_hospital.csv",
@@ -236,6 +277,8 @@ if __name__ == "__main__":
         fetch_provider()
     elif len(sys.argv) >= 2 and sys.argv[1] == "drg":
         fetch_drg()
+    elif len(sys.argv) >= 2 and sys.argv[1] == "opps":
+        fetch_opps()
     elif len(sys.argv) == 4 and sys.argv[1] == "convert":
         fetch_hcris(int(sys.argv[2]), int(sys.argv[3]), download_files=False)
     else:

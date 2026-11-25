@@ -563,6 +563,15 @@ Tested two pasted theses (regional co-ops; "farm out the in-house industrial fle
 - Ownership changes the level, barely the evenness. Median combined gap against peers: investor-owned systems -2.8%, Catholic -1.3%, no AHRQ system +4.8%, secular nonprofit +10.4%, public +16.2%. Within-type spread against random within that type: investor-owned 40 against 42, secular nonprofit 36 against 37, Catholic 33 against 38 (18 systems, 5% of draws as tight); too few public systems to test.
 - Inventory and linen findings are on the home page; numbers live in summary.json (inventory, linen). Linen 2024: at 150+ beds in-house $9.93 against $11.96 outsourced; under 150 beds even; metros 55% against 63% random spread.
 
+## Specialty programs matched in the peers (2026-11-24)
+
+George asked to stamp out the caveat that a cancer or transplant flagship spends more for reasons a cost report cannot show. Program measures (dbt `int_program_mix`; `probes/program_probe.py`): CMS Provider of Services service flags (chemotherapy, burn unit, open heart surgery, shock trauma, transplant center), oncology and implant-heavy shares of Medicare discharges by DRG, radiation therapy share of cost (Worksheet A line 55), transplants per 1,000 discharges. Medicare's outpatient file covers only comprehensive APCs, so infusion volume is not available per hospital.
+
+- Before matching, these programs explained 4.8% of the variance in log combined gaps; chemotherapy hospitals ran +6% on drugs against -3% (150+ beds), burn +26%, open heart +9% against -8% on supplies, transplant centers +12% against +3% on supplies. Hospitals with chemotherapy, burn or transplants held 87% of the dollars above peers, mostly because they are large.
+- Peers now match on them (supplies: open heart, burn, trauma, transplant center, implant share; drugs: chemotherapy, burn, oncology share, radiation share). After the rebuild they explain 1.4% (supplies 1.0%, drugs 2.1%), the same order as the structure peers are matched on. Residuals: burn units still +23% on drugs (117 hospitals); outpatient share of drug charges still tracks the drug gap (rank 0.35, an upper bound because charges move with cost).
+- Thesis: 84 systems, combined spread 36 points against 38 by chance (4% of draws as tight); well-matched hospitals 32 against 37 (56 systems). Systems pull their hospitals slightly closer than chance and leave them far apart; the site now says "barely more alike".
+- Other numbers after the rebuild: within-system $12.9B; squeeze at defaults 147 below zero, 45 covered, 35 with no gap; 420 below zero and 15%+ above peers, 194 after other income; peers measured for 2,060 hospitals (was 1,993). Ownership levels: investor-owned -3.1%, Catholic +1.8%, secular nonprofit +11.3%, public +9.0%.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).
