@@ -8,6 +8,7 @@ select
     "Provider Name"                                            as provider_name,
     "Rural Sole Community and Essential Access Hospitals" = 1  as rural_sch_or_eah,
     "Teaching Hospitals"                                       as teaching,
+    "Post Reclassification Wage Index"                         as wage_index,
     "Estimated 2026 OPPS Payment"                              as opps_payment_2026,
     "Estimated 2027 OPPS Payment"                              as opps_payment_2027,
     "Estimated 2027 Outlier Payment"                           as opps_outlier_2027

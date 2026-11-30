@@ -284,6 +284,7 @@ def linen_facts(con):
 
 
 SERVICES = {"06": "Maintenance and repairs", "07": "Plant operations and utilities", "08": "Laundry and linen", "09": "Housekeeping", "10": "Dietary"}
+LABOR_SHARE = 0.68   # share of a support service's cost adjusted by the wage index
 BED_BANDS = ((0, 100, "under 100 beds"), (100, 250, "100 to 249 beds"), (250, 100000, "250 beds or more"))
 
 
@@ -310,7 +311,11 @@ def services_facts(con):
     salaries under 5%. Cost per adjusted patient day after overhead allocation (Worksheet B
     Part I), so in-house departments carry their buildings, equipment and benefits.
     Per hospital: each service's cost per adjusted patient day against the median of general
-    acute hospitals in its bed band, and the dollars above that median at its own volume.
+    acute hospitals in its bed band, adjusted for local wages (CMS FY2027 post-reclassification
+    wage index from the OPPS impact file, applied to a 68% labor share), and the dollars above
+    that median at its own volume. Plant operations is left out of the per-hospital comparison:
+    after overhead allocation it carries building depreciation, which has nothing to do with
+    whether the service is bought. Hospitals without a wage index are left out of it.
     Hospitals choose to contract for reasons this cannot see, so the comparison by mode is
     where to look, not a forecast of what switching would save.
     """
@@ -318,6 +323,8 @@ def services_facts(con):
     band = lambda beds: next(i for i, (lo, hi, _) in enumerate(BED_BANDS) if lo <= beds < hi)
     med = lambda xs: round(float(np.median(xs)), 2) if len(xs) else None
     out, per = [], collections.defaultdict(dict)
+    wi = dict(con.sql("select ccn, wage_index from stg_opps_impact_2027 where wage_index > 0").fetchall())
+    factor = lambda ccn: LABOR_SHARE * wi[ccn] + (1 - LABOR_SHARE)
     for line, name in SERVICES.items():
         R = _service_rows(con, line, year)
         share = lambda r: r[1] / (r[1] + r[2])
@@ -329,17 +336,20 @@ def services_facts(con):
             b = [unit(r) for r in inb if share(r) < 0.05]
             bands.append({"beds": label, "in_house": med(a), "contracted": med(b), "n_in_house": len(a), "n_contracted": len(b),
                           "median_all": med([unit(r) for r in inb])})
-        for r in R:
-            m = bands[band(r[5])]["median_all"]
-            mode = "in-house" if share(r) >= 0.25 else "contracted" if share(r) < 0.05 else "mixed"
-            per[r[0]][line] = [round(unit(r), 2), m, int(max(0.0, (unit(r) - m) * r[4])), mode]
+        if line != "07":
+            adj = [r for r in R if r[0] in wi]
+            med_adj = [float(np.median([unit(r) / factor(r[0]) for r in adj if band(r[5]) == i] or [np.nan])) for i in range(len(BED_BANDS))]
+            for r in adj:
+                m = med_adj[band(r[5])] * factor(r[0])   # the band median, at this hospital's wages
+                mode = "in-house" if share(r) >= 0.25 else "contracted" if share(r) < 0.05 else "mixed"
+                per[r[0]][line] = [round(unit(r), 2), round(m, 2), int(max(0.0, (unit(r) - m) * r[4])), mode]
         trend = []
         for y in range(2012, year + 1):
             Ry = _service_rows(con, line, y)
             if Ry:
                 trend.append([y, round(float(np.mean([share(r) < 0.05 for r in Ry])), 3)])
         out.append({"line": line, "name": name, "hospitals": len(R), "bands": bands, "contracted_share": trend,
-                    "above_median_total": int(sum(v[line][2] for v in per.values() if line in v))})
+                    "above_median_total": int(sum(v[line][2] for v in per.values() if line in v)) if line != "07" else None})
     return {"year": int(year), "services": out}, per
 
 

@@ -98,7 +98,7 @@ HC_DATA_DIR="$HOME/hc-data" ./build.sh
 
 Then open http://localhost:8765. The data files under `site/data/` are generated and kept out of the main branch; `scripts/publish_pages.sh` publishes them with the site.
 
-Pages, one question each: the home page (one line per finding), `#/inputs` (each input category, inventory and cash), `#/hospitals` (the 2026 to 2028 margin test, including the 2027 340B rule) with `#/screen` and hospital cards (`#/<provider number>`), `#/systems`, `#/buyers`, `#/makers` (suppliers), `#/transplant` and `#/build` (how it is built).
+Pages, one question each: the home page (one line per finding), `#/inputs` (each input category, inventory and cash), `#/hospitals` (the 2026 to 2028 margin test, including the 2027 340B rule) with `#/screen` and hospital cards (`#/<provider number>`), `#/systems`, `#/buyers`, `#/makers` (suppliers), `#/transplant` and `#/build` (how it is built), and a printable one-page brief per hospital at `#/brief/<provider number>`.
 
 ## Main tables
 

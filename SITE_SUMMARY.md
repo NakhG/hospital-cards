@@ -125,6 +125,9 @@ Below the panel is the full benchmark by category, with trends, turnarounds and 
 ### How it's built (`#/build`)
 - The eight-stage pipeline from sources to site, each linked to its folder, with counts (70 files, 40 models, 82 tests, 16 probes); the rules that keep numbers honest; and a design, marked not built, for the same architecture on a health system's own data: item-level data, a governed metric layer, nightly peer-band monitoring, read-only root cause agents, deterministic re-checks of every agent claim, and less deterministic work such as negotiation prep, regulatory watch and acquisition diligence.
 
+### One-page brief (`#/brief/<provider number>`)
+- A printable page per general acute hospital, linked from its card and from each screen row: "Where to look" (peer gap with supplies and drugs split, gap to its system's leanest quarter, stock above the median, support services above hospitals its size at its wages, never added together), the 2026 to 2028 pressures at the sourced defaults with the margin before and after, 340B status, questions the cost report cannot answer chosen from its own figures, and who to call (its system's benchmark hospital and comparable hospitals that closed a gap on the same line). Print styles hide the header and footer.
+
 ### Transplant programs (`#/transplant`)
 - Organ acquisition cost against peer programs and procurement organization effects. Reached from Inputs and the home page.
 

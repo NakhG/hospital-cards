@@ -91,7 +91,9 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 52. How it's built page (`#/build`): every count on it is of the repository as published; recount (dbt ls, manifest keys, probe files) when they change. The private-data section is a design and must say "not built"; keep it free of any employer's details.
 
-53. Hospital services (`services_facts`, `data/squeeze/services.json`): compared by bed band only, never called peers. Say "contracted" or "run in-house", and "places to look before a rebid", never what switching "would save". Plant operations includes utilities; name it so.
+53. Hospital services (`services_facts`, `data/squeeze/services.json`): compared by bed band, adjusted for local wages (CMS FY2027 wage index from the OPPS impact file, 68% labor share), never called peers. Plant operations stays out of the per-hospital comparison because after overhead allocation it carries building depreciation. Say "contracted" or "run in-house", and "places to look before a rebid", never what switching "would save". Plant operations includes utilities; name it so.
+
+54. One-page brief (`#/brief/<ccn>`, sections/brief.js): general acute hospitals in the stress test only. Rows under "Where to look" are measured differently and overlap; never add them or show a total. Questions are generated only from the hospital's own figures; "Who to call" names turnaround hospitals only on lines where this one is 15%+ above peers. Stress test at the sourced defaults, stated in the footer.
 
 ## Site design, as George asked for it (2026-11-10)
 

@@ -599,7 +599,7 @@ Prompted by American Healthcare Systems (Reno; Gateway Regional, Vista Medical C
 - Contracting rose from 2012 to 2024: housekeeping 14% to 26%, dietary 14% to 28%, maintenance 8% to 18%, plant 13% to 17%, linen 49% to 62%.
 - At 100 to 249 beds, contracted maintenance costs 36% less than in-house ($47 against $73), dietary 12% less, plant 28% less. Under 100 beds contracting costs more for housekeeping (12%) and maintenance (13%). Linen runs the other way at 150+ beds.
 - Year-on-year growth in cost per adjusted patient day (2023 to 2024) has a median of 2% to 4% by service, and about a third of hospitals grow 8%+ in any one year, so a single-year growth filter is not selective.
-- Hospital cards show each hospital's services against the median for its bed band (size only, not matched peers), with the dollars above. Hospitals choose to contract for reasons the report cannot see; the comparison is where to look before a rebid.
+- Hospital cards and briefs show each hospital's linen, housekeeping, dietary and maintenance against the median for its bed band at its local wages (CMS wage index, 68% labor share), with the dollars above. Plant operations is left out per hospital: after allocation it carries building depreciation (Stanford showed $223M above before this rule). Hospitals choose to contract for reasons the report cannot see; the comparison is where to look before a rebid.
 
 ## Next steps
 

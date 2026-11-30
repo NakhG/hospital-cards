@@ -65,7 +65,7 @@ export default {
       current.sort((p, q) => key(q) - key(p) || p.r.ccn.localeCompare(q.r.ccn));
       count.textContent = `${current.length.toLocaleString()} hospitals match${current.length > SHOW ? `; showing the first ${SHOW}. The CSV has all of them.` : "."}`;
       body.replaceChildren(...current.slice(0, SHOW).map(({ r, x }) => el("tr", {},
-        el("td", {}, el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), el("div", { class: "meta" },
+        el("td", {}, el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), " ", el("a", { class: "meta", href: `#/brief/${r.ccn}`, title: "One-page brief" }, "brief"), el("div", { class: "meta" },
           `${titleCase(r.city || "")}, ${r.state} · ${r.beds ?? "?"} beds${r.b340 ? ` · 340B (${r.b340t}), ${r.cp} contract pharmacies${r.cpp != null && r.cp ? `, ${Math.round(r.cpp * 100)}% insurer or PBM owned` : ""}` : ""}`,
           r.sys ? [" · ", el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name))] : "")),
         el("td", { class: "num" }, r.m == null || !r.npr ? "n/a" : pct(r.m / r.npr)),

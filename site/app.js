@@ -212,11 +212,11 @@ function stockAbove(r, summary) {
 function servicesLine(svc, summary) {
   const names = Object.fromEntries(((summary && summary.services && summary.services.services) || []).map((s) => [s.line, s.name.toLowerCase()]));
   const above = Object.entries(svc).filter(([, v]) => v[2] > 0).sort((p, q) => q[1][2] - p[1][2]);
-  if (!above.length) return "At or below the median for hospitals its size on housekeeping, dietary, maintenance, plant operations and linen.";
+  if (!above.length) return "At or below the median for hospitals its size, at its local wages, on housekeeping, dietary, maintenance and linen.";
   const total = above.reduce((s, [, v]) => s + v[2], 0);
-  return [`${money(total)} a year above the median for hospitals its size, after overhead allocation: `,
+  return [`${money(total)} a year above the median for hospitals its size at its local wages, after overhead allocation: `,
     above.slice(0, 3).map(([k, v]) => `${names[k] || k} ${money(v[2])} (${unitMoney(v[0])} against ${unitMoney(v[1])} per adjusted patient day, ${{ "in-house": "run in-house", contracted: "contracted", mixed: "partly contracted" }[v[3]]})`).join("; "),
-    ". Compared by size only, not matched peers. ", el("a", { href: "#/inputs" }, "In-house against contracted"), "."];
+    ". Compared by size and the CMS wage index, not matched peers; plant operations is left out because it carries building costs. ", el("a", { href: "#/inputs" }, "In-house against contracted"), "."];
 }
 
 // The squeeze verdict at the top of a general acute card.
@@ -502,6 +502,7 @@ function paintCard() {
   const head = [
     el("h1", {}, titleCase(card.name)),
     card.type === "STH" ? el("p", { class: "use" }, el("strong", {}, "Use this to "), "prepare for a budget review or a supplier negotiation: where this hospital spends more than hospitals like it, what 2027 does to its margin, and which comparable hospital to call.") : null,
+    card.type === "STH" && view.sq ? el("p", { class: "more" }, el("a", { class: "pill", href: `#/brief/${view.ccn}` }, "One-page brief to print")) : null,
     el("p", { class: "facts" },
       `${titleCase(card.city || "")}, ${card.state} · ${TYPE[card.type] || card.type} · ${card.beds ? Math.round(card.beds) + " beds" : "beds not reported"}`,
       card.spend.cmi_index[yi] ? ` · case mix ${card.spend.cmi_index[yi].toFixed(2)}` : "",
