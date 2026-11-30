@@ -11,6 +11,7 @@ const SCENARIOS = {
   base: ["Base case", {}],
   tariff: ["Tariff spike", { tariff_supply: 0.15 }],
   medicaid: ["Severe Medicaid cut", { medicaid_cut: 0.3 }],
+  rule340: ["2027 340B rule", { opps_340b: 1 }],
 };
 const LISTS = [
   ["below_gap_other", "Losing money even with other income, and 15%+ above peers"],
@@ -18,6 +19,26 @@ const LISTS = [
   ["covers", "Where the supply gap covers the hit"],
   ["drugs340", "340B hospitals 15%+ above 340B peers on drugs"],
 ];
+
+// The CY2027 340B outpatient drug rule, by hospital (summary.rule_340b, export_squeeze.py opps_340b_rule).
+function rule340Section(R) {
+  if (!R) return "";
+  return el("section", { class: "panel case" },
+    el("p", { class: "eyebrow" }, "Final rule, 1 January 2027"),
+    el("h3", {}, `Medicare's 2027 340B drug cut moves about ${money(R.affected_net)} a year away from 340B hospitals, net of what they get back`),
+    el("p", {},
+      "From January 2027 Medicare pays hospitals in the 340B discount program the drug's average sales price minus 28% for outpatient drugs they bought at the discount, instead of plus 6%. ",
+      `To keep the total unchanged, every hospital's other outpatient payments rise 7.5%, and a ${pct(R.remedy_offset)} deduction from those payments repays Medicare for raises it made from 2018 to 2022. Rural sole community and cancer hospitals are exempt. `,
+      `Sized on each hospital's 2024 Medicare outpatient drug cost and payments, ${R.affected_losing.toLocaleString()} of ${R.affected.toLocaleString()} affected 340B hospitals come out behind, a median ${money(R.affected_median)} a year; hospitals outside the program gain ${money(-R.others_net)} between them. `,
+      `With the rule switched on and the other defaults, ${R.turn_negative_on} hospitals go below zero on patient care instead of ${R.turn_negative_off}, and closing half the gap covers ${R.covered_on} instead of ${R.covered_off}. Use the "2027 340B rule" button above to apply it.`),
+    el("div", { class: "tablewrap" }, el("table", { class: "sq-table" },
+      el("thead", {}, el("tr", {}, el("th", {}, "Largest net losses"), el("th", { class: "num" }, "A year"), el("th", { class: "num" }, "Margin points"))),
+      el("tbody", {}, ...R.largest_losses.map((h) => el("tr", {},
+        el("td", {}, el("a", { href: `#/${h.ccn}` }, titleCase(h.name)), el("div", { class: "meta" }, h.state)),
+        el("td", { class: "num strong" }, money(h.o340)),
+        el("td", { class: "num" }, h.points == null ? "n/a" : `${(h.points * 100).toFixed(1)}`)))))),
+    el("p", { class: "muted small" }, `Traditional Medicare only, at 2024 volumes. The cut is spread over affected hospitals in proportion to their Medicare outpatient drug payments, which also include drugs the cut does not touch, and scaled so cuts equal the 7.5% increase, as the rule requires. ${R.missing} hospitals without the Medicare outpatient figures are counted as unaffected. Not yet checked against CMS's hospital-specific impact file. Worksheet D Part V line 73 and Worksheet E Part B line 3; probes/opps_340b_probe.py.`));
+}
 
 export default {
   path: "hospitals",
@@ -61,6 +82,7 @@ export default {
       curveBox, curveNote,
       el("h3", {}, "Where the supply gap covers the hit"),
       covers,
+      rule340Section(summary.rule_340b),
       el("h2", {}, "Lists to start from"),
       el("p", { class: "muted small" }, "Each opens the screen: every general acute hospital under the scenario above, with filters for state, ownership, 340B, size and Medicaid share, and a CSV download."),
       el("div", { class: "presets" }, ...LISTS.map(([k, t]) => el("a", { class: "pill", href: `#/screen/${k}` }, t)),
@@ -81,8 +103,8 @@ export default {
       const a = scenario.values;
       const h = headline(rows, a);
       const share = pct(a.gap_close);
-      const hp = headline(rows, { ...a, medicaid_cut: 0 });
-      const hm = headline(rows, { ...a, supply_price: 0, drug_price: 0, tariff_supply: 0 });
+      const hp = headline(rows, { ...a, medicaid_cut: 0, opps_340b: 0 });
+      const hm = headline(rows, { ...a, supply_price: 0, drug_price: 0, tariff_supply: 0, opps_340b: 0 });
       sqHead.textContent = `${h.turn_negative.toLocaleString()} of ${h.positive_before.toLocaleString()} hospitals above zero on patient care go below it; closing ${share} of the supply gap covers ${h.covered_by_gap_close.toLocaleString()}`;
       sqLine.textContent = `${h.counts.lean || 0} of them are already at or below their peers, with no supply gap to close. The gap does more against prices than against Medicaid: with these price increases alone it covers ${hp.covered_by_gap_close} of ${hp.turn_negative}; with this Medicaid cut alone, ${hm.covered_by_gap_close} of ${hm.turn_negative}.`;
 

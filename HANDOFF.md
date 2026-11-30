@@ -87,6 +87,10 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 50. Cash held in stock (`summary.inventory.cash`, export_squeeze.py `inventory_cash`): the dollar figure uses days of the hospital's own supplies and drugs spend (`invd / (1 + gap_pct)`), because peer-basis `invd` inflates dollars for hospitals above their peers. Peer-basis days stay right for comparing days on hand across hospitals with different spending (the 68.7 against 47 card). Totals cover the 1,904 hospitals with a measured peer gap; state that base. Reference is the median of those days. "Independent" means no home office and no AHRQ system: 360 of 483 hospitals without a home office are in an AHRQ system, so never write "outside a system" for no home office. Payables days are shown only for independent hospitals. Reports over 365 days are left off. Say "would release", never "wasted"; some stock is deliberate buffer.
 
+51. 2027 340B rule (`opps_340b_rule` in export_squeeze.py, `o340` per hospital, assumption `opps_340b`, default 0): sized from Worksheet D Part V line 73 col 5 (Medicare outpatient drug cost) and Worksheet E Part B line 3 (Medicare outpatient payments), with payment-to-cost ratios fitted in probes/opps_340b_probe.py. The cut is scaled to equal the 7.5% non-drug increase inside the set (budget neutral, 2024 volumes); remedy offset 2% for hospitals in Medicare before 2018 (POS date). CMS's dollar figure is $4.35B from Medicare plus $1.1B from patients. Stays off by default until checked against CMS's hospital-specific impact file. Say "traditional Medicare only".
+
+52. How it's built page (`#/build`): every count on it is of the repository as published; recount (dbt ls, manifest keys, probe files) when they change. The private-data section is a design and must say "not built"; keep it free of any employer's details.
+
 ## Site design, as George asked for it (2026-11-10)
 
 - He found the first look (cream background, Georgia headings, muted blue) a telltale default. Do not drift back to it.

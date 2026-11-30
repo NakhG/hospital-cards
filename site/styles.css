@@ -490,3 +490,12 @@ a.homerow { display: block; color: var(--ink); text-decoration: none; padding: 1
 a.homerow:hover, a.homerow:focus-visible { border-color: var(--accent); }
 a.homerow .eyebrow { color: var(--accent); margin: 0 0 4px; }
 a.homerow .eyebrow::after { content: " \2192"; }
+
+/* How it's built */
+ol.flow { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; counter-reset: stage; }
+ol.flow li { counter-increment: stage; padding: 12px 16px 8px; margin: 0; position: relative; }
+ol.flow li .eyebrow::before { content: counter(stage) ". "; }
+ol.flow li p { margin: 0 0 8px; }
+ul.rules { padding-left: 20px; }
+ul.rules li { margin-bottom: 8px; }
+.layers { display: grid; gap: 14px; }

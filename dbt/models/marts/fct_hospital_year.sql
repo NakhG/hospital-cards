@@ -121,6 +121,11 @@ select
     r.movable_equip_balance_sheet,
     r.movable_equip_accum_depreciation,
 
+    -- Medicare outpatient (OPPS) drug cost and payments, for the 2027 340B rule
+    r.mcr_opps_drug_cost,
+    r.mcr_opps_total_cost,
+    r.mcr_opps_payment,
+
     r.has_home_office,
     r.home_office_number,
     r.home_office_name,

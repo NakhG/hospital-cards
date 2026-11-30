@@ -586,6 +586,13 @@ Prompted by American Healthcare Systems (Reno; Gateway Regional, Vista Medical C
 - **Structure.** Each page answers one question: Home routes, Inputs is the category view, Hospitals holds the stress test, the screen and cards, Systems alone states the system finding, then Buyers and Suppliers. The home page's duplicated lists (turnaround, 340B and uneven systems) were removed; the screen and systems pages already held them.
 - **Cash held in stock** (`probes/inventory_cash_probe.py`). Days on hand measured on peer-level spend inflate days for hospitals above their peers (a median 56.5 days, $2.45B beyond it). On each hospital's own spend the median is 53.1 days and $2.66B sits beyond it, out of $18.3B. The largest ten hold 28% of that, mostly system flagships that may hold stock for sister hospitals (Jersey Shore University Medical Center at 323 days for Hackensack Meridian). 360 of 483 hospitals without a home office sit in an AHRQ system; the 121 independent hospitals hold $73M beyond the median, and among them the most-stocked quarter pays bills in 18 days of expenses against 31 for the least-stocked. Ten reports above 365 days are left off.
 
+## Medicare's 2027 340B outpatient drug rule (2026-11-30)
+
+- **Rule** (CMS-1850-F, 4 Nov 2026; CMS fact sheet and Federal Register 2026-22739): 340B-acquired drugs paid at ASP minus 28% instead of ASP plus 6%, $4.35B less from Medicare and $1.1B from patients; non-drug outpatient payments up 7.5%, budget neutral; remedy offset 0.5% to 2% for hospitals in Medicare before 2018; rural sole community, children's and cancer hospitals exempt.
+- **Sizing** (`probes/opps_340b_probe.py`): new cells Worksheet D Part V line 73 col 5 and line 202 col 5, Worksheet E Part B line 3. At 340B hospitals Medicare pays about 1.0x cost on outpatient drugs against 0.86x on everything else (n=1,303); elsewhere drugs 0.70x, other services 0.93x. Drug payments are split out with those ratios. The cut is spread over 1,182 affected hospitals in proportion to drug payments and scaled to the $4.14B the 7.5% increase gives inside the set.
+- **Result:** affected 340B hospitals lose $2.46B a year net including the remedy offset; 762 of 1,182 come out behind, a median $480K (0.13 points of margin). Others gain $1.36B. Largest: Stanford $93M, University of Kansas $45M, UCSD $40M. Switched on, 142 hospitals go below zero instead of 147, and closing half the gap covers 50 instead of 45. 121 hospitals lack the cells and count as unaffected.
+- **Open:** check against CMS's Hospital-Specific Impacts file before turning it on by default; the allocation key includes packaged drugs the cut does not touch.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).

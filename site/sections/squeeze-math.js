@@ -22,7 +22,8 @@ export function verdict(h, a) {
   const { npr, oi, s, d, m, gp } = h;
   if (npr == null || oi == null || s == null || d == null || m == null || npr <= 0)
     return { v: "incomplete", shock: null, after: null, offset: null };
-  const shock = s * (a.supply_price + a.tariff_supply) + d * a.drug_price + m * a.medicaid_cut;
+  const shock = s * (a.supply_price + a.tariff_supply) + d * a.drug_price + m * a.medicaid_cut
+    + (a.opps_340b || 0) * (h.o340 || 0);
   const after = oi - shock;
   const offset = gp == null ? null : a.gap_close * gp;
   let v;

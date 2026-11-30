@@ -32,3 +32,6 @@ movable_equip_accum_depreciation,G000000,02400,00300,false,Worksheet G line 24 c
 movable_equip_accum_depreciation,G000000,02400,00400,false,Worksheet G line 24 col 4,Accumulated depreciation on major movable equipment (plant fund)
 net_patient_revenue_raw,G300000,00300,00100,false,Worksheet G-3 line 3,Net patient revenue (reconciliation check)
 net_income_raw,G300000,02900,00100,false,Worksheet G-3 line 29,Net income (reconciliation check)
+mcr_opps_drug_cost,D00A185,07300,00500,true,Worksheet D Part V line 73 col 5,Medicare outpatient PPS cost of drugs charged to patients
+mcr_opps_total_cost,D00A185,20200,00500,false,Worksheet D Part V line 202 col 5,Medicare outpatient PPS cost of all services
+mcr_opps_payment,E00A18B,00300,00100,false,Worksheet E Part B line 3,Medicare outpatient PPS payments

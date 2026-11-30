@@ -11,7 +11,8 @@
     'movable_equip_disposals', 'movable_equip_end',
     'movable_equip_depreciation', 'movable_equip_lease_cost',
     'movable_equip_balance_sheet', 'movable_equip_accum_depreciation',
-    'net_patient_revenue_raw', 'net_income_raw'
+    'net_patient_revenue_raw', 'net_income_raw',
+    'mcr_opps_drug_cost', 'mcr_opps_total_cost', 'mcr_opps_payment'
 ] %}
 
 select

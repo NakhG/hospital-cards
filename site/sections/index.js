@@ -11,6 +11,7 @@ import systems from "./systems.js";
 import buyers from "./buyers.js";
 import transplant from "./transplant.js";
 import makers from "./makers.js";
+import build from "./build.js";
 
 // Sections with nav: null have no header link; they are reached from another page.
 export default [
@@ -19,6 +20,7 @@ export default [
   systems,
   buyers,
   makers,
+  build,
   screen,
   transplant,
 ];

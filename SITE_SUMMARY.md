@@ -41,7 +41,7 @@ Figures come from each hospital's latest full-year cost report (2024 for 3,055 g
 
 ## Pages
 
-Each page answers one question and owns its evidence; the home page routes to them. Header links: Inputs, Hospitals, Systems, Buyers, Suppliers. The screen and transplant pages have no header link and are reached from Hospitals and Inputs.
+Each page answers one question and owns its evidence; the home page routes to them. Header links: Inputs, Hospitals, Systems, Buyers, Suppliers, How it's built. The screen and transplant pages have no header link and are reached from Hospitals and Inputs.
 
 ### Home (`#/`)
 - One linked line per page, each with its headline number: Inputs ($29.8B above peers in 2023; $2.7B of stock beyond the median 53.1 days of own spend), Hospitals (147 of 1,343 go below zero; closing half the gap covers 45), Systems (36 against 38 points; $12.9B), Buyers (about 4 times as often), Organs (26% of acquired organs passed on in 2024), Suppliers (112 device makers).
@@ -58,6 +58,7 @@ What each input costs against comparable hospitals, category by category:
 
 ### Hospitals (`#/hospitals`)
 - **The 2026 to 2028 stress test,** moved from the home page: scenario buttons (Base case, Tariff spike, Severe Medicaid cut), sliders behind "Edit assumptions", the verdict chart, the price curve, and the hospitals the gap covers. Runs the browser-against-export parity check (`window.__squeezeParity`).
+- **Medicare's 2027 340B rule:** what the final rule does, its net effect ($2.5B a year away from 340B hospitals; 762 of 1,182 behind; others gain $1.4B), the ten largest losses, and a "2027 340B rule" scenario button. Off by default. Hospital cards show each hospital's net effect under 340B, and the exposure split includes it when switched on.
 - **Lists to start from:** links into the screen's preset lists.
 - **How this is calculated:** method, specialty-program matching, caveats and sources.
 
@@ -108,6 +109,9 @@ Below the panel is the full benchmark by category, with trends, turnarounds and 
 
 ### Suppliers (`#/makers`)
 - Device makers' FDA recall records against makers of similar devices, grouped under current parent companies. Planned: drug maker reliability and shortages, GPO and pharmacy chain ownership.
+
+### How it's built (`#/build`)
+- The eight-stage pipeline from sources to site, each linked to its folder, with counts (69 files, 39 models, 78 tests, 16 probes); the rules that keep numbers honest; and a design, marked not built, for the same architecture on a health system's own data: item-level data, a governed metric layer, nightly peer-band monitoring, read-only root cause agents, deterministic re-checks of every agent claim, and less deterministic work such as negotiation prep, regulatory watch and acquisition diligence.
 
 ### Transplant programs (`#/transplant`)
 - Organ acquisition cost against peer programs and procurement organization effects. Reached from Inputs and the home page.
