@@ -3,7 +3,7 @@ import { el, getJSON, pct, initScenario, setScenario, scenario, isDefaultScenari
 import { rowsOf } from "./squeeze-math.js";
 
 // The pressures, stated before any page uses a word for them.
-export const PRESSURES = "From 2026 to 2028 hospitals face three pressures at once: supply and drug prices rising faster than inflation, possible tariffs on imported supplies, and Medicaid cuts under the 2025 reconciliation law. Medicare's 2027 340B drug rule also moves outpatient payments between hospitals.";
+export const PRESSURES = "From 2026 to 2028 hospitals face three pressures at once: supply and drug prices rising faster than inflation, possible tariffs on imported supplies, and Medicaid cuts under the 2025 reconciliation law. Medicare's 2027 outpatient rule also moves payments away from 340B hospitals.";
 
 let cache = null;
 export function loadSqueeze() {

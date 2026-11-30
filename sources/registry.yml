@@ -376,3 +376,16 @@ sources:
       - Files are cp1252 with carriage-return line endings; the fetch script writes UTF-8 copies.
       - Ownership codes read from known member systems (1 nonprofit, 2 Catholic, 3 public, 5 investor-owned); the technical documentation was not retrieved.
 
+
+  - id: cms_opps_impact_2027
+    name: CY2027 OPPS final rule, facility-specific impact file (CMS-1850-FC)
+    publisher: CMS
+    landing: https://www.cms.gov/medicare/payment/prospective-payment-systems/hospital-outpatient/regulations-notices/cms-1850-fc
+    file_pattern: https://www.cms.gov/files/zip/2027-fr-opps-facility-specific-impacts.zip
+    status: loaded
+    checked: 2026-11-30
+    fetch: ingest/fetch_opps_impact.py
+    caveats:
+      - CMS's own simulation from CY2025 claims and mostly 2024 cost reports; estimated 2026 and 2027 payments include the 2.3% update, the 340B drug rate, the 7.5% budget-neutral increase, the 2% remedy offset, site-neutral changes, wage index and outliers. The 340B rule cannot be separated from the other changes in this file.
+      - Children's and cancer hospitals are not in the file. Payments are traditional Medicare only, program and beneficiary.
+      - Checked against an independent estimate from cost report Worksheet D Part V and E Part B (probes/opps_340b_probe.py): correlation 0.71 across 2,851 hospitals.

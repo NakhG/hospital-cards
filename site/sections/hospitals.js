@@ -11,7 +11,7 @@ const SCENARIOS = {
   base: ["Base case", {}],
   tariff: ["Tariff spike", { tariff_supply: 0.15 }],
   medicaid: ["Severe Medicaid cut", { medicaid_cut: 0.3 }],
-  rule340: ["2027 340B rule", { opps_340b: 1 }],
+  no340: ["Without the 2027 outpatient rule", { opps_340b: 0 }],
 };
 const LISTS = [
   ["below_gap_other", "Losing money even with other income, and 15%+ above peers"],
@@ -20,24 +20,24 @@ const LISTS = [
   ["drugs340", "340B hospitals 15%+ above 340B peers on drugs"],
 ];
 
-// The CY2027 340B outpatient drug rule, by hospital (summary.rule_340b, export_squeeze.py opps_340b_rule).
+// Medicare's CY2027 outpatient rule by hospital, from CMS's impact file (summary.rule_340b, export_squeeze.py opps_340b_rule).
 function rule340Section(R) {
   if (!R) return "";
   return el("section", { class: "panel case" },
     el("p", { class: "eyebrow" }, "Final rule, 1 January 2027"),
-    el("h3", {}, `Medicare's 2027 340B drug cut moves about ${money(R.affected_net)} a year away from 340B hospitals, net of what they get back`),
+    el("h3", {}, `Medicare's 2027 outpatient rule takes about ${money(R.in_340b_net)} a year from 340B hospitals and gives ${money(-R.others_net)} to the rest`),
     el("p", {},
       "From January 2027 Medicare pays hospitals in the 340B discount program the drug's average sales price minus 28% for outpatient drugs they bought at the discount, instead of plus 6%. ",
-      `To keep the total unchanged, every hospital's other outpatient payments rise 7.5%, and a ${pct(R.remedy_offset)} deduction from those payments repays Medicare for raises it made from 2018 to 2022. Rural sole community and cancer hospitals are exempt. `,
-      `Sized on each hospital's 2024 Medicare outpatient drug cost and payments, ${R.affected_losing.toLocaleString()} of ${R.affected.toLocaleString()} affected 340B hospitals come out behind, a median ${money(R.affected_median)} a year; hospitals outside the program gain ${money(-R.others_net)} between them. `,
-      `With the rule switched on and the other defaults, ${R.turn_negative_on} hospitals go below zero on patient care instead of ${R.turn_negative_off}, and closing half the gap covers ${R.covered_on} instead of ${R.covered_off}. Use the "2027 340B rule" button above to apply it.`),
+      "To keep the total unchanged, every hospital's other outpatient payments rise 7.5%, and a 2% deduction from those payments repays Medicare for raises it made from 2018 to 2022. Rural sole community, children's and cancer hospitals are exempt from the drug cut. ",
+      `CMS publishes its own estimate of each hospital's outpatient payments under the rule. Beyond the 2.3% annual update, ${R.affected_losing.toLocaleString()} of the ${R.affected.toLocaleString()} 340B hospitals the cut applies to come out behind, a median ${money(R.affected_median)} a year, and ${R.others_gaining.toLocaleString()} of ${R.others.toLocaleString()} hospitals outside the program come out ahead. `,
+      `The stress test includes it by default: ${R.turn_negative_on} hospitals go below zero on patient care with it and ${R.turn_negative_off} without, and closing half the gap covers ${R.covered_on} with it.`),
     el("div", { class: "tablewrap" }, el("table", { class: "sq-table" },
       el("thead", {}, el("tr", {}, el("th", {}, "Largest net losses"), el("th", { class: "num" }, "A year"), el("th", { class: "num" }, "Margin points"))),
       el("tbody", {}, ...R.largest_losses.map((h) => el("tr", {},
         el("td", {}, el("a", { href: `#/${h.ccn}` }, titleCase(h.name)), el("div", { class: "meta" }, h.state)),
         el("td", { class: "num strong" }, money(h.o340)),
         el("td", { class: "num" }, h.points == null ? "n/a" : `${(h.points * 100).toFixed(1)}`)))))),
-    el("p", { class: "muted small" }, `Traditional Medicare only, at 2024 volumes. The cut is spread over affected hospitals in proportion to their Medicare outpatient drug payments, which also include drugs the cut does not touch, and scaled so cuts equal the 7.5% increase, as the rule requires. ${R.missing} hospitals without the Medicare outpatient figures are counted as unaffected. Not yet checked against CMS's hospital-specific impact file. Worksheet D Part V line 73 and Worksheet E Part B line 3; probes/opps_340b_probe.py.`));
+    el("p", { class: "muted small" }, `CMS's facility-specific impact file for the final rule (CMS-1850-FC): estimated 2027 payments minus estimated 2026 payments raised by the 2.3% update. Traditional Medicare, program and patient payments. The file also carries the rule's smaller changes (site-neutral imaging, wage index, outliers), which it does not separate. ${R.missing} hospitals are not in CMS's file and count as unaffected. An independent estimate from the cost report agrees closely on direction (correlation 0.71) and less on size; probes/opps_340b_probe.py.`));
 }
 
 export default {

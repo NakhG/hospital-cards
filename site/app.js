@@ -129,7 +129,7 @@ async function renderHome() {
       row("#/buyers", "Buyers", `Sold hospitals show financial warning signs about ${Math.round(warn.length / after.length / unsold)} times as often as hospitals that stay with their owner (${pct(warn.length / after.length, 1)} against ${pct(unsold, 1)}).`),
       po && poY ? row("#/transplant", "Organs", `Transplant centers passed on ${pct(po[poY].passed_on / po[poY].acquired)} of the organs they acquired in ${poY}, and the organ procurement organization serving a program explains part of what it pays for each organ.`) : "",
       dev ? row("#/makers", "Suppliers", `FDA recall records for ${dev.makers} device makers, grouped under their current parent companies, with each maker's record against the industry.`) : "",
-      row("#/build", "How it's built", "One pipeline from 69 federal files to every number here, with a probe behind each claim, and a design for running the same architecture on a health system's own supply chain data.")),
+      row("#/build", "How it's built", "One pipeline from 70 federal files to every number here, with a probe behind each claim, and a design for running the same architecture on a health system's own supply chain data.")),
     el("p", { class: "muted small" }, "Every figure is as hospitals filed it. Gaps are where to look, not proof of waste."));
 }
 
@@ -176,7 +176,7 @@ function squeezePanel(r, summary) {
       lines.push(el("p", {}, "This hospital's latest report is missing revenue, operating income, supply, drug or Medicaid figures, so the squeeze cannot be sized."));
     } else {
       const parts = [["supplies", r.s * (a.supply_price + a.tariff_supply)], ["drugs", r.d * a.drug_price], ["Medicaid revenue", r.m * a.medicaid_cut]];
-      if (a.opps_340b && r.o340) parts.push([r.o340 > 0 ? "2027 340B rule" : "2027 340B rule, a gain", Math.abs(r.o340 * a.opps_340b)]);
+      if (a.opps_340b && r.o340) parts.push([r.o340 > 0 ? "2027 outpatient rule" : "2027 outpatient rule, a gain", Math.abs(r.o340 * a.opps_340b)]);
       lines.push(el("p", { class: "verdict " + x.v }, el("strong", {}, VERDICTS[x.v].label), " ", el("span", { class: "muted" }, VERDICTS[x.v].note)));
       lines.push(el("dl", { class: "sq" },
         el("dt", {}, "Exposure"), el("dd", {}, `${money(x.shock)} a year, ${pts(x.shock / r.npr)} of margin (`,
@@ -193,7 +193,7 @@ function squeezePanel(r, summary) {
           stockAbove(r, view.sqSummary)) : null,
         r.b340 ? el("dt", {}, "340B") : null,
         r.b340 ? el("dd", {}, `In the program as ${r.b340t}${r.b340y ? ` since ${r.b340y}` : ""}, with ${r.cp} active contract pharmacies${r.cpp != null && r.cp ? `, ${pct(r.cpp)} of them owned by an insurer or its PBM` : ""} (HRSA). Drug peers are other 340B hospitals.`,
-          r.o340 != null ? ` Under Medicare's 2027 340B rule it ${r.o340 > 0 ? "loses" : "gains"} about ${money(Math.abs(r.o340))} a year net${r.a340 ? "" : "; it is exempt from the drug cut"} (`  : "",
+          r.o340 != null ? ` Under Medicare's 2027 outpatient rule it ${r.o340 > 0 ? "loses" : "gains"} about ${money(Math.abs(r.o340))} a year beyond the annual update, by CMS's estimate${r.a340 ? "" : "; it is exempt from the drug cut"} (`  : "",
           r.o340 != null ? el("a", { href: "#/hospitals" }, "how this is sized") : "", r.o340 != null ? ")." : "") : null));
     }
     body.replaceChildren(...lines);

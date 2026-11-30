@@ -14,6 +14,15 @@ models:
       - name: participates_340b
         description: HRSA OPAIS marks the hospital's parent entry participating, with no termination date, as of the export date.
         tests: [not_null]
+  - name: stg_opps_impact_2027
+    description: CMS hospital-level impact file for the CY2027 OPPS final rule; estimated 2026 and 2027 Medicare outpatient payments per hospital.
+    columns:
+      - name: ccn
+        tests: [unique, not_null]
+      - name: opps_payment_2026
+        tests: [not_null]
+      - name: opps_payment_2027
+        tests: [not_null]
   - name: stg_340b_hospital
     description: HRSA 340B covered entities that are hospitals, one row per CCN, from the OPAIS daily export.
     columns:

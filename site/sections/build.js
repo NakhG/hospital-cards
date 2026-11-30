@@ -5,9 +5,9 @@ import { el } from "../lib.js";
 const REPO = "https://github.com/NakhG/hospital-cards";
 
 const STAGES = [
-  ["Sources", "69 federal files, 3.9 GB, each logged with its URL, retrieval date and SHA-256 hash. A registry records every dataset's review status and what it cannot tell you.", "sources/"],
-  ["Ingest", "Seven fetch scripts: Medicare cost reports 2011 to 2024, Medicare inpatient and outpatient files, Provider of Services, HRSA 340B, AHRQ systems, organ procurement cost reports, FDA recalls.", "ingest/"],
-  ["Warehouse", "DuckDB on a laptop, modelled in one dbt project: 39 models and 78 tests. Which cost report cell feeds which field is data in a seed file (worksheet, line, column), never code.", "dbt/"],
+  ["Sources", "70 federal files, 3.9 GB, each logged with its URL, retrieval date and SHA-256 hash. A registry records every dataset's review status and what it cannot tell you.", "sources/"],
+  ["Ingest", "Seven fetch scripts: Medicare cost reports 2011 to 2024, Medicare inpatient and outpatient files, Provider of Services, HRSA 340B, AHRQ systems, organ procurement cost reports, FDA recalls, and CMS's hospital-level estimates for the 2027 outpatient rule.", "ingest/"],
+  ["Warehouse", "DuckDB on a laptop, modelled in one dbt project: 40 models and 82 tests. Which cost report cell feeds which field is data in a seed file (worksheet, line, column), never code.", "dbt/"],
   ["Metrics", "Card metrics defined once in Apache Ossie YAML and compiled into a dbt model, so a definition and its SQL cannot drift apart.", "metrics/"],
   ["Benchmark", "Nearest-neighbour peers for every hospital and year: the 25 most alike on structure, case mix and specialty programs, never on the spending being compared.", "export/benchmark.py"],
   ["Probes", "Sixteen analysis scripts, one behind each headline claim, including random-regrouping tests for the system finding and checks that the peer match leaves no structure behind.", "probes/"],

@@ -21,9 +21,9 @@ curve from hospitals.json at the default assumptions and compares to summary.jso
     gp   net supply+drug gap against peers, floored at 0 (null if not measured)
     gs   gap against the system's best-quartile hospital, floored at 0 (null if
          the system has under 5 benchmarked hospitals or the hospital is standalone)
-    o340 net effect of the CY2027 OPPS 340B rule, dollars a year, positive = loss
-         (null where the Medicare outpatient cells are missing; counted as 0).
-         See opps_340b_rule().
+    o340 net effect of Medicare's CY2027 outpatient rule beyond the 2.3% update, dollars
+         a year, positive = loss, from CMS's hospital-level impact file (null where the
+         hospital is not in it; counted as 0). See opps_340b_rule().
   Assumptions a: supply_price, drug_price, tariff_supply, medicaid_cut, gap_close, opps_340b.
     shock  = s*(a.supply_price + a.tariff_supply) + d*a.drug_price + m*a.medicaid_cut
              + a.opps_340b*o340
@@ -359,90 +359,66 @@ def below_gap_facts(hs, a):
             "gap_above_peers": int(sum(h["gp"] for h in bg))}
 
 
-# CY2027 OPPS final rule (CMS-1850-F, 4 Nov 2026), as modelled here.
-RULE_340B = {
-    "nondrug_increase": 0.075,  # budget-neutral increase to non-drug OPPS payments
-    "remedy_offset": 0.02,      # annual cut to non-drug payments, hospitals in Medicare before 2018
-    # Payment-to-cost ratios on Medicare outpatient services, fitted on 2024 reports
-    # (probes/opps_340b_probe.py): at 340B hospitals drugs are paid about 1.0x cost
-    # against 0.86x for everything else; elsewhere drugs about 0.70x.
-    "drug_pay_ratio_340b": 1.006, "drug_pay_ratio_other": 0.704,
-}
+# CY2027 OPPS final rule (CMS-1850-FC, published 6 Nov 2026).
+OPPS_UPDATE_2027 = 0.023   # annual payment update in the rule; left out so the stress test holds revenue as filed
 
 
 def opps_340b_rule(con):
-    """Net dollars a year each hospital loses (+) or gains (-) under the CY2027 rule.
+    """Net dollars a year each hospital loses (+) or gains (-) under Medicare's CY2027
+    outpatient rule, from CMS's own hospital-level impact file (stg_opps_impact_2027).
 
-    Medicare outpatient (OPPS) figures from the latest full-year report:
-      dc   Worksheet D Part V line 73 col 5, Medicare outpatient drug cost
-      pay  Worksheet E Part B line 3, Medicare outpatient payments
-    drug_pay   = dc * drug_pay_ratio (340B or other)
-    nondrug    = max(pay - drug_pay, 0)
-    affected   = in 340B, and not a rural sole community hospital (S-2 line 35) or a
-                 cancer hospital; children's hospitals are not in this set
-    cut        = k * drug_pay for affected hospitals, with k set so that the cuts sum
-                 to the 7.5% non-drug increase across these hospitals: the rule is
-                 budget neutral, and this keeps both sides at 2024 volumes
-    gain       = 0.075 * nondrug for every hospital
-    remedy     = 0.02 * nondrug for hospitals whose Medicare participation began
-                 before 2018 (Provider of Services file); 2024 reports carry none
-    o340       = cut - gain + remedy
-    Traditional Medicare only. The cut falls on separately paid 340B drugs; drug cost
-    here also includes packaged drugs, so the split between hospitals is a proxy.
+    o340 = -(estimated 2027 payment - estimated 2026 payment * (1 + 0.023))
+
+    That is the change beyond the 2.3% annual update: the 340B drug rate (ASP minus
+    28% instead of plus 6%), the 7.5% budget-neutral increase to non-drug payments,
+    the 2% remedy offset for hospitals in Medicare before 2018, and the smaller
+    changes in the same rule (site-neutral imaging, wage index, outliers), which the
+    file does not separate. Traditional Medicare, program and beneficiary payments.
+    Hospitals not in CMS's file (children's, cancer, a few others) get null.
+    a340 marks 340B hospitals the drug cut applies to: in 340B and not a rural sole
+    community or essential access hospital in CMS's file.
+    probes/opps_340b_probe.py checks these figures against an independent estimate
+    from cost report Worksheet D Part V and E Part B.
     """
     rows = con.sql("""
-        select q.ccn, q.participates_340b, q.entity_type_340b, q.rural_urban,
-               f.mcr_opps_drug_cost, f.mcr_opps_payment,
-               (select max(n.value) from stg_hcris_nmrc n where n.rpt_rec_num = f.rpt_rec_num
-                  and n.wksht_cd = 'S200001' and n.line_num = '03500') as sch,
-               p.original_participation_date
+        select q.ccn, q.participates_340b, i.rural_sch_or_eah, i.opps_payment_2026, i.opps_payment_2027
         from fct_hospital_squeeze q
-        join fct_hospital_year f on f.ccn = q.ccn and f.file_year = q.file_year and not f.is_partial_year
-        left join stg_pos_hospital p on p.ccn = q.ccn
+        left join stg_opps_impact_2027 i on i.ccn = q.ccn
         where q.is_current""").fetchall()
-    R = RULE_340B
-    base = {}
-    for ccn, b340, et, ru, dc, pay, sch, start in rows:
-        if dc is None or pay is None or pay <= 0:
+    o340, aff = {}, {}
+    for ccn, b340, rsch, p26, p27 in rows:
+        if p26 is None or p27 is None or p26 <= 0:
             continue
-        affected = bool(b340) and not (sch and sch > 0 and ru == "R") and et != "CAN"
-        drug_pay = dc * (R["drug_pay_ratio_340b"] if b340 else R["drug_pay_ratio_other"])
-        nondrug = max(pay - drug_pay, 0.0)
-        pre2018 = start is None or start.year < 2018
-        base[ccn] = (affected, drug_pay, nondrug, pre2018)
-    total_gain = R["nondrug_increase"] * sum(v[2] for v in base.values())
-    k = total_gain / sum(v[1] for v in base.values() if v[0])
-    out = {}
-    for ccn, (affected, drug_pay, nondrug, pre2018) in base.items():
-        cut = k * drug_pay if affected else 0.0
-        out[ccn] = {"o340": int(round(cut - R["nondrug_increase"] * nondrug + (R["remedy_offset"] * nondrug if pre2018 else 0))),
-                    "affected": affected, "cut": cut}
-    facts = {"k": round(k, 4), "hospitals": len(out), "affected": sum(1 for v in out.values() if v["affected"]),
-             "cut_total": int(sum(v["cut"] for v in out.values())), "gain_total": int(total_gain),
-             "remedy_total": int(sum(R["remedy_offset"] * v[2] for v in base.values() if v[3])),
-             **{k_: v for k_, v in R.items()}}
-    return {c: v["o340"] for c, v in out.items()}, {c: v["affected"] for c, v in out.items()}, facts
+        o340[ccn] = int(round(-(p27 - p26 * (1 + OPPS_UPDATE_2027))))
+        aff[ccn] = bool(b340) and not rsch
+    facts = {"source": "CMS CY2027 OPPS final rule facility-specific impact file (CMS-1850-FC)",
+             "update_left_out": OPPS_UPDATE_2027, "hospitals": len(o340)}
+    return o340, aff, facts
 
 
 def rule_340b_facts(hs, a, rule):
-    """What the CY2027 340B rule does across the set, at the other defaults."""
-    on = dict(a, opps_340b=1.0)
-    h0, h1 = headline(hs, a), headline(hs, on)
-    aff = [h for h in hs if h.get("a340") and h.get("o340") is not None]
-    oth = [h for h in hs if not h.get("a340") and h.get("o340") is not None]
+    """What the CY2027 outpatient rule does across the set, at the other defaults."""
+    on, off = dict(a, opps_340b=1.0), dict(a, opps_340b=0.0)
+    h0, h1 = headline(hs, off), headline(hs, on)
+    m = [h for h in hs if h.get("o340") is not None]
+    b = [h for h in m if h["b340"]]
+    aff = [h for h in b if h.get("a340")]
+    oth = [h for h in m if not h["b340"]]
     pts = lambda h: h["o340"] / h["npr"] if h["npr"] else None
     return {**rule,
-            "affected_losing": sum(1 for h in aff if h["o340"] > 0),
+            "in_340b": len(b), "in_340b_losing": sum(1 for h in b if h["o340"] > 0),
+            "in_340b_net": int(sum(h["o340"] for h in b)),
+            "affected": len(aff), "affected_losing": sum(1 for h in aff if h["o340"] > 0),
             "affected_net": int(sum(h["o340"] for h in aff)),
             "affected_median": int(np.median([h["o340"] for h in aff])),
-            "affected_median_points": round(float(np.median([p for p in map(pts, aff) if p is not None])), 4),
-            "others": len(oth), "others_net": int(sum(h["o340"] for h in oth)),
+            "others": len(oth), "others_gaining": sum(1 for h in oth if h["o340"] < 0),
+            "others_net": int(sum(h["o340"] for h in oth)),
             "missing": sum(1 for h in hs if h.get("o340") is None),
             "turn_negative_off": h0["turn_negative"], "turn_negative_on": h1["turn_negative"],
             "covered_off": h0["covered_by_gap_close"], "covered_on": h1["covered_by_gap_close"],
             "largest_losses": [{"ccn": h["ccn"], "name": h["name"], "state": h["state"], "o340": h["o340"],
                                 "points": round(pts(h), 4) if pts(h) is not None else None}
-                               for h in sorted(aff, key=lambda h: -h["o340"])[:10]]}
+                               for h in sorted(m, key=lambda h: -h["o340"])[:10]]}
 
 
 def main():
