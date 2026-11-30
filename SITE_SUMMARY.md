@@ -41,18 +41,25 @@ Figures come from each hospital's latest full-year cost report (2024 for 3,055 g
 
 ## Pages
 
-### Home (`#/`)
-- **Thesis:** "Health systems do not run their hospitals like one company", with a three-sentence deck. It states the 38 against 37.5 spread test (and that it holds for well-matched hospitals), the $13.1B, and the base-case result: 49 hospitals covered by closing half their gap, 42 with no supply gap to close.
-- **Three named lists**, six rows each, each with a link to the full list:
-  - **Below zero even after other income, with the largest supply and drug gaps** (175 hospitals; the screen list has 178 because it keeps the implausible margins). Shows margin with other income, dollars above peers, and supplies and drugs split. Total margins below -50% are left off as filing problems. Led by Virginia Mason ($137M) and Bellevue Hospital Center ($78M).
-  - **340B hospitals with the largest drug gaps against other 340B hospitals** (HRSA participation; drug peers share region, transplant and 340B status; opposite-sign booking left off). Shows HRSA contract pharmacy counts and states that hospitals with ten or more contract pharmacies run a median +12% on drugs against -4% for those with fewer. Led by Massachusetts General, OU Medical Center and University of Iowa.
-  - **The most uneven systems:** eight or more benchmarked hospitals, ranked by spread, leaving off systems where one hospital carries half or more of the dollars. Each row pairs the hospital nearest the leanest quarter with the one furthest above peers. Led by CommonSpirit Mountain, Ardent Health Services and Sutter Health.
-- **Test the 2026 to 2028 squeeze:** three scenario buttons (Base case, Tariff spike, Severe Medicaid cut), with sliders behind "Edit assumptions". Then the verdict chart, the price curve, and the hospitals the gap covers. The Severe Medicaid cut scenario sends 294 below zero, and closing half the gap covers 61.
-- Transplant case study card.
-- **How this is calculated:** one closed drawer with method, caveats and sources.
-- The full supply benchmark, in a closed drawer.
+Each page answers one question and owns its evidence; the home page routes to them. Header links: Inputs, Hospitals, Systems, Buyers, Suppliers. The screen and transplant pages have no header link and are reached from Hospitals and Inputs.
 
-- **Home cards on medical inputs and equipment:** transplant case study; equipment (record purchases, equipment still ageing); inventory (hospitals furthest above peers hold 68 days of supplies and drugs against 47.5 for the leanest quarter); laundry and linen (in-house laundries at 150+ beds spend $9.93 per adjusted patient day against $11.96 outsourced).
+### Home (`#/`)
+- One linked line per page, each with its headline number: Inputs ($29.8B above peers in 2023; $2.7B of stock beyond the median 53.1 days of own spend), Hospitals (147 of 1,343 go below zero; closing half the gap covers 45), Systems (36 against 38 points; $12.9B), Buyers (about 4 times as often), Organs (26% of acquired organs passed on in 2024), Suppliers (112 device makers).
+- No tables, tests or charts. Each figure is stated in full on its own page.
+
+### Inputs (`#/inputs`)
+What each input costs against comparable hospitals, category by category:
+- **Supplies, drugs, blood and linen:** the 2011-onward trend of median spend per adjusted discharge, then per category how many hospitals are 15%+ above peers, the dollars above, how many closed the gap within three years, and recent turnarounds.
+- **Drugs and 340B:** the share of contract pharmacy arrangements with insurer- or PBM-owned pharmacies, the larger-network finding (computed on the page; +8% against -5% in the 2024 data), and a link to the 340B screen list.
+- **Inventory and cash:** days on hand by quarter of spend against peers (68.7 against 47), then cash held in stock, in days of each hospital's own spend. The median is 53.1 days; the 1,904 benchmarked hospitals hold $2.7B beyond it out of $18.3B of stock, 28% of it at the largest ten, mostly system flagships. The 121 independent hospitals (no home office, no AHRQ system) hold $73M beyond it; among them the most-stocked quarter pays bills in 18 days, the least-stocked in 31 (about 31 hospitals each). Top ten table with each hospital's system. Reports over 365 days are left off (10).
+- **Equipment:** record purchases, lease share falling, equipment still ageing.
+- **Linen:** in-house laundries against outsourced, by size, and the metro test.
+- **Organs:** a pointer to `#/transplant`.
+
+### Hospitals (`#/hospitals`)
+- **The 2026 to 2028 stress test,** moved from the home page: scenario buttons (Base case, Tariff spike, Severe Medicaid cut), sliders behind "Edit assumptions", the verdict chart, the price curve, and the hospitals the gap covers. Runs the browser-against-export parity check (`window.__squeezeParity`).
+- **Lists to start from:** links into the screen's preset lists.
+- **How this is calculated:** method, specialty-program matching, caveats and sources.
 
 ### Hospital card (`#/<provider number>`)
 For general acute hospitals, a panel at the top shows:
@@ -69,6 +76,7 @@ For general acute hospitals, a panel at the top shows:
 - **Margin** before and after the shock.
 - **Where the gap is**: supplies and drugs separately, in percent and dollars, beside the sister hospital's position on each. A notice appears when the two lines point opposite ways by 15% or more, which usually means cost booked on the other line. A note appears for hospitals with transplant programs.
 - **Inside its system**: what matching the system's leanest quarter is worth, and the sister hospital nearest that position.
+- **Supplies and drugs on hand**: days on hand, days of its own spend against the 53.1 median, the dollars it would release at the median (with a caveat for system hospitals), and days to pay bills for independent hospitals only.
 
 Below the panel is the full benchmark by category, with trends, turnarounds and peers.
 
@@ -98,9 +106,11 @@ Below the panel is the full benchmark by category, with trends, turnarounds and 
 - Sold hospitals show financial warning signs after the sale about four times as often as hospitals that stay with their owner (6.3% of 176 sales against 1.5%; 6.7% against 1.4% among hospitals already losing money).
 - A table of the 11 sales followed by two or more signs, each with revenue, margin, unpaid-bill days and cash before and after, the buyer's legal name, and published reporting where it was read (American Healthcare Systems). All 176 sales in a closed section.
 
-### Other sections
-- **Transplant programs (`#/transplant`)**: organ acquisition cost against peer programs and procurement organization effects.
-- **Device makers (`#/makers`)**: recall rates against makers of similar devices.
+### Suppliers (`#/makers`)
+- Device makers' FDA recall records against makers of similar devices, grouped under current parent companies. Planned: drug maker reliability and shortages, GPO and pharmacy chain ownership.
+
+### Transplant programs (`#/transplant`)
+- Organ acquisition cost against peer programs and procurement organization effects. Reached from Inputs and the home page.
 
 ## Method in brief
 

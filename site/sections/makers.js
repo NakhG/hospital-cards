@@ -14,7 +14,7 @@ const BADGE = { worse: ["worse", "Worse than peers' trend"], better: ["better", 
 
 export default {
   path: "makers",
-  nav: "Device makers",
+  nav: "Suppliers",
   async render(app, params) {
     const [makers, ins] = await load();
     if (params[0]) return renderMaker(app, makers, ins, decodeURIComponent(params[0]));

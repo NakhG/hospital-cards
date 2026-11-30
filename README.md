@@ -12,7 +12,7 @@ What US hospitals spend on medical inputs and equipment (supplies and implants, 
 - **Organ procurement costs rose 62% in five years.** Independent organ procurement organizations' cost per viable kidney went from $37,270 (2019) to $60,560 (2024), and programs served by costlier organizations pay more. Transplant centers passed on 26% of the organs they acquired in 2024, the practice a September 2026 HHS OIG audit tied to about $380M in Medicare payments.
 - **Sold hospitals show financial warning signs about four times as often** as hospitals that stay with their owner (6.3% against 1.5%: revenue collapse, falling margin, unpaid bills piling up, negative cash), even among hospitals already losing money before the sale.
 - **Half of hospital 340B contract pharmacy arrangements** are with pharmacies owned by an insurer or its PBM.
-- **Hospitals furthest above their peers also hold the most stock** (69 days of supplies and drugs on hand against 47 for the leanest quarter), and equipment keeps ageing even as purchases hit a record $30.7B.
+- **Hospitals furthest above their peers also hold the most stock** (69 days of supplies and drugs on hand against 47 for the leanest quarter, counted against peer-level spend). Counted in days of their own spend, the 1,904 benchmarked hospitals hold $2.7B of supplies and drugs beyond the median 53 days, much of it at system flagships. Equipment keeps ageing even as purchases hit a record $30.7B.
 
 Every figure is as hospitals filed it. Gaps are where to look, not proof of waste.
 
@@ -78,7 +78,7 @@ HC_DATA_DIR="$HOME/hc-data" ./build.sh
 
 Then open http://localhost:8765. The data files under `site/data/` are generated and kept out of the main branch; `scripts/publish_pages.sh` publishes them with the site.
 
-Pages: the home page (the system finding, named lists, the 2026 to 2028 margin test, case studies), hospital cards (`#/<provider number>`), `#/screen` (with starting lists at `#/screen/<list>`), `#/systems`, `#/buyers`, `#/transplant`, `#/makers`.
+Pages, one question each: the home page (one line per finding), `#/inputs` (each input category, inventory and cash), `#/hospitals` (the 2026 to 2028 margin test) with `#/screen` and hospital cards (`#/<provider number>`), `#/systems`, `#/buyers`, `#/makers` (suppliers) and `#/transplant`.
 
 ## Main tables
 

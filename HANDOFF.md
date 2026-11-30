@@ -83,6 +83,10 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 19. Documents George pastes for consideration are AI-drafted. Test each claim against the data before adopting it. Repeat offenders so far: Worksheet A line 66 is Physical Therapy, not rentals; equipment is not pooled at the parent; "AJMC 9.5%" has no source; invented confidence scores.
 
+49. Site structure (George, 2026-11-30): one question per page, each piece of evidence stated in one place. Home routes with one line per page; Inputs is the category view; Hospitals holds the stress test, the screen and cards; Systems alone states the system finding; Buyers; Suppliers. Add a new finding to the page that owns its question, with at most one line on the home page.
+
+50. Cash held in stock (`summary.inventory.cash`, export_squeeze.py `inventory_cash`): the dollar figure uses days of the hospital's own supplies and drugs spend (`invd / (1 + gap_pct)`), because peer-basis `invd` inflates dollars for hospitals above their peers. Peer-basis days stay right for comparing days on hand across hospitals with different spending (the 68.7 against 47 card). Totals cover the 1,904 hospitals with a measured peer gap; state that base. Reference is the median of those days. "Independent" means no home office and no AHRQ system: 360 of 483 hospitals without a home office are in an AHRQ system, so never write "outside a system" for no home office. Payables days are shown only for independent hospitals. Reports over 365 days are left off. Say "would release", never "wasted"; some stock is deliberate buffer.
+
 ## Site design, as George asked for it (2026-11-10)
 
 - He found the first look (cream background, Georgia headings, muted blue) a telltale default. Do not drift back to it.

@@ -22,7 +22,7 @@ const SORTS = {
 
 export default {
   path: "screen",
-  nav: "Screen",
+  nav: null,
   async render(app, params = []) {
     const { summary, rows } = await loadSqueeze();
     const states = [...new Set(rows.map((r) => r.state))].sort();
@@ -92,7 +92,7 @@ export default {
 
     app.replaceChildren(
       el("section", { class: "intro" },
-        el("p", { class: "eyebrow" }, "Screen"),
+        el("p", { class: "eyebrow" }, el("a", { href: "#/hospitals" }, "Hospitals"), " · Screen"),
         el("h1", {}, preset ? preset.label : "Every general acute hospital, ranked by how much rising supply costs and Medicaid cuts would take from its margin"),
         el("p", { class: "lede" }, `${PRESSURES} Exposure is what those pressures, at the sizes set below, would take out of each hospital's patient care margin on its ${summary.data_year} cost report. `,
           "Gap above peers is supply and drug spend above the 25 most comparable hospitals, split into supplies and drugs underneath; gap to system leanest quarter is the same against its own sister hospitals. The two overlap. Gaps are where to look, not proof of waste.")),

@@ -484,3 +484,9 @@ details.edit { margin: 10px 0 14px; }
 details.edit > summary { cursor: pointer; color: var(--accent); font-weight: 500; }
 .method p { max-width: 76ch; font-size: 15px; }
 .chart.eq { height: 260px; }
+
+/* Home: one linked finding per page */
+a.homerow { display: block; color: var(--ink); text-decoration: none; padding: 12px 18px 6px; transition: border-color .15s; }
+a.homerow:hover, a.homerow:focus-visible { border-color: var(--accent); }
+a.homerow .eyebrow { color: var(--accent); margin: 0 0 4px; }
+a.homerow .eyebrow::after { content: " \2192"; }

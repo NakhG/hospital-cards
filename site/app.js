@@ -2,7 +2,7 @@
 import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario, orgName, setScenario } from "./lib.js";
 import sections from "./sections/index.js";
 import { loadSqueeze, sliders, PRESSURES } from "./sections/squeeze-ui.js";
-import { headline, curve, verdict, VERDICTS } from "./sections/squeeze-math.js";
+import { verdict, VERDICTS } from "./sections/squeeze-math.js";
 
 const TYPE = {
   STH: "General acute hospital", CAH: "Critical access hospital", PH: "Psychiatric hospital",
@@ -94,324 +94,42 @@ function setupSearch() {
   document.addEventListener("click", (e) => { if (!e.target.closest(".search")) close(); });
 }
 
-// ------------------------------------------------------- benchmark summary
-// The supply benchmark summary, shown under the squeeze on the home page.
-function benchmarkBlock() {
-  const ins = store.insights, cats = store.metrics.spend_categories;
-  const c = (k) => ins.categories[k];
-  const label = (k) => cats.find((x) => x.key === k).label;
-  const spendKeys = ["supplies", "drugs", "blood", "linen"];
-  const totalAbove = spendKeys.reduce((a, k) => a + (c(k).gap_dollars || 0), 0);
-
-  const findings = spendKeys.map((k) => {
-    const x = c(k);
-    return el("div", { class: "finding" },
-      el("h3", {}, label(k)),
-      el("p", {},
-        `${x.above_15.toLocaleString()} of ${x.hospitals.toLocaleString()} general acute hospitals spent at least 15% more than their closest peers in ${ins.year}, `,
-        `${money(x.gap_dollars)} above the peer medians in total. `,
-        x.closed_share !== null ? `Of hospitals that were that far above peers, ${pct(x.closed_share)} were back within 5% of them three years later.` : ""),
-      x.recent_turnarounds.length ? el("ul", { class: "turns" }, ...x.recent_turnarounds.slice(0, 3).map((t) =>
-        el("li", {}, el("a", { href: `#/${t.ccn}/${t.to_year}` }, titleCase(t.name)), ` (${t.state}): `,
-          `${signedPct(t.gap_from)} against peers in ${t.from_year}, ${signedPct(t.gap_to)} by ${t.to_year}, `,
-          `about ${money(t.dollars_saved)} a year at current volume.`))) : null);
-  });
-  const eq = c("equipment");
-
-  const node = el("section", { class: "bench" },
-    el("p", { class: "eyebrow" }, "Medical inputs and equipment, by category"),
-    el("h2", { class: "big" }, `Hospitals that outspend their closest peers on supplies, drugs, blood and linen did so by ${money(totalAbove)} in ${ins.year}`),
-    el("p", { class: "lede" },
-      "Every hospital that takes Medicare files a cost report. This site compares each hospital's supply spend with the 25 hospitals most like it in size, teaching, outpatient mix, payer mix, setting and case mix, ",
-      "and puts the difference in dollars and in points of margin."),
-    el("p", { class: "lede" },
-      "Peers share the hospital's specialty programs (cancer, cardiac surgery, transplant, burn and trauma care), so a gap is spending above hospitals that do the same kind of work. Each card shows where to look, how big it is, whether it is getting better, and which comparable hospitals closed a gap like it."),
-    el("h2", {}, "Supply cost per hospital stay, 2011 onward"),
-    el("div", { id: "trend", class: "panel chart" }),
-    el("p", { class: "muted small" }, "Median spend per adjusted discharge across general acute hospitals, in dollars of each year. Not adjusted for inflation."),
-    el("h2", {}, "Where the gaps are, and who closed them"),
-    el("div", { class: "findings" }, ...findings),
-    el("h2", {}, "Equipment"),
-    el("p", {},
-      `Median equipment purchases fell from ${pct(eq.trend_median_unit["2011"], 1)} of the opening equipment balance in 2011 to ${pct(eq.trend_median_unit[String(ins.year)], 1)} in ${ins.year}. `,
-      `${eq.above_15.toLocaleString()} general acute hospitals reinvested at least 15% less than their peers, ${money(eq.gap_dollars)} of purchases below the peer medians in total.`),
-    el("h2", {}, "How to read the numbers"),
-    el("p", {}, "Figures are as each hospital filed them on its Medicare cost report, in nominal dollars. A gap is a starting point for a question, not proof of waste."),
-    el("p", {}, "Drug peers are matched on cancer programs, but outpatient infusion volume is not published per hospital, so a large infusion business can still lift the drug line."));
-
-  const draw = () => {
-  const trendChart = chart($("#trend"));
-  const years = Object.keys(c("supplies").trend_median_unit);
-  const palette = [css("--accent"), css("--twin"), css("--good"), css("--muted")];
-  trendChart.setOption({
-    grid: { left: 54, right: 160, top: 16, bottom: 28 },
-    tooltip: { trigger: "axis", valueFormatter: (v) => unitMoney(v) },
-    xAxis: { type: "category", data: years, axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } } },
-    yAxis: { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => `$${v}` }, splitLine: { lineStyle: { color: css("--line") } } },
-    series: ["supplies", "drugs", "blood"].map((k, i) => ({
-      type: "line", name: label(k), symbolSize: 5,
-      data: years.map((y) => c(k).trend_median_unit[y] ?? null),
-      lineStyle: { width: 2.5, color: palette[i] }, itemStyle: { color: palette[i] },
-      endLabel: { show: true, formatter: label(k), color: palette[i], fontWeight: 600 },
-    })),
-  });
-  };
-  return { node, draw };
-}
-
-
-// ------------------------------------------------------------------ home
-// Linen: in-house laundry against outsourced, after overhead allocation.
-function linenCard(L) {
-  if (!L || !L.by_beds) return "";
-  const big = L.by_beds.find((b) => b.beds === "150 beds or more"), small = L.by_beds.find((b) => b.beds === "under 150 beds");
-  const m = L.metros;
-  return el("section", { class: "panel case" },
-    el("p", { class: "eyebrow" }, "Laundry and linen"),
-    el("h3", {}, "Larger hospitals that run their own laundry spend less on linen than those that buy the service"),
-    el("p", {},
-      `Counting the plant's share of buildings, equipment and benefits, hospitals of 150 beds or more with their own laundry spent a median $${big.in_house.toFixed(2)} per adjusted patient day on linen in ${L.year}, against $${big.outsourced.toFixed(2)} for those with no laundry staff (${big.n_in_house} and ${big.n_outsourced} hospitals). `,
-      `Under 150 beds the two come out about even ($${small.in_house.toFixed(2)} against $${small.outsourced.toFixed(2)}). `,
-      `Hospitals in the same metro area are somewhat more alike on linen than hospitals picked at random, a spread of ${Math.round(m.real * 100)}% of the median against ${Math.round(m.random * 100)}%, but still far apart for a service bought from the same local market. `,
-      "The cost report does not show which vendor a hospital uses, so whether pooling volume would lower the price is untested."),
-    el("p", { class: "muted small" }, "In-house means laundry salaries are a quarter or more of direct linen cost (Worksheet A line 8); cost after overhead allocation is Worksheet B Part I line 8. General acute hospitals, full-year reports; metros are CBSAs with five or more hospitals."));
-}
-
-// Inventory: stock on hand against what comparable hospitals would spend.
-function inventoryCard(inv) {
-  if (!inv) return "";
-  const q = inv.median_days_by_gap_quarter;
-  const sth = inv.by_type.filter((r) => r.type === "STH"), cah = inv.by_type.filter((r) => r.type === "CAH");
-  const last = (rows) => rows[rows.length - 1];
-  return el("section", { class: "panel case" },
-    el("p", { class: "eyebrow" }, "Inventory"),
-    el("h3", {}, "Hospitals that spend most above their peers also keep the most stock on hand"),
-    el("p", {}, `Inventory on the balance sheet, set against what comparable hospitals would spend on supplies and drugs in a day: hospitals in the quarter furthest above their peers hold a median ${q[3]} days, those in the leanest quarter ${q[0]}, and those within 5% of their peers ${inv.near_peers_median_days}. `,
-      `Across ${inv.hospitals.toLocaleString()} general acute hospitals the rank correlation is ${inv.rank_corr.toFixed(2)}, so spending more and stocking more tend to go together, which ties up cash. `,
-      sth.length && cah.length ? `Critical access hospitals, mostly small and rural, hold far more: a median ${last(cah).median_days} days of their own spend in ${last(cah).year}, against ${last(sth).median_days} for general acute hospitals. ` : "",
-      "Some systems hold stock in a central warehouse instead of on each hospital's books, which this does not see."),
-    el("p", { class: "muted small" }, "Worksheet G inventory over supplies and drugs spend per day of the report period. Full-year reports."));
-}
-
-// Equipment: purchases, leases and age, general acute hospitals.
-function equipmentCard(eq) {
-  if (!eq || eq.length < 2) return "";
-  const a = eq[0], b = eq[eq.length - 1];
-  return el("section", { class: "panel case" },
-    el("p", { class: "eyebrow" }, "Equipment"),
-    el("h3", {}, `Hospitals bought a record ${money(b.purchases)} of equipment in ${b.year}, and it is still getting older`),
-    el("p", {}, `General acute hospitals reported ${money(a.purchases)} of movable equipment purchases in ${a.year} and ${money(b.purchases)} in ${b.year}, before inflation, `,
-      `with purchases holding at a median ${pct(b.reinvestment, 1)} of the year's opening equipment balance. Leasing did not replace buying: the equipment lease line fell from ${pct(a.lease_share_opex, 2)} to ${pct(b.lease_share_opex, 2)} of operating expense. `,
-      `Even so, accumulated depreciation now equals a median ${b.age_years.toFixed(1)} years of annual depreciation, up from ${a.age_years.toFixed(1)}, so the equipment base keeps ageing. `,
-      "Per-scan and managed equipment service contracts may be booked as purchased services, which the cost report does not separate, so a shift to those would not show here."),
-    el("div", { id: "eq-chart", class: "chart eq" }),
-    el("p", { class: "muted small" }, `Worksheet A-7, full-year reports of general acute hospitals (${b.hospitals.toLocaleString()} in ${b.year}). Dollars of each year.`));
-}
-
-function drawEquipment(eq) {
-  const node = $("#eq-chart");
-  if (!node || !eq) return;
-  chart(node).setOption({
-    grid: { left: 56, right: 56, top: 30, bottom: 28 },
-    legend: { top: 0, textStyle: { color: css("--muted") } },
-    tooltip: { trigger: "axis" },
-    xAxis: { type: "category", data: eq.map((r) => String(r.year)), axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } } },
-    yAxis: [
-      { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => `$${v / 1e9}B` }, splitLine: { lineStyle: { color: css("--line") } } },
-      { type: "value", min: 8, axisLabel: { color: css("--muted"), formatter: (v) => `${v} yr` }, splitLine: { show: false } },
-    ],
-    series: [
-      { type: "bar", name: "Equipment purchases", data: eq.map((r) => r.purchases), itemStyle: { color: css("--accent-soft"), borderColor: css("--accent"), borderRadius: 3 },
-        tooltip: { valueFormatter: (v) => money(v) } },
-      { type: "line", name: "Age (years of depreciation)", yAxisIndex: 1, data: eq.map((r) => r.age_years), symbolSize: 5,
-        lineStyle: { width: 2.5, color: css("--twin") }, itemStyle: { color: css("--twin") }, tooltip: { valueFormatter: (v) => `${v} years` } },
-    ],
-  });
-}
-
-const VERDICT_ORDER = ["absorbs", "covers", "short", "lean", "nogap", "below_gap", "losing", "incomplete"];
-const VERDICT_COLOR = { absorbs: "--good", covers: "--accent", short: "--twin", lean: "--muted", nogap: "--line",
-  below_gap: "--bad", losing: "--flag", incomplete: "--track" };
-const IMPLAUSIBLE_MARGIN = -0.5;   // total margins below this are usually a filing problem; left off named lists
 let homeToken = 0;
 
+// The front page: one line per finding, each linking to the page that holds the evidence.
 async function renderHome() {
   disposeCharts();
   const token = ++homeToken;
-  const sq = await loadSqueeze();
+  const [sq, ins, buyers, sales, tx, dev] = await Promise.all([loadSqueeze(), getJSON("data/insights.json"),
+    getJSON("data/buyers/summary.json"), getJSON("data/buyers/sales.json"),
+    getJSON("data/transplant/insights.json").catch(() => null), getJSON("data/devices/insights.json").catch(() => null)]);
   if (token !== homeToken || location.hash.split("/")[1]) return;
-  const { summary, rows, systems } = sq;
-
-  // The scenario math in the browser must reproduce the export at the defaults, count for count.
-  const check = headline(rows, summary.defaults);
-  const same = (x, y) => JSON.stringify(Object.entries(x).sort()) === JSON.stringify(Object.entries(y).sort());
-  window.__squeezeParity = same(check.counts, summary.headline.counts)
-    && ["positive_before", "turn_negative", "covered_by_gap_close", "turn_negative_with_gap_measured"].every((k) => check[k] === summary.headline[k]);
-  if (!window.__squeezeParity) console.error("Squeeze math differs from the export", check, summary.headline);
-
-  const yr = summary.data_year, S = summary.systems, T = summary.system_test, H = summary.headline, d = summary.defaults;
+  const { summary } = sq;
+  const S = summary.systems, T = summary.system_test, H = summary.headline, C = summary.inventory?.cash;
   const pts = (v) => Math.round(v * 100);
-  const hosp = (r) => [el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), el("div", { class: "meta" }, `${titleCase(r.city || "")}, ${r.state}`)];
+  const above = ["supplies", "drugs", "blood", "linen"].reduce((a, k) => a + (ins.categories[k].gap_dollars || 0), 0);
+  const after = sales.filter((s) => s.after), warn = after.filter((s) => s.warning);
+  const u = buyers.unsold;
+  const unsold = (u.losing_before.share * u.losing_before.pairs + u.positive_before.share * u.positive_before.pairs) / (u.losing_before.pairs + u.positive_before.pairs);
+  const po = tx && tx.passed_on && tx.passed_on.all_organs;
+  const poY = po ? Object.keys(po).sort().pop() : null;
 
-  // ---- named lists (as filed; scenario does not change them)
-  const totalMargin = (r) => (r.oi + r.ot) / r.npr;
-  const turnaround = rows.filter((r) => r.oi != null && r.ot != null && r.npr > 0 && r.oi < 0 && r.oi + r.ot < 0
-    && totalMargin(r) >= IMPLAUSIBLE_MARGIN && r.gap_pct != null && r.gap_pct >= 0.15);
-  const turnTop = [...turnaround].sort((p, q) => q.gp - p.gp).slice(0, 6);
-  const drugs = rows.filter((r) => r.b340 && r.dp != null && r.dp >= 0.15 && !r.mixed);
-  const owners = summary.contract_pharmacy_owners || [];
-  const arrTotal = owners.reduce((t, o) => t + o.arrangements, 0);
-  const pbm = owners.filter((o) => o.owner_type === "insurer or PBM owned");
-  const pbmLine = arrTotal ? `Across all hospitals in 340B, ${pct(pbm.reduce((t, o) => t + o.arrangements, 0) / arrTotal)} of active contract pharmacy arrangements are with pharmacies owned by an insurer or its PBM (${pbm.slice(0, 3).map((o) => `${o.parent} ${pct(o.arrangements / arrTotal)}`).join(", ")}).` : "";
-  const drugTop = [...drugs].sort((p, q) => q.dg - p.dg).slice(0, 6);
-  const uneven = systems.filter((s) => !s.one_hospital && s.n_benchmarked >= 8).sort((p, q) => q.spread - p.spread);
-  const unevenTop = uneven.slice(0, 6);
-
-  const table = (head, body) => el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
-    el("thead", {}, el("tr", {}, ...head.map(([t, num]) => el("th", { class: num ? "num" : null }, t)))), el("tbody", {}, ...body)));
-  const listTurn = table([["Hospital"], ["Margin with other income", 1], ["Above peers, a year", 1], ["Supplies", 1], ["Drugs", 1]],
-    turnTop.map((r) => el("tr", {}, el("td", {}, ...hosp(r)), el("td", { class: "num" }, pct(totalMargin(r), 1)),
-      el("td", { class: "num strong" }, money(r.gp)), el("td", { class: "num" }, money(r.sg), el("div", { class: "meta" }, signedPct(r.sp))),
-      el("td", { class: "num" }, money(r.dg), el("div", { class: "meta" }, signedPct(r.dp))))));
-  const listDrug = table([["Hospital"], ["Drugs against peers", 1], ["Drug spend above peers, a year", 1], ["Contract pharmacies", 1], ["Owned by insurers or PBMs", 1], ["Margin on patient care", 1]],
-    drugTop.map((r) => el("tr", {}, el("td", {}, ...hosp(r)), el("td", { class: "num" }, signedPct(r.dp)),
-      el("td", { class: "num strong" }, money(r.dg)), el("td", { class: "num" }, r.cp == null ? "n/a" : String(r.cp)),
-      el("td", { class: "num" }, r.cpp == null ? "n/a" : pct(r.cpp)),
-      el("td", { class: "num" }, r.npr ? pct(r.oi / r.npr, 1) : "n/a"))));
-  const listSys = table([["System"], ["Spread", 1], ["Nearest its leanest quarter"], ["Furthest above peers"], ["To leanest quarter, a year", 1]],
-    unevenTop.map((s) => el("tr", {}, el("td", {}, el("a", { href: `#/systems/${s.num}` }, orgName(s.name)), el("div", { class: "meta" }, `${s.n_benchmarked} hospitals benchmarked`)),
-      el("td", { class: "num" }, `${pts(s.spread)} pts`),
-      el("td", {}, el("a", { href: `#/${s.benchmark.ccn}` }, titleCase(s.benchmark.name)), el("div", { class: "meta" }, `${signedPct(s.benchmark.gap_pct)} against peers`)),
-      el("td", {}, el("a", { href: `#/${s.furthest.ccn}` }, titleCase(s.furthest.name)), el("div", { class: "meta" }, `${signedPct(s.furthest.gap_pct)}: supplies ${signedPct(s.furthest.sp)}, drugs ${signedPct(s.furthest.dp)}`)),
-      el("td", { class: "num strong" }, money(s.standardization)))));
-
-  // ---- squeeze
-  const SCENARIOS = {
-    base: ["Base case", {}],
-    tariff: ["Tariff spike", { tariff_supply: 0.15 }],
-    medicaid: ["Severe Medicaid cut", { medicaid_cut: 0.3 }],
-  };
-  const sqHead = el("h3", {});
-  const sqLine = el("p", {});
-  const vbar = el("div", { class: "panel chart vbar" });
-  const curveBox = el("div", { class: "panel chart" });
-  const curveNote = el("p", { class: "muted small" });
-  const covers = el("ol", { class: "plain" });
-  const sliderSlot = el("div", {});
-  const scenSeg = el("div", { class: "seg", role: "group", "aria-label": "Scenario" });
-  const sameScen = (patch) => Object.keys(d).every((k) => Math.abs(scenario.values[k] - (k in patch ? patch[k] : d[k])) < 1e-9);
-  const paintSeg = () => scenSeg.replaceChildren(...Object.entries(SCENARIOS).map(([k, [lbl, patch]]) =>
-    el("button", { type: "button", "aria-pressed": sameScen(patch) ? "true" : "false",
-      onclick: () => { setScenario({ ...d, ...patch }); sliderSlot.replaceChildren(sliders(summary, onSlide)); paint(); } }, lbl)));
-  const onSlide = () => paint();
-  sliderSlot.append(sliders(summary, onSlide));
-  const bench = benchmarkBlock();
-  let benchDrawn = false;
-
+  const row = (href, page, text) => el("a", { class: "finding homerow", href },
+    el("p", { class: "eyebrow" }, page), el("p", {}, text));
   $("#app").replaceChildren(
     el("section", { class: "intro" },
-      el("p", { class: "eyebrow" }, `What hospitals spend on medical inputs and equipment, ${yr} Medicare cost reports`),
-      el("h1", {}, "Health systems do not run their hospitals like one company"),
+      el("p", { class: "eyebrow" }, "Medical inputs and equipment, from public Medicare data"),
+      el("h1", {}, "What US hospitals spend on supplies, drugs and equipment, against the hospitals most like them"),
       el("p", { class: "deck" },
-        `Each hospital's spending on supplies and drugs is measured against the 25 hospitals most like it in size, teaching, patient mix, case mix and specialty programs such as cancer, cardiac surgery, transplant, burn and trauma care. `,
-        `Inside ${T.systems} health systems, the middle half of a system's hospitals sits ${pts(T.combined.real)} percentage points apart on that measure; random groups of the same hospitals sit ${pts(T.combined.random)} apart. `,
-        `Bringing each hospital down to the level of its own system's leanest quarter would be worth ${money(S.standardization_total)} a year. `,
-        `That money matters more from 2026, when supply prices, tariffs and Medicaid cuts press on margins at once: closing half its excess would keep ${H.covered_by_gap_close} hospitals from going below zero on patient care, while ${H.counts.lean || 0} others have no excess to close.`)),
-    el("h2", {}, "Losing money overall, and spending the most above comparable hospitals"),
-    el("p", { class: "muted small" }, `${turnaround.length} hospitals lose money on patient care and still lose money after investment income, donations and other income, while spending 15% or more above comparable hospitals on supplies and drugs. Largest dollar gaps first. Total margins below -50%, usually a filing problem, are left off.`),
-    listTurn,
-    el("p", { class: "more" }, el("a", { href: "#/screen/below_gap_other" }, "See the full list")),
-    el("h2", {}, "340B hospitals with the largest drug gaps against other 340B hospitals"),
-    el("p", { class: "muted small" }, `${drugs.length} hospitals in the federal 340B drug discount program spend 15% or more on drugs above other 340B hospitals in the same region with the same transplant status. 340B hospitals with ten or more contract pharmacies run a median 12% above their peers on drugs, against 4% below for those with fewer, so a large network goes with a higher drug line. A gap here can also mean outpatient infusion and oncology volume or cost booked on the drug line; the cost report cannot tell these apart. Contract pharmacy counts are from HRSA. ${pbmLine} Hospitals whose supplies and drugs point in opposite directions are left off.`),
-    listDrug,
-    el("p", { class: "more" }, el("a", { href: "#/screen/drugs340" }, "See the full list")),
-    el("h2", {}, "The most uneven systems"),
-    el("p", { class: "muted small" }, `Systems with eight or more benchmarked hospitals, ranked by the spread of their middle half against peers. Systems where one hospital carries half or more of the dollars (${systems.filter((s) => s.one_hospital).length} of ${systems.length}) are left off; that is one hospital, not the system.`),
-    listSys,
-    el("p", { class: "more" }, el("a", { href: "#/systems" }, `All ${systems.length} systems`)),
-    el("h2", { id: "squeeze" }, "What rising supply costs and Medicaid cuts would do, 2026 to 2028"),
-    el("p", {}, "Supply and drug prices are rising faster than inflation, tariffs threaten imported supplies, and the 2025 reconciliation law limits Medicaid provider taxes and steps down state-directed payments from 2028. Pick a scenario, or set each assumption yourself."),
-    el("div", { class: "screenbar" }, scenSeg),
-    el("details", { class: "edit" }, el("summary", {}, "Edit assumptions"), sliderSlot),
-    sqHead, sqLine, vbar,
-    el("h3", {}, "As supply and drug prices rise"),
-    curveBox, curveNote,
-    el("h3", {}, "Where the supply gap covers the hit"),
-    covers,
-    el("section", { class: "panel case" },
-      el("p", { class: "eyebrow" }, "Case study"),
-      el("h3", {}, "The same kidney costs very different amounts depending on who procures it"),
-      el("p", {}, "The cost a transplant hospital records for acquiring a kidney has risen about 70% since 2011, and the organ procurement organization serving a program explains part of the difference between programs. ",
-        el("a", { href: "#/transplant" }, "Transplant programs."))),
-    equipmentCard(summary.equipment),
-    inventoryCard(summary.inventory),
-    linenCard(summary.linen),
-    el("details", { class: "benchwrap" }, el("summary", {}, "How this is calculated"),
-      el("div", { class: "method" },
-        el("p", {}, `Figures are as filed on each general acute hospital's latest full-year Medicare cost report (${yr} for ${summary.coverage.hospitals.toLocaleString()} hospitals). Nothing is audited or corrected.`),
-        el("p", {}, "Peers are the 25 hospitals most like each one in beds, teaching, outpatient share, Medicaid share, rural or urban setting and estimated case mix, never in spending. The gap is the hospital's own spend minus the peers' median cost per adjusted discharge times its own volume, for supplies and implants and for drugs and pharmacy. Drug peers must also share the census region, transplant status and 340B status that year. Gaps beyond -60% or +150% of peers are left out as booking differences."),
-        el("p", {}, `A system is the home office number on the cost report. Its leanest quarter is the 25th percentile of its hospitals on the combined gap. The spread test reshuffles the same ${T.systems} systems' hospitals into random groups of the same sizes ${T.draws} times.`),
-        el("p", {}, "The squeeze is a stress test: revenue, volume and costs held as filed, then supply and drug prices, a tariff on supplies and a cut to net Medicaid revenue applied. It is not a forecast. Patient services margin leaves out other income (investments, donations, grants, cafeteria and parking), which is why about half of hospitals are below zero on it; with other income the median 2024 margin is about +6.5%."),
-        el("p", {}, "Peers are also matched on specialty programs that raise spending: open heart surgery, burn and trauma units, transplant activity and implant-heavy surgery for supplies; chemotherapy, burn units, cancer discharges and radiation therapy for drugs (CMS Provider of Services file, Medicare discharges by DRG, cost report lines). After that matching, those programs explain about 1% of the differences that remain between hospitals (2024). Two things are left: hospitals with burn units still run about 23% above their peers on drugs, and outpatient infusion volume is not published per hospital, so a large infusion business can still lift the drug line. Gaps are where to look, not proof of waste. 340B participation and contract pharmacies come from HRSA's covered entity daily export, as of the export date. The Medicaid cut is one percentage for every state."),
-        el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10), Medicare inpatient discharges by DRG, the CMS Provider of Services file, the HRSA 340B covered entity daily export; scenario defaults from Kaufman Hall, AHA and HFMA, cited under each slider."))),
-    el("details", { class: "benchwrap", ontoggle: (e) => { if (e.target.open && !benchDrawn) { benchDrawn = true; bench.draw(); } } },
-      el("summary", {}, "Medical inputs and equipment, by category: supplies, drugs, linen, blood and equipment"),
-      bench.node));
-
-  drawEquipment(summary.equipment);
-  const vChart = chart(vbar), cChart = chart(curveBox);
-  const axis = { axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } }, splitLine: { lineStyle: { color: css("--line") } } };
-
-  function paint() {
-    paintSeg();
-    const a = scenario.values;
-    const h = headline(rows, a);
-    const share = pct(a.gap_close);
-    const hp = headline(rows, { ...a, medicaid_cut: 0 });
-    const hm = headline(rows, { ...a, supply_price: 0, drug_price: 0, tariff_supply: 0 });
-    sqHead.textContent = `${h.turn_negative.toLocaleString()} of ${h.positive_before.toLocaleString()} hospitals above zero on patient care go below it; closing ${share} of the supply gap covers ${h.covered_by_gap_close.toLocaleString()}`;
-    sqLine.textContent = `${h.counts.lean || 0} of them are already at or below their peers, with no supply gap to close. The gap does more against prices than against Medicaid: with these price increases alone it covers ${hp.covered_by_gap_close} of ${hp.turn_negative}; with this Medicaid cut alone, ${hm.covered_by_gap_close} of ${hm.turn_negative}.`;
-
-    const counts = VERDICT_ORDER.map((k) => h.counts[k] || 0);
-    vChart.setOption({
-      grid: { left: 270, right: 60, top: 6, bottom: 6 },
-      tooltip: { trigger: "item", formatter: (p) => `${VERDICTS[VERDICT_ORDER[p.dataIndex]].note}` },
-      xAxis: { type: "value", show: false },
-      yAxis: { type: "category", inverse: true, data: VERDICT_ORDER.map((k) => VERDICTS[k].label), axisTick: { show: false },
-        axisLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 13 } },
-      series: [{ type: "bar", barWidth: 16, data: counts.map((v, i) => ({ value: v, itemStyle: { color: css(VERDICT_COLOR[VERDICT_ORDER[i]]), borderRadius: 4 } })),
-        label: { show: true, position: "right", color: css("--ink"), fontFamily: "IBM Plex Mono", formatter: (p) => p.value.toLocaleString() } }],
-    }, true);
-
-    const cv = curve(rows, a);
-    const xs = cv.map((c) => `${Math.round(c.price * 100)}%`);
-    const at = Math.min(20, Math.round(a.supply_price * 100));
-    cChart.setOption({
-      grid: { left: 48, right: 24, top: 48, bottom: 32 },
-      legend: { top: 0, textStyle: { color: css("--muted") } },
-      tooltip: { trigger: "axis" },
-      xAxis: { type: "category", data: xs, ...axis, splitLine: { show: false } },
-      yAxis: { type: "value", ...axis, name: "hospitals", nameTextStyle: { color: css("--muted") } },
-      series: [
-        { type: "line", name: "Go below zero", data: cv.map((c) => c.turn_negative), symbolSize: 4,
-          lineStyle: { width: 2.5, color: css("--twin") }, itemStyle: { color: css("--twin") },
-          markLine: { silent: true, symbol: "none", lineStyle: { color: css("--muted"), type: "dashed" },
-            label: { formatter: "supply price now", position: "insideEndTop", color: css("--muted") }, data: [{ xAxis: at }] } },
-        { type: "line", name: `Still below zero after closing ${share} of the gap`, data: cv.map((c) => c.turn_negative - c.covered), symbolSize: 4,
-          lineStyle: { width: 2.5, color: css("--accent") }, itemStyle: { color: css("--accent") },
-          areaStyle: { color: css("--accent-soft"), opacity: 0.5 } },
-      ],
-    }, true);
-    curveNote.textContent = `Supply and drug prices rising together by the amount on the axis, tariffs at zero, Medicaid revenue down ${pct(a.medicaid_cut)}. The distance between the lines is what closing ${share} of the supply and drug gap is worth, counted in hospitals kept at zero or better.`;
-
-    const list = rows.map((r) => ({ r, x: verdict(r, a) })).filter((o) => o.x.v === "covers")
-      .sort((p, q) => q.r.gp - p.r.gp).slice(0, 8);
-    covers.replaceChildren(...(list.length ? list.map(({ r, x }) => el("li", {},
-      el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), ` (${titleCase(r.city || "")}, ${r.state}${r.sys_name ? ", " + orgName(r.sys_name) : ""}): `,
-      `${money(x.after)} on patient care after the shock; ${share} of its gap is ${money(x.offset)}.`))
-      : [el("li", {}, "None under these assumptions.")]));
-  }
-  paint();
+        "Every hospital that takes Medicare files a cost report. Each one's spending on medical inputs is compared with the 25 hospitals most like it in size, teaching, patient mix, case mix and specialty programs, and the gaps are followed up the chain: to the health systems that own hospitals, the buyers who acquire them, and the companies that sell to them.")),
+    el("div", { class: "findings home" },
+      row("#/inputs", "Inputs", `Hospitals that outspent their closest peers on supplies, drugs, blood and linen did so by ${money(above)} in ${ins.year}. ${C ? `Counted in days of their own spend, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of stock beyond the median ${C.reference_days} days.` : ""}`),
+      row("#/hospitals", "Hospitals", `At sourced assumptions for 2026 to 2028, ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals above zero on patient care go below it; closing half their supply and drug gap covers ${H.covered_by_gap_close}. Every hospital has a card.`),
+      row("#/systems", "Systems", `Inside ${T.systems} health systems, the middle half of a system's hospitals sits ${pts(T.combined.real)} points apart against peers; random groups of the same hospitals sit ${pts(T.combined.random)} apart. Bringing each to its own system's leanest quarter is worth ${money(S.standardization_total)} a year.`),
+      row("#/buyers", "Buyers", `Sold hospitals show financial warning signs about ${Math.round(warn.length / after.length / unsold)} times as often as hospitals that stay with their owner (${pct(warn.length / after.length, 1)} against ${pct(unsold, 1)}).`),
+      po && poY ? row("#/transplant", "Organs", `Transplant centers passed on ${pct(po[poY].passed_on / po[poY].acquired)} of the organs they acquired in ${poY}, and the organ procurement organization serving a program explains part of what it pays for each organ.`) : "",
+      dev ? row("#/makers", "Suppliers", `FDA recall records for ${dev.makers} device makers, grouped under their current parent companies, with each maker's record against the industry.`) : ""),
+    el("p", { class: "muted small" }, "Every figure is as hospitals filed it. Gaps are where to look, not proof of waste."));
 }
 
 // Supplies and drugs separately, with the sister hospital's position beside them.
@@ -429,6 +147,19 @@ function gapTable(r) {
     r.mixed ? el("p", { class: "notice small" }, "Supplies and drugs point in opposite directions by 15% or more. Hospitals often book the same cost on different lines, so read the combined figure before either one.") : null,
     view.transplant && view.transplant.length ? el("p", { class: "muted small" }, `This hospital runs transplant programs (${view.transplant.join(", ")}). Its peers are matched on transplant activity, so the comparison already allows for it.`) : null,
     el("p", { class: "muted small" }, "Where to look, not proof of waste. Peers are the 25 hospitals most like it in size, teaching, outpatient and payer mix, setting and case mix."));
+}
+
+// Stock beyond the median days of own spend, in dollars (summary.inventory.cash, export_squeeze.py).
+function stockAbove(r, summary) {
+  const C = summary && summary.inventory && summary.inventory.cash;
+  if (!C || !r.inv || r.invd == null || r.gap_pct == null) return "";
+  const days = r.invd / (1 + r.gap_pct);
+  if (days > C.max_days) return "";
+  const independent = !r.sys && !r.own;
+  const parts = [` That is ${Math.round(days)} days of its own spend, against a median of ${C.reference_days}`];
+  if (days > C.reference_days) parts.push(`; at the median it would hold about ${money(r.inv * (1 - C.reference_days / days))} less${independent ? "" : ", though a system may keep stock for sister hospitals here"}`);
+  if (independent && r.apd != null) parts.push(`. It pays its bills in ${r.apd} days of expenses`);
+  return parts.join("") + ".";
 }
 
 // The squeeze verdict at the top of a general acute card.
@@ -456,7 +187,8 @@ function squeezePanel(r, summary) {
             gapTable(r)]),
         el("dt", {}, "Inside its system"), el("dd", {}, systemLine(r)),
         r.invd != null ? el("dt", {}, "Supplies and drugs on hand") : null,
-        r.invd != null ? el("dd", {}, `${r.invd} days of what comparable hospitals spend in a day${view.sqSummary?.inventory ? ` (hospitals within 5% of their peers hold a median ${view.sqSummary.inventory.near_peers_median_days})` : ""}.`) : null,
+        r.invd != null ? el("dd", {}, `${r.invd} days of what comparable hospitals spend in a day${view.sqSummary?.inventory ? ` (hospitals within 5% of their peers hold a median ${view.sqSummary.inventory.near_peers_median_days})` : ""}.`,
+          stockAbove(r, view.sqSummary)) : null,
         r.b340 ? el("dt", {}, "340B") : null,
         r.b340 ? el("dd", {}, `In the program as ${r.b340t}${r.b340y ? ` since ${r.b340y}` : ""}, with ${r.cp} active contract pharmacies${r.cpp != null && r.cp ? `, ${pct(r.cpp)} of them owned by an insurer or its PBM` : ""} (HRSA). Drug peers are other 340B hospitals.`) : null));
     }
@@ -476,7 +208,7 @@ function squeezePanel(r, summary) {
     el("p", { class: "muted small" }, `${PRESSURES} Applied to this hospital's ${r.year} cost report:`),
     body,
     sliders(summary, paint, { compact: true }),
-    el("p", { class: "muted small" }, el("a", { href: "#/" }, "How this is calculated"), ". Gaps are where to look, not proof of waste."));
+    el("p", { class: "muted small" }, el("a", { href: "#/hospitals" }, "How this is calculated"), ". Gaps are where to look, not proof of waste."));
 }
 
 // ------------------------------------------------------------------ card
@@ -793,7 +525,7 @@ function route() {
 function renderNav() {
   const nav = $("#nav");
   if (!nav) return;
-  nav.replaceChildren(el("a", { href: "#/" }, "Hospitals"), ...sections.map((x) => el("a", { href: `#/${x.path}` }, x.nav)));
+  nav.replaceChildren(...sections.filter((x) => x.nav).map((x) => el("a", { href: `#/${x.path}` }, x.nav)));
 }
 
 async function start() {

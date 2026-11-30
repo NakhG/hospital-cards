@@ -4,16 +4,21 @@
 //   nav     label for the header link
 //   render  draws into the <main> element; params are the remaining hash segments
 // Hospital cards (#/<provider number>) and the home page live in app.js.
+import inputs from "./inputs.js";
+import hospitals from "./hospitals.js";
 import screen from "./screen.js";
 import systems from "./systems.js";
 import buyers from "./buyers.js";
 import transplant from "./transplant.js";
 import makers from "./makers.js";
 
+// Sections with nav: null have no header link; they are reached from another page.
 export default [
-  screen,
+  inputs,
+  hospitals,
   systems,
   buyers,
-  transplant,
   makers,
+  screen,
+  transplant,
 ];

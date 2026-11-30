@@ -581,6 +581,11 @@ Prompted by American Healthcare Systems (Reno; Gateway Regional, Vista Medical C
 - Strongest pattern (bills and cash together): Gateway Regional under American Healthcare Systems (revenue $98.8M to $44.8M, margin -12.5% to -103.4%, unpaid bills 31 to 181 days, cash -$0.6M to -$32.1M) and Northern Louisiana Medical Center under CLHG-Ruston. Published reporting on AHS is linked on the page; other buyers show data only.
 - AHS hospitals file no home office cost statement, so system analysis by home office never sees AHS as a system. Grouping by buyer legal name (LLCs per hospital) also splits operators; a buyer-to-operator crosswalk is the next step if this grows.
 
+## Site restructure and cash held in stock (2026-11-30)
+
+- **Structure.** Each page answers one question: Home routes, Inputs is the category view, Hospitals holds the stress test, the screen and cards, Systems alone states the system finding, then Buyers and Suppliers. The home page's duplicated lists (turnaround, 340B and uneven systems) were removed; the screen and systems pages already held them.
+- **Cash held in stock** (`probes/inventory_cash_probe.py`). Days on hand measured on peer-level spend inflate days for hospitals above their peers (a median 56.5 days, $2.45B beyond it). On each hospital's own spend the median is 53.1 days and $2.66B sits beyond it, out of $18.3B. The largest ten hold 28% of that, mostly system flagships that may hold stock for sister hospitals (Jersey Shore University Medical Center at 323 days for Hackensack Meridian). 360 of 483 hospitals without a home office sit in an AHRQ system; the 121 independent hospitals hold $73M beyond the median, and among them the most-stocked quarter pays bills in 18 days of expenses against 31 for the least-stocked. Ten reports above 365 days are left off.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).

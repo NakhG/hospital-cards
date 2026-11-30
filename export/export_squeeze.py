@@ -292,7 +292,59 @@ def inventory_facts(hs, by_type):
     return {"hospitals": len(pts), "rank_corr": round(float(np.corrcoef(rank(g), rank(d))[0, 1]), 3),
             "median_days_by_gap_quarter": [round(float(np.median(d[band == b])), 1) for b in range(4)],
             "near_peers_median_days": round(float(np.median(d[np.abs(g) <= 0.05])), 1),
+            "cash": inventory_cash(hs),
             "by_type": by_type}
+
+
+MAX_INV_DAYS = 365   # a year or more of stock is usually a filing or entity-boundary problem
+
+
+def inventory_cash(hs):
+    """Cash held in stock beyond what the median hospital keeps.
+
+    Days here are of the hospital's own supplies and drugs spend (invd / (1 + gap)),
+    so a hospital that spends above its peers is not counted twice. Reference: the
+    median of those days across measured general acute hospitals. Stock above it, in
+    dollars: inv * (1 - ref / days).
+
+    Independent means no home office on the cost report and no AHRQ system: neither
+    a parent that may hold stock in a central warehouse nor one that books payables
+    for its hospitals. Most hospitals filing without a home office still belong to an
+    AHRQ system, so those are counted with system hospitals, as less certain.
+    Payables days (accounts payable over operating expense per day) are compared
+    for independent hospitals only, by quarter of days on hand.
+    """
+    m = []
+    for h in hs:
+        if h["invd"] is None or not h["inv"] or h["gap_pct"] is None:
+            continue
+        days = h["invd"] / (1 + h["gap_pct"])
+        if 0 < days <= MAX_INV_DAYS:
+            m.append((h, days))
+    ref = float(np.median([d for _, d in m]))
+    above = lambda h, d: h["inv"] * max(0.0, 1 - ref / d)
+    ind = [(h, d) for h, d in m if not h["sys"] and not h["own"]]
+    rest = [(h, d) for h, d in m if h["sys"] or h["own"]]
+    q = np.quantile([d for _, d in ind], [0.25, 0.75])
+    ap = lambda xs: int(np.median([h["apd"] for h, _ in xs if h["apd"] is not None]))
+    top = sorted(m, key=lambda x: -above(*x))[:10]
+    return {"reference_days": round(ref, 1), "hospitals": len(m), "max_days": MAX_INV_DAYS,
+            "left_off": sum(1 for h in hs if h["invd"] is not None and h["gap_pct"] is not None and h["invd"] / (1 + h["gap_pct"]) > MAX_INV_DAYS),
+            "all": {"above": sum(1 for h, d in m if d > ref), "dollars": int(sum(above(h, d) for h, d in m)),
+                    "top10_share": round(sum(sorted((above(h, d) for h, d in m), reverse=True)[:10]) / sum(above(h, d) for h, d in m), 3),
+                    "inventory": int(sum(h["inv"] for h, _ in m))},
+            "independent": {"hospitals": len(ind), "above": sum(1 for h, d in ind if d > ref),
+                            "dollars": int(sum(above(h, d) for h, d in ind)),
+                            "inventory": int(sum(h["inv"] for h, _ in ind)),
+                            "median_above": int(np.median([above(h, d) for h, d in ind if d > ref])),
+                            "payables_days_most_stock": ap([x for x in ind if x[1] >= q[1]]),
+                            "payables_days_least_stock": ap([x for x in ind if x[1] <= q[0]]),
+                            "quarter_n": [sum(1 for x in ind if x[1] >= q[1] and x[0]["apd"] is not None), sum(1 for x in ind if x[1] <= q[0] and x[0]["apd"] is not None)]},
+            "in_system": {"hospitals": len(rest), "dollars": int(sum(above(h, d) for h, d in rest)),
+                          "no_home_office": sum(1 for h, _ in rest if not h["sys"])},
+            "top": [{"ccn": h["ccn"], "name": h["name"], "state": h["state"], "days": round(d, 1), "inv": h["inv"],
+                     "above": int(above(h, d)), "gap_pct": h["gap_pct"], "system": h["sys_name"] if h["sys"] else None, "ahrq": bool(h["own"])}
+                    for h, d in top]}
 
 
 def below_gap_facts(hs, a):
@@ -328,8 +380,9 @@ def main():
         where facility_type = 'STH' and not is_partial_year and file_year between 2012 and 2024
         group by 1 order by 1""").fetchall()]
     # Inventory (Worksheet G) for each current report, and days on hand by type and year.
-    inventory = {c: (float(i), int(pd)) for c, i, pd in con.sql("""
-        select q.ccn, f.inventory, f.period_days
+    inventory = {c: (float(i), int(pd), None if ap is None or not ox else float(ap) / float(ox) * int(pd))
+                 for c, i, pd, ap, ox in con.sql("""
+        select q.ccn, f.inventory, f.period_days, f.accounts_payable, nullif(f.operating_expense, 0)
         from fct_hospital_squeeze q
         join fct_hospital_year f on f.ccn = q.ccn and f.file_year = q.file_year and not f.is_partial_year
         where q.is_current and f.inventory > 0""").fetchall()}
@@ -389,6 +442,9 @@ def main():
             "own": ahrq[h["ccn"]][1] if h["ccn"] in ahrq else None,
             "invd": (round(inventory[h["ccn"]][0] / ((dollars(h["supplies_implants_cost"]) + dollars(h["drugs_cost"])) / (1 + gp_pct) / inventory[h["ccn"]][1]), 1)
                      if h["ccn"] in inventory and np.isfinite(gp_pct) and h["supplies_implants_cost"] and h["drugs_cost"] else None),
+            "inv": int(inventory[h["ccn"]][0]) if h["ccn"] in inventory else None,
+            "apd": (round(inventory[h["ccn"]][2]) if h["ccn"] in inventory and inventory[h["ccn"]][2] is not None
+                    and 0 <= inventory[h["ccn"]][2] < 1000 else None),
             "b340y": h["participating_since_340b"].year if h["participating_since_340b"] else None, "gap_pct": pct(gp_pct),
             "_peer_spend": peer_spend, "_gap_signed": dollars(gp_pct * peer_spend) if np.isfinite(gp_pct) else None,
             "gp": max(0, dollars(gp_pct * peer_spend)) if np.isfinite(gp_pct) else None,
@@ -436,7 +492,7 @@ def main():
         r.pop("_peer_spend")
         r.pop("_gap_signed")
     cols_out = ["ccn", "name", "city", "state", "rural", "beds", "cmi", "sys", "sys_name", "npr", "oi", "s", "d", "m",
-                "b340", "b340t", "cp", "cpp", "b340y", "invd", "own", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
+                "b340", "b340t", "cp", "cpp", "b340y", "invd", "inv", "apd", "own", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot"]
     table = {"columns": cols_out, "rows": [[r[c] for c in cols_out] for r in rows]}
 
     A = assumptions()

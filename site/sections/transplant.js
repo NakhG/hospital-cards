@@ -9,7 +9,7 @@ const load = () => Promise.all([getJSON("data/transplant/programs.json"), getJSO
 
 export default {
   path: "transplant",
-  nav: "Transplant programs",
+  nav: null,
   async render(app, params) {
     const [programs, ins, passed] = await load();
     if (params[0]) return renderProgram(app, programs, ins, params[0], params[1], passed);
