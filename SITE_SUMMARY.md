@@ -43,6 +43,17 @@ Figures come from each hospital's latest full-year cost report (2024 for 3,055 g
 
 Each page answers one question and owns its evidence; the home page routes to them. Header links: Inputs, Hospitals, Systems, Buyers, Suppliers, How it's built. The screen and transplant pages have no header link and are reached from Hospitals and Inputs.
 
+### Charts and "Use this to" lines (2026-11-30)
+Every page opens with a "Use this to ..." line naming the decision it serves, and carries the finding in a chart before any table:
+- **Home:** a small chart on each finding row (input bars, the price curve, the random-regrouping histogram, sold against never sold, organs passed on, class I recall share).
+- **Systems:** histogram of 300 random regroupings with real systems marked (36 against 38; tighter than 96% of draws), and a strip per system for the 20 with most dollars at stake, leanest quarter marked. Test details moved into a fold.
+- **Buyers:** warning-sign rate, sold against never sold, by whether the hospital was already losing money; margin before and after for each flagged sale.
+- **Hospital card:** a margin bridge (as filed, each pressure, after, closing the gap) that follows the sliders, and a strip placing the hospital and its sister hospitals among all hospitals on supplies and drugs.
+- **Hospitals:** each hospital's gain or loss under the 2027 outpatient rule, 340B against the rest.
+- **Inputs:** dollars above peers by input, and days on hand against spend gap with a median line.
+- **How it's built:** the pipeline and the private-data design drawn as flows.
+Chart colors: site blue and orange, checked for colorblind separation in light and dark (dark orange #e8621c); green and red are never the only signal. Label columns shrink on phones.
+
 ### Home (`#/`)
 - One linked line per page, each with its headline number: Inputs ($29.8B above peers in 2023; $2.7B of stock beyond the median 53.1 days of own spend), Hospitals (138 of 1,343 go below zero; closing half the gap covers 45), Systems (36 against 38 points; $12.9B), Buyers (about 4 times as often), Organs (26% of acquired organs passed on in 2024), Suppliers (112 device makers).
 - No tables, tests or charts. Each figure is stated in full on its own page.
@@ -53,6 +64,7 @@ What each input costs against comparable hospitals, category by category:
 - **Drugs and 340B:** the share of contract pharmacy arrangements with insurer- or PBM-owned pharmacies, the larger-network finding (computed on the page; +8% against -5% in the 2024 data), and a link to the 340B screen list.
 - **Inventory and cash:** days on hand by quarter of spend against peers (68.7 against 47), then cash held in stock, in days of each hospital's own spend. The median is 53.1 days; the 1,904 benchmarked hospitals hold $2.7B beyond it out of $18.3B of stock, 28% of it at the largest ten, mostly system flagships. The 121 independent hospitals (no home office, no AHRQ system) hold $73M beyond it; among them the most-stocked quarter pays bills in 18 days, the least-stocked in 31 (about 31 hospitals each). Top ten table with each hospital's system. Reports over 365 days are left off (10).
 - **Equipment:** record purchases, lease share falling, equipment still ageing.
+- **Hospital services:** in-house against contracted for maintenance, plant operations and utilities, linen, housekeeping and dietary, by bed band (dumbbell chart), and the share contracted in 2012 against 2024. Hospital cards add a "Hospital services" line: dollars above the median for hospitals the same size, by service.
 - **Linen:** in-house laundries against outsourced, by size, and the metro test.
 - **Organs:** a pointer to `#/transplant`.
 

@@ -91,6 +91,8 @@ For whoever picks this up next, human or model. `SCOPING.md` has the findings an
 
 52. How it's built page (`#/build`): every count on it is of the repository as published; recount (dbt ls, manifest keys, probe files) when they change. The private-data section is a design and must say "not built"; keep it free of any employer's details.
 
+53. Hospital services (`services_facts`, `data/squeeze/services.json`): compared by bed band only, never called peers. Say "contracted" or "run in-house", and "places to look before a rebid", never what switching "would save". Plant operations includes utilities; name it so.
+
 ## Site design, as George asked for it (2026-11-10)
 
 - He found the first look (cream background, Georgia headings, muted blue) a telltale default. Do not drift back to it.

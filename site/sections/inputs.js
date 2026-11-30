@@ -1,6 +1,6 @@
 // Inputs: what each medical input costs hospitals against comparable hospitals, category by category.
 // Data: site/data/{insights,metrics}.json (export_cards.py) and site/data/squeeze/summary.json (export_squeeze.py).
-import { $, el, getJSON, css, money, unitMoney, pct, signedPct, titleCase, orgName, chart } from "../lib.js";
+import { $, el, getJSON, css, money, unitMoney, pct, signedPct, titleCase, orgName, chart, minus, labelWidth } from "../lib.js";
 import { loadSqueeze } from "./squeeze-ui.js";
 
 const SPEND = ["supplies", "drugs", "blood", "linen"];
@@ -19,23 +19,31 @@ export default {
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "Inputs"),
         el("h1", {}, `Hospitals that outspend their closest peers on supplies, drugs, blood and linen did so by ${money(totalAbove)} in ${ins.year}`),
+        el("p", { class: "use" }, el("strong", {}, "Use this to "), "size where the money is, input by input, before choosing which category to work on first."),
         el("p", { class: "deck" },
           "Every hospital that takes Medicare files a cost report. Each hospital's spend on an input is compared with the 25 hospitals most like it in size, teaching, outpatient and payer mix, setting, case mix and specialty programs (cancer, cardiac surgery, transplant, burn and trauma care), and the difference is put in dollars. ",
           "This page goes input by input: what it costs, how far hospitals spread, and where the money sits."),
         el("nav", { class: "presets" }, el("span", { class: "muted small" }, "Jump to: "),
           ...[["spend", "Supplies, drugs, blood and linen"], ["drugs340", "Drugs and 340B"], ["inventory", "Inventory and cash"],
-            ["equipment", "Equipment"], ["linen", "Linen"], ["organs", "Organs"]].map(([id, t]) =>
+            ["equipment", "Equipment"], ["services", "Hospital services"], ["linen", "Linen"], ["organs", "Organs"]].map(([id, t]) =>
             el("a", { class: "pill", href: `#/inputs`, onclick: (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); } }, t)))),
+      el("h2", {}, `Spend above closest peers, by input, ${ins.year}`),
+      el("div", { id: "by-input", class: "panel chart", style: "height:220px" }),
+      el("p", { class: "muted small" }, "Total dollars that hospitals spending more than their peers spent above the peer median, summed over hospitals. Hover for how many hospitals were 15% or more above."),
       spendSection(ins, c, label),
       drugSection(summary, sq.rows),
       inventorySection(summary.inventory),
       equipmentSection(summary.equipment),
+      servicesSection(summary.services),
       linenSection(summary.linen),
       organSection(),
       el("h2", {}, "How to read the numbers"),
       el("p", {}, "Figures are as each hospital filed them on its Medicare cost report, in nominal dollars. A gap is a starting point for a question, not proof of waste. Spend per adjusted discharge combines what a hospital pays per item, how much it uses and its mix of patients; the cost report cannot separate price from quantity."));
 
     drawTrend(c, label);
+    drawByInput(c, label, ins.year);
+    drawInventory(sq.rows);
+    drawServices(summary.services);
     drawEquipment(summary.equipment);
   },
 };
@@ -118,7 +126,8 @@ function inventorySection(inv) {
       el("p", {}, `Inventory on the balance sheet, set against what comparable hospitals would spend on supplies and drugs in a day: hospitals in the quarter furthest above their peers hold a median ${q[3]} days, those in the leanest quarter ${q[0]}, and those within 5% of their peers ${inv.near_peers_median_days}. `,
         `Across ${inv.hospitals.toLocaleString()} general acute hospitals the rank correlation is ${inv.rank_corr.toFixed(2)}, so spending more and stocking more tend to go together. `,
         sth.length && cah.length ? `Critical access hospitals, mostly small and rural, hold far more: a median ${last(cah).median_days} days of their own spend in ${last(cah).year}, against ${last(sth).median_days} for general acute hospitals. ` : ""),
-      el("p", { class: "muted small" }, "Worksheet G inventory over supplies and drugs spend per day of the report period. Full-year reports.")),
+      el("div", { id: "inv-scatter", class: "chart", style: "height:320px" }),
+      el("p", { class: "muted small" }, "Each dot is a general acute hospital: supply and drug spend against its closest peers, and days of stock on hand against what those peers spend in a day. Worksheet G inventory, full-year reports. Values beyond the axes are drawn at the edge.")),
     A ? el("section", { class: "panel case" },
       el("p", { class: "eyebrow" }, "Cash held in stock"),
       el("h3", {}, `The ${C.hospitals.toLocaleString()} benchmarked general acute hospitals hold ${money(C.all.inventory)} of supplies and drugs, ${money(C.all.dollars)} of it beyond the median ${C.reference_days} days of their own spend`),
@@ -202,4 +211,118 @@ function organSection() {
     el("h3", {}, "The same kidney costs very different amounts depending on who procures it"),
     el("p", {}, "The cost a transplant hospital records for acquiring an organ has risen sharply since 2011, the organ procurement organization serving a program explains part of the difference between programs, and transplant centers pass on a growing share of the organs they acquire. ",
       el("a", { href: "#/transplant" }, "Organ costs and transplant programs"), "."));
+}
+
+// Dollars above peers by input, one bar each.
+function drawByInput(c, label, year) {
+  const node = $("#by-input");
+  if (!node) return;
+  const keys = [...SPEND].sort((p, q) => (c(q).gap_dollars || 0) - (c(p).gap_dollars || 0));
+  chart(node).setOption({
+    grid: { left: labelWidth(node, 190), right: 64, top: 10, bottom: 10 },
+    tooltip: { trigger: "item", formatter: (p) => `${label(keys[p.dataIndex])}: ${money(p.value)} above peers in ${year}; ${c(keys[p.dataIndex]).above_15.toLocaleString()} of ${c(keys[p.dataIndex]).hospitals.toLocaleString()} hospitals 15% or more above` },
+    xAxis: { type: "value", show: false },
+    yAxis: { type: "category", inverse: true, data: keys.map(label), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 13, width: labelWidth(node, 190) - 12, overflow: "break" } },
+    series: [{ type: "bar", barWidth: 18, data: keys.map((k) => c(k).gap_dollars || 0), itemStyle: { color: css("--accent"), borderRadius: [0, 4, 4, 0] },
+      label: { show: true, position: "right", color: css("--ink"), fontFamily: "IBM Plex Mono", formatter: (p) => money(p.value) } }],
+  });
+}
+
+// Days of stock against spend gap, every general acute hospital.
+function drawInventory(rows) {
+  const node = $("#inv-scatter");
+  if (!node) return;
+  const pts = rows.filter((r) => r.invd != null && r.gap_pct != null)
+    .map((r) => ({ value: [Math.max(-50, Math.min(150, r.gap_pct * 100)), Math.min(200, r.invd)], name: titleCase(r.name), ccn: r.ccn, g: r.gap_pct, d: r.invd }));
+  // Median days in 20-point bands of spend against peers, where a band holds 20 or more hospitals.
+  const medians = [];
+  for (let lo = -50; lo < 150; lo += 20) {
+    const d = pts.filter((p) => p.g * 100 >= lo && p.g * 100 < lo + 20).map((p) => p.d).sort((x, y) => x - y);
+    if (d.length >= 20) medians.push([lo + 10, d[Math.floor(d.length / 2)]]);
+  }
+  const c = chart(node);
+  c.setOption({
+    grid: { left: 64, right: 28, top: 30, bottom: 44 },
+    tooltip: { trigger: "item", formatter: (p) => `${p.data.name}<br>${minus(signedPct(p.data.g))} against peers, ${p.data.d} days on hand` },
+    xAxis: { type: "value", min: -50, max: 150, interval: 50, name: "Supply and drug spend against closest peers", nameLocation: "middle", nameGap: 28,
+      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), formatter: (v) => minus(`${v > 0 ? "+" : ""}${v}%`) },
+      axisLine: { onZero: false, lineStyle: { color: css("--line") } }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "value", min: 0, max: 200, name: "Days on hand", axisLine: { onZero: false, show: false }, nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted") }, splitLine: { lineStyle: { color: css("--line") } } },
+    legend: { top: 0, right: 20, textStyle: { color: css("--muted") } },
+    series: [{ type: "scatter", name: "One hospital", data: pts, symbolSize: 5, itemStyle: { color: css("--accent"), opacity: 0.3 } },
+      { type: "line", name: "Median days, by spend band", data: medians, symbolSize: 7, lineStyle: { color: css("--twin"), width: 2.5 }, itemStyle: { color: css("--twin") }, z: 5 }],
+  });
+  c.on("click", (p) => { if (p.data && p.data.ccn) location.hash = `#/${p.data.ccn}`; });
+}
+
+// Housekeeping, dietary, maintenance, plant and linen: in-house against contracted, by size (summary.services).
+function servicesSection(S) {
+  if (!S || !S.services) return "";
+  const by = Object.fromEntries(S.services.map((s) => [s.line, s]));
+  const diff = (s, i) => { const b = by[s].bands[i]; return b.in_house && b.contracted ? b.contracted / b.in_house - 1 : null; };
+  const hk = by["09"].contracted_share, dt = by["10"].contracted_share;
+  const say = (v) => (v == null ? "n/a" : `${Math.abs(Math.round(v * 100))}% ${v < 0 ? "less" : "more"}`);
+  return el("section", { id: "services", class: "panel case" },
+    el("p", { class: "eyebrow" }, "Hospital services"),
+    el("h3", {}, "Contracting out housekeeping, dietary and maintenance has roughly doubled since 2012. It costs less at larger hospitals and more at small ones"),
+    el("p", {},
+      `The share of general acute hospitals with no staff of their own in housekeeping went from ${pct(hk[0][1])} in ${hk[0][0]} to ${pct(hk[hk.length - 1][1])} in ${hk[hk.length - 1][0]}, and in dietary from ${pct(dt[0][1])} to ${pct(dt[dt.length - 1][1])}. `,
+      `Counting each department's share of buildings, equipment and benefits, hospitals of 100 to 249 beds that contract maintenance spend ${say(diff("06", 1))} per adjusted patient day than those that run it themselves, and ${say(diff("10", 1))} on dietary. `,
+      `Under 100 beds the sign flips for housekeeping (${say(diff("09", 0))}) and maintenance (${say(diff("06", 0))}); one likely reason is that a contractor's fixed overhead and margin weigh more on a small hospital. `,
+      "Hospitals choose to contract for reasons the cost report cannot see, such as a closed kitchen or a union contract, so these are places to look before a rebid, not a forecast of what switching would save."),
+    el("div", { id: "svc-chart", class: "chart", style: "height:470px" }),
+    el("p", { class: "muted small" }, `Median cost per adjusted patient day after overhead allocation, ${S.year}, general acute hospitals. In-house: salaries a quarter or more of the department's direct cost (Worksheet A); contracted: salaries under 5%. Hover a dot for the number of hospitals. Each hospital card compares its own services with hospitals its size.`),
+    el("div", { id: "svc-trend", class: "chart", style: "height:230px" }),
+    el("p", { class: "muted small" }, "Share of general acute hospitals with no salaries of their own in each service, first cost report year against latest. Probe: probes/purchased_services_probe.py."));
+}
+
+const SHORT = { "06": "Maintenance", "07": "Plant and utilities", "08": "Linen", "09": "Housekeeping", "10": "Dietary" };
+const BAND = { "under 100 beds": "under 100 beds", "100 to 249 beds": "100\u2013249 beds", "250 beds or more": "250+ beds" };
+
+function drawServices(S) {
+  const node = $("#svc-chart"), tnode = $("#svc-trend");
+  if (!node || !S) return;
+  const rows = [], inh = [], ctr = [], links = [];
+  for (const s of S.services) s.bands.forEach((b) => {
+    const y = rows.length;
+    rows.push(`${SHORT[s.line]} \u00b7 ${BAND[b.beds] || b.beds}`);
+    if (b.in_house != null) inh.push({ value: [b.in_house, y], n: b.n_in_house });
+    if (b.contracted != null) ctr.push({ value: [b.contracted, y], n: b.n_contracted });
+    if (b.in_house != null && b.contracted != null) links.push({ coords: [[b.in_house, y], [b.contracted, y]] });
+  });
+  const lw = labelWidth(node, 240);
+  chart(node).setOption({
+    grid: { left: lw, right: 20, top: 30, bottom: 40 },
+    legend: { top: 0, left: lw, textStyle: { color: css("--muted") }, data: ["In-house", "Contracted"] },
+    tooltip: { trigger: "item", formatter: (p) => (p.data && p.data.n != null ? `${rows[p.data.value[1]]}<br>${p.seriesName}: ${unitMoney(p.data.value[0])} per adjusted patient day (${p.data.n} hospitals)` : "") },
+    xAxis: { type: "value", min: 0, name: "Dollars per adjusted patient day", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: css("--muted") },
+      axisLabel: { color: css("--muted"), formatter: (v) => `$${v}` }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "category", inverse: true, data: rows, axisTick: { show: false }, axisLine: { show: false },
+      axisLabel: { color: css("--ink"), fontSize: 12, width: lw - 12, overflow: "truncate" } },
+    series: [
+      { type: "lines", coordinateSystem: "cartesian2d", silent: true, data: links, lineStyle: { color: css("--line"), width: 3, opacity: 1 } },
+      { type: "scatter", name: "In-house", data: inh, symbolSize: 10, itemStyle: { color: css("--accent"), borderColor: css("--panel"), borderWidth: 2 }, z: 3 },
+      { type: "scatter", name: "Contracted", data: ctr, symbolSize: 10, itemStyle: { color: css("--twin"), borderColor: css("--panel"), borderWidth: 2 }, z: 4 },
+    ],
+  });
+  if (!tnode) return;
+  // First year against latest, one row per service.
+  const names = S.services.map((s) => SHORT[s.line]);
+  const y0 = S.services[0].contracted_share[0][0], y1 = S.services[0].contracted_share[S.services[0].contracted_share.length - 1][0];
+  const v0 = S.services.map((s, i) => ({ value: [s.contracted_share[0][1], i] }));
+  const v1 = S.services.map((s, i) => ({ value: [s.contracted_share[s.contracted_share.length - 1][1], i] }));
+  const tw = labelWidth(tnode, 150);
+  chart(tnode).setOption({
+    grid: { left: tw, right: 40, top: 30, bottom: 36 },
+    legend: { top: 0, left: tw, textStyle: { color: css("--muted") }, data: [String(y0), String(y1)] },
+    tooltip: { trigger: "item", formatter: (p) => `${names[p.data.value[1]]}, ${p.seriesName}: ${pct(p.data.value[0])} of hospitals contract it out` },
+    xAxis: { type: "value", min: 0, max: 0.7, axisLabel: { color: css("--muted"), formatter: (v) => pct(v) }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "category", inverse: true, data: names, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 12 } },
+    series: [
+      { type: "lines", coordinateSystem: "cartesian2d", silent: true, data: v0.map((d, i) => ({ coords: [d.value, v1[i].value] })), lineStyle: { color: css("--line"), width: 3, opacity: 1 } },
+      { type: "scatter", name: String(y0), data: v0, symbolSize: 10, itemStyle: { color: css("--muted"), borderColor: css("--panel"), borderWidth: 2 } },
+      { type: "scatter", name: String(y1), data: v1, symbolSize: 11, itemStyle: { color: css("--accent"), borderColor: css("--panel"), borderWidth: 2 }, z: 4,
+        label: { show: true, position: "right", color: css("--ink"), fontSize: 11, formatter: (p) => pct(p.data.value[0]) } },
+    ],
+  });
 }

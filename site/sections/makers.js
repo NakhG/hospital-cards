@@ -58,6 +58,7 @@ function renderLanding(app, makers, ins) {
   app.replaceChildren(el("section", { class: "intro" },
     el("p", { class: "eyebrow" }, "Device makers"),
     el("h1", {}, `Class I recalls went from ${pct(sh(first))} of device recalls in ${first.year} to ${pct(sh(last))} in ${last.year}`),
+    el("p", { class: "use" }, el("strong", {}, "Use this to "), "check a device maker's recall record against makers of similar devices before signing or renewing a contract."),
     el("p", { class: "lede" },
       `FDA uses class I when a product could cause serious injury or death. There were ${last.class1} class I recall events in ${last.year}, against ${first.class1} in ${first.year}, while recalls overall fell from ${num(first.events)} to ${num(last.events)}. `,
       "Part of that rise may be how FDA classifies, so every comparison below is against other makers in the same years."),

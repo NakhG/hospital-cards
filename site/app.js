@@ -1,5 +1,5 @@
 // Hospital Cards. Plain ES modules, no build step. Reads the JSON written by export/export_*.py.
-import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario, orgName, setScenario } from "./lib.js";
+import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario, orgName, setScenario, minus, labelWidth } from "./lib.js";
 import sections from "./sections/index.js";
 import { loadSqueeze, sliders, PRESSURES } from "./sections/squeeze-ui.js";
 import { verdict, VERDICTS } from "./sections/squeeze-math.js";
@@ -114,8 +114,51 @@ async function renderHome() {
   const po = tx && tx.passed_on && tx.passed_on.all_organs;
   const poY = po ? Object.keys(po).sort().pop() : null;
 
-  const row = (href, page, text) => el("a", { class: "finding homerow", href },
-    el("p", { class: "eyebrow" }, page), el("p", {}, text));
+  // Each row: the finding in a sentence, and a small chart of it. Charts are silent so a click opens the page.
+  const minis = [];
+  const row = (href, page, text, draw) => {
+    const box = draw ? el("div", { class: "mini" }) : null;
+    if (box) minis.push([box, draw]);
+    return el("a", { class: "finding homerow", href }, el("p", { class: "eyebrow" }, page), el("p", {}, text), box);
+  };
+  const ax = { show: false };
+  const base = (o) => ({ animation: false, grid: { left: 4, right: 4, top: 6, bottom: 18 }, xAxis: ax, yAxis: ax, ...o });
+  const cats = ["supplies", "drugs", "blood", "linen"];
+  const miniInputs = (n) => chart(n).setOption(base({
+    xAxis: { type: "category", data: ["Supplies", "Drugs", "Blood", "Linen"], axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: 0 } },
+    yAxis: ax, series: [{ type: "bar", silent: true, barWidth: "46%", data: cats.map((k) => ins.categories[k].gap_dollars || 0), itemStyle: { color: css("--accent"), borderRadius: [3, 3, 0, 0] } }] }));
+  const miniCurve = (n) => chart(n).setOption(base({
+    xAxis: { type: "category", data: summary.curve.map((c) => `${Math.round(c.price * 100)}%`), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: 9 } },
+    yAxis: { ...ax, type: "value" }, series: [{ type: "line", silent: true, symbol: "none", data: summary.curve.map((c) => c.turn_negative), lineStyle: { color: css("--twin"), width: 2 },
+      areaStyle: { color: css("--twin-soft") } }] }));
+  const miniNull = (n) => {
+    const sims = (T.combined.sims || []).map((x) => x * 100);
+    if (!sims.length) return;
+    const lo = Math.floor(Math.min(...sims, T.combined.real * 100)), hi = Math.ceil(Math.max(...sims));
+    const bins = []; for (let x = lo; x < hi; x += 0.5) bins.push([x + 0.25, 0]);
+    for (const s of sims) bins[Math.min(bins.length - 1, Math.floor((s - lo) / 0.5))][1]++;
+    chart(n).setOption(base({ xAxis: { type: "value", min: lo, max: hi, show: false }, yAxis: { ...ax, type: "value" },
+      series: [{ type: "bar", silent: true, barWidth: "90%", data: bins, itemStyle: { color: css("--track") },
+        markLine: { silent: true, symbol: "none", data: [{ xAxis: T.combined.real * 100 }], lineStyle: { color: css("--accent"), width: 2 },
+          label: { show: false } } }] }));
+  };
+  const miniBuyers = (n) => chart(n).setOption(base({ grid: { left: 70, right: 40, top: 4, bottom: 4 },
+    yAxis: { type: "category", inverse: true, data: ["Sold", "Never sold"], axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 11 } },
+    xAxis: { ...ax, type: "value", max: (v) => v.max * 1.25 },
+    series: [{ type: "bar", silent: true, barWidth: 12, data: [{ value: warn.length / after.length, itemStyle: { color: css("--twin") } }, { value: unsold, itemStyle: { color: css("--muted") } }],
+      itemStyle: { borderRadius: [0, 3, 3, 0] }, label: { show: true, position: "right", color: css("--ink"), fontSize: 11, formatter: (p) => pct(p.value, 1) } }] }));
+  const miniOrgans = (n) => {
+    const ys = Object.keys(po).sort().filter((y) => po[y].acquired && po[y].passed_on / po[y].acquired < 1);
+    chart(n).setOption(base({ xAxis: { type: "category", data: ys, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: ys.length - 2 } },
+      yAxis: { ...ax, type: "value", min: (v) => v.min * 0.9 },
+      series: [{ type: "line", silent: true, symbol: "none", data: ys.map((y) => po[y].passed_on / po[y].acquired), lineStyle: { color: css("--accent"), width: 2 } }] }));
+  };
+  const miniMakers = (n) => {
+    const yr = (dev.industry || []).filter((r) => r.events);
+    chart(n).setOption(base({ xAxis: { type: "category", data: yr.map((r) => r.year), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: yr.length - 2 } },
+      yAxis: { ...ax, type: "value" },
+      series: [{ type: "line", silent: true, symbol: "none", data: yr.map((r) => r.class1 / r.events), lineStyle: { color: css("--accent"), width: 2 } }] }));
+  };
   $("#app").replaceChildren(
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Medical inputs and equipment, from public Medicare data"),
@@ -123,14 +166,15 @@ async function renderHome() {
       el("p", { class: "deck" },
         "Every hospital that takes Medicare files a cost report. Each one's spending on medical inputs is compared with the 25 hospitals most like it in size, teaching, patient mix, case mix and specialty programs, and the gaps are followed up the chain: to the health systems that own hospitals, the buyers who acquire them, and the companies that sell to them.")),
     el("div", { class: "findings home" },
-      row("#/inputs", "Inputs", `Hospitals that outspent their closest peers on supplies, drugs, blood and linen did so by ${money(above)} in ${ins.year}. ${C ? `Counted in days of their own spend, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of stock beyond the median ${C.reference_days} days.` : ""}`),
-      row("#/hospitals", "Hospitals", `At sourced assumptions for 2026 to 2028, ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals above zero on patient care go below it; closing half their supply and drug gap covers ${H.covered_by_gap_close}. Every hospital has a card.`),
-      row("#/systems", "Systems", `Inside ${T.systems} health systems, the middle half of a system's hospitals sits ${pts(T.combined.real)} points apart against peers; random groups of the same hospitals sit ${pts(T.combined.random)} apart. Bringing each to its own system's leanest quarter is worth ${money(S.standardization_total)} a year.`),
-      row("#/buyers", "Buyers", `Sold hospitals show financial warning signs about ${Math.round(warn.length / after.length / unsold)} times as often as hospitals that stay with their owner (${pct(warn.length / after.length, 1)} against ${pct(unsold, 1)}).`),
-      po && poY ? row("#/transplant", "Organs", `Transplant centers passed on ${pct(po[poY].passed_on / po[poY].acquired)} of the organs they acquired in ${poY}, and the organ procurement organization serving a program explains part of what it pays for each organ.`) : "",
-      dev ? row("#/makers", "Suppliers", `FDA recall records for ${dev.makers} device makers, grouped under their current parent companies, with each maker's record against the industry.`) : "",
+      row("#/inputs", "Inputs", `Hospitals that outspent their closest peers on supplies, drugs, blood and linen did so by ${money(above)} in ${ins.year}. ${C ? `Counted in days of their own spend, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of stock beyond the median ${C.reference_days} days.` : ""}`, miniInputs),
+      row("#/hospitals", "Hospitals", `At sourced assumptions for 2026 to 2028, ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals above zero on patient care go below it; closing half their supply and drug gap covers ${H.covered_by_gap_close}. Every hospital has a card. The chart: hospitals going below zero as supply and drug prices rise from 0% to 20%.`, miniCurve),
+      row("#/systems", "Systems", `Inside ${T.systems} health systems, the middle half of a system's hospitals sits ${pts(T.combined.real)} points apart against peers; random groups of the same hospitals sit ${pts(T.combined.random)} apart. Bringing each to its own system's leanest quarter is worth ${money(S.standardization_total)} a year.`, miniNull),
+      row("#/buyers", "Buyers", `Sold hospitals show financial warning signs about ${Math.round(warn.length / after.length / unsold)} times as often as hospitals that stay with their owner (${pct(warn.length / after.length, 1)} against ${pct(unsold, 1)}).`, miniBuyers),
+      po && poY ? row("#/transplant", "Organs", `Transplant centers passed on ${pct(po[poY].passed_on / po[poY].acquired)} of the organs they acquired in ${poY}, and the organ procurement organization serving a program explains part of what it pays for each organ.`, miniOrgans) : "",
+      dev ? row("#/makers", "Suppliers", `FDA recall records for ${dev.makers} device makers, grouped under their current parent companies, with each maker's record against the industry.`, miniMakers) : "",
       row("#/build", "How it's built", "One pipeline from 70 federal files to every number here, with a probe behind each claim, and a design for running the same architecture on a health system's own supply chain data.")),
     el("p", { class: "muted small" }, "Every figure is as hospitals filed it. Gaps are where to look, not proof of waste."));
+  requestAnimationFrame(() => minis.forEach(([box, draw]) => draw(box)));
 }
 
 // Supplies and drugs separately, with the sister hospital's position beside them.
@@ -163,9 +207,23 @@ function stockAbove(r, summary) {
   return parts.join("") + ".";
 }
 
+// Housekeeping, dietary, maintenance, plant and linen against general acute hospitals of the same size
+// (data/squeeze/services.json: [cost per adjusted patient day, size-band median, dollars above, mode]).
+function servicesLine(svc, summary) {
+  const names = Object.fromEntries(((summary && summary.services && summary.services.services) || []).map((s) => [s.line, s.name.toLowerCase()]));
+  const above = Object.entries(svc).filter(([, v]) => v[2] > 0).sort((p, q) => q[1][2] - p[1][2]);
+  if (!above.length) return "At or below the median for hospitals its size on housekeeping, dietary, maintenance, plant operations and linen.";
+  const total = above.reduce((s, [, v]) => s + v[2], 0);
+  return [`${money(total)} a year above the median for hospitals its size, after overhead allocation: `,
+    above.slice(0, 3).map(([k, v]) => `${names[k] || k} ${money(v[2])} (${unitMoney(v[0])} against ${unitMoney(v[1])} per adjusted patient day, ${{ "in-house": "run in-house", contracted: "contracted", mixed: "partly contracted" }[v[3]]})`).join("; "),
+    ". Compared by size only, not matched peers. ", el("a", { href: "#/inputs" }, "In-house against contracted"), "."];
+}
+
 // The squeeze verdict at the top of a general acute card.
 function squeezePanel(r, summary) {
   const body = el("div", {});
+  const steps = el("div", { class: "chart steps" });
+  const strip = el("div", { class: "chart strip2" });
   const share = () => pct(scenario.values.gap_close);
   const pts = (v) => `${(v * 100).toFixed(1)} points`;
   function paint() {
@@ -191,12 +249,15 @@ function squeezePanel(r, summary) {
         r.invd != null ? el("dt", {}, "Supplies and drugs on hand") : null,
         r.invd != null ? el("dd", {}, `${r.invd} days of what comparable hospitals spend in a day${view.sqSummary?.inventory ? ` (hospitals within 5% of their peers hold a median ${view.sqSummary.inventory.near_peers_median_days})` : ""}.`,
           stockAbove(r, view.sqSummary)) : null,
+        view.svc ? el("dt", {}, "Hospital services") : null,
+        view.svc ? el("dd", {}, servicesLine(view.svc, view.sqSummary)) : null,
         r.b340 ? el("dt", {}, "340B") : null,
         r.b340 ? el("dd", {}, `In the program as ${r.b340t}${r.b340y ? ` since ${r.b340y}` : ""}, with ${r.cp} active contract pharmacies${r.cpp != null && r.cp ? `, ${pct(r.cpp)} of them owned by an insurer or its PBM` : ""} (HRSA). Drug peers are other 340B hospitals.`,
           r.o340 != null ? ` Under Medicare's 2027 outpatient rule it ${r.o340 > 0 ? "loses" : "gains"} about ${money(Math.abs(r.o340))} a year beyond the annual update, by CMS's estimate${r.a340 ? "" : "; it is exempt from the drug cut"} (`  : "",
           r.o340 != null ? el("a", { href: "#/hospitals" }, "how this is sized") : "", r.o340 != null ? ")." : "") : null));
     }
     body.replaceChildren(...lines);
+    if (x.v !== "incomplete") requestAnimationFrame(() => drawSteps(steps, r, a, x));
   }
   function systemLine(r) {
     if (!r.sys) return "Standalone in the cost report (no home office).";
@@ -207,12 +268,104 @@ function squeezePanel(r, summary) {
       `The sister hospital nearest that position is `, el("a", { href: `#/${r.sister.ccn}` }, titleCase(r.sister.name)), ` (${signedPct(r.sister.gap_pct)} against its peers).`];
   }
   paint();
-  return el("section", { class: "panel squeeze" },
+  const panel = el("section", { class: "panel squeeze" },
     el("p", { class: "eyebrow" }, `If supply costs rise and Medicaid is cut, 2026 to 2028`),
     el("p", { class: "muted small" }, `${PRESSURES} Applied to this hospital's ${r.year} cost report:`),
+    el("p", { class: "eyebrow" }, "Margin on patient care, a year"),
+    steps,
+    el("p", { class: "muted small" }, "Black marks are levels of margin; orange steps take margin away, blue steps add it back. The scale starts at the lowest level, not at zero, so the steps stay visible. Change the assumptions below and the steps follow."),
     body,
     sliders(summary, paint, { compact: true }),
+    el("p", { class: "eyebrow" }, "Where it sits among all general acute hospitals"),
+    strip,
+    el("p", { class: "muted small" }, "Each faint dot is a general acute hospital's spend against its own closest peers; the blue dot is this hospital, orange dots its sister hospitals in the same system."),
     el("p", { class: "muted small" }, el("a", { href: "#/hospitals" }, "How this is calculated"), ". Gaps are where to look, not proof of waste."));
+  requestAnimationFrame(() => drawPosition(strip, r));
+  return panel;
+}
+
+// Waterfall of patient-care margin: as filed, each pressure, after, and what closing the gap gets back.
+function drawSteps(node, r, a, x) {
+  if (!node.isConnected) return;
+  const items = [["As filed", r.oi, "total"],
+    ["Supply prices and tariffs", -r.s * (a.supply_price + a.tariff_supply), "step"],
+    ["Drug prices", -r.d * a.drug_price, "step"],
+    ["Medicaid cut", -r.m * a.medicaid_cut, "step"]];
+  if (a.opps_340b && r.o340) items.push(["2027 outpatient rule", -r.o340 * a.opps_340b, "step"]);
+  items.push(["After the pressures", x.after, "total"]);
+  if (x.offset) { items.push([`Close ${pct(a.gap_close)} of the gap`, x.offset, "step"]); items.push(["After closing it", x.after + x.offset, "total"]); }
+  const base = [];
+  let run = 0;
+  for (const [, v, kind] of items) {
+    if (kind === "total") { run = v; base.push(Math.min(0, v)); continue; }
+    base.push(Math.min(run, run + v)); run += v;
+  }
+  // A bridge: levels are short markers, each step a floating bar between levels. The axis spans
+  // the levels, not zero, so steps stay visible next to a large margin.
+  const levels = items.map(([, v, kind], i) => (kind === "total" ? v : base[i] + Math.abs(v)));
+  const lowest = Math.min(...items.map(([, v, kind], i) => (kind === "total" ? v : base[i])), ...levels);
+  const highest = Math.max(...levels);
+  const pad = Math.max((highest - lowest) * 0.18, Math.abs(highest) * 0.02, 1);
+  const bars = items.map(([name, v, kind], i) => {
+    const lo = kind === "total" ? v : base[i], hi = kind === "total" ? v : base[i] + Math.abs(v);
+    const color = kind === "total" ? css("--ink") : css(v >= 0 ? "--accent" : "--twin");
+    return { name, kind, value: [i, lo, hi, v], itemStyle: { color } };
+  });
+  const inst = echarts.getInstanceByDom(node) || chart(node);
+  inst.setOption({
+    grid: { left: 70, right: 16, top: 24, bottom: 58 },
+    tooltip: { trigger: "item", formatter: (p) => `${p.data.name}: ${money(p.data.value[3])}` },
+    xAxis: { type: "category", data: items.map((d) => d[0]), axisTick: { show: false }, axisLine: { show: false },
+      axisLabel: { color: css("--muted"), fontSize: 11, interval: 0, width: 70, overflow: "break", lineHeight: 13 } },
+    yAxis: { type: "value", min: lowest - pad, max: highest + pad, scale: true, axisLabel: { color: css("--muted"), formatter: (v) => minus(money(v, 0)) },
+      splitNumber: 4, splitLine: { lineStyle: { color: css("--line") } } },
+    series: [{ type: "custom", data: bars, renderItem: (params, api) => {
+      const i = api.value(0), p0 = api.coord([i, api.value(1)]), p1 = api.coord([i, api.value(2)]);
+      const w = api.size([1, 0])[0] * 0.56;
+      const total = bars[params.dataIndex].kind === "total";
+      const h = total ? 4 : Math.max(2, p0[1] - p1[1]);
+      return { type: "group", children: [
+        { type: "rect", shape: { x: p0[0] - w / 2, y: total ? p0[1] - 2 : p1[1], width: w, height: h, r: total ? 1 : 3 }, style: api.style() },
+        { type: "text", style: { x: p0[0], y: (total ? p0[1] : p1[1]) - 6, text: minus(money(api.value(3))), align: "center", verticalAlign: "bottom",
+          fill: css(total ? "--ink" : "--muted"), font: `${total ? 600 : 400} 11px IBM Plex Sans` } }] };
+    }, encode: { x: 0, y: [1, 2] } }],
+  }, true);
+}
+
+// Supplies and drugs against peers: every general acute hospital as a faint dot, this one and its sisters marked.
+function drawPosition(node, r) {
+  if (!node.isConnected || !view.sqBy) return;
+  const rows = [...view.sqBy.values()];
+  const clip = (v) => Math.max(-50, Math.min(150, v * 100));
+  const jitter = (c) => { let h = 0; for (const ch of c) h = (h * 31 + ch.charCodeAt(0)) % 997; return (h / 997 - 0.5) * 0.5; };
+  const all = [], sis = [], me = [];
+  [["sp", 0], ["dp", 1]].forEach(([k, y]) => {
+    for (const h of rows) {
+      if (h[k] == null) continue;
+      const pt = { value: [clip(h[k]), y + jitter(h.ccn)], name: titleCase(h.name), raw: h[k], ccn: h.ccn };
+      if (h.ccn === r.ccn) me.push({ ...pt, value: [clip(h[k]), y] });
+      else if (r.sys && h.sys === r.sys) sis.push(pt);
+      else all.push(pt);
+    }
+  });
+  const fmt = (v) => signedPct(v);
+  const inst = chart(node);
+  inst.setOption({
+    grid: { left: labelWidth(node, 150), right: 16, top: 30, bottom: 40 },
+    legend: { top: 0, left: labelWidth(node, 150), textStyle: { color: css("--muted") }, data: ["This hospital", "Sister hospitals", "Other hospitals"] },
+    tooltip: { trigger: "item", formatter: (p) => `${p.data.name}: ${fmt(p.data.raw)} against its peers` },
+    xAxis: { type: "value", min: -50, max: 150, interval: 50, axisLabel: { color: css("--muted"), formatter: (v) => (v < 0 ? `\u2212${-v}%` : `${v > 0 ? "+" : ""}${v}%`) },
+      axisLine: { onZero: false, lineStyle: { color: css("--line") } }, splitLine: { lineStyle: { color: css("--line") } }, name: "Spend against closest peers", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: css("--muted") } },
+    yAxis: { type: "value", min: -0.5, max: 1.5, interval: 0.5, inverse: true, axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: false },
+      axisLabel: { color: css("--ink"), width: labelWidth(node, 150) - 12, overflow: "break", formatter: (v) => (v === 0 ? "Supplies and implants" : v === 1 ? "Drugs and pharmacy" : "") } },
+    series: [
+      { type: "scatter", name: "Other hospitals", data: all, symbolSize: 4, itemStyle: { color: css("--muted"), opacity: 0.22 }, large: true },
+      { type: "scatter", name: "Sister hospitals", data: sis, symbolSize: 8, itemStyle: { color: css("--twin"), borderColor: css("--panel"), borderWidth: 1 } },
+      { type: "scatter", name: "This hospital", data: me, symbolSize: 16, itemStyle: { color: css("--accent"), borderColor: css("--panel"), borderWidth: 2 }, z: 5,
+        label: { show: true, position: "top", color: css("--ink"), fontWeight: 600, formatter: (p) => minus(fmt(p.data.raw)) } },
+    ],
+  });
+  inst.on("click", (p) => { if (p.data && p.data.ccn && p.data.ccn !== r.ccn) location.hash = `#/${p.data.ccn}`; });
 }
 
 // ------------------------------------------------------------------ card
@@ -348,6 +501,7 @@ function paintCard() {
   const mode = card.type === "STH" ? view.mode : "basic";
   const head = [
     el("h1", {}, titleCase(card.name)),
+    card.type === "STH" ? el("p", { class: "use" }, el("strong", {}, "Use this to "), "prepare for a budget review or a supplier negotiation: where this hospital spends more than hospitals like it, what 2027 does to its margin, and which comparable hospital to call.") : null,
     el("p", { class: "facts" },
       `${titleCase(card.city || "")}, ${card.state} · ${TYPE[card.type] || card.type} · ${card.beds ? Math.round(card.beds) + " beds" : "beds not reported"}`,
       card.spend.cmi_index[yi] ? ` · case mix ${card.spend.cmi_index[yi].toFixed(2)}` : "",
@@ -402,8 +556,9 @@ function paintCard() {
 async function renderCard(ccn, year) {
   const entry = store.index.find((h) => h.c === ccn);
   if (!entry) { $("#app").replaceChildren(el("p", {}, "No hospital with that number.")); return; }
-  const [cards, tx, sqd] = await Promise.all([loadState(entry.s || "XX"), getJSON("data/transplant/by_ccn.json").catch(() => ({})),
-    loadSqueeze().catch(() => null)]);
+  const [cards, tx, sqd, svc] = await Promise.all([loadState(entry.s || "XX"), getJSON("data/transplant/by_ccn.json").catch(() => ({})),
+    loadSqueeze().catch(() => null), getJSON("data/squeeze/services.json").catch(() => ({}))]);
+  view.svc = svc[ccn] || null;
   view.sq = sqd ? sqd.byCcn.get(ccn) || null : null;
   view.sqSummary = sqd ? sqd.summary : null;
   view.sqBy = sqd ? sqd.byCcn : null;

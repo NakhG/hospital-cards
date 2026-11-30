@@ -170,6 +170,8 @@ def system_test(systems, rows):
         out[name] = {"real": round(real, 4), "random": round(float(np.median(sims)), 4),
                      "share_random_as_tight": round(float(np.mean(sims <= real)), 3),
                      "within_share": round(1 - float(means.var() / pool.var()), 3)}
+        if name == "combined":   # every random draw, for the chart on the systems page
+            out[name]["sims"] = [round(float(x), 4) for x in sims]
     return out
 
 
@@ -279,6 +281,66 @@ def linen_facts(con):
             "outsourced": {"hospitals": len(out), "median": med([u[2] for u in out])}, "by_beds": bands,
             "metros": {"metros": len(groups), "real": round(real, 3), "random": round(float(np.median(sims)), 3),
                        "share_random_as_tight": round(float(np.mean(np.array(sims) <= real)), 3)}}
+
+
+SERVICES = {"06": "Maintenance and repairs", "07": "Plant operations and utilities", "08": "Laundry and linen", "09": "Housekeeping", "10": "Dietary"}
+BED_BANDS = ((0, 100, "under 100 beds"), (100, 250, "100 to 249 beds"), (250, 100000, "250 beds or more"))
+
+
+def _service_rows(con, line, year):
+    """Per general acute hospital: salaries and other direct cost (Worksheet A), cost after
+    overhead allocation (Worksheet B Part I), adjusted patient days, beds."""
+    return con.sql(f"""
+        with r as (select rpt_rec_num, ccn from stg_hcris_rpt where file_year = {year}),
+        a as (select rpt_rec_num, sum(value) filter (where clmn_num = '00100') as sal, sum(value) filter (where clmn_num = '00200') as oth
+              from stg_hcris_nmrc where wksht_cd = 'A000000' and line_num like '0{line}%' and file_year = {year} group by 1),
+        b as (select rpt_rec_num, sum(value) as cost from stg_hcris_nmrc
+              where wksht_cd = 'B000001' and line_num = '0{line}00' and clmn_num = '0{line}00' and file_year = {year} group by 1)
+        select r.ccn, coalesce(a.sal, 0), coalesce(a.oth, 0), b.cost, s.adjusted_patient_days, coalesce(f.beds, 0)
+        from a join b using (rpt_rec_num) join r using (rpt_rec_num)
+        join fct_hospital_year f on f.ccn = r.ccn and f.file_year = {year} and not f.is_partial_year and f.facility_type = 'STH'
+        join fct_supply_spend s using (hospital_year_id)
+        where b.cost > 0 and s.adjusted_patient_days > 0 and coalesce(a.sal, 0) + coalesce(a.oth, 0) > 0""").fetchall()
+
+
+def services_facts(con):
+    """Low-tech hospital services, in-house against contracted (probes/purchased_services_probe.py).
+
+    In-house: Worksheet A salaries a quarter or more of the line's direct cost; contracted:
+    salaries under 5%. Cost per adjusted patient day after overhead allocation (Worksheet B
+    Part I), so in-house departments carry their buildings, equipment and benefits.
+    Per hospital: each service's cost per adjusted patient day against the median of general
+    acute hospitals in its bed band, and the dollars above that median at its own volume.
+    Hospitals choose to contract for reasons this cannot see, so the comparison by mode is
+    where to look, not a forecast of what switching would save.
+    """
+    year = con.sql("select max(file_year) from stg_hcris_nmrc where wksht_cd = 'B000001'").fetchall()[0][0]
+    band = lambda beds: next(i for i, (lo, hi, _) in enumerate(BED_BANDS) if lo <= beds < hi)
+    med = lambda xs: round(float(np.median(xs)), 2) if len(xs) else None
+    out, per = [], collections.defaultdict(dict)
+    for line, name in SERVICES.items():
+        R = _service_rows(con, line, year)
+        share = lambda r: r[1] / (r[1] + r[2])
+        unit = lambda r: r[3] / r[4]
+        bands = []
+        for i, (lo, hi, label) in enumerate(BED_BANDS):
+            inb = [r for r in R if band(r[5]) == i]
+            a = [unit(r) for r in inb if share(r) >= 0.25]
+            b = [unit(r) for r in inb if share(r) < 0.05]
+            bands.append({"beds": label, "in_house": med(a), "contracted": med(b), "n_in_house": len(a), "n_contracted": len(b),
+                          "median_all": med([unit(r) for r in inb])})
+        for r in R:
+            m = bands[band(r[5])]["median_all"]
+            mode = "in-house" if share(r) >= 0.25 else "contracted" if share(r) < 0.05 else "mixed"
+            per[r[0]][line] = [round(unit(r), 2), m, int(max(0.0, (unit(r) - m) * r[4])), mode]
+        trend = []
+        for y in range(2012, year + 1):
+            Ry = _service_rows(con, line, y)
+            if Ry:
+                trend.append([y, round(float(np.mean([share(r) < 0.05 for r in Ry])), 3)])
+        out.append({"line": line, "name": name, "hospitals": len(R), "bands": bands, "contracted_share": trend,
+                    "above_median_total": int(sum(v[line][2] for v in per.values() if line in v))})
+    return {"year": int(year), "services": out}, per
 
 
 def inventory_facts(hs, by_type):
@@ -465,6 +527,7 @@ def main():
     ahrq = {c: (s, o) for c, s, o in con.sql(
         "select ccn, ahrq_system_id, ahrq_system_ownership from stg_ahrq_hospital where ahrq_system_id is not null").fetchall()}
     linen = linen_facts(con)
+    services, per_service = services_facts(con)
     o340, aff340, rule340 = opps_340b_rule(con)
     con.close()
 
@@ -616,10 +679,13 @@ def main():
         "inventory": inventory_facts(hs, inv_by_type),
         "ownership": ownership_facts(hs, ahrq),
         "linen": linen,
+        "services": services,
         "rule_340b": rule_340b_facts(hs, a, rule340),
         "peer_gap_total_above": int(sum(h["gp"] for h in hs if h["gp"] is not None)),
     }
     sizes["systems.json"] = write(OUT / "systems.json", systems)
+    # Per hospital, per service: [cost per adjusted patient day, band median, dollars above, mode]
+    sizes["services.json"] = write(OUT / "services.json", {c: v for c, v in per_service.items() if c in {h["ccn"] for h in hs}})
     sizes["summary.json"] = write(OUT / "summary.json", summary)
     print(json.dumps({k: summary[k] for k in ("data_year", "headline", "coverage", "shock_default", "systems",
                                                "peer_gap_total_above")}, indent=1))

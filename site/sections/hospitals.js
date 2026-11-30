@@ -1,6 +1,6 @@
 // Hospitals: the 2026 to 2028 stress test across every general acute hospital, and the way into the screen and cards.
 // Data: site/data/squeeze/{summary,hospitals}.json from export/export_squeeze.py.
-import { el, css, money, pct, titleCase, orgName, chart, scenario, setScenario } from "../lib.js";
+import { el, css, money, pct, titleCase, orgName, chart, scenario, setScenario, minus, labelWidth } from "../lib.js";
 import { loadSqueeze, sliders } from "./squeeze-ui.js";
 import { headline, curve, verdict, VERDICTS } from "./squeeze-math.js";
 
@@ -21,8 +21,10 @@ const LISTS = [
 ];
 
 // Medicare's CY2027 outpatient rule by hospital, from CMS's impact file (summary.rule_340b, export_squeeze.py opps_340b_rule).
-function rule340Section(R) {
+function rule340Section(R, rows) {
   if (!R) return "";
+  const box = el("div", { class: "chart", style: "height:230px" });
+  requestAnimationFrame(() => drawRule(box, rows));
   return el("section", { class: "panel case" },
     el("p", { class: "eyebrow" }, "Final rule, 1 January 2027"),
     el("h3", {}, `Medicare's 2027 outpatient rule takes about ${money(R.in_340b_net)} a year from 340B hospitals and gives ${money(-R.others_net)} to the rest`),
@@ -31,6 +33,8 @@ function rule340Section(R) {
       "To keep the total unchanged, every hospital's other outpatient payments rise 7.5%, and a 2% deduction from those payments repays Medicare for raises it made from 2018 to 2022. Rural sole community, children's and cancer hospitals are exempt from the drug cut. ",
       `CMS publishes its own estimate of each hospital's outpatient payments under the rule. Beyond the 2.3% annual update, ${R.affected_losing.toLocaleString()} of the ${R.affected.toLocaleString()} 340B hospitals the cut applies to come out behind, a median ${money(R.affected_median)} a year, and ${R.others_gaining.toLocaleString()} of ${R.others.toLocaleString()} hospitals outside the program come out ahead. `,
       `The stress test includes it by default: ${R.turn_negative_on} hospitals go below zero on patient care with it and ${R.turn_negative_off} without, and closing half the gap covers ${R.covered_on} with it.`),
+    box,
+    el("p", { class: "muted small" }, "Each dot is a hospital: its gain or loss under the rule as a share of its net patient revenue. Effects beyond two points are drawn at the edge; hover for the hospital, click for its card."),
     el("div", { class: "tablewrap" }, el("table", { class: "sq-table" },
       el("thead", {}, el("tr", {}, el("th", {}, "Largest net losses"), el("th", { class: "num" }, "A year"), el("th", { class: "num" }, "Margin points"))),
       el("tbody", {}, ...R.largest_losses.map((h) => el("tr", {},
@@ -38,6 +42,35 @@ function rule340Section(R) {
         el("td", { class: "num strong" }, money(h.o340)),
         el("td", { class: "num" }, h.points == null ? "n/a" : `${(h.points * 100).toFixed(1)}`)))))),
     el("p", { class: "muted small" }, `CMS's facility-specific impact file for the final rule (CMS-1850-FC): estimated 2027 payments minus estimated 2026 payments raised by the 2.3% update. Traditional Medicare, program and patient payments. The file also carries the rule's smaller changes (site-neutral imaging, wage index, outliers), which it does not separate. ${R.missing} hospitals are not in CMS's file and count as unaffected. An independent estimate from the cost report agrees closely on direction (correlation 0.71) and less on size; probes/opps_340b_probe.py.`));
+}
+
+// Each hospital's gain or loss under the 2027 rule, in points of margin, by whether the drug cut applies.
+function drawRule(node, rows) {
+  const groups = ["340B, drug cut applies", "Everyone else"];
+  const jitter = (c) => { let h = 0; for (const ch of c) h = (h * 31 + ch.charCodeAt(0)) % 997; return (h / 997 - 0.5) * 0.55; };
+  const pts = [[], []];
+  for (const r of rows) {
+    if (r.o340 == null || !r.npr) continue;
+    const v = -r.o340 / r.npr * 100;
+    const g = r.a340 ? 0 : 1;
+    pts[g].push({ value: [Math.max(-2, Math.min(2, v)), g + jitter(r.ccn)], raw: v, name: titleCase(r.name), ccn: r.ccn, d: -r.o340 });
+  }
+  const c = chart(node);
+  c.setOption({
+    grid: { left: labelWidth(node, 170), right: 16, top: 16, bottom: 40 },
+    tooltip: { trigger: "item", formatter: (p) => `${p.data.name}: ${p.data.d >= 0 ? "gains" : "loses"} ${money(Math.abs(p.data.d))} a year, ${minus(p.data.raw.toFixed(2))} points` },
+    xAxis: { type: "value", min: -2, max: 2, interval: 0.5, name: "Points of margin: loss to the left, gain to the right", nameLocation: "middle", nameGap: 26,
+      nameTextStyle: { color: css("--muted") }, axisLine: { onZero: false, lineStyle: { color: css("--line") } },
+      axisLabel: { color: css("--muted"), formatter: (v) => minus(`${v > 0 ? "+" : ""}${v}`) }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "value", min: -0.5, max: 1.5, interval: 0.5, inverse: true, axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: false },
+      axisLabel: { color: css("--ink"), width: labelWidth(node, 170) - 12, overflow: "break", formatter: (v) => (v === 0 ? groups[0] : v === 1 ? groups[1] : "") } },
+    series: [
+      { type: "scatter", name: groups[0], data: pts[0], symbolSize: 5, itemStyle: { color: css("--twin"), opacity: 0.6 } },
+      { type: "scatter", name: groups[1], data: pts[1], symbolSize: 5, itemStyle: { color: css("--accent"), opacity: 0.5 },
+        markLine: { silent: true, symbol: "none", data: [{ xAxis: 0 }], lineStyle: { color: css("--ink"), type: "solid", width: 1 }, label: { show: false } } },
+    ],
+  });
+  c.on("click", (p) => { if (p.data && p.data.ccn) location.hash = `#/${p.data.ccn}`; });
 }
 
 export default {
@@ -72,6 +105,7 @@ export default {
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, `Hospitals, ${yr} Medicare cost reports`),
         el("h1", {}, "What rising supply costs and Medicaid cuts would do to each hospital, 2026 to 2028"),
+        el("p", { class: "use" }, el("strong", {}, "Use this to "), "see which hospitals the 2026 to 2028 pressures push below zero, and whether closing part of their own spending gap could cover the hit."),
         el("p", { class: "deck" },
           "Supply and drug prices are rising faster than inflation, tariffs threaten imported supplies, and the 2025 reconciliation law limits Medicaid provider taxes and steps down state-directed payments from 2028. ",
           "Each general acute hospital's latest cost report is put through those pressures, and its spend above comparable hospitals is set against the hit. Pick a scenario, or set each assumption yourself. Find any hospital with the search box above for its card.")),
@@ -82,7 +116,7 @@ export default {
       curveBox, curveNote,
       el("h3", {}, "Where the supply gap covers the hit"),
       covers,
-      rule340Section(summary.rule_340b),
+      rule340Section(summary.rule_340b, rows),
       el("h2", {}, "Lists to start from"),
       el("p", { class: "muted small" }, "Each opens the screen: every general acute hospital under the scenario above, with filters for state, ownership, 340B, size and Medicaid share, and a CSV download."),
       el("div", { class: "presets" }, ...LISTS.map(([k, t]) => el("a", { class: "pill", href: `#/screen/${k}` }, t)),

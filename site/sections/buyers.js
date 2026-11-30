@@ -1,6 +1,6 @@
 // Buyers: what happens to a hospital's finances after it is sold.
 // Data: site/data/buyers/{sales,summary}.json from export/export_buyers.py.
-import { el, getJSON, money, pct, titleCase, orgName } from "../lib.js";
+import { el, getJSON, money, pct, titleCase, orgName, css, chart, labelWidth } from "../lib.js";
 
 const load = () => Promise.all([getJSON("data/buyers/sales.json"), getJSON("data/buyers/summary.json")]);
 const SIGNALS = {
@@ -45,10 +45,14 @@ export default {
         el("th", {}, "Warning signs"))),
       el("tbody", {}, ...list.map(row))));
 
+    const rateBox = el("div", { class: "panel chart", style: "height:260px" });
+    const slopeBox = el("div", { class: "panel chart", style: `height:${warn.length * 34 + 80}px` });
+    requestAnimationFrame(() => { drawRates(rateBox, S); drawSlopes(slopeBox, warn); });
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "Buyers"),
         el("h1", {}, `Sold hospitals show financial warning signs about ${x} times as often as hospitals that stay with their owner`),
+        el("p", { class: "use" }, el("strong", {}, "Use this to "), "check what has happened to hospitals after a sale before one is sold to a buyer, or before lending against or investing in one."),
         el("p", { class: "deck" },
           `CMS records ${S.sales} sales of general acute and critical access hospitals between 2019 and mid-2024 that have a full-year cost report from before the sale; ${after.length} also have one from after. `,
           `${warn.length} of those (${pct(soldShare, 1)}) show two or more warning signs afterwards. Among hospitals never sold, the same signs appear over a two-year span in ${pct(unsoldShare, 1)}. `,
@@ -58,7 +62,12 @@ export default {
           Object.values(SIGNALS).join("; "), ". ",
           "Unpaid bills and cash count only where no home office cost statement is filed for the hospital after the sale, because a parent that files one books what its hospitals owe it as their payables. ",
           "A revenue or margin drop can also come from closing services on purpose, so these are places to look, not findings of wrongdoing. The sample is small, and cost reports lag a year or more, so recent sales may not show anything yet.")),
-      el("h2", {}, "Sales followed by warning signs"),
+      el("h2", {}, "How often warning signs follow"),
+      rateBox,
+      el("p", { class: "muted small" }, `Share showing two or more warning signs. Sold: the last full-year report before the sale against the latest after it (${after.length} sales). Never sold: each report from 2020 to 2022 against the one two years later.`),
+      el("h2", {}, "Sales followed by warning signs: margin on patient care, before and after"),
+      slopeBox,
+      el("p", { class: "muted small" }, "Each row is a sold hospital with two or more warning signs. Margins below -100% are drawn at the edge; hover for the value. The table below has every figure."),
       table(warn),
       el("p", { class: "muted small" }, "Values as filed. Where a buyer has been the subject of published reporting, the links are shown; no link means none was checked, not that none exists."),
       el("details", { class: "benchwrap" }, el("summary", {}, `All ${after.length} sales with a report from after the sale`),
@@ -66,3 +75,57 @@ export default {
       el("p", { class: "muted small" }, "Sources: CMS hospital change-of-ownership records; Medicare hospital cost reports (CMS form 2552-10); CMS Provider of Services file for exits. Method in export/export_buyers.py and probes/buyer_probe.py."));
   },
 };
+
+// Warning-sign rate, sold against never sold, split by whether the hospital was already losing money.
+function drawRates(node, S) {
+  const u = S.unsold;
+  const groups = ["Already losing money before", "Making money before"];
+  const sold = [S.sold_losing_before, S.sold_positive_before];
+  const never = [u.losing_before, u.positive_before];
+  const lab = (v) => `${(v * 100).toFixed(1)}%`;
+  chart(node).setOption({
+    grid: { left: labelWidth(node, 210), right: 56, top: 36, bottom: 24 },
+    legend: { top: 4, left: labelWidth(node, 210), textStyle: { color: css("--muted") } },
+    tooltip: { trigger: "item", formatter: (p) => p.seriesIndex === 0
+      ? `${groups[p.dataIndex]}, sold: ${sold[p.dataIndex].warning} of ${sold[p.dataIndex].sales} sales (${lab(p.value)})`
+      : `${groups[p.dataIndex]}, never sold: ${lab(p.value)} of ${never[p.dataIndex].pairs.toLocaleString()} two-year spans` },
+    xAxis: { type: "value", show: false, max: (v) => v.max * 1.15 },
+    yAxis: { type: "category", inverse: true, data: groups, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 13, width: labelWidth(node, 210) - 12, overflow: "break" } },
+    series: [
+      { type: "bar", name: "Sold", data: sold.map((g) => g.share), barWidth: 16, barGap: "30%", itemStyle: { color: css("--twin"), borderRadius: [0, 4, 4, 0] },
+        label: { show: true, position: "right", color: css("--ink"), fontFamily: "IBM Plex Mono", formatter: (p) => lab(p.value) } },
+      { type: "bar", name: "Never sold", data: never.map((g) => g.share), barWidth: 16, itemStyle: { color: css("--muted"), borderRadius: [0, 4, 4, 0] },
+        label: { show: true, position: "right", color: css("--ink"), fontFamily: "IBM Plex Mono", formatter: (p) => lab(p.value) } },
+    ],
+  });
+}
+
+// Margin before and after the sale for each flagged hospital, joined by a line.
+function drawSlopes(node, warn) {
+  const clip = (v) => Math.max(-1, Math.min(0.3, v));
+  const names = warn.map((s) => titleCase(s.name));
+  const before = [], after = [], lines = [];
+  warn.forEach((s, i) => {
+    const b = s.before.margin, a = s.after && s.after.margin;
+    if (b != null) before.push({ value: [clip(b) * 100, i], raw: b, s });
+    if (a != null) after.push({ value: [clip(a) * 100, i], raw: a, s });
+    if (b != null && a != null) lines.push([[clip(b) * 100, i], [clip(a) * 100, i]]);
+  });
+  const fmt = (v) => `${(v * 100).toFixed(1)}%`;
+  const c = chart(node);
+  c.setOption({
+    grid: { left: labelWidth(node, 230), right: 16, top: 36, bottom: 40 },
+    legend: { top: 4, left: labelWidth(node, 230), textStyle: { color: css("--muted") }, data: ["Before the sale", "After"] },
+    tooltip: { trigger: "item", formatter: (p) => p.data && p.data.s ? `${titleCase(p.data.s.name)} (${p.data.s.state})<br>${p.seriesName}: ${fmt(p.data.raw)} margin on patient care<br>Buyer: ${orgName(p.data.s.buyer)}, ${p.data.s.date}` : "" },
+    xAxis: { type: "value", min: -100, max: 30, interval: node.clientWidth < 500 ? 40 : 20, name: "Margin on patient care, %", nameLocation: "middle", nameGap: 26,
+      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), formatter: (v) => (v < 0 ? `−${-v}%` : `${v}%`) }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "category", inverse: true, data: names, axisTick: { show: false }, axisLine: { show: false },
+      axisLabel: { color: css("--ink"), fontSize: 12, width: labelWidth(node, 230) - 14, overflow: "truncate" } },
+    series: [
+      { type: "lines", coordinateSystem: "cartesian2d", silent: true, data: lines.map((l) => ({ coords: l })), lineStyle: { color: css("--line"), width: 3, opacity: 1 } },
+      { type: "scatter", name: "Before the sale", data: before, symbolSize: 11, itemStyle: { color: css("--muted"), borderColor: css("--panel"), borderWidth: 2 }, z: 3 },
+      { type: "scatter", name: "After", data: after, symbolSize: 11, itemStyle: { color: css("--twin"), borderColor: css("--panel"), borderWidth: 2 }, z: 4 },
+    ],
+  });
+  c.on("click", (p) => { if (p.data && p.data.s) location.hash = `#/${p.data.s.ccn}`; });
+}

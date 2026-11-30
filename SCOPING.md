@@ -593,6 +593,14 @@ Prompted by American Healthcare Systems (Reno; Gateway Regional, Vista Medical C
 - **Result:** affected 340B hospitals lose $2.46B a year net including the remedy offset; 762 of 1,182 come out behind, a median $480K (0.13 points of margin). Others gain $1.36B. Largest: Stanford $93M, University of Kansas $45M, UCSD $40M. Switched on, 142 hospitals go below zero instead of 147, and closing half the gap covers 50 instead of 45. 121 hospitals lack the cells and count as unaffected.
 - **Checked against CMS (2026-11-30):** CMS's facility-specific impact file gives each hospital's estimated 2026 and 2027 outpatient payments. Beyond the 2.3% update, the cost report estimate and CMS's correlate at 0.71 (rank 0.68) across 2,850 hospitals. Outside 340B the medians agree (+5.2% against +5.4%); inside, the cost report estimate overstates the median loss (-1.9% against -0.2%), and CMS's rural sole community flag covers about 130 hospitals the estimate treated as affected. The site now uses CMS's figures, on by default: 340B hospitals lose $3.34B a year, 651 of 1,035 affected behind; others gain $1.24B; 138 hospitals go below zero instead of 147, closing half the gap covers 45. Largest: Stanford $69M, Mass General $66M, NYU Langone $64M, Kansas $63M.
 
+## Hospital services: in-house or contracted (2026-11-30)
+
+- Method (`probes/purchased_services_probe.py`, export `services_facts`): the linen test applied to Worksheet A lines 6 (maintenance and repairs), 7 (plant operations, which includes utilities), 8 (linen), 9 (housekeeping) and 10 (dietary). In-house: salaries 25%+ of direct cost; contracted: salaries under 5%. Cost per adjusted patient day after overhead allocation (Worksheet B Part I), by bed band. 2024.
+- Contracting rose from 2012 to 2024: housekeeping 14% to 26%, dietary 14% to 28%, maintenance 8% to 18%, plant 13% to 17%, linen 49% to 62%.
+- At 100 to 249 beds, contracted maintenance costs 36% less than in-house ($47 against $73), dietary 12% less, plant 28% less. Under 100 beds contracting costs more for housekeeping (12%) and maintenance (13%). Linen runs the other way at 150+ beds.
+- Year-on-year growth in cost per adjusted patient day (2023 to 2024) has a median of 2% to 4% by service, and about a third of hospitals grow 8%+ in any one year, so a single-year growth filter is not selective.
+- Hospital cards show each hospital's services against the median for its bed band (size only, not matched peers), with the dollars above. Hospitals choose to contract for reasons the report cannot see; the comparison is where to look before a rebid.
+
 ## Next steps
 
 1. George reviews the squeeze version of the site (home, a card, `#/systems`, `#/screen`).

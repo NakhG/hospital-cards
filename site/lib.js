@@ -55,12 +55,22 @@ export const money = (v, digits) => {
 export const unitMoney = (v) => (v === null || v === undefined || !isFinite(v) ? "n/a"
   : v >= 100 ? `$${Math.round(v).toLocaleString()}` : `$${v.toFixed(2)}`);
 export const pct = (v, d = 0) => (v === null || v === undefined || !isFinite(v) ? "n/a" : `${(v * 100).toFixed(d)}%`);
+// Width for a chart's category labels: what they need, but never more than about a third of the chart.
+export const labelWidth = (node, want) => Math.min(want, Math.round(node.clientWidth * 0.36));
+// Chart labels: canvas text shows a true minus sign more legibly than a hyphen.
+export const minus = (s) => String(s).replace(/^-/, "−");
 export const signedPct = (v) => (v === null || v === undefined || !isFinite(v) ? "n/a" : `${v > 0 ? "+" : ""}${Math.round(v * 100)}%`);
 
 // Charts created by the current view; disposed on every route change.
 export const charts = [];
 export const disposeCharts = () => { charts.splice(0).forEach((c) => c.dispose()); };
-export const chart = (node) => { const c = echarts.init(node); charts.push(c); return c; };
+// Charts use the site's text face, which carries a true minus sign.
+export const chart = (node) => {
+  const c = echarts.init(node);
+  c.setOption({ textStyle: { fontFamily: '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif' } });
+  charts.push(c);
+  return c;
+};
 
 // Scenario assumptions for the margin squeeze, shared by the home page, hospital
 // cards, systems and the screen. Defaults come from data/squeeze/summary.json;

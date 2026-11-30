@@ -49,6 +49,7 @@ function renderLanding(app, programs, ins) {
   app.replaceChildren(el("section", { class: "intro" },
     el("p", { class: "eyebrow" }, "Transplant programs"),
     el("h1", {}, `The cost of acquiring a kidney for transplant rose ${pct(kidneyGrowth)} from ${first("kidney")} to ${lastY("kidney")}`),
+    el("p", { class: "use" }, el("strong", {}, "Use this to "), "see what a transplant program pays per organ against its peers, and how much of that depends on the procurement organization serving it."),
     el("p", { class: "lede" },
       `Median acquisition cost per kidney transplanted went from ${unitMoney(t("kidney", first("kidney")))} to ${unitMoney(t("kidney", lastY("kidney")))}. `,
       `Hearts went from ${unitMoney(t("heart", first("heart")))} to ${unitMoney(t("heart", lastY("heart")))}, and lungs from ${unitMoney(t("lung", first("lung")))} to ${unitMoney(t("lung", lastY("lung")))}.`),

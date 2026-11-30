@@ -40,6 +40,21 @@ const LAYERS = [
     "The 340B rule lever, the buyers screen and the inventory cash figure, each built by hand here."],
 ];
 
+// One-line key figure under each stage of the public pipeline.
+const KEY = { Sources: "70 files, hashed", Ingest: "7 fetch scripts", Warehouse: "40 models, 82 tests", Metrics: "one YAML definition each",
+  Benchmark: "25 peers per hospital", Probes: "16, one per claim", Export: "checked in the browser", Site: "static, no build step" };
+
+// A left-to-right flow of labelled steps that wraps on narrow screens; loop marks a design whose last step feeds back.
+function chain(steps, loop = false) {
+  const kids = [];
+  steps.forEach(([name, sub], i) => {
+    if (i) kids.push(el("span", { class: "arrow", "aria-hidden": "true" }, "→"));
+    kids.push(el("div", { class: "node" + (loop ? " design" : "") }, el("strong", {}, name), el("span", {}, sub)));
+  });
+  return el("div", { class: "chainwrap" }, el("div", { class: "chain", role: "list" }, ...kids),
+    loop ? el("p", { class: "muted small" }, "Confirmed and rejected explanations return to the agents as test cases, so the loop improves with use.") : null);
+}
+
 export default {
   path: "build",
   nav: "How it's built",
@@ -48,11 +63,13 @@ export default {
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "How it's built"),
         el("h1", {}, "One pipeline from federal files to every number on this site"),
+        el("p", { class: "use" }, el("strong", {}, "Use this to "), "judge whether the numbers here can be trusted, and what the same build would do with a health system's own data."),
         el("p", { class: "deck" },
           "Everything here is built from public data on a laptop, in code anyone can rerun. Each stage below is a folder in the ",
           el("a", { href: REPO, target: "_blank", rel: "noopener" }, "repository"),
           ". The second half of the page is a design for the same architecture run on a health system's own supply chain data.")),
       el("h2", {}, "The pipeline"),
+      chain(STAGES.map(([name, , path]) => [name, KEY[name]])),
       el("ol", { class: "flow" }, ...STAGES.map(([name, text, path]) => el("li", { class: "panel" },
         el("p", { class: "eyebrow" }, name),
         el("p", {}, text),
@@ -62,6 +79,8 @@ export default {
       el("p", { class: "muted small" }, "The settled rules, one per decision, are in HANDOFF.md; each finding's numbers and the probe behind it are in SCOPING.md."),
       el("h2", {}, "With a health system's own data: a design"),
       el("p", { class: "notice small" }, "Not built. Public data stops at what each hospital spends per line of its cost report. This is what the same architecture would do with item-level data, layer by layer, and which piece of the public build each layer extends."),
+      chain([["Item-level data", "POs, invoices, contracts, stock, cases"], ["One metric layer", "governed definitions"], ["Nightly monitoring", "peer bands, leakage, shortages"],
+        ["Root cause agents", "read-only, fixed order of tests"], ["Deterministic re-check", "every number re-run"], ["A person decides", "category manager, CFO"]], true),
       el("div", { class: "layers" }, ...LAYERS.map(([name, text, from]) => el("section", { class: "panel case" },
         el("p", { class: "eyebrow" }, name),
         el("p", {}, text),
