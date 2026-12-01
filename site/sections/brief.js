@@ -104,6 +104,6 @@ export default {
         el("p", { class: "muted small brief-foot" },
           `Figures as filed on the hospital's ${r.year} Medicare cost report (CMS form 2552-10), with HRSA 340B data and CMS's 2027 outpatient rule impact file. `,
           `Assumptions: supply prices +${pct(d.supply_price)}, drug prices +${pct(d.drug_price)}, Medicaid ${pct(-d.medicaid_cut)}, tariffs ${pct(d.tariff_supply)}. A stress test, not a forecast. `,
-          `Hospital Cards, nakhg.github.io/hospital-cards/#/brief/${ccn}`)));
+          `Hospital Supply Spending, nakhg.github.io/hospital-cards/#/brief/${ccn}`)));
   },
 };

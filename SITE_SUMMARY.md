@@ -1,6 +1,6 @@
 # What the site shows
 
-Hospital Cards is a static site about what US hospitals spend on medical inputs and equipment (supplies and implants, drugs, linen, blood and organs, capital equipment), built from public Medicare cost reports. It argues one point and lets the reader test it.
+Hospital Supply Spending is a static site about what US hospitals spend on medical inputs and equipment (supplies and implants, drugs, linen, blood and organs, capital equipment), built from public Medicare cost reports. It argues one point and lets the reader test it.
 
 **The point of view.** On total supply and drug spend, hospitals in the same health system are no more alike than random groups of hospitals. So most of the money sits inside systems that already own a better-run hospital: $13.1B a year if every hospital matched its own system's leanest quarter. From 2026, supply inflation, tariffs and Medicaid cuts squeeze margins at once, which makes that money matter more. Closing the supply gap helps more against price shocks than against Medicaid cuts.
 

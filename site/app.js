@@ -1,4 +1,4 @@
-// Hospital Cards. Plain ES modules, no build step. Reads the JSON written by export/export_*.py.
+// Hospital Supply Spending. Plain ES modules, no build step. Reads the JSON written by export/export_*.py.
 import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario, orgName, setScenario, minus, labelWidth } from "./lib.js";
 import sections from "./sections/index.js";
 import { loadSqueeze, sliders, PRESSURES } from "./sections/squeeze-ui.js";

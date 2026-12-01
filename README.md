@@ -1,4 +1,4 @@
-# Hospital Cards
+# Hospital Supply Spending
 
 What US hospitals spend on medical inputs and equipment (supplies and implants, drugs, linen, blood and organs, capital equipment) against comparable hospitals, built entirely from public federal data on a laptop.
 
