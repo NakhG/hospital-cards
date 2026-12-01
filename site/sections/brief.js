@@ -1,7 +1,7 @@
 // One-page brief for a general acute hospital: every figure the site holds on it, the questions the
 // cost report cannot answer, and who to call. Printable. #/brief/<provider number>.
 // Data: index.json, state/<st>.json (card), squeeze/{summary,hospitals,systems,services}.json.
-import { el, getJSON, money, unitMoney, pct, signedPct, titleCase, orgName } from "../lib.js";
+import { el, getJSON, money, unitMoney, pct, signedPct, titleCase, orgName, minus } from "../lib.js";
 import { loadSqueeze } from "./squeeze-ui.js";
 import { verdict, VERDICTS } from "./squeeze-math.js";
 
@@ -76,6 +76,7 @@ export default {
           r.cmi ? ` · case mix ${r.cmi.toFixed(2)}` : "", r.sys_name ? ` · ${orgName(r.sys_name)}` : " · no home office on the cost report",
           ` · net patient revenue ${money(r.npr)} · margin on patient care ${r.npr ? pct(r.oi / r.npr, 1) : "n/a"}`),
         el("p", { class: "use" }, el("strong", {}, "Use this to "), "prepare for a first conversation: what the public record shows, and what to ask."),
+        r.npr && r.oi / r.npr < -0.5 ? el("p", { class: "notice" }, `Read with care: the cost report shows a margin on patient care of ${minus(pct(r.oi / r.npr))}. Hospitals run by a county, a state or a university often book public funding outside patient revenue, and some reports are filed in unusual ways. Ask how the hospital is funded and how the report was prepared before relying on the rest.`) : null,
 
         el("h2", {}, "Where to look"),
         look.length ? tbl([["Measure"], ["A year", 1], ["Detail"]], look.map(([a, b, c]) => el("tr", {}, el("td", {}, a), el("td", { class: "num strong" }, b), el("td", { class: "small" }, c))))

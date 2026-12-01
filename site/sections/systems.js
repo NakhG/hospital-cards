@@ -154,7 +154,7 @@ export function pairRows(systems, byCcn, seed, typical) {
   });
 }
 
-function drawPairs(node, rows) {
+export function drawPairs(node, rows) {
   const X0 = -50, X1 = 125, clip = (v) => Math.max(X0, Math.min(X1, v * 100));
   const narrow = node.clientWidth < 520;   // phones: the span moves into the row label
   const lw = narrow ? Math.round(node.clientWidth * 0.42) : labelWidth(node, 170);

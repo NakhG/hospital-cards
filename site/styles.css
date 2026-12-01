@@ -536,3 +536,7 @@ a.homerow .mini { height: 74px; margin: 4px 0 6px; pointer-events: none; }
   a { color: #000; text-decoration: none; }
   @page { margin: 12mm; }
 }
+
+/* Home: lead finding and follow-up questions */
+.chart.pairs.hero { margin: 8px 0 4px; }
+a.homerow p.q { font-weight: 600; font-size: 17px; margin: 0 0 4px; }

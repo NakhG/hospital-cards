@@ -45,7 +45,7 @@ Each page answers one question and owns its evidence; the home page routes to th
 
 ### Charts and "Use this to" lines (2026-11-30)
 Every page opens with a "Use this to ..." line naming the decision it serves, and carries the finding in a chart before any table:
-- **Home:** a small chart on each finding row (input bars, the price curve, HCA's hospitals beside a random 126, sold against never sold, organs passed on, class I recall share).
+- **Home:** the systems finding leads, with the three largest systems beside random groups of the same size; each follow-up row carries a small chart (input bars, the price curve, sold against never sold, organs passed on, class I recall share).
 - **Systems:** the six largest multi-hospital systems, each as a row of dots beside a random group of the same size drawn from the tested pool, middle half shaded and its width printed (first view: per system, the median-width of 101 draws; "Draw new random groups" shows single draws). The 36 against 38 test (tighter than 96% of 300 reshuffles) is stated in text, with the small-group caveat in the fold. Then a strip per system for the 20 with most dollars at stake, leanest quarter marked. Test details moved into a fold.
 - **Buyers:** warning-sign rate, sold against never sold, by whether the hospital was already losing money; margin before and after for each flagged sale.
 - **Hospital card:** a margin bridge (as filed, each pressure, after, closing the gap) that follows the sliders, and a strip placing the hospital and its sister hospitals among all hospitals on supplies and drugs.
@@ -55,8 +55,8 @@ Every page opens with a "Use this to ..." line naming the decision it serves, an
 Chart colors: site blue and orange, checked for colorblind separation in light and dark (dark orange #e8621c); green and red are never the only signal. Label columns shrink on phones.
 
 ### Home (`#/`)
-- One linked line per page, each with its headline number: Inputs ($29.8B above peers in 2023; $2.7B of stock beyond the median 53.1 days of own spend), Hospitals (138 of 1,343 go below zero; closing half the gap covers 45), Systems (36 against 38 points; $12.9B), Buyers (about 4 times as often), Organs (26% of acquired organs passed on in 2024), Suppliers (112 device makers).
-- No tables, tests or charts. Each figure is stated in full on its own page.
+- Leads with one finding: hospitals in the same health system spend almost as differently as strangers. The three largest systems sit beside random groups of the same size, then the $12.9B a year that matching each system's leaner quarter is worth, linked to Systems.
+- "The questions that follow": one row per page, each opening with the question it answers (where is the money, which hospitals cannot absorb 2026 to 2028, what happens after a sale, what transplant programs pay for organs, how device makers' recall records compare, can the numbers be trusted), its headline number and a small chart.
 
 ### Inputs (`#/inputs`)
 What each input costs against comparable hospitals, category by category:
@@ -75,7 +75,7 @@ What each input costs against comparable hospitals, category by category:
 - **How this is calculated:** method, specialty-program matching, caveats and sources.
 
 ### Hospital card (`#/<provider number>`)
-For general acute hospitals, a panel at the top shows:
+Where a hospital's margin on patient care is below −50% (118 of 3,055 in the stress test), a note above everything says the filing likely books funding outside patient revenue and to read the card with care; the brief carries the same note. For general acute hospitals, the first panel is where it spends more than hospitals like it (position strip, gap to its 25 look-alikes split into supplies and drugs, its system, stock on hand, support services; never added together). The stress-test panel follows and shows:
 - **Verdict** under the current assumptions. Possible verdicts:
   - absorbs the hit
   - supply gap covers the hit
