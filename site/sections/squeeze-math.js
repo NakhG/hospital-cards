@@ -6,13 +6,13 @@ export const ABOVE = 0.15;
 
 // Display order. Labels state a fact about the hospital under the current assumptions.
 export const VERDICTS = {
-  absorbs: { label: "Absorbs the hit", note: "Patient services margin stays at or above zero after the shock." },
+  absorbs: { label: "Absorbs the hit", note: "Margin on patient care stays at or above zero after the shock." },
   covers: { label: "Supply gap covers the hit", note: "Goes below zero, and closing the chosen share of its supply and drug gap against peers brings it back to zero or better." },
   short: { label: "Supply gap too small to cover it", note: "Goes below zero, and closing the chosen share of its supply and drug gap is not enough." },
   lean: { label: "Goes below zero, already at or below peers", note: "Goes below zero, and its supply and drug spend is already at or below comparable hospitals, so there is no gap to close." },
   nogap: { label: "Goes below zero, spend not benchmarked", note: "Goes below zero; its supply and drug spend could not be benchmarked against peers." },
-  below_gap: { label: "Below zero on patient care, 15%+ above peers", note: "Patient services margin was below zero before any shock, and supply and drug spend is 15% or more above comparable hospitals." },
-  losing: { label: "Below zero on patient care already", note: "Patient services margin was below zero before any shock. Other income (investments, donations, grants, cafeteria and parking) can still put a hospital in the black overall." },
+  below_gap: { label: "Below zero on patient care, 15%+ above peers", note: "Margin on patient care was below zero before any shock, and supply and drug spend is 15% or more above comparable hospitals." },
+  losing: { label: "Below zero on patient care already", note: "Margin on patient care was below zero before any shock. Other income (investments, donations, grants, cafeteria and parking) can still put a hospital in the black overall." },
   incomplete: { label: "Not enough data", note: "Missing revenue, operating income, supply, drug or Medicaid figures." },
 };
 export const TURNS = ["covers", "short", "lean", "nogap"];

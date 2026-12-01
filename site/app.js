@@ -3,6 +3,7 @@ import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, chart
 import sections from "./sections/index.js";
 import { loadSqueeze, sliders, PRESSURES } from "./sections/squeeze-ui.js";
 import { verdict, VERDICTS } from "./sections/squeeze-math.js";
+import { pairRows } from "./sections/systems.js";
 
 const TYPE = {
   STH: "General acute hospital", CAH: "Critical access hospital", PH: "Psychiatric hospital",
@@ -131,16 +132,15 @@ async function renderHome() {
     xAxis: { type: "category", data: summary.curve.map((c) => `${Math.round(c.price * 100)}%`), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: 9 } },
     yAxis: { ...ax, type: "value" }, series: [{ type: "line", silent: true, symbol: "none", data: summary.curve.map((c) => c.turn_negative), lineStyle: { color: css("--twin"), width: 2 },
       areaStyle: { color: css("--twin-soft") } }] }));
+  // The largest system's hospitals beside a typical random group of the same size (as on the Systems page).
   const miniNull = (n) => {
-    const sims = (T.combined.sims || []).map((x) => x * 100);
-    if (!sims.length) return;
-    const lo = Math.floor(Math.min(...sims, T.combined.real * 100)), hi = Math.ceil(Math.max(...sims));
-    const bins = []; for (let x = lo; x < hi; x += 0.5) bins.push([x + 0.25, 0]);
-    for (const s of sims) bins[Math.min(bins.length - 1, Math.floor((s - lo) / 0.5))][1]++;
-    chart(n).setOption(base({ xAxis: { type: "value", min: lo, max: hi, show: false }, yAxis: { ...ax, type: "value" },
-      series: [{ type: "bar", silent: true, barWidth: "90%", data: bins, itemStyle: { color: css("--track") },
-        markLine: { silent: true, symbol: "none", data: [{ xAxis: T.combined.real * 100 }], lineStyle: { color: css("--accent"), width: 2 },
-          label: { show: false } } }] }));
+    const [real, fake] = pairRows(sq.systems, sq.byCcn, 7, true);
+    const dot = (r, i) => r.hs.map((h) => [Math.max(-50, Math.min(125, h.gap_pct * 100)), i]);
+    chart(n).setOption(base({ grid: { left: 92, right: 8, top: 4, bottom: 4 },
+      xAxis: { type: "value", min: -50, max: 125, show: false },
+      yAxis: { type: "category", inverse: true, data: [real.label, "Random " + real.hs.length], axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 11 } },
+      series: [{ type: "scatter", silent: true, symbolSize: 5, data: dot(real, 0), itemStyle: { color: css("--accent"), opacity: 0.6 } },
+        { type: "scatter", silent: true, symbolSize: 5, data: dot(fake, 1), itemStyle: { color: css("--muted"), opacity: 0.5 } }] }));
   };
   const miniBuyers = (n) => chart(n).setOption(base({ grid: { left: 70, right: 40, top: 4, bottom: 4 },
     yAxis: { type: "category", inverse: true, data: ["Sold", "Never sold"], axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 11 } },
@@ -164,11 +164,12 @@ async function renderHome() {
       el("p", { class: "eyebrow" }, "Medical inputs and equipment, from public Medicare data"),
       el("h1", {}, "What US hospitals spend on supplies, drugs and equipment, against the hospitals most like them"),
       el("p", { class: "deck" },
-        "Every hospital that takes Medicare files a cost report. Each one's spending on medical inputs is compared with the 25 hospitals most like it in size, teaching, patient mix, case mix and specialty programs, and the gaps are followed up the chain: to the health systems that own hospitals, the buyers who acquire them, and the companies that sell to them.")),
+        "Every hospital that takes Medicare files a yearly cost report with the government, and the reports are public. Here each hospital's spending on supplies, drugs and equipment is set beside the 25 hospitals most like it: similar size, teaching role, patients and specialty programs. ",
+        "Where a hospital spends more than its look-alikes, the site follows the gap to the health system that owns it, the buyers who acquire hospitals, and the companies that sell to them.")),
     el("div", { class: "findings home" },
       row("#/inputs", "Inputs", `Hospitals that outspent their closest peers on supplies, drugs, blood and linen did so by ${money(above)} in ${ins.year}. ${C ? `Counted in days of their own spend, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of stock beyond the median ${C.reference_days} days.` : ""}`, miniInputs),
-      row("#/hospitals", "Hospitals", `At sourced assumptions for 2026 to 2028, ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals above zero on patient care go below it; closing half their supply and drug gap covers ${H.covered_by_gap_close}. Every hospital has a card. The chart: hospitals going below zero as supply and drug prices rise from 0% to 20%.`, miniCurve),
-      row("#/systems", "Systems", `Inside ${T.systems} health systems, the middle half of a system's hospitals sits ${pts(T.combined.real)} points apart against peers; random groups of the same hospitals sit ${pts(T.combined.random)} apart. Bringing each to its own system's leanest quarter is worth ${money(S.standardization_total)} a year.`, miniNull),
+      row("#/hospitals", "Hospitals", `If 2026 to 2028 go as industry and CMS estimates suggest, with rising supply and drug prices, tariffs, Medicaid cuts and Medicare's 2027 outpatient rule, ${H.turn_negative} hospitals that now make money on patient care would start losing it. For ${H.covered_by_gap_close} of them, closing half the distance to their look-alikes' spending would cover the hit. The chart: how that count grows as prices rise from 0% to 20%.`, miniCurve),
+      row("#/systems", "Systems", `Hospitals in the same health system spend almost as differently as hospitals picked at random, despite sharing supplier contracts. If each matched its own system's leaner hospitals, systems would spend ${money(S.standardization_total)} a year less. The chart: HCA's hospitals beside a random group of the same size.`, miniNull),
       row("#/buyers", "Buyers", `Sold hospitals show financial warning signs about ${Math.round(warn.length / after.length / unsold)} times as often as hospitals that stay with their owner (${pct(warn.length / after.length, 1)} against ${pct(unsold, 1)}).`, miniBuyers),
       po && poY ? row("#/transplant", "Organs", `Transplant centers passed on ${pct(po[poY].passed_on / po[poY].acquired)} of the organs they acquired in ${poY}, and the organ procurement organization serving a program explains part of what it pays for each organ.`, miniOrgans) : "",
       dev ? row("#/makers", "Suppliers", `FDA recall records for ${dev.makers} device makers, grouped under their current parent companies, with each maker's record against the industry.`, miniMakers) : "",
@@ -239,7 +240,7 @@ function squeezePanel(r, summary) {
       lines.push(el("dl", { class: "sq" },
         el("dt", {}, "Exposure"), el("dd", {}, `${money(x.shock)} a year, ${pts(x.shock / r.npr)} of margin (`,
           parts.map(([k, v]) => `${k} ${money(v)}`).join(", "), ")"),
-        el("dt", {}, "Patient services margin"), el("dd", {}, `${pct(r.oi / r.npr, 1)} before, ${pct(x.after / r.npr, 1)} after (${money(r.oi)} to ${money(x.after)})`),
+        el("dt", {}, "Margin on patient care"), el("dd", {}, `${pct(r.oi / r.npr, 1)} before, ${pct(x.after / r.npr, 1)} after (${money(r.oi)} to ${money(x.after)})`),
         el("dt", {}, "Gap against peers"), el("dd", {}, r.gp == null
           ? "Not measured: supply or drug spend could not be benchmarked, or sits outside the plausible range."
           : [r.gp === 0 ? `None overall: it spends at or below comparable hospitals (${signedPct(r.gap_pct)}).`

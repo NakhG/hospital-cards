@@ -45,8 +45,8 @@ Each page answers one question and owns its evidence; the home page routes to th
 
 ### Charts and "Use this to" lines (2026-11-30)
 Every page opens with a "Use this to ..." line naming the decision it serves, and carries the finding in a chart before any table:
-- **Home:** a small chart on each finding row (input bars, the price curve, the random-regrouping histogram, sold against never sold, organs passed on, class I recall share).
-- **Systems:** histogram of 300 random regroupings with real systems marked (36 against 38; tighter than 96% of draws), and a strip per system for the 20 with most dollars at stake, leanest quarter marked. Test details moved into a fold.
+- **Home:** a small chart on each finding row (input bars, the price curve, HCA's hospitals beside a random 126, sold against never sold, organs passed on, class I recall share).
+- **Systems:** the six largest multi-hospital systems, each as a row of dots beside a random group of the same size drawn from the tested pool, middle half shaded and its width printed (first view: per system, the median-width of 101 draws; "Draw new random groups" shows single draws). The 36 against 38 test (tighter than 96% of 300 reshuffles) is stated in text, with the small-group caveat in the fold. Then a strip per system for the 20 with most dollars at stake, leanest quarter marked. Test details moved into a fold.
 - **Buyers:** warning-sign rate, sold against never sold, by whether the hospital was already losing money; margin before and after for each flagged sale.
 - **Hospital card:** a margin bridge (as filed, each pressure, after, closing the gap) that follows the sliders, and a strip placing the hospital and its sister hospitals among all hospitals on supplies and drugs.
 - **Hospitals:** each hospital's gain or loss under the 2027 outpatient rule, 340B against the rest.

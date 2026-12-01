@@ -1,7 +1,7 @@
 // Health systems: how far each system's hospitals spread on supply and drug spend against peers,
 // and what bringing each to the system's own best quartile is worth.
 // Data: site/data/squeeze/{systems,hospitals,summary}.json from export/export_squeeze.py.
-import { el, css, money, pct, signedPct, titleCase, orgName, chart, scenario, labelWidth } from "../lib.js";
+import { el, css, money, pct, signedPct, titleCase, orgName, chart, scenario, labelWidth, minus } from "../lib.js";
 import { loadSqueeze, sliders } from "./squeeze-ui.js";
 import { verdict, VERDICTS, turnsNegative } from "./squeeze-math.js";
 
@@ -72,31 +72,43 @@ function renderLanding(app, sq) {
   };
   paintSeg();
   paint();
-  const nullChart = el("div", { class: "panel chart null" });
+  const pairChart = el("div", { class: "panel chart pairs" });
+  let seed = 7, typical = true;
+  const redraw = () => {
+    const rows = pairRows(systems, byCcn, seed, typical);
+    pairChart.style.height = `${rows.length * 34 + 60}px`;
+    drawPairs(pairChart, rows);
+  };
+  const again = el("button", { type: "button", class: "pill small", onclick: () => { seed = Math.floor(Math.random() * 1e9); typical = false; redraw(); } }, "Draw new random groups");
   const top = [...systems].filter((s) => !s.one_hospital).sort((p, q) => q.standardization - p.standardization).slice(0, 20);
   const stripChart = el("div", { class: "panel chart", style: `height:${top.length * 26 + 70}px` });
-  requestAnimationFrame(() => { drawNull(nullChart, T); drawStrips(stripChart, top, byCcn); });
+  requestAnimationFrame(() => { redraw(); drawStrips(stripChart, top, byCcn); });
   app.replaceChildren(
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Health systems"),
-      el("h1", {}, "On total supply and drug spend, a health system's hospitals are barely more alike than random groups of hospitals"),
+      el("h1", {}, "Hospitals in the same health system spend almost as differently as hospitals picked at random"),
       el("p", { class: "use" }, el("strong", {}, "Use this to "), "see whether a system buys like one operation, and which of its own hospitals the others should copy."),
-      el("p", { class: "deck" }, `Each hospital's supply and drug spend is measured against the 25 hospitals most like it. In ${T.systems} systems with five or more such hospitals, the middle half of a system's hospitals sits a median ${pts(T.combined.real)} percentage points apart. `,
-        `Shuffle the same hospitals into random groups of the same sizes and the figure is ${pts(T.combined.random)}.`)),
-    el("h2", {}, "Real systems against random groups of the same hospitals"),
-    nullChart,
-    el("p", { class: "muted small" }, `Each bar counts random regroupings, out of ${T.draws}, by the median spread they produce. Real systems are tighter than ${pct(1 - T.combined.share_random_as_tight)} of them: the difference is real, and small.`),
+      el("p", { class: "deck" }, "A health system signs one set of supplier contracts for all its hospitals, so you would expect them to spend alike. ",
+        "To check, each hospital is compared with the 25 hospitals most like it in size, teaching and patients. A hospital at +20% spends a fifth more on supplies and drugs than those look-alikes; one at \u221220% spends a fifth less.")),
+    el("h2", {}, "Six of the largest systems, each beside a random group of the same size"),
+    el("p", {}, "Each dot is a hospital. The shaded band holds the middle half of each group, and its width in percentage points is printed beside it. If a system bought like one operation, its band would be much narrower than the random one."),
+    pairChart,
+    el("div", { class: "screenbar" }, el("p", { class: "muted small" }, "Each random group is drawn from the hospitals of all the systems tested. The first view shows a typical draw, the middle one of 101; draw again to see single draws, which vary."), again),
+    el("p", { class: "lede" }, `The same holds across all ${T.systems} systems with five or more comparable hospitals: they are tighter than ${pct(1 - T.combined.share_random_as_tight)} of ${T.draws} random reshuffles, so they do pull their hospitals a little closer, and still leave them far apart. `,
+      "That gap between sister hospitals is the opportunity."),
     el("details", { class: "benchwrap" }, el("summary", {}, "More on the test"),
       el("div", { class: "method" },
-        el("p", {}, "Peers are the 25 hospitals most like each one in size, teaching, patient mix and case mix (for drugs, also in the same region with the same transplant and 340B status), with the same kind of specialty programs, such as cancer, cardiac surgery, burn and trauma care."),
+        el("p", {}, "The 25 comparison hospitals for each one match it on size, teaching, patient mix and case mix (for drugs, also region, transplant and 340B status), and have the same kind of specialty programs, such as cancer, cardiac surgery, burn and trauma care."),
+        el("p", {}, "\u201cPoints\u201d are percentage points: a band from \u221210% to +27% spans 37 points."),
+        el("p", {}, `Across all ${T.systems} systems the middle half spans a median of ${pts(T.combined.real)} points, against ${pts(T.combined.random)} for random groups of the same sizes. That runs lower than in the chart because most systems are small, and a small group's middle half is narrower by chance; it is why each system is compared with random groups of its own size.`),
         el("p", {}, `Line by line, systems do show a house style: supplies ${pts(T.supplies.real)} points against ${pts(T.supplies.random)} by chance, drugs ${pts(T.drugs.real)} against ${pts(T.drugs.random)}. A system's position on drugs says little about its position on supplies, so on total dollars most of that house style washes out.`),
         el("p", {}, "Among hospitals with close peers, no transplant program and no major teaching program (56 systems, 2024) the spread is 32 points against 37: systems pull their hospitals a little closer, and leave them far apart."),
         ownershipNote(summary.ownership))),
-    el("h2", {}, `Inside the ${top.length} systems with the most dollars at stake`),
+    el("h2", {}, `Where each system's hospitals sit: the ${top.length} with the most dollars at stake`),
     stripChart,
-    el("p", { class: "muted small" }, "Each dot is one hospital's supply and drug spend against its 25 closest peers; click one for its card. The blue tick is the system's leanest quarter, the level its own better hospitals already reach. Systems where one hospital carries half or more of the dollars are left off the chart."),
-    el("p", { class: "lede" }, `Bringing every hospital to its own system's leanest quarter is worth ${money(S.standardization_total)} a year. `,
-      "Each system already owns a hospital near that level, on the same contracts and in the same company, and because peers share specialty programs a flagship is compared with other flagships. These are places to look, not proof of waste."),
+    el("p", { class: "muted small" }, "Each dot is a hospital; click one for its page. The blue tick marks the system's leanest quarter: a quarter of its own hospitals already spend at or below that level, on the same contracts. Systems where one hospital carries half or more of the dollars are left off."),
+    el("p", { class: "lede" }, `If every hospital matched its own system's leanest quarter, the systems would spend ${money(S.standardization_total)} a year less. `,
+      "Each system already owns a hospital that does it, so the proof and the playbook are in the building. A flagship is compared with other flagships, not with community hospitals."),
     el("h2", {}, "Every system"),
     el("div", { class: "screenbar" }, el("p", { class: "muted small" }, "Sort by dollars to leanest quarter per benchmarked hospital, by spread, or by total. Spreads in systems with few hospitals rest on few points; the count is in the second column. Where one hospital carries half or more of the dollars, the opportunity is that hospital, often a flagship with a specialty program, not the system."), seg),
     el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
@@ -108,29 +120,75 @@ function renderLanding(app, sq) {
     sliders(summary, paint, { compact: true }));
 }
 
-// Histogram of the random regroupings' median spread, with the real systems' spread marked.
-function drawNull(node, T) {
-  const sims = T.combined.sims || [];
-  if (!sims.length) return;
-  const w = 0.25;   // bin width in points
-  const pts = sims.map((x) => x * 100);
-  const lo = Math.floor(Math.min(...pts, T.combined.real * 100) - 0.5), hi = Math.ceil(Math.max(...pts) + 0.5);
-  const bins = [];
-  for (let x = lo; x < hi + 1e-9; x += w) bins.push([+(x + w / 2).toFixed(3), 0]);
-  for (const p of pts) bins[Math.min(bins.length - 1, Math.floor((p - lo) / w))][1]++;
-  const real = T.combined.real * 100, rand = T.combined.random * 100;
-  chart(node).setOption({
-    grid: { left: 44, right: 24, top: 40, bottom: 44 },
-    tooltip: { trigger: "item", formatter: (p) => `${p.value[1]} of ${sims.length} random regroupings: ${(p.value[0] - w / 2).toFixed(2)} to ${(p.value[0] + w / 2).toFixed(2)} points` },
-    xAxis: { type: "value", min: lo, max: hi, interval: 2, name: "Median spread of the middle half, percentage points", nameLocation: "middle", nameGap: 28,
-      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } }, splitLine: { show: false } },
-    yAxis: { type: "value", axisLabel: { color: css("--muted") }, splitLine: { lineStyle: { color: css("--line") } } },
-    series: [{ type: "bar", barWidth: "92%", data: bins, itemStyle: { color: css("--track"), borderRadius: [3, 3, 0, 0] },
-      emphasis: { itemStyle: { color: css("--muted") } },
-      markLine: { symbol: "none", silent: true, data: [
-        { xAxis: real, lineStyle: { color: css("--accent"), width: 2.5 }, label: { formatter: `Real systems: ${real.toFixed(0)} points`, color: css("--ink"), fontWeight: 600, position: "end" } },
-        { xAxis: rand, lineStyle: { color: css("--muted"), width: 1.5, type: "dashed" }, label: { formatter: `Random: ${rand.toFixed(0)}`, color: css("--muted"), position: "end" } }] } }],
+// Real systems beside random groups of the same size, drawn from the same pool the test uses
+// (hospitals in systems with 5+ benchmarked hospitals). Seeded so the first view is stable;
+// "Draw again" reshuffles.
+const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const quant = (v, q) => { const s = [...v].sort((a, b) => a - b), i = (s.length - 1) * q, lo = Math.floor(i); return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo); };
+
+const SHORT = { "CHS/COMMUNITY HEALTH SYSTEMS  INC.": "Community Health", "TENET HEALTHCARE CORPORATION": "Tenet", "LIFEPOINT HEALTH": "LifePoint",
+  "PRIME HEALTHCARE MGMT SRVS": "Prime", "KAISER FOUNDATION HOSPITALS": "Kaiser", "ADVENTHEALTH": "AdventHealth" };
+
+// typical: per system, of 101 random draws keep the one with the median spread, so the first view
+// shows an ordinary random group rather than whatever one draw happens to give.
+export function pairRows(systems, byCcn, seed, typical) {
+  const members = (s) => s.hospitals.map((c) => byCcn.get(c)).filter((r) => r && r.gap_pct != null);
+  const pool = systems.flatMap((s) => { const m = members(s); return m.length >= 5 ? m : []; });
+  const rnd = mulberry(seed);
+  const spanOf = (hs) => quant(hs.map((r) => r.gap_pct), 0.75) - quant(hs.map((r) => r.gap_pct), 0.25);
+  const draw = (n) => {
+    const p = [...pool];
+    for (let i = 0; i < n; i++) { const j = i + Math.floor(rnd() * (p.length - i)); [p[i], p[j]] = [p[j], p[i]]; }
+    return p.slice(0, n);
+  };
+  const pick = [...systems].filter((s) => !s.one_hospital).sort((p, q) => q.n_benchmarked - p.n_benchmarked).slice(0, 6);
+  return pick.flatMap((s) => {
+    const real = members(s);
+    let fake = draw(real.length);
+    if (typical) {
+      const many = Array.from({ length: 101 }, () => draw(real.length)).map((g) => [spanOf(g), g]).sort((a, b) => a[0] - b[0]);
+      fake = many[50][1];
+    }
+    const row = (label, hs, isReal) => ({ label, isReal, hs, q25: quant(hs.map((r) => r.gap_pct), 0.25), q75: quant(hs.map((r) => r.gap_pct), 0.75) });
+    return [row(SHORT[s.name] || orgName(s.name), real, true), row(`Random ${real.length}`, fake, false)];
   });
+}
+
+function drawPairs(node, rows) {
+  const X0 = -50, X1 = 125, clip = (v) => Math.max(X0, Math.min(X1, v * 100));
+  const narrow = node.clientWidth < 520;   // phones: the span moves into the row label
+  const lw = narrow ? Math.round(node.clientWidth * 0.42) : labelWidth(node, 170);
+  const span = (r) => `${Math.round((r.q75 - r.q25) * 100)} pts`;
+  const col = (r) => (r.isReal ? css("--accent") : css("--muted"));
+  const bands = rows.map((r, i) => ({ value: [r.q25 * 100, r.q75 * 100, i], r }));
+  const dots = rows.flatMap((r, i) => r.hs.map((h) => ({ value: [clip(h.gap_pct), i], raw: h.gap_pct, name: titleCase(h.name), ccn: h.ccn, sys: h.sys_name ? orgName(h.sys_name) : "", real: r.isReal,
+    itemStyle: { color: col(r), opacity: r.isReal ? 0.75 : 0.5 } })));
+  const c = chart(node);
+  c.setOption({
+    grid: { left: lw, right: narrow ? 14 : 64, top: 12, bottom: 44, outerBoundsMode: "none" },
+    tooltip: { trigger: "item", formatter: (p) => p.seriesIndex === 1
+      ? `${p.data.name}<br>${p.data.real ? p.data.sys : `drawn at random (really in ${p.data.sys})`}<br>${minus(signedPct(p.data.raw))} against its closest peers`
+      : `${p.data.r.label}: the middle half runs from ${minus(signedPct(p.data.r.q25))} to ${minus(signedPct(p.data.r.q75))}, a span of ${Math.round((p.data.r.q75 - p.data.r.q25) * 100)} points` },
+    xAxis: { type: "value", min: X0, max: X1, interval: 25, name: narrow ? "Spending against look-alikes" : "Supply and drug spending against the 25 most similar hospitals", nameLocation: "middle", nameGap: 28,
+      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), formatter: (v) => (v % 50 ? "" : v === 0 ? "same" : minus(`${v > 0 ? "+" : "-"}${Math.abs(v)}%`)) },
+      splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "category", inverse: true, data: rows.map((r) => r.label), axisTick: { show: false }, axisLine: { show: false },
+      splitArea: { show: true, interval: 1, areaStyle: { color: ["rgba(0,0,0,0)", css("--track")], opacity: 0.45 } },
+      axisLabel: { width: lw - 14, overflow: "truncate", formatter: (v, i) => { const s = narrow ? ` · ${span(rows[i])}` : ""; return rows[i].isReal ? `{r|${v}${s}}` : `{f|${v}${s}}`; },
+        rich: { r: { color: css("--ink"), fontWeight: 600, fontSize: 12 }, f: { color: css("--muted"), fontSize: 12 } } } },
+    series: [
+      { type: "custom", data: bands, z: 1, renderItem: (params, api) => {
+        const a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), api.value(2)]), h = api.size([0, 1])[1] * 0.62;
+        const r = rows[api.value(2)];
+        return { type: "group", children: [
+          { type: "rect", shape: { x: a[0], y: a[1] - h / 2, width: b[0] - a[0], height: h, r: 4 }, style: { fill: col(r), opacity: 0.16 } },
+          narrow ? null : { type: "text", x: params.coordSys.x + params.coordSys.width + 8, y: a[1], style: { text: span(r), fill: r.isReal ? css("--ink") : css("--muted"),
+            font: `${r.isReal ? 600 : 400} 12px "IBM Plex Sans", system-ui, sans-serif`, verticalAlign: "middle" } }].filter(Boolean) };
+      } },
+      { type: "scatter", data: dots, symbolSize: 7, z: 3 },
+    ],
+  });
+  c.on("click", (p) => { if (p.seriesIndex === 1) location.hash = `#/${p.data.ccn}`; });
 }
 
 // One row per system: every benchmarked hospital as a dot, the leanest quarter as a tick.
@@ -146,7 +204,7 @@ function drawStrips(node, top, byCcn) {
   });
   const c = chart(node);
   c.setOption({
-    grid: { left: labelWidth(node, 190), right: 16, top: 36, bottom: 40 },
+    grid: { left: labelWidth(node, 190), right: 16, top: node.clientWidth < 520 ? 44 : 36, bottom: 40 },
     tooltip: { trigger: "item", formatter: (p) => p.seriesIndex === 0
       ? `${p.data.name}<br>${p.data.sys}: ${p.data.value[0] > 0 ? "+" : ""}${Math.round(p.data.value[0])}% against peers`
       : `${p.data.sys}: leanest quarter ${p.data.value[0] > 0 ? "+" : ""}${Math.round(p.data.value[0])}%; bringing the rest there is worth ${money(p.data.money)} a year` },
@@ -159,7 +217,7 @@ function drawStrips(node, top, byCcn) {
       { type: "scatter", name: "One hospital", data: dots, symbolSize: 8, itemStyle: { color: css("--muted"), opacity: 0.55, borderColor: css("--panel"), borderWidth: 1 } },
       { type: "scatter", name: "System's leanest quarter", data: ticks, symbol: "rect", symbolSize: [3, 18], itemStyle: { color: css("--accent") }, z: 3 },
     ],
-    legend: { top: 4, right: 20, textStyle: { color: css("--muted") } },
+    legend: { top: 4, left: "center", itemGap: 12, textStyle: { color: css("--muted") } },
   });
   c.on("click", (p) => { if (p.seriesIndex === 0) location.hash = `#/${p.data.ccn}`; });
 }

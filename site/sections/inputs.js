@@ -21,8 +21,8 @@ export default {
         el("h1", {}, `Hospitals that outspend their closest peers on supplies, drugs, blood and linen did so by ${money(totalAbove)} in ${ins.year}`),
         el("p", { class: "use" }, el("strong", {}, "Use this to "), "size where the money is, input by input, before choosing which category to work on first."),
         el("p", { class: "deck" },
-          "Every hospital that takes Medicare files a cost report. Each hospital's spend on an input is compared with the 25 hospitals most like it in size, teaching, outpatient and payer mix, setting, case mix and specialty programs (cancer, cardiac surgery, transplant, burn and trauma care), and the difference is put in dollars. ",
-          "This page goes input by input: what it costs, how far hospitals spread, and where the money sits."),
+          "Every hospital that takes Medicare files a yearly cost report. For each input, a hospital's spending is set beside the 25 hospitals most like it, matched on size, teaching, patients and specialty programs such as cancer or cardiac surgery. What it spends beyond their typical level is counted in dollars. ",
+          "This page goes input by input: what it costs, how much hospitals differ, and where the money sits."),
         el("nav", { class: "presets" }, el("span", { class: "muted small" }, "Jump to: "),
           ...[["spend", "Supplies, drugs, blood and linen"], ["drugs340", "Drugs and 340B"], ["inventory", "Inventory and cash"],
             ["equipment", "Equipment"], ["services", "Hospital services"], ["linen", "Linen"], ["organs", "Organs"]].map(([id, t]) =>
