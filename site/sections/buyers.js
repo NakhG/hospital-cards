@@ -114,15 +114,16 @@ function drawSlopes(node, warn) {
     if (b != null && a != null) lines.push([[clip(b) * 100, i], [clip(a) * 100, i]]);
   });
   const fmt = (v) => `${(v * 100).toFixed(1)}%`;
+  const nw = node.clientWidth < 520, lw = nw ? Math.round(node.clientWidth * 0.4) : labelWidth(node, 230);
   const c = chart(node);
   c.setOption({
-    grid: { left: labelWidth(node, 230), right: 16, top: 36, bottom: 40 },
-    legend: { top: 4, left: labelWidth(node, 230), textStyle: { color: css("--muted") }, data: ["Before the sale", "After"] },
+    grid: { left: lw, right: 16, top: 36, bottom: 40, outerBoundsMode: "none" },
+    legend: { top: 4, left: nw ? "center" : lw, textStyle: { color: css("--muted") }, data: ["Before the sale", "After"] },
     tooltip: { trigger: "item", formatter: (p) => p.data && p.data.s ? `${titleCase(p.data.s.name)} (${p.data.s.state})<br>${p.seriesName}: ${fmt(p.data.raw)} margin on patient care<br>Buyer: ${orgName(p.data.s.buyer)}, ${p.data.s.date}` : "" },
     xAxis: { type: "value", min: -100, max: 30, interval: node.clientWidth < 500 ? 40 : 20, name: "Margin on patient care, %", nameLocation: "middle", nameGap: 26,
-      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), formatter: (v) => (v < 0 ? `−${-v}%` : `${v}%`) }, splitLine: { lineStyle: { color: css("--line") } } },
+      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), hideOverlap: false, formatter: (v) => (v === -100 ? "≤−100%" : v < 0 ? `−${-v}%` : `${v}%`) }, splitLine: { lineStyle: { color: css("--line") } } },
     yAxis: { type: "category", inverse: true, data: names, axisTick: { show: false }, axisLine: { show: false },
-      axisLabel: { color: css("--ink"), fontSize: 12, width: labelWidth(node, 230) - 14, overflow: "truncate" } },
+      axisLabel: { color: css("--ink"), fontSize: 12, width: lw - 14, overflow: "truncate" } },
     series: [
       { type: "lines", coordinateSystem: "cartesian2d", silent: true, data: lines.map((l) => ({ coords: l })), lineStyle: { color: css("--line"), width: 3, opacity: 1 } },
       { type: "scatter", name: "Before the sale", data: before, symbolSize: 11, itemStyle: { color: css("--muted"), borderColor: css("--panel"), borderWidth: 2 }, z: 3 },

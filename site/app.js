@@ -125,23 +125,18 @@ async function renderHome() {
   const ax = { show: false };
   const base = (o) => ({ animation: false, grid: { left: 4, right: 4, top: 6, bottom: 18 }, xAxis: ax, yAxis: ax, ...o });
   const cats = ["supplies", "drugs", "blood", "linen"];
-  const miniInputs = (n) => chart(n).setOption(base({
+  const miniInputs = (n) => chart(n).setOption(base({ grid: { left: 4, right: 4, top: 16, bottom: 18 },
     xAxis: { type: "category", data: ["Supplies", "Drugs", "Blood", "Linen"], axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: 0 } },
-    yAxis: ax, series: [{ type: "bar", silent: true, barWidth: "46%", data: cats.map((k) => ins.categories[k].gap_dollars || 0), itemStyle: { color: css("--accent"), borderRadius: [3, 3, 0, 0] } }] }));
+    yAxis: ax, series: [{ type: "bar", silent: true, barWidth: "46%", data: cats.map((k) => ins.categories[k].gap_dollars || 0), itemStyle: { color: css("--accent"), borderRadius: [3, 3, 0, 0] },
+      label: { show: true, position: "top", color: css("--ink"), fontSize: 10, formatter: (p) => money(p.value, 1) } }] }));
+  // Lines: only the first and last points are marked and labelled.
+  const ends = (n, txt) => ({ symbolSize: (v, p) => (p.dataIndex === 0 || p.dataIndex === n - 1 ? 5 : 0),
+    label: { show: true, position: "top", fontSize: 10, color: css("--ink"), formatter: (p) => (p.dataIndex === 0 || p.dataIndex === n - 1 ? txt(p.value) : "") } });
   const miniCurve = (n) => chart(n).setOption(base({
     xAxis: { type: "category", data: summary.curve.map((c) => `${Math.round(c.price * 100)}%`), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: 9 } },
-    yAxis: { ...ax, type: "value" }, series: [{ type: "line", silent: true, symbol: "none", data: summary.curve.map((c) => c.turn_negative), lineStyle: { color: css("--twin"), width: 2 },
-      areaStyle: { color: css("--twin-soft") } }] }));
-  // The largest system's hospitals beside a typical random group of the same size (as on the Systems page).
-  const miniNull = (n) => {
-    const [real, fake] = pairRows(sq.systems, sq.byCcn, 7, true);
-    const dot = (r, i) => r.hs.map((h) => [Math.max(-50, Math.min(125, h.gap_pct * 100)), i]);
-    chart(n).setOption(base({ grid: { left: 92, right: 8, top: 4, bottom: 4 },
-      xAxis: { type: "value", min: -50, max: 125, show: false },
-      yAxis: { type: "category", inverse: true, data: [real.label, "Random " + real.hs.length], axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 11 } },
-      series: [{ type: "scatter", silent: true, symbolSize: 5, data: dot(real, 0), itemStyle: { color: css("--accent"), opacity: 0.6 } },
-        { type: "scatter", silent: true, symbolSize: 5, data: dot(fake, 1), itemStyle: { color: css("--muted"), opacity: 0.5 } }] }));
-  };
+    grid: { left: 36, right: 40, top: 20, bottom: 18 },
+    yAxis: { ...ax, type: "value", min: 0 }, series: [{ type: "line", silent: true, data: summary.curve.map((c) => c.turn_negative), lineStyle: { color: css("--twin"), width: 2 },
+      itemStyle: { color: css("--twin") }, areaStyle: { color: css("--twin-soft") }, ...ends(summary.curve.length, (v) => `${v} hospitals`) }] }));
   const miniBuyers = (n) => chart(n).setOption(base({ grid: { left: 70, right: 40, top: 4, bottom: 4 },
     yAxis: { type: "category", inverse: true, data: ["Sold", "Never sold"], axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 11 } },
     xAxis: { ...ax, type: "value", max: (v) => v.max * 1.25 },
@@ -149,15 +144,17 @@ async function renderHome() {
       itemStyle: { borderRadius: [0, 3, 3, 0] }, label: { show: true, position: "right", color: css("--ink"), fontSize: 11, formatter: (p) => pct(p.value, 1) } }] }));
   const miniOrgans = (n) => {
     const ys = Object.keys(po).sort().filter((y) => po[y].acquired && po[y].passed_on / po[y].acquired < 1);
-    chart(n).setOption(base({ xAxis: { type: "category", data: ys, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: ys.length - 2 } },
-      yAxis: { ...ax, type: "value", min: (v) => v.min * 0.9 },
-      series: [{ type: "line", silent: true, symbol: "none", data: ys.map((y) => po[y].passed_on / po[y].acquired), lineStyle: { color: css("--accent"), width: 2 } }] }));
+    chart(n).setOption(base({ grid: { left: 20, right: 20, top: 20, bottom: 18 }, xAxis: { type: "category", data: ys, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: ys.length - 2 } },
+      yAxis: { ...ax, type: "value", min: 0 },
+      series: [{ type: "line", silent: true, data: ys.map((y) => po[y].passed_on / po[y].acquired), lineStyle: { color: css("--accent"), width: 2 }, itemStyle: { color: css("--accent") },
+        ...ends(ys.length, (v) => pct(v)) }] }));
   };
   const miniMakers = (n) => {
     const yr = (dev.industry || []).filter((r) => r.events);
-    chart(n).setOption(base({ xAxis: { type: "category", data: yr.map((r) => r.year), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: yr.length - 2 } },
-      yAxis: { ...ax, type: "value" },
-      series: [{ type: "line", silent: true, symbol: "none", data: yr.map((r) => r.class1 / r.events), lineStyle: { color: css("--accent"), width: 2 } }] }));
+    chart(n).setOption(base({ grid: { left: 36, right: 40, top: 20, bottom: 18 }, xAxis: { type: "category", data: yr.map((r) => r.year), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: yr.length - 2 } },
+      yAxis: { ...ax, type: "value", min: 0 },
+      series: [{ type: "line", silent: true, data: yr.map((r) => r.class1 / r.events), lineStyle: { color: css("--accent"), width: 2 }, itemStyle: { color: css("--accent") },
+        ...ends(yr.length, (v) => `${pct(v)} class I`) }] }));
   };
   const heroBox = el("div", { class: "panel chart pairs hero" });
   minis.push([heroBox, (n) => { const rows = pairRows(sq.systems, sq.byCcn, 7, true).slice(0, 6); n.style.height = `${rows.length * 34 + 60}px`; drawPairs(n, rows); }]);
@@ -324,6 +321,7 @@ function drawSteps(node, r, a, x) {
     const color = kind === "total" ? css("--ink") : css(v >= 0 ? "--accent" : "--twin");
     return { name, kind, value: [i, lo, hi, v], itemStyle: { color } };
   });
+  if (node.clientWidth < 520) return drawStepsNarrow(node, items, bars, lowest - pad, highest + pad);
   const inst = echarts.getInstanceByDom(node) || chart(node);
   inst.setOption({
     grid: { left: 70, right: 16, top: 24, bottom: 58 },
@@ -345,6 +343,30 @@ function drawSteps(node, r, a, x) {
   }, true);
 }
 
+function drawStepsNarrow(node, items, bars, lo, hi) {
+  node.style.height = `${items.length * 46 + 36}px`;
+  const lw = Math.round(node.clientWidth * 0.46);
+  const inst = echarts.getInstanceByDom(node) || chart(node);
+  inst.setOption({
+    grid: { left: lw, right: 12, top: 6, bottom: 28, outerBoundsMode: "none" },
+    tooltip: { trigger: "item", formatter: (p) => `${p.data.name}: ${money(p.data.value[3])}` },
+    yAxis: { type: "category", inverse: true, data: items.map((d) => d[0]), axisTick: { show: false }, axisLine: { show: false },
+      axisLabel: { width: lw - 10, overflow: "truncate", formatter: (v, i) => { const [, val, kind] = items[i]; const nm = v === "Supply prices and tariffs" ? "Supply prices, tariffs" : v;
+        return `{n|${nm}}\n{${kind === "total" ? "t" : "v"}|${kind !== "total" && val > 0 ? "+" : ""}${minus(money(val))}}`; },
+        rich: { n: { color: css("--ink"), fontSize: 12, align: "right" }, t: { color: css("--ink"), fontSize: 12, fontWeight: 600, align: "right", lineHeight: 16 },
+          v: { color: css("--muted"), fontSize: 12, align: "right", lineHeight: 16 } } } },
+    xAxis: { type: "value", min: lo, max: hi, scale: true, splitNumber: 2, axisLabel: { color: css("--muted"), formatter: (v) => minus(money(v, 0)) },
+      splitLine: { lineStyle: { color: css("--line") } } },
+    series: [{ type: "custom", data: bars, renderItem: (params, api) => {
+      const i = api.value(0), p0 = api.coord([api.value(1), i]), p1 = api.coord([api.value(2), i]);
+      const h = api.size([0, 1])[1] * 0.46;
+      const total = bars[params.dataIndex].kind === "total";
+      return { type: "rect", shape: total ? { x: p0[0] - 2, y: p0[1] - h / 2, width: 4, height: h, r: 1 }
+        : { x: p0[0], y: p0[1] - h / 2, width: Math.max(2, p1[0] - p0[0]), height: h, r: 3 }, style: api.style() };
+    }, encode: { y: 0, x: [1, 2] } }],
+  }, true);
+}
+
 // Supplies and drugs against peers: every general acute hospital as a faint dot, this one and its sisters marked.
 function drawPosition(node, r) {
   if (!node.isConnected || !view.sqBy) return;
@@ -362,17 +384,22 @@ function drawPosition(node, r) {
     }
   });
   const fmt = (v) => signedPct(v);
+  const nw = node.clientWidth < 520;
+  const short = { "Sister hospitals": "Same system", "Other hospitals": "All others" };
   const inst = chart(node);
   inst.setOption({
-    grid: { left: labelWidth(node, 150), right: 16, top: 30, bottom: 40 },
-    legend: { top: 0, left: labelWidth(node, 150), textStyle: { color: css("--muted") }, data: ["This hospital", "Sister hospitals", "Other hospitals"] },
+    grid: { left: labelWidth(node, 150), right: 16, top: 34, bottom: 40, outerBoundsMode: "none" },
+    legend: { top: 0, left: nw ? 0 : labelWidth(node, 150), itemGap: nw ? 8 : 10, textStyle: { color: css("--muted") }, formatter: (n) => (nw ? short[n] || n : n),
+      data: ["This hospital", ...(sis.length ? ["Sister hospitals"] : []), "Other hospitals"] },
     tooltip: { trigger: "item", formatter: (p) => `${p.data.name}: ${fmt(p.data.raw)} against its peers` },
+    graphic: me.length ? [] : [{ type: "text", right: 16, top: 34, style: { text: "This hospital's spend could not be benchmarked", fill: css("--ink"), font: "600 12px IBM Plex Sans",
+      backgroundColor: css("--panel"), padding: [3, 6] } }],
     xAxis: { type: "value", min: -50, max: 150, interval: 50, axisLabel: { color: css("--muted"), formatter: (v) => (v < 0 ? `\u2212${-v}%` : `${v > 0 ? "+" : ""}${v}%`) },
       axisLine: { onZero: false, lineStyle: { color: css("--line") } }, splitLine: { lineStyle: { color: css("--line") } }, name: "Spend against closest peers", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: css("--muted") } },
     yAxis: { type: "value", min: -0.5, max: 1.5, interval: 0.5, inverse: true, axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: false },
       axisLabel: { color: css("--ink"), width: labelWidth(node, 150) - 12, overflow: "break", formatter: (v) => (v === 0 ? "Supplies and implants" : v === 1 ? "Drugs and pharmacy" : "") } },
     series: [
-      { type: "scatter", name: "Other hospitals", data: all, symbolSize: 4, itemStyle: { color: css("--muted"), opacity: 0.22 }, large: true },
+      { type: "scatter", name: "Other hospitals", data: all, symbolSize: 4, itemStyle: { color: css("--muted"), opacity: 0.14 }, large: true },
       { type: "scatter", name: "Sister hospitals", data: sis, symbolSize: 8, itemStyle: { color: css("--twin"), borderColor: css("--panel"), borderWidth: 1 } },
       { type: "scatter", name: "This hospital", data: me, symbolSize: 16, itemStyle: { color: css("--accent"), borderColor: css("--panel"), borderWidth: 2 }, z: 5,
         label: { show: true, position: "top", color: css("--ink"), fontWeight: 600, formatter: (p) => minus(fmt(p.data.raw)) } },

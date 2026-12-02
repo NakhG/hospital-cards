@@ -157,7 +157,7 @@ export function pairRows(systems, byCcn, seed, typical) {
 export function drawPairs(node, rows) {
   const X0 = -50, X1 = 125, clip = (v) => Math.max(X0, Math.min(X1, v * 100));
   const narrow = node.clientWidth < 520;   // phones: the span moves into the row label
-  const lw = narrow ? Math.round(node.clientWidth * 0.42) : labelWidth(node, 170);
+  const lw = narrow ? Math.round(node.clientWidth * 0.36) : labelWidth(node, 170);
   const span = (r) => `${Math.round((r.q75 - r.q25) * 100)} pts`;
   const col = (r) => (r.isReal ? css("--accent") : css("--muted"));
   const bands = rows.map((r, i) => ({ value: [r.q25 * 100, r.q75 * 100, i], r }));
@@ -170,12 +170,13 @@ export function drawPairs(node, rows) {
       ? `${p.data.name}<br>${p.data.real ? p.data.sys : `drawn at random (really in ${p.data.sys})`}<br>${minus(signedPct(p.data.raw))} against its closest peers`
       : `${p.data.r.label}: the middle half runs from ${minus(signedPct(p.data.r.q25))} to ${minus(signedPct(p.data.r.q75))}, a span of ${Math.round((p.data.r.q75 - p.data.r.q25) * 100)} points` },
     xAxis: { type: "value", min: X0, max: X1, interval: 25, name: narrow ? "Spending against look-alikes" : "Supply and drug spending against the 25 most similar hospitals", nameLocation: "middle", nameGap: 28,
-      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), formatter: (v) => (v % 50 ? "" : v === 0 ? "same" : minus(`${v > 0 ? "+" : "-"}${Math.abs(v)}%`)) },
+      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), formatter: (v) => ((narrow ? ![-50, 0, 100].includes(v) : v % 50) ? "" : v === 0 ? "same" : minus(`${v > 0 ? "+" : "-"}${Math.abs(v)}%`)) },
       splitLine: { lineStyle: { color: css("--line") } } },
     yAxis: { type: "category", inverse: true, data: rows.map((r) => r.label), axisTick: { show: false }, axisLine: { show: false },
       splitArea: { show: true, interval: 1, areaStyle: { color: ["rgba(0,0,0,0)", css("--track")], opacity: 0.45 } },
-      axisLabel: { width: lw - 14, overflow: "truncate", formatter: (v, i) => { const s = narrow ? ` · ${span(rows[i])}` : ""; return rows[i].isReal ? `{r|${v}${s}}` : `{f|${v}${s}}`; },
-        rich: { r: { color: css("--ink"), fontWeight: 600, fontSize: 12 }, f: { color: css("--muted"), fontSize: 12 } } } },
+      axisLabel: { width: lw - 14, overflow: "truncate", formatter: (v, i) => { const s = narrow ? `\n{s|${span(rows[i])}}` : ""; return rows[i].isReal ? `{r|${v}}${s}` : `{f|${v}}${s}`; },
+        rich: { r: { color: css("--ink"), fontWeight: 600, fontSize: 12, align: "right" }, f: { color: css("--muted"), fontSize: 12, align: "right" },
+          s: { color: css("--muted"), fontSize: 11, align: "right", lineHeight: 14 } } } },
     series: [
       { type: "custom", data: bands, z: 1, renderItem: (params, api) => {
         const a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), api.value(2)]), h = api.size([0, 1])[1] * 0.62;
@@ -204,12 +205,12 @@ function drawStrips(node, top, byCcn) {
   });
   const c = chart(node);
   c.setOption({
-    grid: { left: labelWidth(node, 190), right: 16, top: node.clientWidth < 520 ? 44 : 36, bottom: 40 },
+    grid: { left: labelWidth(node, 190), right: 16, top: node.clientWidth < 520 ? 44 : 36, bottom: 40, outerBoundsMode: "none" },
     tooltip: { trigger: "item", formatter: (p) => p.seriesIndex === 0
       ? `${p.data.name}<br>${p.data.sys}: ${p.data.value[0] > 0 ? "+" : ""}${Math.round(p.data.value[0])}% against peers`
       : `${p.data.sys}: leanest quarter ${p.data.value[0] > 0 ? "+" : ""}${Math.round(p.data.value[0])}%; bringing the rest there is worth ${money(p.data.money)} a year` },
-    xAxis: { type: "value", min: -50, max: 150, interval: 50, name: "Supply and drug spend against closest peers, %", nameLocation: "middle", nameGap: 26,
-      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), formatter: (v) => (v < 0 ? `−${-v}%` : `${v > 0 ? "+" : ""}${v}%`) },
+    xAxis: { type: "value", min: -50, max: 150, interval: 50, name: node.clientWidth < 520 ? "Spend against closest peers" : "Supply and drug spend against closest peers, %", nameLocation: "middle", nameGap: 26,
+      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), hideOverlap: false, formatter: (v) => (node.clientWidth < 520 && v === 150 ? "" : v < 0 ? `−${-v}%` : `${v > 0 ? "+" : ""}${v}%`) },
       splitLine: { lineStyle: { color: css("--line") } } },
     yAxis: { type: "category", inverse: true, data: names, axisTick: { show: false }, axisLine: { show: false },
       axisLabel: { color: css("--ink"), fontSize: 12, width: labelWidth(node, 190) - 14, overflow: "truncate" } },

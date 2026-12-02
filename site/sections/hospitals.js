@@ -1,6 +1,6 @@
 // Hospitals: the 2026 to 2028 stress test across every general acute hospital, and the way into the screen and cards.
 // Data: site/data/squeeze/{summary,hospitals}.json from export/export_squeeze.py.
-import { el, css, money, pct, titleCase, orgName, chart, scenario, setScenario, minus, labelWidth } from "../lib.js";
+import { el, css, money, pct, titleCase, orgName, chart, scenario, setScenario, minus, labelWidth, isNarrow } from "../lib.js";
 import { loadSqueeze, sliders } from "./squeeze-ui.js";
 import { headline, curve, verdict, VERDICTS } from "./squeeze-math.js";
 
@@ -59,7 +59,7 @@ function drawRule(node, rows) {
   c.setOption({
     grid: { left: labelWidth(node, 170), right: 16, top: 16, bottom: 40 },
     tooltip: { trigger: "item", formatter: (p) => `${p.data.name}: ${p.data.d >= 0 ? "gains" : "loses"} ${money(Math.abs(p.data.d))} a year, ${minus(p.data.raw.toFixed(2))} points` },
-    xAxis: { type: "value", min: -2, max: 2, interval: 0.5, name: "Points of margin: loss to the left, gain to the right", nameLocation: "middle", nameGap: 26,
+    xAxis: { type: "value", min: -2, max: 2, interval: isNarrow(node) ? 1 : 0.5, name: isNarrow(node) ? "Points of margin, loss ← → gain" : "Points of margin: loss to the left, gain to the right", nameLocation: "middle", nameGap: 26,
       nameTextStyle: { color: css("--muted") }, axisLine: { onZero: false, lineStyle: { color: css("--line") } },
       axisLabel: { color: css("--muted"), formatter: (v) => minus(`${v > 0 ? "+" : ""}${v}`) }, splitLine: { lineStyle: { color: css("--line") } } },
     yAxis: { type: "value", min: -0.5, max: 1.5, interval: 0.5, inverse: true, axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: false },
@@ -89,7 +89,7 @@ export default {
     const yr = summary.data_year, d = summary.defaults;
     const sqHead = el("h2", {});
     const sqLine = el("p", {});
-    const vbar = el("div", { class: "panel chart vbar" });
+    const vbar = el("div", { class: "panel vrows" });
     const curveBox = el("div", { class: "panel chart" });
     const curveNote = el("p", { class: "muted small" });
     const covers = el("ol", { class: "plain" });
@@ -130,7 +130,7 @@ export default {
           el("p", {}, "The squeeze is a stress test: revenue, volume and costs held as filed, then supply and drug prices, a tariff on supplies and a cut to net Medicaid revenue applied. It is not a forecast. Margin on patient care is revenue from patients minus the cost of caring for them. It leaves out other income (investments, donations, grants, cafeteria and parking), which is why about half of hospitals are below zero on it; with other income the median 2024 margin is about +6.5%. The Medicaid cut is one percentage for every state."),
           el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10), Medicare inpatient discharges by DRG, the CMS Provider of Services file, the HRSA 340B covered entity daily export; scenario defaults from Kaufman Hall, AHA and HFMA, cited under each slider."))));
 
-    const vChart = chart(vbar), cChart = chart(curveBox);
+    const cChart = chart(curveBox);
     const axis = { axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } }, splitLine: { lineStyle: { color: css("--line") } } };
 
     function paint() {
@@ -144,22 +144,19 @@ export default {
       sqLine.textContent = `${h.counts.lean || 0} of them are already at or below their peers, with no supply gap to close. The gap does more against prices than against Medicaid: with these price increases alone it covers ${hp.covered_by_gap_close} of ${hp.turn_negative}; with this Medicaid cut alone, ${hm.covered_by_gap_close} of ${hm.turn_negative}.`;
 
       const counts = VERDICT_ORDER.map((k) => h.counts[k] || 0);
-      vChart.setOption({
-        grid: { left: 270, right: 60, top: 6, bottom: 6 },
-        tooltip: { trigger: "item", formatter: (p) => `${VERDICTS[VERDICT_ORDER[p.dataIndex]].note}` },
-        xAxis: { type: "value", show: false },
-        yAxis: { type: "category", inverse: true, data: VERDICT_ORDER.map((k) => VERDICTS[k].label), axisTick: { show: false },
-          axisLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 13 } },
-        series: [{ type: "bar", barWidth: 16, data: counts.map((v, i) => ({ value: v, itemStyle: { color: css(VERDICT_COLOR[VERDICT_ORDER[i]]), borderRadius: 4 } })),
-          label: { show: true, position: "right", color: css("--ink"), fontFamily: "IBM Plex Mono", formatter: (p) => p.value.toLocaleString() } }],
-      }, true);
+      const most = Math.max(...counts, 1);
+      vbar.replaceChildren(...VERDICT_ORDER.map((k, i) => el("div", { class: "vrow", title: VERDICTS[k].note },
+        el("span", { class: "vlabel" }, VERDICTS[k].label),
+        el("span", { class: "vnum" }, counts[i].toLocaleString()),
+        el("span", { class: "vtrack" }, el("span", { class: "vfill", style: `width:${Math.max(0.6, counts[i] / most * 100)}%;background:var(${VERDICT_COLOR[k]})` })))));
 
       const cv = curve(rows, a);
       const xs = cv.map((c) => `${Math.round(c.price * 100)}%`);
       const at = Math.min(20, Math.round(a.supply_price * 100));
+      const nw = isNarrow(curveBox);
       cChart.setOption({
-        grid: { left: 48, right: 24, top: 48, bottom: 32 },
-        legend: { top: 0, textStyle: { color: css("--muted") } },
+        grid: { left: 48, right: 24, top: nw ? 78 : 52, bottom: 32 },
+        legend: { top: 0, left: nw ? 0 : "center", orient: nw ? "vertical" : "horizontal", textStyle: { color: css("--muted") } },
         tooltip: { trigger: "axis" },
         xAxis: { type: "category", data: xs, ...axis, splitLine: { show: false } },
         yAxis: { type: "value", ...axis, name: "hospitals", nameTextStyle: { color: css("--muted") } },

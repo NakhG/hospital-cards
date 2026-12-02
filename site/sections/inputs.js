@@ -1,6 +1,6 @@
 // Inputs: what each medical input costs hospitals against comparable hospitals, category by category.
 // Data: site/data/{insights,metrics}.json (export_cards.py) and site/data/squeeze/summary.json (export_squeeze.py).
-import { $, el, getJSON, css, money, unitMoney, pct, signedPct, titleCase, orgName, chart, minus, labelWidth } from "../lib.js";
+import { $, el, getJSON, css, money, unitMoney, pct, signedPct, titleCase, orgName, chart, minus, labelWidth, stacked } from "../lib.js";
 import { loadSqueeze } from "./squeeze-ui.js";
 
 const SPEND = ["supplies", "drugs", "blood", "linen"];
@@ -170,22 +170,9 @@ function equipmentSection(eq) {
 function drawEquipment(eq) {
   const node = $("#eq-chart");
   if (!node || !eq) return;
-  chart(node).setOption({
-    grid: { left: 56, right: 56, top: 30, bottom: 28 },
-    legend: { top: 0, textStyle: { color: css("--muted") } },
-    tooltip: { trigger: "axis" },
-    xAxis: { type: "category", data: eq.map((r) => String(r.year)), axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } } },
-    yAxis: [
-      { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => `$${v / 1e9}B` }, splitLine: { lineStyle: { color: css("--line") } } },
-      { type: "value", min: 8, axisLabel: { color: css("--muted"), formatter: (v) => `${v} yr` }, splitLine: { show: false } },
-    ],
-    series: [
-      { type: "bar", name: "Equipment purchases", data: eq.map((r) => r.purchases), itemStyle: { color: css("--accent-soft"), borderColor: css("--accent"), borderRadius: 3 },
-        tooltip: { valueFormatter: (v) => money(v) } },
-      { type: "line", name: "Age (years of depreciation)", yAxisIndex: 1, data: eq.map((r) => r.age_years), symbolSize: 5,
-        lineStyle: { width: 2.5, color: css("--twin") }, itemStyle: { color: css("--twin") }, tooltip: { valueFormatter: (v) => `${v} years` } },
-    ],
-  });
+  stacked(node, eq.map((r) => String(r.year)),
+    { title: "Equipment purchases, all general acute hospitals", type: "bar", data: eq.map((r) => r.purchases), color: css("--accent"), fmt: (v) => `$${v / 1e9}B`, tip: (v) => money(v) },
+    { title: "Age of equipment: accumulated depreciation in years of annual depreciation (median)", type: "line", data: eq.map((r) => r.age_years), color: css("--twin"), fmt: (v) => `${v} yr`, tip: (v) => `${v.toFixed(1)} years` });
 }
 
 // Linen: in-house laundry against outsourced, after overhead allocation.
@@ -242,13 +229,13 @@ function drawInventory(rows) {
   }
   const c = chart(node);
   c.setOption({
-    grid: { left: 64, right: 28, top: 30, bottom: 44 },
+    grid: { left: 56, right: 16, top: node.clientWidth < 520 ? 58 : 40, bottom: 44 },
     tooltip: { trigger: "item", formatter: (p) => `${p.data.name}<br>${minus(signedPct(p.data.g))} against peers, ${p.data.d} days on hand` },
-    xAxis: { type: "value", min: -50, max: 150, interval: 50, name: "Supply and drug spend against closest peers", nameLocation: "middle", nameGap: 28,
+    xAxis: { type: "value", min: -50, max: 150, interval: 50, name: node.clientWidth < 520 ? "Spend against closest peers" : "Supply and drug spend against closest peers", nameLocation: "middle", nameGap: 28,
       nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), formatter: (v) => minus(`${v > 0 ? "+" : ""}${v}%`) },
       axisLine: { onZero: false, lineStyle: { color: css("--line") } }, splitLine: { lineStyle: { color: css("--line") } } },
-    yAxis: { type: "value", min: 0, max: 200, name: "Days on hand", axisLine: { onZero: false, show: false }, nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted") }, splitLine: { lineStyle: { color: css("--line") } } },
-    legend: { top: 0, right: 20, textStyle: { color: css("--muted") } },
+    yAxis: { type: "value", min: 0, max: 200, name: "Days of stock on hand", nameLocation: "middle", nameGap: 36, axisLine: { onZero: false, show: false }, nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted") }, splitLine: { lineStyle: { color: css("--line") } } },
+    legend: { top: 0, left: 0, textStyle: { color: css("--muted") } },
     series: [{ type: "scatter", name: "One hospital", data: pts, symbolSize: 5, itemStyle: { color: css("--accent"), opacity: 0.3 } },
       { type: "line", name: "Median days, by spend band", data: medians, symbolSize: 7, lineStyle: { color: css("--twin"), width: 2.5 }, itemStyle: { color: css("--twin") }, z: 5 }],
   });
@@ -270,8 +257,8 @@ function servicesSection(S) {
       `Counting each department's share of buildings, equipment and benefits, hospitals of 100 to 249 beds that contract maintenance spend ${say(diff("06", 1))} per adjusted patient day than those that run it themselves, and ${say(diff("10", 1))} on dietary. `,
       `Under 100 beds the sign flips for housekeeping (${say(diff("09", 0))}) and maintenance (${say(diff("06", 0))}); one likely reason is that a contractor's fixed overhead and margin weigh more on a small hospital. `,
       "Hospitals choose to contract for reasons the cost report cannot see, such as a closed kitchen or a union contract, so these are places to look before a rebid, not a forecast of what switching would save."),
-    el("div", { id: "svc-chart", class: "chart", style: "height:470px" }),
-    el("p", { class: "muted small" }, `Median cost per adjusted patient day after overhead allocation, ${S.year}, general acute hospitals. In-house: salaries a quarter or more of the department's direct cost (Worksheet A); contracted: salaries under 5%. Hover a dot for the number of hospitals. Each hospital card compares its own services with hospitals its size.`),
+    el("div", { id: "svc-chart", class: "chart", style: "height:330px" }),
+    el("p", { class: "muted small" }, `Each dot compares the median cost per adjusted patient day of hospitals that contract a service with hospitals of the same size that run it themselves, after overhead allocation, ${S.year}, general acute hospitals. Left of the line, contracting costs less. In-house: salaries a quarter or more of the department's direct cost (Worksheet A); contracted: salaries under 5%. Hover a dot for the dollars and the number of hospitals. Each hospital card compares its own services with hospitals its size.`),
     el("div", { id: "svc-trend", class: "chart", style: "height:230px" }),
     el("p", { class: "muted small" }, "Share of general acute hospitals with no salaries of their own in each service, first cost report year against latest. Probe: probes/purchased_services_probe.py."));
 }
@@ -282,32 +269,32 @@ const BAND = { "under 100 beds": "under 100 beds", "100 to 249 beds": "100\u2013
 function drawServices(S) {
   const node = $("#svc-chart"), tnode = $("#svc-trend");
   if (!node || !S) return;
-  const rows = [], inh = [], ctr = [], links = [];
-  for (const s of S.services) s.bands.forEach((b) => {
-    const y = rows.length;
-    rows.push(`${SHORT[s.line]} \u00b7 ${BAND[b.beds] || b.beds}`);
-    if (b.in_house != null) inh.push({ value: [b.in_house, y], n: b.n_in_house });
-    if (b.contracted != null) ctr.push({ value: [b.contracted, y], n: b.n_contracted });
-    if (b.in_house != null && b.contracted != null) links.push({ coords: [[b.in_house, y], [b.contracted, y]] });
-  });
-  const lw = labelWidth(node, 240);
+  const names = S.services.map((s) => SHORT[s.line]);
+  const bands = S.services[0].bands.map((b) => b.beds);
+  const shades = [css("--accent-soft"), "#7b93fa", css("--accent")];
+  const nw = node.clientWidth < 520, lw = nw ? 124 : labelWidth(node, 150);
+  const series = bands.map((band, j) => ({
+    type: "scatter", name: BAND[band] || band, symbolSize: 11, symbolOffset: [0, (j - 1) * 9],
+    itemStyle: { color: shades[j], borderColor: j ? css("--panel") : css("--accent"), borderWidth: j ? 2 : 1.5 },
+    data: S.services.map((s, i) => { const b = s.bands[j]; if (!b || b.in_house == null || b.contracted == null) return null;
+      return { value: [Math.round((b.contracted / b.in_house - 1) * 100), i], b }; }).filter(Boolean),
+    markLine: j ? undefined : { silent: true, symbol: "none", data: [{ xAxis: 0 }], lineStyle: { color: css("--ink"), type: "solid", width: 1 }, label: { show: false } },
+  }));
   chart(node).setOption({
-    grid: { left: lw, right: 20, top: 30, bottom: 40 },
-    legend: { top: 0, left: lw, textStyle: { color: css("--muted") }, data: ["In-house", "Contracted"] },
-    tooltip: { trigger: "item", formatter: (p) => (p.data && p.data.n != null ? `${rows[p.data.value[1]]}<br>${p.seriesName}: ${unitMoney(p.data.value[0])} per adjusted patient day (${p.data.n} hospitals)` : "") },
-    xAxis: { type: "value", min: 0, name: "Dollars per adjusted patient day", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: css("--muted") },
-      axisLabel: { color: css("--muted"), formatter: (v) => `$${v}` }, splitLine: { lineStyle: { color: css("--line") } } },
-    yAxis: { type: "category", inverse: true, data: rows, axisTick: { show: false }, axisLine: { show: false },
-      axisLabel: { color: css("--ink"), fontSize: 12, width: lw - 12, overflow: "truncate" } },
-    series: [
-      { type: "lines", coordinateSystem: "cartesian2d", silent: true, data: links, lineStyle: { color: css("--line"), width: 3, opacity: 1 } },
-      { type: "scatter", name: "In-house", data: inh, symbolSize: 10, itemStyle: { color: css("--accent"), borderColor: css("--panel"), borderWidth: 2 }, z: 3 },
-      { type: "scatter", name: "Contracted", data: ctr, symbolSize: 10, itemStyle: { color: css("--twin"), borderColor: css("--panel"), borderWidth: 2 }, z: 4 },
-    ],
+    grid: { left: lw, right: 16, top: nw ? 50 : 34, bottom: 44, outerBoundsMode: "none" },
+    legend: { top: 0, left: nw ? 0 : lw, textStyle: { color: css("--muted") } },
+    tooltip: { trigger: "item", formatter: (p) => { const b = p.data.b;
+      return `${names[p.data.value[1]]}, ${p.seriesName}<br>contracted ${unitMoney(b.contracted)} (${b.n_contracted} hospitals) against in-house ${unitMoney(b.in_house)} (${b.n_in_house}) per adjusted patient day`; } },
+    xAxis: { type: "value", name: nw ? "Contracting costs less ← → more" : "Contracted against in-house: costs less to the left, more to the right", nameLocation: "middle", nameGap: 28, nameTextStyle: { color: css("--muted") },
+      axisLabel: { color: css("--muted"), formatter: (v) => (v === 0 ? "same" : minus(`${v > 0 ? "+" : ""}${v}%`)) }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "category", inverse: true, data: names, axisTick: { show: false }, axisLine: { show: false },
+      splitArea: { show: true, areaStyle: { color: ["rgba(0,0,0,0)", css("--track")], opacity: 0.4 } },
+      axisLabel: { color: css("--ink"), fontSize: 12, width: lw - 10, overflow: "truncate" } },
+    series,
   });
   if (!tnode) return;
   // First year against latest, one row per service.
-  const names = S.services.map((s) => SHORT[s.line]);
+  // names: as above
   const y0 = S.services[0].contracted_share[0][0], y1 = S.services[0].contracted_share[S.services[0].contracted_share.length - 1][0];
   const v0 = S.services.map((s, i) => ({ value: [s.contracted_share[0][1], i] }));
   const v1 = S.services.map((s, i) => ({ value: [s.contracted_share[s.contracted_share.length - 1][1], i] }));

@@ -57,6 +57,8 @@ export const unitMoney = (v) => (v === null || v === undefined || !isFinite(v) ?
 export const pct = (v, d = 0) => (v === null || v === undefined || !isFinite(v) ? "n/a" : `${(v * 100).toFixed(d)}%`);
 // Width for a chart's category labels: what they need, but never more than about a third of the chart.
 export const labelWidth = (node, want) => Math.min(want, Math.round(node.clientWidth * 0.36));
+// Phone-width charts: legends move below the plot, labels shorten, fewer axis numbers.
+export const isNarrow = (node) => node.clientWidth < 520;
 // Chart labels: canvas text shows a true minus sign more legibly than a hyphen.
 export const minus = (s) => String(s).replace(/^-/, "−");
 export const signedPct = (v) => (v === null || v === undefined || !isFinite(v) ? "n/a" : `${v > 0 ? "+" : ""}${Math.round(v * 100)}%`);
@@ -67,10 +69,39 @@ export const disposeCharts = () => { charts.splice(0).forEach((c) => c.dispose()
 // Charts use the site's text face, which carries a true minus sign.
 export const chart = (node) => {
   const c = echarts.init(node);
+  // Value-axis numbers that would collide are dropped rather than printed on top of each other.
+  const tidy = (o) => {
+    for (const k of ["xAxis", "yAxis"]) for (const ax of [].concat(o[k] || [])) {
+      if (ax && ax.type !== "category") ax.axisLabel = { hideOverlap: true, ...(ax.axisLabel || {}) };
+    }
+    return o;
+  };
+  const set = c.setOption.bind(c);
+  c.setOption = (o, ...rest) => set(o && typeof o === "object" ? tidy(o) : o, ...rest);
   c.setOption({ textStyle: { fontFamily: '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif' } });
   charts.push(c);
   return c;
 };
+
+// Two measures on one timeline: two stacked panels, each with its own axis from zero, never a second y-axis.
+export function stacked(node, xs, top, bottom) {
+  const titleStyle = { color: css("--ink"), fontSize: 12, fontWeight: 600, width: node.clientWidth - 8, overflow: "break" };
+  const ax = (i, extra = {}) => ({ type: "category", gridIndex: i, data: xs, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--line") } },
+    axisLabel: { color: css("--muted"), show: i === 1 }, ...extra });
+  const ser = (s, i) => (s.type === "bar"
+    ? { type: "bar", name: s.title, xAxisIndex: i, yAxisIndex: i, data: s.data, barWidth: "60%", itemStyle: { color: s.color, borderRadius: [3, 3, 0, 0] }, tooltip: { valueFormatter: s.tip } }
+    : { type: "line", name: s.title, xAxisIndex: i, yAxisIndex: i, data: s.data, symbolSize: 5, lineStyle: { width: 2.5, color: s.color }, itemStyle: { color: s.color }, tooltip: { valueFormatter: s.tip } });
+  chart(node).setOption({
+    title: [{ text: top.title, left: 0, top: 0, textStyle: titleStyle }, { text: bottom.title, left: 0, top: "56%", textStyle: titleStyle }],
+    grid: [{ left: 56, right: 12, top: 40, height: "38%" }, { left: 56, right: 12, top: "70%", bottom: 28 }],
+    tooltip: { trigger: "axis" },
+    axisPointer: { link: [{ xAxisIndex: "all" }] },
+    xAxis: [ax(0), ax(1)],
+    yAxis: [0, 1].map((i) => ({ type: "value", gridIndex: i, min: 0, splitNumber: i ? 2 : 3, axisLabel: { color: css("--muted"), formatter: [top, bottom][i].fmt },
+      splitLine: { lineStyle: { color: css("--line") } } })),
+    series: [ser(top, 0), ser(bottom, 1)],
+  });
+}
 
 // Scenario assumptions for the margin squeeze, shared by the home page, hospital
 // cards, systems and the screen. Defaults come from data/squeeze/summary.json;

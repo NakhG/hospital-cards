@@ -62,9 +62,9 @@ export default {
     const turns = Object.entries(card.turnaround || {}).filter(([k, t]) => t.examples && t.examples.length && far[k] != null && far[k] >= 0.15)
       .map(([k, t]) => [k, t.examples[0], t]).slice(0, 3);
 
-    const tbl = (head, rows) => el("table", { class: "sq-table brief-t" },
+    const tbl = (head, rows) => el("div", { class: "tablewrap" }, el("table", { class: "sq-table brief-t" },
       el("thead", {}, el("tr", {}, ...head.map(([h, num]) => el("th", { class: num ? "num" : null }, h)))),
-      el("tbody", {}, ...rows));
+      el("tbody", {}, ...rows)));
 
     app.replaceChildren(
       el("div", { class: "brief" },

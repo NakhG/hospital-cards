@@ -1,6 +1,6 @@
 // Device makers: how often a maker's products are recalled against peers selling similar devices.
 // Data: site/data/devices/{makers,insights}.json from export/export_devices.py.
-import { $, el, getJSON, css, money, pct, chart } from "../lib.js";
+import { $, el, getJSON, css, money, pct, chart, stacked } from "../lib.js";
 
 const load = () => Promise.all([getJSON("data/devices/makers.json"), getJSON("data/devices/insights.json")]);
 const x = (v) => (v === null || v === undefined || !isFinite(v) ? "n/a" : `${v >= 10 ? Math.round(v) : v.toFixed(1)}×`);
@@ -65,7 +65,7 @@ function renderLanding(app, makers, ins) {
     el("p", { class: "lede" },
       `Each maker card answers one question for a value analysis committee or a contract renewal: does this company recall its products more often than companies selling similar devices, and is that getting better or worse? `,
       `Recalls are counted per 100 product lines, meaning FDA clearances and approvals from the prior ten years, and set against the 10 makers closest in specialty mix and size.`)),
-    el("div", { id: "mk-ind", class: "panel chart" }),
+    el("div", { id: "mk-ind", class: "panel chart", style: "height:340px" }),
     el("p", { class: "muted small" }, "Recall events by the year they began, every maker. Class is published from 2013."),
 
     el("h2", {}, `Makers whose recalls rose against their peers, ${early} to ${late}`),
@@ -103,18 +103,9 @@ function renderLanding(app, makers, ins) {
     el("p", { class: "context" }, ins.seed_from_memory ? `Companies are grouped under today's owner from a curated list. ${ins.seed_from_memory} of these makers rest on ownership rows not yet checked against a source; each card says so.` : "Companies are grouped under today's owner from a curated list; each card links the source for its grouping."),
     el("p", { class: "context" }, `${ins.holder_suppressed.length} makers get no ratio because fewer than half of their recalled products that cite a clearance were cleared under a name matched to them, usually private-label or acquired products. Their product lines would be undercounted and their rate overstated.`));
 
-  chart($("#mk-ind")).setOption({
-    grid: { left: 52, right: 52, top: 30, bottom: 24 },
-    legend: { top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: css("--muted"), fontSize: 11 } },
-    tooltip: { trigger: "axis" },
-    xAxis: { type: "category", data: ind.map((d) => d.year), ...axis({ splitLine: { show: false } }) },
-    yAxis: [{ type: "value", name: "", ...axis() }, { type: "value", ...axis({ splitLine: { show: false }, axisLabel: { color: css("--muted"), formatter: (v) => `${Math.round(v * 100)}%` } }) }],
-    series: [
-      { type: "bar", name: "Recall events", data: ind.map((d) => d.events), itemStyle: { color: css("--track") }, barWidth: "55%" },
-      { type: "line", name: "Class I share", yAxisIndex: 1, data: ind.map((d) => d.class1 / d.events), symbolSize: 5,
-        lineStyle: { color: css("--accent"), width: 2.5 }, itemStyle: { color: css("--accent") }, tooltip: { valueFormatter: (v) => pct(v, 1) } },
-    ],
-  });
+  stacked($("#mk-ind"), ind.map((d) => String(d.year)),
+    { title: "Device recall events a year", type: "bar", data: ind.map((d) => d.events), color: css("--muted"), fmt: (v) => v.toLocaleString(), tip: (v) => `${v.toLocaleString()} events` },
+    { title: "Share that are class I, the most serious", type: "line", data: ind.map((d) => d.class1 / d.events), color: css("--accent"), fmt: (v) => `${Math.round(v * 100)}%`, tip: (v) => pct(v, 1) });
 }
 
 function renderMaker(app, makers, ins, key) {

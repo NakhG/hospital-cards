@@ -1,6 +1,6 @@
 // Transplant programs: organ acquisition cost against comparable programs.
 // Data: site/data/transplant/{programs,insights,passed_on}.json from export/export_transplant.py.
-import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, chart } from "../lib.js";
+import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, chart, isNarrow, minus } from "../lib.js";
 
 const ORGANS = ["kidney", "liver", "heart", "lung", "pancreas"];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -82,7 +82,7 @@ function renderLanding(app, programs, ins) {
     series: ORGANS.map((k, i) => ({
       type: "line", name: cap(k), symbolSize: 4, data: years.map((y) => o[k].trend_cost_per_transplant[y] ?? null),
       lineStyle: { width: 2.5, color: palette[i] }, itemStyle: { color: palette[i] },
-      endLabel: { show: true, formatter: cap(k), color: palette[i], fontWeight: 600 },
+      endLabel: { show: true, formatter: cap(k), color: palette[i], fontWeight: 600 }, labelLayout: { moveOverlap: "shiftY" },
     })),
   });
 }
@@ -113,15 +113,16 @@ function drawOpoChart(ins) {
   if (!k || !node) return;
   const rows = [...k.effects].reverse();
   node.style.height = `${Math.max(260, rows.length * 22 + 40)}px`;
+  const nw = isNarrow(node), cut = nw ? 17 : 34, lw = nw ? Math.round(node.clientWidth * 0.5) : 250;
   chart(node).setOption({
-    grid: { left: 250, right: 50, top: 10, bottom: 24 },
+    grid: { left: lw, right: 46, top: 10, bottom: 24, outerBoundsMode: "none" },
     tooltip: { trigger: "item", formatter: (p) => {
       const e = rows[p.dataIndex];
       return `${e.opo_name || e.opo_code}<br>${signedPct(e.effect)} (unshrunk ${signedPct(e.effect_raw)})<br>${e.programs} kidney programs · federal tier ${e.tier ?? "not published"}`;
     } },
-    xAxis: { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => `${Math.round(v * 100)}%` }, splitLine: { lineStyle: { color: css("--line") } } },
-    yAxis: { type: "category", data: rows.map((e) => { const n = e.opo_name || e.opo_code || "OPO not named"; return `${n.length > 34 ? n.slice(0, 33) + "…" : n} · tier ${e.tier ?? "–"}`; }),
-      axisLabel: { color: css("--ink"), fontSize: 11 }, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--line") } } },
+    xAxis: { type: "value", interval: nw ? 0.1 : 0.05, axisLabel: { color: css("--muted"), hideOverlap: false, formatter: (v) => minus(signedPct(v)) }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "category", data: rows.map((e) => { const n = e.opo_name || e.opo_code || "OPO not named"; return `${n.length > cut ? n.slice(0, cut - 1) + "…" : n} · tier ${e.tier ?? "–"}`; }),
+      axisLabel: { color: css("--ink"), fontSize: 11, width: lw - 10, overflow: "truncate" }, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--line") } } },
     series: [{ type: "bar", barWidth: 12, data: rows.map((e) => ({ value: e.effect, itemStyle: { color: e.effect > 0 ? css("--bad") : css("--good"), borderRadius: 3 } })),
       label: { show: true, position: "right", color: css("--muted"), fontSize: 11, formatter: (p) => signedPct(p.value) } }],
   });
@@ -165,21 +166,23 @@ function drawOpoCostCharts(ins) {
     series: ["kidney", "liver", "heart", "lung"].map((k, i) => ({
       type: "line", name: cap(k), symbolSize: 4, data: yrs.map((y) => c.trend[y][k]),
       lineStyle: { width: 2.5, color: palette[i] }, itemStyle: { color: palette[i] },
-      endLabel: { show: true, formatter: cap(k), color: palette[i], fontWeight: 600 } })),
+      endLabel: { show: true, formatter: cap(k), color: palette[i], fontWeight: 600 }, labelLayout: { moveOverlap: "shiftY" } })),
   });
   const rows = c.latest.filter((r) => r.kidney).reverse();
   const node = $("#tx-opo-cost");
   node.style.height = `${Math.max(260, rows.length * 18 + 40)}px`;
   const med = c.trend[yrs[yrs.length - 1]].kidney;
+  const nw = isNarrow(node), cut = nw ? 20 : 34, lw = nw ? Math.round(node.clientWidth * 0.5) : 250;
   chart(node).setOption({
-    grid: { left: 250, right: 60, top: 10, bottom: 24 },
+    grid: { left: lw, right: nw ? 16 : 60, top: 10, bottom: 40, outerBoundsMode: "none" },
     tooltip: { trigger: "item", formatter: (p) => { const r = rows[p.dataIndex];
       return `${r.opo_name || r.opo_code}<br>${unitMoney(r.kidney)} per viable kidney, ${r.viable_kidneys} viable kidneys<br>federal tier ${r.tier ?? "not published"}`; } },
-    xAxis: { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => `$${Math.round(v / 1000)}K` }, splitLine: { lineStyle: { color: css("--line") } } },
-    yAxis: { type: "category", data: rows.map((r) => { const n = r.opo_name || r.opo_code; return n.length > 34 ? n.slice(0, 33) + "…" : n; }),
-      axisLabel: { color: css("--ink"), fontSize: 11 }, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--line") } } },
-    series: [{ type: "bar", barWidth: 10, data: rows.map((r) => ({ value: r.kidney, itemStyle: { color: r.kidney > med ? css("--twin") : css("--accent"), borderRadius: 3 } })),
-      label: { show: true, position: "right", color: css("--muted"), fontSize: 10, formatter: (p) => `$${Math.round(p.value / 1000)}K` },
+    xAxis: { type: "value", scale: true, splitNumber: nw ? 2 : 5, name: "Cost per viable kidney", nameLocation: "middle", nameGap: 24, nameTextStyle: { color: css("--muted") },
+      axisLabel: { color: css("--muted"), formatter: (v) => `$${Math.round(v / 1000)}K` }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "category", data: rows.map((r) => { const n = r.opo_name || r.opo_code; return n.length > cut ? n.slice(0, cut - 1) + "…" : n; }),
+      axisLabel: { color: css("--ink"), fontSize: 11, width: lw - 10, overflow: "truncate" }, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--line") } } },
+    series: [{ type: "scatter", symbolSize: 9, data: rows.map((r) => ({ value: r.kidney, itemStyle: { color: r.kidney > med ? css("--twin") : css("--accent") } })),
+      label: { show: !nw, position: "right", color: css("--muted"), fontSize: 10, formatter: (p) => `$${Math.round(p.value / 1000)}K` },
       markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: css("--muted") }, label: { formatter: "median", color: css("--muted") }, data: [{ xAxis: med }] } }],
   });
 }
@@ -210,13 +213,13 @@ function drawPassedOn(ins) {
   if (!po || !$("#tx-passed")) return;
   const yrs = Object.keys(po.all_organs);
   chart($("#tx-passed")).setOption({
-    grid: { left: 54, right: 110, top: 16, bottom: 28 },
+    grid: { left: 54, right: 84, top: 16, bottom: 28 },
     tooltip: { trigger: "axis", valueFormatter: (v) => pct(v) },
     xAxis: { type: "category", data: yrs, axisLabel: { color: css("--muted") }, axisLine: { lineStyle: { color: css("--line") } } },
-    yAxis: { type: "value", axisLabel: { color: css("--muted"), formatter: (v) => pct(v) }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "value", min: 0, axisLabel: { color: css("--muted"), formatter: (v) => pct(v) }, splitLine: { lineStyle: { color: css("--line") } } },
     series: [["All organs", po.all_organs, css("--accent")], ["Kidneys", po.kidney, css("--twin")]].map(([n, d, col]) => ({
       type: "line", name: n, symbolSize: 4, data: yrs.map((y) => (d[y] ? d[y].passed_on / d[y].acquired : null)),
-      lineStyle: { width: 2.5, color: col }, itemStyle: { color: col }, endLabel: { show: true, formatter: `${n} passed on`, color: col, fontWeight: 600 } })),
+      lineStyle: { width: 2.5, color: col }, itemStyle: { color: col }, endLabel: { show: true, formatter: n, color: col, fontWeight: 600 }, labelLayout: { moveOverlap: "shiftY" } })),
   });
 }
 

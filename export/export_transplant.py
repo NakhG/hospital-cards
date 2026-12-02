@@ -116,7 +116,9 @@ def opo_costs_and_passed_on(ins):
     to other centers or OPOs = disposed - transplanted - research - unusable. Under
     CMS guidance these count as Medicare usable organs; HHS OIG (OAS-25-07-124,
     September 2026) estimated Medicare paid about $380M over 2017 to 2022 for organs
-    not used in Medicare transplants.
+    not used in Medicare transplants. A program-year whose passed-on count is
+    negative or exceeds the organs it acquired is a misfiled report (six 2015
+    reports list tens of thousands of organs) and is left out of every count.
     """
     con = duckdb.connect(str(WAREHOUSE), read_only=True)
     trend_rows = con.sql("""
@@ -138,11 +140,14 @@ def opo_costs_and_passed_on(ins):
                sum(disposed - transplanted - coalesce(research, 0) - coalesce(unusable, 0)),
                sum(usable_organs), sum(medicare_usable_organs)
         from fct_transplant_program_year where not is_partial_year and file_year >= 2013
+          and disposed - transplanted - coalesce(research, 0) - coalesce(unusable, 0) between 0 and acquired
         group by 1, 2 order by 1, 2""").fetchall()
     per_prog = con.sql("""
         select ccn, organ, file_year, acquired, transplanted,
                disposed - transplanted - coalesce(research, 0) - coalesce(unusable, 0)
-        from fct_transplant_program_year where not is_partial_year and file_year >= 2019 order by 1, 2, 3""").fetchall()
+        from fct_transplant_program_year where not is_partial_year and file_year >= 2019
+          and disposed - transplanted - coalesce(research, 0) - coalesce(unusable, 0) between 0 and acquired
+        order by 1, 2, 3""").fetchall()
     con.close()
 
     trend = {str(y): {"opos": n, "kidney": r4(k), "liver": r4(lv), "heart": r4(h), "lung": r4(lu),
