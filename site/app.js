@@ -3,7 +3,6 @@ import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, chart
 import sections from "./sections/index.js";
 import { loadSqueeze, sliders, PRESSURES } from "./sections/squeeze-ui.js";
 import { verdict, VERDICTS } from "./sections/squeeze-math.js";
-import { pairRows, drawPairs } from "./sections/systems.js";
 
 const TYPE = {
   STH: "General acute hospital", CAH: "Critical access hospital", PH: "Psychiatric hospital",
@@ -156,25 +155,20 @@ async function renderHome() {
       series: [{ type: "line", silent: true, data: yr.map((r) => r.class1 / r.events), lineStyle: { color: css("--accent"), width: 2 }, itemStyle: { color: css("--accent") },
         ...ends(yr.length, (v) => `${pct(v)} class I`) }] }));
   };
-  const heroBox = el("div", { class: "panel chart pairs hero" });
-  minis.push([heroBox, (n) => { const rows = pairRows(sq.systems, sq.byCcn, 7, true).slice(0, 6); n.style.height = `${rows.length * 34 + 60}px`; drawPairs(n, rows); }]);
   $("#app").replaceChildren(
     el("section", { class: "intro" },
-      el("p", { class: "eyebrow" }, "Hospital spending on supplies, drugs and equipment, from public Medicare data"),
-      el("h1", {}, "Supply and drug spending varies almost as much within a health system as between unrelated hospitals"),
+      el("p", { class: "eyebrow" }, "From public Medicare data"),
+      el("h1", {}, "What US hospitals spend on supplies, drugs and equipment, set against hospitals like them"),
       el("p", { class: "deck" },
-        "A health system signs one set of supplier contracts for all its hospitals, so you would expect them to spend alike. They barely do."),
-      el("p", {}, "Every hospital that takes Medicare files a public cost report. Here each one's supply and drug spending is set beside the 25 hospitals most like it in size, teaching role and patients. ",
-        "Below, the three largest systems' hospitals (blue) sit beside random groups of the same size (gray). The shaded band holds the middle half of each group, and its width is printed beside the name.")),
-    heroBox,
-    el("p", { class: "lede" }, `If every hospital matched the leaner quarter of its own system, systems would spend ${money(S.standardization_total)} a year less. `,
-      "Each system already owns a hospital that does it, on the same contracts. ", el("a", { href: "#/systems" }, "See every system and its benchmark hospital"), "."),
-    el("h2", {}, "The questions that follow"),
+        "Every hospital that takes Medicare files a yearly cost report, and the reports are public. Each page here asks one question a hospital operator or investor would ask, and shows how far the public record can answer it."),
+      el("p", {}, "Cost reports show what a hospital spent and where it booked it, not what it paid per item or how much it used. Where that limits an answer, the page says so.")),
+    el("h2", {}, "The questions"),
     el("div", { class: "findings home" },
       row("#/inputs", "Inputs", `Hospitals that outspent their closest peers on supplies, drugs, blood and linen did so by ${money(above)} in ${ins.year}. ${C ? `Counted in days of their own spend, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of stock beyond the median ${C.reference_days} days.` : ""}`, miniInputs, "Where is the money?"),
       row("#/hospitals", "Hospitals", `If 2026 to 2028 go as industry and CMS estimates suggest, with rising supply and drug prices, tariffs, Medicaid cuts and Medicare's 2027 outpatient rule, ${H.turn_negative} hospitals that now make money on patient care would start losing it. For ${H.covered_by_gap_close} of them, closing half the distance to their look-alikes' spending would cover the hit. The chart: how that count grows as prices rise from 0% to 20%.`, miniCurve, "Which hospitals can't absorb 2026 to 2028?"),
+      row("#/systems", "Systems", "Health systems share contracts and purchasing, but their hospitals' cost per case still ranges widely. How much does belonging to a system line its hospitals up?", null, "Do hospitals in one system spend alike?"),
       row("#/buyers", "Buyers", `Sold hospitals show financial warning signs about ${Math.round(warn.length / after.length / unsold)} times as often as hospitals that stay with their owner (${pct(warn.length / after.length, 1)} against ${pct(unsold, 1)}).`, miniBuyers, "What happens after a hospital is sold?"),
-      po && poY ? row("#/transplant", "Organs", `Transplant centers passed on ${pct(po[poY].passed_on / po[poY].acquired)} of the organs they acquired in ${poY}, and the organ procurement organization serving a program explains part of what it pays for each organ.`, miniOrgans, "What do transplant programs pay for organs?") : "",
+      po && poY ? row("#/transplant", "Organs", `Transplant centers passed on ${pct(po[poY].passed_on / po[poY].acquired)} of the organs they acquired in ${poY}, and what each program pays per organ against programs like it.`, miniOrgans, "What do transplant programs pay for organs?") : "",
       dev ? row("#/makers", "Suppliers", `FDA recall records for ${dev.makers} device makers, grouped under their current parent companies, with each maker's record against the industry.`, miniMakers, "How do device makers' recall records compare?") : "",
       row("#/build", "How it's built", "One pipeline from 70 federal files to every number here, with a probe behind each claim, and a design for running the same architecture on a health system's own supply chain data.", null, "Can the numbers be trusted?")),
     el("p", { class: "muted small" }, "Every figure is as hospitals filed it. Gaps are where to look, not proof of waste."));
@@ -458,8 +452,6 @@ function summary(card, i, mode) {
   const over = rows.filter((r) => r.gap > 0);
   const totalOver = over.reduce((a, r) => a + r.gap, 0);
   const npr = rows[0].npr;
-  const eqRaw = spendAt(card, "equipment", i, mode);
-  const eq = eqRaw && !eqRaw.extreme ? eqRaw : null;
   const worst = [...rows].sort((a, b) => b.gap - a.gap)[0];
   const parts = [];
   if (totalOver > 0) {
@@ -471,33 +463,7 @@ function summary(card, i, mode) {
   } else {
     parts.push(el("p", { class: "headline" }, "Spends at or below its peers on every supply line it reports."));
   }
-  if (eq && eq.bad > 0) parts.push(el("p", {},
-    `It also bought ${money(-eq.gap)} less equipment than its peers would have, relative to its opening equipment balance.`));
   return el("div", { class: "summary" }, ...parts);
-}
-
-function turnaroundPanel(card, i, mode) {
-  if (!card.turnaround || mode !== card.peers?.mode || card.years[i] !== card.turnaround[Object.keys(card.turnaround)[0]].year) return null;
-  const items = Object.entries(card.turnaround)
-    .map(([k, t]) => ({ k, t, s: spendAt(card, k, i, mode) }))
-    .filter(({ s }) => s && !s.extreme && s.badPct >= store.metrics.method.above)
-    .sort((a, b) => b.s.bad - a.s.bad);
-  if (!items.length) return null;
-  const { k, t, s } = items[0];
-  const cat = s.cat;
-  return el("section", {},
-    el("h2", {}, `Who closed a gap like this on ${cat.label.toLowerCase()}`),
-    el("p", { class: "context" },
-      `Among the ${t.n} hospitals most like this one that were once ${pct(store.metrics.method.above)} or more above their own peers on ${cat.label.toLowerCase()}, `,
-      `${t.closed} were back within ${pct(store.metrics.method.closed)} of peers three years later.`),
-    t.examples.length ? el("div", { class: "panel" }, ...t.examples.map((e) => el("div", { class: "twin" },
-      el("div", { class: "grow" },
-        el("a", { href: `#/${e.ccn}/${e.to_year}` }, titleCase(e.name)),
-        el("div", { class: "meta" },
-          `${e.state} · ${unitMoney(e.unit_from)} ${cat.unit} in ${e.from_year} (${signedPct(e.gap_from)} against peers), `,
-          `${unitMoney(e.unit_to)} in ${e.to_year} (${signedPct(e.gap_to)})`))))) : null,
-    el("p", { class: "muted small" },
-      "These are hospitals to call or study, not proof of what they did. A cost report shows the result, not the method."));
 }
 
 function peersPanel(card, i) {
@@ -590,7 +556,6 @@ function paintCard() {
       "Hospitals run by a county, a state or a university often book tax support and other public funding outside patient revenue, and some reports are filed in unusual ways. A figure this low says more about how the report is filed than how the hospital runs, and its other comparisons may be affected too.")
     : null;
   $("#app").replaceChildren(...head, odd || "", ...(sq || []), controls, spendSection,
-    turnaroundPanel(card, yi, mode) || "",
     peersPanel(card, yi) || "",
     el("section", {},
       el("h2", {}, "Context"),

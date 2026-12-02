@@ -42,7 +42,6 @@ export default {
 
     drawTrend(c, label);
     drawByInput(c, label, ins.year);
-    drawInventory(sq.rows);
     drawServices(summary.services);
     drawEquipment(summary.equipment);
   },
@@ -56,18 +55,13 @@ function spendSection(ins, c, label) {
       el("h3", {}, label(k)),
       el("p", {},
         `${x.above_15.toLocaleString()} of ${x.hospitals.toLocaleString()} general acute hospitals spent at least 15% more than their closest peers in ${ins.year}, `,
-        `${money(x.gap_dollars)} above the peer medians in total. `,
-        x.closed_share !== null ? `Of hospitals that were that far above peers, ${pct(x.closed_share)} were back within 5% of them three years later.` : ""),
-      x.recent_turnarounds.length ? el("ul", { class: "turns" }, ...x.recent_turnarounds.slice(0, 3).map((t) =>
-        el("li", {}, el("a", { href: `#/${t.ccn}/${t.to_year}` }, titleCase(t.name)), ` (${t.state}): `,
-          `${signedPct(t.gap_from)} against peers in ${t.from_year}, ${signedPct(t.gap_to)} by ${t.to_year}, `,
-          `about ${money(t.dollars_saved)} a year at current volume.`))) : null);
+        `${money(x.gap_dollars)} above the peer medians in total. `));
   });
   return el("section", { id: "spend" },
     el("h2", {}, "Supply cost per hospital stay, 2011 onward"),
     el("div", { id: "trend", class: "panel chart" }),
     el("p", { class: "muted small" }, "Median spend per adjusted discharge across general acute hospitals, in dollars of each year. Not adjusted for inflation."),
-    el("h2", {}, "Where the gaps are, and who closed them"),
+    el("h2", {}, "Where the gaps are"),
     el("div", { class: "findings" }, ...findings),
     el("p", { class: "muted small" }, "Drug peers are matched on cancer programs, but outpatient infusion volume is not published per hospital, so a large infusion business can still lift the drug line. ",
       el("a", { href: "#/screen" }, "Screen every hospital"), "."));
@@ -120,26 +114,19 @@ function inventorySection(inv) {
   const last = (rows) => rows[rows.length - 1];
   const C = inv.cash, A = C && C.independent;
   return el("section", { id: "inventory" },
-    el("section", { class: "panel case" },
-      el("p", { class: "eyebrow" }, "Inventory"),
-      el("h3", {}, "Hospitals that spend most above their peers also keep the most stock on hand"),
-      el("p", {}, `Inventory on the balance sheet, set against what comparable hospitals would spend on supplies and drugs in a day: hospitals in the quarter furthest above their peers hold a median ${q[3]} days, those in the leanest quarter ${q[0]}, and those within 5% of their peers ${inv.near_peers_median_days}. `,
-        `Across ${inv.hospitals.toLocaleString()} general acute hospitals the rank correlation is ${inv.rank_corr.toFixed(2)}, so spending more and stocking more tend to go together. `,
-        sth.length && cah.length ? `Critical access hospitals, mostly small and rural, hold far more: a median ${last(cah).median_days} days of their own spend in ${last(cah).year}, against ${last(sth).median_days} for general acute hospitals. ` : ""),
-      el("div", { id: "inv-scatter", class: "chart", style: "height:320px" }),
-      el("p", { class: "muted small" }, "Each dot is a general acute hospital: supply and drug spend against its closest peers, and days of stock on hand against what those peers spend in a day. Worksheet G inventory, full-year reports. Values beyond the axes are drawn at the edge.")),
     A ? el("section", { class: "panel case" },
       el("p", { class: "eyebrow" }, "Cash held in stock"),
-      el("h3", {}, `The ${C.hospitals.toLocaleString()} benchmarked general acute hospitals hold ${money(C.all.inventory)} of supplies and drugs, ${money(C.all.dollars)} of it beyond the median ${C.reference_days} days of their own spend`),
+      el("h3", {}, `The ${C.hospitals.toLocaleString()} benchmarked general acute hospitals hold ${money(C.all.inventory)} of inventory, ${money(C.all.dollars)} of it beyond the median ${C.reference_days} days of their own supply and drug spend`),
       el("p", {},
-        `The card above counts days against what comparable hospitals would spend, so hospitals with different spending can be compared. Here days are of each hospital's own supplies and drugs spend, so a hospital's dollars are not inflated by spending above its peers. On that count the median hospital holds ${C.reference_days} days. `,
+        `Inventory is everything on the balance sheet's inventory line, mostly supplies and drugs. Days are counted against each hospital's own supply and drug spend, so a hospital's dollars are not inflated by spending above its peers. On that count the median hospital holds ${C.reference_days} days. `,
+        "That spend is only the part booked on the cost report's supply and drug lines, which differs by hospital, so the total is more reliable than any one hospital's figure. ",
         `Bringing every hospital above it down to that level would release ${money(C.all.dollars)}, a one-time gain separate from any saving on what hospitals spend. `,
         `The largest ten hold ${pct(C.all.top10_share)} of it, mostly system flagships, several holding far more than a year's typical stock for one hospital. A system may keep stock for its sister hospitals at one of them, which the cost report does not show.`),
       el("p", {},
         "A home office is a system's head office, named on each hospital's cost report; AHRQ's Compendium of U.S. Health Systems is a federal list of systems drawn independently. ",
         `The cleanest test is hospitals in neither: ${C.in_system.no_home_office} hospitals that file without a home office still belong to an AHRQ system. `,
         `The ${A.hospitals} independent hospitals hold ${money(A.inventory)} of stock, ${money(A.dollars)} of it beyond the median, a median ${money(A.median_above)} for each of the ${A.above} above it. `,
-        `Among them, the quarter holding the most stock pays its bills in a median ${A.payables_days_most_stock} days of expenses and the quarter holding least in ${A.payables_days_least_stock} (about ${A.quarter_n[0]} hospitals each, and the bills include more than suppliers), so heavier stock does not appear to be financed by paying suppliers later. `,
+        `Among them, the quarter holding the most stock pays its bills in a median ${A.payables_days_most_stock} days of expenses and the quarter holding least in ${A.payables_days_least_stock} (about ${A.quarter_n[0]} hospitals each, and the bills include more than suppliers). Groups this small do not support a conclusion about how stock is financed. `,
         "Some extra stock is deliberate, a buffer against shortages built after 2020, hospitals differ in whether they expense supplies on receipt or hold them as inventory, and a year-end balance can catch a hospital just after a large delivery."),
       el("div", { class: "tablewrap" }, el("table", { class: "sq-table" },
         el("thead", {}, el("tr", {}, el("th", {}, "Hospital"), el("th", { class: "num" }, "Days of own spend"), el("th", { class: "num" }, "Stock beyond the median"),
@@ -158,13 +145,13 @@ function equipmentSection(eq) {
   const a = eq[0], b = eq[eq.length - 1];
   return el("section", { id: "equipment", class: "panel case" },
     el("p", { class: "eyebrow" }, "Equipment"),
-    el("h3", {}, `Hospitals bought a record ${money(b.purchases)} of equipment in ${b.year}, and it is still getting older`),
-    el("p", {}, `General acute hospitals reported ${money(a.purchases)} of movable equipment purchases in ${a.year} and ${money(b.purchases)} in ${b.year}, before inflation, `,
-      `with purchases holding at a median ${pct(b.reinvestment, 1)} of the year's opening equipment balance. Leasing did not replace buying: the equipment lease line fell from ${pct(a.lease_share_opex, 2)} to ${pct(b.lease_share_opex, 2)} of operating expense. `,
-      `Even so, accumulated depreciation now equals a median ${b.age_years.toFixed(1)} years of annual depreciation, up from ${a.age_years.toFixed(1)}, so the equipment base keeps ageing. `,
+    el("h3", {}, `Hospitals spent ${money(b.purchases)} on equipment in ${b.year}, and the equipment they own keeps getting older`),
+    el("p", {}, `General acute hospitals reported ${money(a.purchases)} of movable equipment purchases in ${a.year} and ${money(b.purchases)} in ${b.year}, in dollars of each year, not adjusted for inflation. `,
+      `The median hospital's purchases held at about ${pct(b.reinvestment, 1)} of its opening equipment balance. Lease spending stayed roughly flat (${money(a.lease)} to ${money(b.lease)}) while operating expense grew, so its share of expense fell from ${pct(a.lease_share_opex, 2)} to ${pct(b.lease_share_opex, 2)}. `,
+      `Accumulated depreciation now equals a median ${b.age_years.toFixed(1)} years of annual depreciation, up from ${a.age_years.toFixed(1)}. That measure counts fully depreciated equipment still on the books, so it shows direction better than exact age. `,
       "Per-scan and managed equipment service contracts may be booked as purchased services, which the cost report does not separate, so a shift to those would not show here."),
     el("div", { id: "eq-chart", class: "chart eq" }),
-    el("p", { class: "muted small" }, `Worksheet A-7, full-year reports of general acute hospitals (${b.hospitals.toLocaleString()} in ${b.year}). Dollars of each year.`));
+    el("p", { class: "muted small" }, `Worksheet A-7, full-year reports of general acute hospitals (${b.hospitals.toLocaleString()} in ${b.year}). Dollars of each year. Purchases larger than one and a half times a hospital's opening equipment balance, or with no opening balance, are left out as filing errors (${b.trimmed ?? 0} reports in ${b.year}).`));
 }
 
 function drawEquipment(eq) {
@@ -196,7 +183,7 @@ function organSection() {
   return el("section", { id: "organs", class: "panel case" },
     el("p", { class: "eyebrow" }, "Organs"),
     el("h3", {}, "The same kidney costs very different amounts depending on who procures it"),
-    el("p", {}, "The cost a transplant hospital records for acquiring an organ has risen sharply since 2011, the organ procurement organization serving a program explains part of the difference between programs, and transplant centers pass on a growing share of the organs they acquire. ",
+    el("p", {}, "The cost a transplant hospital records for acquiring an organ has risen sharply since 2011, and transplant centers pass on a growing share of the organs they acquire. ",
       el("a", { href: "#/transplant" }, "Organ costs and transplant programs"), "."));
 }
 
@@ -213,33 +200,6 @@ function drawByInput(c, label, year) {
     series: [{ type: "bar", barWidth: 18, data: keys.map((k) => c(k).gap_dollars || 0), itemStyle: { color: css("--accent"), borderRadius: [0, 4, 4, 0] },
       label: { show: true, position: "right", color: css("--ink"), fontFamily: "IBM Plex Mono", formatter: (p) => money(p.value) } }],
   });
-}
-
-// Days of stock against spend gap, every general acute hospital.
-function drawInventory(rows) {
-  const node = $("#inv-scatter");
-  if (!node) return;
-  const pts = rows.filter((r) => r.invd != null && r.gap_pct != null)
-    .map((r) => ({ value: [Math.max(-50, Math.min(150, r.gap_pct * 100)), Math.min(200, r.invd)], name: titleCase(r.name), ccn: r.ccn, g: r.gap_pct, d: r.invd }));
-  // Median days in 20-point bands of spend against peers, where a band holds 20 or more hospitals.
-  const medians = [];
-  for (let lo = -50; lo < 150; lo += 20) {
-    const d = pts.filter((p) => p.g * 100 >= lo && p.g * 100 < lo + 20).map((p) => p.d).sort((x, y) => x - y);
-    if (d.length >= 20) medians.push([lo + 10, d[Math.floor(d.length / 2)]]);
-  }
-  const c = chart(node);
-  c.setOption({
-    grid: { left: 56, right: 16, top: node.clientWidth < 520 ? 58 : 40, bottom: 44 },
-    tooltip: { trigger: "item", formatter: (p) => `${p.data.name}<br>${minus(signedPct(p.data.g))} against peers, ${p.data.d} days on hand` },
-    xAxis: { type: "value", min: -50, max: 150, interval: 50, name: node.clientWidth < 520 ? "Spend against closest peers" : "Supply and drug spend against closest peers", nameLocation: "middle", nameGap: 28,
-      nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted"), formatter: (v) => minus(`${v > 0 ? "+" : ""}${v}%`) },
-      axisLine: { onZero: false, lineStyle: { color: css("--line") } }, splitLine: { lineStyle: { color: css("--line") } } },
-    yAxis: { type: "value", min: 0, max: 200, name: "Days of stock on hand", nameLocation: "middle", nameGap: 36, axisLine: { onZero: false, show: false }, nameTextStyle: { color: css("--muted") }, axisLabel: { color: css("--muted") }, splitLine: { lineStyle: { color: css("--line") } } },
-    legend: { top: 0, left: 0, textStyle: { color: css("--muted") } },
-    series: [{ type: "scatter", name: "One hospital", data: pts, symbolSize: 5, itemStyle: { color: css("--accent"), opacity: 0.3 } },
-      { type: "line", name: "Median days, by spend band", data: medians, symbolSize: 7, lineStyle: { color: css("--twin"), width: 2.5 }, itemStyle: { color: css("--twin") }, z: 5 }],
-  });
-  c.on("click", (p) => { if (p.data && p.data.ccn) location.hash = `#/${p.data.ccn}`; });
 }
 
 // Housekeeping, dietary, maintenance, plant and linen: in-house against contracted, by size (summary.services).

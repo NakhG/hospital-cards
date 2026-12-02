@@ -62,14 +62,12 @@ function renderLanding(app, programs, ins) {
     el("p", { class: "muted small" }, "Median across programs, in dollars of each year. Not adjusted for inflation."),
     el("h2", {}, "Programs furthest above their peers"),
     tabs, leadsBox,
-    ...opoSection(ins),
     ...opoCostSection(ins),
     ...passedOnSection(ins),
     el("h2", {}, "How to read this"),
     el("p", {}, "Cost per usable organ includes organs a program procures and passes on to others, so each card also shows cost per organ transplanted here. Peers are matched on volume, the share of organs bought from procurement organizations, the share transplanted here, living-donor share, beds and teaching, never on cost."),
-    el("p", {}, "A gap is a question to ask, not proof of waste: the procurement organization a program depends on sets much of its cost, and that is a regional fact, not a management choice.")));
+    el("p", {}, "A gap is a question to ask, not proof of waste. Part of a program's cost is what its procurement organization charges, but among adult programs the data cannot separate that from region and wages, so a gap is not a measure of management.")));
 
-  drawOpoChart(ins);
   drawOpoCostCharts(ins);
   drawPassedOn(ins);
   const palette = [css("--accent"), css("--twin"), css("--good"), css("--bad"), css("--muted")];
@@ -137,14 +135,12 @@ function opoCostSection(ins) {
   const k0 = c.trend[y0].kidney, k1 = c.trend[y1].kidney;
   const ranked = c.latest.filter((r) => r.kidney);
   const hi = ranked[0], lo = ranked[ranked.length - 1];
-  const t = c.cost_vs_program_effect;
   return [
     el("h2", {}, `Procurement organizations' own cost per kidney rose ${pct(k1 / k0 - 1)} in ${yrs.length - 1} years`),
     el("p", { class: "context" },
       `Independent procurement organizations file their own Medicare cost reports. The median organization spent ${unitMoney(k0)} per viable kidney in ${y0} and ${unitMoney(k1)} in ${y1}; `,
       `livers went from ${unitMoney(c.trend[y0].liver)} to ${unitMoney(c.trend[y1].liver)}, hearts from ${unitMoney(c.trend[y0].heart)} to ${unitMoney(c.trend[y1].heart)}. `,
-      `In ${y1}, ${hi.opo_name} spent ${unitMoney(hi.kidney)} per viable kidney and ${lo.opo_name} ${unitMoney(lo.kidney)}. `,
-      t ? `Organizations that spend more per kidney serve transplant programs that pay more for kidneys: across ${t.opos} organizations the rank correlation is ${t.rank_corr.toFixed(2)}, which random pairings reach ${pct(t.share_of_shuffles_as_high)} of the time.` : ""),
+      `In ${y1}, ${hi.opo_name} spent ${unitMoney(hi.kidney)} per viable kidney and ${lo.opo_name} ${unitMoney(lo.kidney)}.`),
     el("div", { id: "tx-opo-trend", class: "panel chart" }),
     el("div", { id: "tx-opo-cost", class: "panel chart tx-opo" }),
     el("p", { class: "muted small" },
@@ -235,18 +231,10 @@ function passedLine(d, organ) {
 function opoLine(p, ins) {
   if (!p.opo) return null;
   const tier = p.opo.tier ? `federal tier ${p.opo.tier}` : "tier not published";
-  const eff = (ins.opo?.[p.organ]?.effects || []).find((e) => e.opo_code === p.opo.code);
-  const kidney = p.organ === "kidney" && eff;
-  let note = "";
-  if (kidney && Math.abs(eff.effect) >= 0.1) {
-    note = `Kidney programs in that area run about ${signedPct(eff.effect)} against comparable programs elsewhere, so part of any gap reflects the organization's charges rather than the hospital's management.`;
-  } else if (kidney) {
-    note = `Kidney programs in that area run within ${pct(Math.max(Math.abs(eff.effect), 0.01))} of comparable programs elsewhere, so the organization explains little of this program's position.`;
-  }
   const own = (ins.opo_costs?.latest || []).find((r) => r.opo_code === p.opo.code);
   const ranked = (ins.opo_costs?.latest || []).filter((r) => r.kidney);
   const ownLine = own && own.kidney ? `That organization spent ${unitMoney(own.kidney)} per viable kidney in ${own.year}, ${ranked.indexOf(own) + 1} of ${ranked.length} independent organizations from the most expensive. ` : "";
-  return el("p", {}, `It sits in the service area of ${p.opo.name || p.opo.code} (${tier}). `, ownLine, note);
+  return el("p", {}, `It sits in the service area of ${p.opo.name || p.opo.code} (${tier}). `, ownLine);
 }
 
 function renderProgram(app, programs, ins, ccn, organ, passed = {}) {
@@ -276,13 +264,6 @@ function renderProgram(app, programs, ins, ccn, organ, passed = {}) {
         el("strong", {}, gap < before - 0.05 ? "narrowing" : gap > before + 0.05 ? "widening" : "holding"), ".") : null,
       opoLine(p, ins), passedLine(passed[`${ccn}|${organ}`], organ));
 
-  const turn = p.turnaround ? el("section", {},
-    el("h2", {}, "Programs that closed a gap like this"),
-    el("p", { class: "context" }, `Of the ${p.turnaround.n} most similar ${organ} programs that were once 15% or more above their peers, ${p.turnaround.closed} were within 5% three years later.`),
-    p.turnaround.examples.length ? el("div", { class: "panel" }, ...p.turnaround.examples.map((e) => el("div", { class: "twin" },
-      el("div", { class: "grow" }, el("a", { href: `#/transplant/${e.ccn}/${organ}` }, titleCase(e.name)),
-        el("div", { class: "meta" }, `${e.state} · ${unitMoney(e.cpu_from)} in ${e.from_year} (${signedPct(e.gap_from)}), ${unitMoney(e.cpu_to)} in ${e.to_year} (${signedPct(e.gap_to)})`))))) : null) : null;
-
   const peerBox = p.peers ? el("section", {},
     el("h2", {}, "The peers"),
     el("p", { class: "context" }, `The 10 ${organ} programs most like this one in ${p.peers.year} on volume, organ sources, living-donor share, beds and teaching.`),
@@ -303,7 +284,7 @@ function renderProgram(app, programs, ins, ccn, organ, passed = {}) {
       ...[["Cost per organ transplanted here", unitMoney(last(p.cpt))], ["Bought from procurement organizations", pct(last(p.s_opo))],
         ["Transplanted here", pct(last(p.s_tx))], ["Living donors", pct(last(p.s_living))], ["Medicare share", pct(last(p.s_medicare))]]
         .map(([k, v]) => el("div", {}, el("div", { class: "basis" }, k), el("div", { class: "tx-v" }, v)))),
-    turn || "", peerBox || "");
+    peerBox || "");
 
   chart($("#tx-hist")).setOption({
     grid: { left: 64, right: 12, top: 30, bottom: 24 },

@@ -57,10 +57,6 @@ export default {
     if (r.sister) ask.push(`${titleCase(r.sister.name)}, in the same system, sits at ${signedPct(r.sister.gap_pct)} against its peers. What does it buy, or use, differently?`);
     if (r.oi != null && r.oi < 0) ask.push("It is already below zero on patient care. Which service lines carry the loss, and what other income covers it?");
 
-    // Hospitals like it that closed a gap, only on the lines where this one is 15%+ above peers.
-    const far = { supplies: r.sp, drugs: r.dp };
-    const turns = Object.entries(card.turnaround || {}).filter(([k, t]) => t.examples && t.examples.length && far[k] != null && far[k] >= 0.15)
-      .map(([k, t]) => [k, t.examples[0], t]).slice(0, 3);
 
     const tbl = (head, rows) => el("div", { class: "tablewrap" }, el("table", { class: "sq-table brief-t" },
       el("thead", {}, el("tr", {}, ...head.map(([h, num]) => el("th", { class: num ? "num" : null }, h)))),
@@ -96,10 +92,8 @@ export default {
         el("h2", {}, "Questions the cost report cannot answer"),
         ask.length ? el("ol", { class: "brief-q" }, ...ask.map((q) => el("li", {}, q))) : el("p", {}, "Nothing in its figures stands out against peers."),
 
-        turns.length || r.sister ? el("h2", {}, "Who to call") : null,
-        turns.length || r.sister ? el("ul", { class: "brief-q" },
-          r.sister ? el("li", {}, `${titleCase(r.sister.name)}: the hospital in ${orgName(r.sys_name)} nearest its leanest quarter (${signedPct(r.sister.gap_pct)} against peers).`) : null,
-          ...turns.map(([k, e, t]) => el("li", {}, `${titleCase(e.name)} (${e.state}): cut ${CAT[k] || k} from ${signedPct(e.gap_from)} to ${signedPct(e.gap_to)} against its peers between ${e.from_year} and ${e.to_year}; one of ${t.closed} comparable hospitals that closed a gap like this.`))) : null,
+        r.sister ? el("h2", {}, "A sister hospital to compare with") : null,
+        r.sister ? el("p", {}, `${titleCase(r.sister.name)}, the hospital in ${orgName(r.sys_name)} nearest its leanest quarter (${signedPct(r.sister.gap_pct)} against peers). Its cost report may book supplies differently, so compare how before comparing how much.`) : null,
 
         el("p", { class: "muted small brief-foot" },
           `Figures as filed on the hospital's ${r.year} Medicare cost report (CMS form 2552-10), with HRSA 340B data and CMS's 2027 outpatient rule impact file. `,

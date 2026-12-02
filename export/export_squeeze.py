@@ -507,10 +507,15 @@ def main():
     # Movable equipment, general acute hospitals, full-year reports (Worksheet A-7 and A).
     # Age = accumulated depreciation / annual depreciation, the usual "average age" proxy.
     # Accumulated depreciation is filed as a negative (contra-asset) amount, hence abs().
-    equipment = [{"year": int(y), "hospitals": int(n), "purchases": float(pu), "lease": float(le),
+    # Purchases above 1.5 times the opening equipment balance, or with no opening balance, are
+    # filing errors (St. Cloud reported $2.99B on a $0.41B base in 2024) and are left out of the total.
+    equipment = [{"year": int(y), "hospitals": int(n), "purchases": float(pu), "trimmed": int(tr), "lease": float(le),
                   "lease_share_opex": round(float(lo), 5), "reinvestment": round(float(ri), 4), "age_years": round(float(ag), 2)}
-                 for y, n, pu, le, lo, ri, ag in con.sql("""
-        select file_year, count(*), coalesce(sum(movable_equip_purchases), 0), coalesce(sum(movable_equip_lease_cost), 0),
+                 for y, n, pu, tr, le, lo, ri, ag in con.sql("""
+        select file_year, count(*),
+               coalesce(sum(movable_equip_purchases) filter (where movable_equip_begin > 0 and movable_equip_purchases <= 1.5 * movable_equip_begin), 0),
+               count(*) filter (where movable_equip_purchases > 0 and not coalesce(movable_equip_begin > 0 and movable_equip_purchases <= 1.5 * movable_equip_begin, false)),
+               coalesce(sum(movable_equip_lease_cost), 0),
                coalesce(median(movable_equip_lease_cost / nullif(operating_expense, 0)), 0),
                median(movable_equip_purchases / nullif(movable_equip_begin, 0)),
                median(abs(movable_equip_accum_depreciation) / movable_equip_depreciation)

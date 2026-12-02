@@ -108,7 +108,7 @@ export default {
         el("p", { class: "use" }, el("strong", {}, "Use this to "), "see which hospitals the 2026 to 2028 pressures push below zero, and whether closing part of their own spending gap could cover the hit."),
         el("p", { class: "deck" },
           "Supply and drug prices are rising faster than inflation, tariffs threaten imported supplies, and the 2025 reconciliation law limits Medicaid provider taxes and steps down state-directed payments from 2028. ",
-          "Each general acute hospital's latest cost report is put through those pressures to see which would start losing money on patient care (revenue from patients minus the cost of treating them, before investment income and donations). Against each hit is what the hospital spends above its 25 closest look-alikes, the part it could most plausibly cut. ",
+          "Each general acute hospital's latest cost report is put through those pressures to see which would start losing money on patient care (revenue from patients minus the cost of treating them, before investment income and donations). Against each hit is what the hospital spends above its 25 closest look-alikes, which shows where to look, not a saving it can count on. ",
           "Pick a scenario, or set each assumption yourself.")),
       el("div", { class: "screenbar" }, scenSeg),
       el("details", { class: "edit" }, el("summary", {}, "Edit assumptions"), sliderSlot),
