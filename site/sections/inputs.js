@@ -18,11 +18,12 @@ export default {
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "Inputs"),
-        el("h1", {}, `Hospitals that outspend their closest peers on supplies, drugs, blood and linen did so by ${money(totalAbove)} in ${ins.year}`),
+        el("h1", {}, `Hospitals spending above their closest peers on supplies, drugs, blood and linen did so by up to ${money(totalAbove)} in ${ins.year}`),
         el("p", { class: "use" }, el("strong", {}, "Use this to "), "size where the money is, input by input, before choosing which category to work on first."),
         el("p", { class: "deck" },
           "Every hospital that takes Medicare files a yearly cost report. For each input, a hospital's spending is set beside the 25 hospitals most like it, matched on size, teaching, patients and specialty programs such as cancer or cardiac surgery. What it spends beyond their typical level is counted in dollars. ",
-          "This page goes input by input: what it costs, how much hospitals differ, and where the money sits."),
+          "This page goes input by input: what it costs, how much hospitals differ, and where the money sits. ",
+          "The dollar totals are an upper bound: half of hospitals sit above their peer median by construction, those below are not netted against them, and part of each gap is where a hospital books costs on its cost report rather than what it spends."),
         el("nav", { class: "presets" }, el("span", { class: "muted small" }, "Jump to: "),
           ...[["spend", "Supplies, drugs, blood and linen"], ["drugs340", "Drugs and 340B"], ["inventory", "Inventory and cash"],
             ["equipment", "Equipment"], ["services", "Hospital services"], ["linen", "Linen"], ["organs", "Organs"]].map(([id, t]) =>
@@ -151,7 +152,7 @@ function equipmentSection(eq) {
       `Accumulated depreciation now equals a median ${b.age_years.toFixed(1)} years of annual depreciation, up from ${a.age_years.toFixed(1)}. That measure counts fully depreciated equipment still on the books, so it shows direction better than exact age. `,
       "Per-scan and managed equipment service contracts may be booked as purchased services, which the cost report does not separate, so a shift to those would not show here."),
     el("div", { id: "eq-chart", class: "chart eq" }),
-    el("p", { class: "muted small" }, `Worksheet A-7, full-year reports of general acute hospitals (${b.hospitals.toLocaleString()} in ${b.year}). Dollars of each year. Purchases larger than one and a half times a hospital's opening equipment balance, or with no opening balance, are left out as filing errors (${b.trimmed ?? 0} reports in ${b.year}).`));
+    el("p", { class: "muted small" }, `Worksheet A-7, full-year reports of general acute hospitals (${b.hospitals.toLocaleString()} in ${b.year}). Dollars of each year. Purchases larger than three times a hospital's opening equipment balance, or over $50M with none, are left out as filing errors (${b.trimmed ?? 0} reports in ${b.year}).`));
 }
 
 function drawEquipment(eq) {
