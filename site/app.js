@@ -165,7 +165,7 @@ async function renderHome() {
     el("h2", {}, "The questions"),
     el("div", { class: "findings home" },
       row("#/inputs", "Inputs", `Hospitals above their closest peers on supplies, drugs, blood and linen spent up to ${money(above)} more than those peers in ${ins.year}, an upper bound that does not net hospitals below. ${C ? `Counted in days of their own spend, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of stock beyond the median ${C.reference_days} days.` : ""}`, miniInputs, "Where is the money?"),
-      row("#/hospitals", "Hospitals", `If 2026 to 2028 go as industry and CMS estimates suggest, with rising supply and drug prices, tariffs, Medicaid cuts and Medicare's 2027 outpatient rule, ${H.turn_negative} hospitals that now make money on patient care would start losing it. For ${H.covered_by_gap_close} of them, closing ${pct(summary.defaults.gap_close)} of the distance to their look-alikes' spending would cover the hit. The chart: how that count grows as prices rise from 0% to 20%.`, miniCurve, "Which hospitals can't absorb 2026 to 2028?"),
+      row("#/hospitals", "Hospitals", `One year of a Medicaid cut, supply and drug prices rising faster than revenue, and Medicare's 2027 outpatient rule would push ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals now above zero on total margin below it, ${H.thin_cash} of them with under 90 days of cash. The Medicaid cut does most of it. The chart: how the count grows as prices rise from 0% to 20%.`, miniCurve, "Which hospitals would a Medicaid cut push into losses?"),
       row("#/systems", "Systems", "Health systems share contracts and purchasing, but their hospitals' cost per case still ranges widely. How much does belonging to a system line its hospitals up?", null, "Do hospitals in one system spend alike?"),
       row("#/buyers", "Buyers", `Sold hospitals show financial warning signs more often than hospitals that stay with their owner: ${pct(warn.length / after.length, 1)} of sales, on a longer follow-up than the comparison group, so the size of the gap is being re-measured.`, miniBuyers, "What happens after a hospital is sold?"),
       po && poY ? row("#/transplant", "Organs", `Transplant centers passed on ${pct(po[poY].passed_on / po[poY].acquired)} of the organs they acquired in ${poY}, and what each program pays per organ against programs like it.`, miniOrgans, "What do transplant programs pay for organs?") : "",
@@ -243,15 +243,19 @@ function squeezePanel(r, summary) {
     if (x.v === "incomplete") {
       lines.push(el("p", {}, "This hospital's latest report is missing revenue, operating income, supply, drug or Medicaid figures, so the squeeze cannot be sized."));
     } else {
-      const parts = [["supplies", r.s * (a.supply_price + a.tariff_supply)], ["drugs", r.d * a.drug_price], ["Medicaid revenue", r.m * a.medicaid_cut]];
+      const g = a.revenue_growth || 0;
+      const parts = [["supplies", r.s * (a.supply_price + a.tariff_supply - g)], ["drugs", r.d * (a.drug_price - g)], ["Medicaid revenue", r.m * a.medicaid_cut]];
       if (a.opps_340b && r.o340) parts.push([r.o340 > 0 ? "2027 outpatient rule" : "2027 outpatient rule, a gain", Math.abs(r.o340 * a.opps_340b)]);
       lines.push(el("p", { class: "verdict " + x.v }, el("strong", {}, VERDICTS[x.v].label), " ", el("span", { class: "muted" }, VERDICTS[x.v].note)));
       lines.push(el("dl", { class: "sq" },
         el("dt", {}, "Exposure"), el("dd", {}, `${money(x.shock)} a year, ${pts(x.shock / r.npr)} of margin (`,
           parts.map(([k, v]) => `${k} ${money(v)}`).join(", "), ")"),
-        el("dt", {}, "Margin on patient care"), el("dd", {}, `${pct(r.oi / r.npr, 1)} before, ${pct(x.after / r.npr, 1)} after (${money(r.oi)} to ${money(x.after)})`),
-        r.gp ? el("dt", {}, "What its own gap could cover") : null,
-        r.gp ? el("dd", {}, `Closing ${share()} of its ${money(r.gp)} gap to look-alikes is worth ${money(x.offset)} a year.`) : null,
+        el("dt", {}, a.other_income ? "Total margin" : "Margin on patient care"), el("dd", {}, `${money(x.base)} before, ${money(x.after)} after`,
+          a.other_income && r.ot ? ` (patient care ${money(r.oi)}, other income ${money(r.ot)})` : ""),
+        r.dc != null ? el("dt", {}, "Cash on hand") : null,
+        r.dc != null ? el("dd", {}, `${r.dc} days of operating expense${r.dc < 90 ? ", under the 90 days lenders often look for" : ""}.`) : null,
+        x.offset ? el("dt", {}, "What its own gap could cover") : null,
+        x.offset ? el("dd", {}, `Closing ${share()} of its ${a.gap_drugs ? "supply and drug" : "supply"} spend above look-alikes is worth ${money(x.offset)} a year. A gap is where to look, not a saving it can count on.`) : null,
         r.b340 ? el("dt", {}, "340B") : null,
         r.b340 ? el("dd", {}, `In the program as ${r.b340t}${r.b340y ? ` since ${r.b340y}` : ""}, with ${r.cp} active contract pharmacies${r.cpp != null && r.cp ? `, ${pct(r.cpp)} of them owned by an insurer or its PBM` : ""} (HRSA). Drug peers are other 340B hospitals.`,
           r.o340 != null ? ` Under Medicare's 2027 outpatient rule it ${r.o340 > 0 ? "loses" : "gains"} about ${money(Math.abs(r.o340))} a year beyond the annual update, by CMS's estimate${r.a340 ? "" : "; it is exempt from the drug cut"} (`  : "",
@@ -276,9 +280,9 @@ function squeezePanel(r, summary) {
     spendBody,
     el("p", { class: "muted small" }, "Each line is measured differently and they overlap, so they are not added together. Gaps are where to look, not proof of waste."));
   const panel = el("section", { class: "panel squeeze" },
-    el("p", { class: "eyebrow" }, `If supply costs rise and Medicaid is cut, 2026 to 2028`),
+    el("p", { class: "eyebrow" }, "If Medicaid is cut and supply costs rise, one year"),
     el("p", { class: "muted small" }, `${PRESSURES} Applied to this hospital's ${r.year} cost report:`),
-    el("p", { class: "eyebrow" }, "Margin on patient care, a year"),
+    el("p", { class: "eyebrow" }, "Margin, a year"),
     steps,
     el("p", { class: "muted small" }, "Black marks are levels of margin; orange steps take margin away, blue steps add it back. The scale starts at the lowest level, not at zero, so the steps stay visible. Change the assumptions below and the steps follow."),
     body,
@@ -291,13 +295,16 @@ function squeezePanel(r, summary) {
 // Waterfall of patient-care margin: as filed, each pressure, after, and what closing the gap gets back.
 function drawSteps(node, r, a, x) {
   if (!node.isConnected) return;
-  const items = [["As filed", r.oi, "total"],
-    ["Supply prices and tariffs", -r.s * (a.supply_price + a.tariff_supply), "step"],
-    ["Drug prices", -r.d * a.drug_price, "step"],
-    ["Medicaid cut", -r.m * a.medicaid_cut, "step"]];
+  const g = a.revenue_growth || 0;
+  const items = a.other_income && r.ot
+    ? [["Patient care, as filed", r.oi, "total"], ["Other income", r.ot, "step"]]
+    : [["As filed", r.oi, "total"]];
+  items.push(["Supply prices and tariffs", -r.s * (a.supply_price + a.tariff_supply - g), "step"],
+    ["Drug prices", -r.d * (a.drug_price - g), "step"],
+    ["Medicaid cut", -r.m * a.medicaid_cut, "step"]);
   if (a.opps_340b && r.o340) items.push(["2027 outpatient rule", -r.o340 * a.opps_340b, "step"]);
   items.push(["After the pressures", x.after, "total"]);
-  if (x.offset) { items.push([`Close ${pct(a.gap_close)} of the gap`, x.offset, "step"]); items.push(["After closing it", x.after + x.offset, "total"]); }
+  if (x.offset) { items.push([`Close ${pct(a.gap_close)} of the ${a.gap_drugs ? "gap" : "supply gap"}`, x.offset, "step"]); items.push(["After closing it", x.after + x.offset, "total"]); }
   const base = [];
   let run = 0;
   for (const [, v, kind] of items) {
@@ -345,7 +352,7 @@ function drawStepsNarrow(node, items, bars, lo, hi) {
     grid: { left: lw, right: 12, top: 6, bottom: 28, outerBoundsMode: "none" },
     tooltip: { trigger: "item", formatter: (p) => `${p.data.name}: ${money(p.data.value[3])}` },
     yAxis: { type: "category", inverse: true, data: items.map((d) => d[0]), axisTick: { show: false }, axisLine: { show: false },
-      axisLabel: { width: lw - 10, overflow: "truncate", formatter: (v, i) => { const [, val, kind] = items[i]; const nm = v === "Supply prices and tariffs" ? "Supply prices, tariffs" : v;
+      axisLabel: { width: lw - 10, overflow: "truncate", formatter: (v, i) => { const [, val, kind] = items[i]; const nm = v === "Supply prices and tariffs" ? "Supply prices, tariffs" : v.startsWith("Close ") ? v.replace(" of the supply gap", ", supplies").replace(" of the gap", "") : v;
         return `{n|${nm}}\n{${kind === "total" ? "t" : "v"}|${kind !== "total" && val > 0 ? "+" : ""}${minus(money(val))}}`; },
         rich: { n: { color: css("--ink"), fontSize: 12, align: "right" }, t: { color: css("--ink"), fontSize: 12, fontWeight: 600, align: "right", lineHeight: 16 },
           v: { color: css("--muted"), fontSize: 12, align: "right", lineHeight: 16 } } } },

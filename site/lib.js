@@ -106,7 +106,7 @@ export function stacked(node, xs, top, bottom) {
 // Scenario assumptions for the margin squeeze, shared by the home page, hospital
 // cards, systems and the screen. Defaults come from data/squeeze/summary.json;
 // the reader's last setting is remembered in this browser when storage allows.
-const SCENARIO_KEY = "squeeze-scenario-v1";
+const SCENARIO_KEY = "squeeze-scenario-v2";
 export const scenario = { values: null, defaults: null };
 export function initScenario(defaults) {
   if (scenario.defaults) return scenario.values;

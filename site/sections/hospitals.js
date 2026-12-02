@@ -14,9 +14,8 @@ const SCENARIOS = {
   no340: ["Without the 2027 outpatient rule", { opps_340b: 0 }],
 };
 const LISTS = [
-  ["below_gap_other", "Losing money even with other income, and 15%+ above peers"],
-  ["below_gap", "Below zero on patient care, 15%+ above peers"],
-  ["covers", "Where the supply gap covers the hit"],
+  ["below_gap", "Below zero already, 15%+ above peers"],
+  ["covers", "Where closing part of the supply gap would cover the hit"],
   ["drugs340", "340B hospitals 15%+ above 340B peers on drugs"],
 ];
 
@@ -27,16 +26,17 @@ function rule340Section(R, rows) {
   requestAnimationFrame(() => drawRule(box, rows));
   return el("section", { class: "panel case" },
     el("p", { class: "eyebrow" }, "Final rule, 1 January 2027"),
-    el("h3", {}, `Medicare's 2027 outpatient rule takes about ${money(R.in_340b_net)} a year from 340B hospitals and gives ${money(-R.others_net)} to the rest`),
+    el("h3", {}, `Medicare's 2027 outpatient rule costs the 340B hospitals its drug cut applies to about ${money(R.affected_net)} a year, net`),
     el("p", {},
       "From January 2027 Medicare pays hospitals in the 340B discount program the drug's average sales price minus 28% for outpatient drugs they bought at the discount, instead of plus 6%. ",
       "To keep the total unchanged, every hospital's other outpatient payments rise 7.5%, and a 2% deduction from those payments repays Medicare for raises it made from 2018 to 2022. Rural sole community, children's and cancer hospitals are exempt from the drug cut. ",
-      `CMS publishes its own estimate of each hospital's outpatient payments under the rule. Beyond the 2.3% annual update, ${R.affected_losing.toLocaleString()} of the ${R.affected.toLocaleString()} 340B hospitals the cut applies to come out behind, a median ${money(R.affected_median)} a year, and ${R.others_gaining.toLocaleString()} of ${R.others.toLocaleString()} hospitals outside the program come out ahead. `,
-      `The stress test includes it by default: ${R.turn_negative_on} hospitals go below zero on patient care with it and ${R.turn_negative_off} without, and closing half the gap covers ${R.covered_on} with it.`),
+      `CMS publishes its own estimate of each hospital's outpatient payments under the rule. Beyond the 2.3% annual update, ${R.affected_losing.toLocaleString()} of the ${R.affected.toLocaleString()} 340B hospitals the cut applies to come out behind, a median ${money(R.affected_median)} a year, about ${(R.affected_median_points * 100).toFixed(2)} points of margin. ${R.others_gaining.toLocaleString()} of ${R.others.toLocaleString()} hospitals outside the program come out ahead, together ${money(-R.others_net)} a year. `,
+      `It is not a simple transfer: across all hospitals in CMS's file the net change is ${money(-R.total_net)} a year, because the file also carries the higher remedy deduction and the rule's smaller changes. It covers traditional Medicare only; Medicare Advantage contracts priced off these rates would carry it further. `,
+      `The stress test includes it by default: ${R.turn_negative_on} hospitals go below zero with it and ${R.turn_negative_off} without.`),
     box,
     el("p", { class: "muted small" }, "Each dot is a hospital: its gain or loss under the rule as a share of its net patient revenue. Effects beyond two points are drawn at the edge; hover for the hospital, click for its card."),
     el("div", { class: "tablewrap" }, el("table", { class: "sq-table" },
-      el("thead", {}, el("tr", {}, el("th", {}, "Largest net losses"), el("th", { class: "num" }, "A year"), el("th", { class: "num" }, "Margin points"))),
+      el("thead", {}, el("tr", {}, el("th", {}, "Hit hardest (losing $1M or more), by share of revenue"), el("th", { class: "num" }, "A year"), el("th", { class: "num" }, "Margin points"))),
       el("tbody", {}, ...R.largest_losses.map((h) => el("tr", {},
         el("td", {}, el("a", { href: `#/${h.ccn}` }, titleCase(h.name)), el("div", { class: "meta" }, h.state)),
         el("td", { class: "num strong" }, money(h.o340)),
@@ -104,18 +104,18 @@ export default {
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, `Hospitals, ${yr} Medicare cost reports`),
-        el("h1", {}, "What rising supply costs and Medicaid cuts would do to each hospital, 2026 to 2028"),
-        el("p", { class: "use" }, el("strong", {}, "Use this to "), "see which hospitals the 2026 to 2028 pressures push below zero, and whether closing part of their own spending gap could cover the hit."),
+        el("h1", {}, "Which hospitals a Medicaid cut and rising supply costs would push into losses"),
+        el("p", { class: "use" }, el("strong", {}, "Use this to "), "see which hospitals one year of these pressures would push below zero, how much cash they hold, and whether their supply spending leaves room to respond."),
         el("p", { class: "deck" },
-          "Supply and drug prices are rising faster than inflation, tariffs threaten imported supplies, and the 2025 reconciliation law limits Medicaid provider taxes and steps down state-directed payments from 2028. ",
-          "Each general acute hospital's latest cost report is put through those pressures to see which would start losing money on patient care (revenue from patients minus the cost of treating them, before investment income and donations). Against each hit is what the hospital spends above its 25 closest look-alikes, which shows where to look, not a saving it can count on. ",
+          "The 2025 reconciliation law limits Medicaid provider taxes and steps down state-directed payments from 2028, supply and drug prices are rising faster than revenue, tariffs threaten imported supplies, and Medicare's 2027 outpatient rule pays 340B hospitals less for drugs. ",
+          "Each general acute hospital's latest cost report is put through one year of those pressures. Margin here counts all income, including investments and donations, as a lender or board would; you can switch to the margin on patient care alone. ",
           "Pick a scenario, or set each assumption yourself.")),
       el("div", { class: "screenbar" }, scenSeg),
       el("details", { class: "edit" }, el("summary", {}, "Edit assumptions"), sliderSlot),
       sqHead, sqLine, vbar,
       el("h3", {}, "As supply and drug prices rise"),
       curveBox, curveNote,
-      el("h3", {}, "Where the supply gap covers the hit"),
+      el("h3", {}, "Where closing part of the supply gap would cover the hit"),
       covers,
       rule340Section(summary.rule_340b, rows),
       el("h2", {}, "Lists to start from"),
@@ -127,7 +127,9 @@ export default {
           el("p", {}, `Figures are as filed on each general acute hospital's latest full-year Medicare cost report (${yr} for ${summary.coverage.hospitals.toLocaleString()} hospitals). Nothing is audited or corrected.`),
           el("p", {}, "Peers are the 25 hospitals most like each one in beds, teaching, outpatient share, Medicaid share, rural or urban setting, estimated case mix and specialty programs, never in spending. The gap is the hospital's own spend minus the peers' median cost per adjusted discharge times its own volume, for supplies and implants and for drugs and pharmacy. Drug peers must also share the census region, transplant status and 340B status that year. Gaps beyond -60% or +150% of peers are left out as booking differences."),
           el("p", {}, "Specialty programs matched on: open heart surgery, burn and trauma units, transplant activity and implant-heavy surgery for supplies; chemotherapy, burn units, cancer discharges and radiation therapy for drugs (CMS Provider of Services file, Medicare discharges by DRG, cost report lines). After that matching, those programs explain about 1% of the differences that remain between hospitals (2024). Hospitals with burn units still run about 23% above their peers on drugs, and outpatient infusion volume is not published per hospital."),
-          el("p", {}, "The squeeze is a stress test: revenue, volume and costs held as filed, then supply and drug prices, a tariff on supplies and a cut to net Medicaid revenue applied. It is not a forecast. Margin on patient care is revenue from patients minus the cost of caring for them. It leaves out other income (investments, donations, grants, cafeteria and parking), which is why about half of hospitals are below zero on it; with other income the median 2024 margin is about +6.5%. The Medicaid cut is one percentage for every state."),
+          el("p", {}, "The stress test applies one year of pressure to each hospital's latest cost report. Revenue and every cost other than supplies and drugs grow at the revenue rate (2.3% by default, CMS's 2027 outpatient update); supply and drug prices grow at their own rates, so only the excess counts; Medicaid net revenue is cut; and CMS's own estimate of the 2027 outpatient rule is applied. It is not a forecast."),
+          el("p", {}, "Margin counts other income (investments, donations, grants, cafeteria and parking) by default. Margin on patient care alone leaves it out, which is why about half of hospitals are below zero on that measure. Days of cash are cash and short-term investments over a day's operating expense, from the cost report balance sheet."),
+          el("p", {}, "The Medicaid cut is one percentage for every state, so it is illustrative: the law's effect depends on how much each state relies on provider taxes and directed payments. Closing a gap counts supplies only unless drug gaps are switched on, since drug spending above peers often comes with pharmacy or infusion revenue. In this project's data, about one in five hospitals that ran 15% or more above their peers got within 5% in three years, which is why the default is 20%."),
           el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10), Medicare inpatient discharges by DRG, the CMS Provider of Services file, the HRSA 340B covered entity daily export; scenario defaults from Kaufman Hall, AHA and HFMA, cited under each slider."))));
 
     const cChart = chart(curveBox);
@@ -140,8 +142,12 @@ export default {
       const share = pct(a.gap_close);
       const hp = headline(rows, { ...a, medicaid_cut: 0, opps_340b: 0 });
       const hm = headline(rows, { ...a, supply_price: 0, drug_price: 0, tariff_supply: 0, opps_340b: 0 });
-      sqHead.textContent = `${h.turn_negative.toLocaleString()} of ${h.positive_before.toLocaleString()} hospitals above zero on patient care go below it; closing ${share} of the supply gap covers ${h.covered_by_gap_close.toLocaleString()}`;
-      sqLine.textContent = `${h.counts.lean || 0} of them are already at or below their peers, with no supply gap to close. The gap does more against prices than against Medicaid: with these price increases alone it covers ${hp.covered_by_gap_close} of ${hp.turn_negative}; with this Medicaid cut alone, ${hm.covered_by_gap_close} of ${hm.turn_negative}.`;
+      const hi = headline(rows.map((r) => ({ ...r, s: r.s == null ? null : r.s / summary.supply_capture })), a);
+      const basis = a.other_income ? "total margin" : "margin on patient care";
+      sqHead.textContent = `${h.turn_negative.toLocaleString()} of ${h.positive_before.toLocaleString()} hospitals above zero on ${basis} would go below it, ${h.thin_cash.toLocaleString()} of them with under 90 days of cash`;
+      sqLine.textContent = `With the Medicaid cut alone, ${hm.turn_negative} would; with the price increases alone, ${hp.turn_negative}. ` +
+        `The cost report's supply lines miss supplies some hospitals book inside departments; counting supply spend at the fuller level gives ${hi.turn_negative}, so read the count as ${Math.min(h.turn_negative, hi.turn_negative)} to ${Math.max(h.turn_negative, hi.turn_negative)}. ` +
+        `Closing ${share} of the supply spend above peers would cover ${h.covered_by_gap_close}${a.gap_drugs ? " (drug gaps included)" : ""}; ${h.counts.lean || 0} are already at or below their peers.`;
 
       const counts = VERDICT_ORDER.map((k) => h.counts[k] || 0);
       const most = Math.max(...counts, 1);
@@ -170,13 +176,13 @@ export default {
             areaStyle: { color: css("--accent-soft"), opacity: 0.5 } },
         ],
       }, true);
-      curveNote.textContent = `Supply and drug prices rising together by the amount on the axis, tariffs at zero, Medicaid revenue down ${pct(a.medicaid_cut)}. The distance between the lines is what closing ${share} of the supply and drug gap is worth, counted in hospitals kept at zero or better.`;
+      curveNote.textContent = `Supply and drug prices rising together by the amount on the axis, tariffs at zero, revenue up ${pct(a.revenue_growth, 1)}. The Medicaid cut (${pct(a.medicaid_cut)}) and the 2027 outpatient rule stay on throughout, so the line starts above zero even with no price increase. The distance between the lines is what closing ${share} of the supply gap is worth, counted in hospitals kept at zero or better.`;
 
       const list = rows.map((r) => ({ r, x: verdict(r, a) })).filter((o) => o.x.v === "covers")
         .sort((p, q) => q.r.gp - p.r.gp).slice(0, 8);
       covers.replaceChildren(...(list.length ? list.map(({ r, x }) => el("li", {},
         el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), ` (${titleCase(r.city || "")}, ${r.state}${r.sys_name ? ", " + orgName(r.sys_name) : ""}): `,
-        `${money(x.after)} on patient care after the shock; ${share} of its gap is ${money(x.offset)}.`))
+        `${money(x.after)} after the pressures; ${share} of its gap above peers is ${money(x.offset)}${r.dc != null ? `; ${r.dc} days of cash` : ""}.`))
         : [el("li", {}, "None under these assumptions.")]));
     }
     paint();

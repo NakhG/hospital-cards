@@ -7,9 +7,8 @@ import { verdict, VERDICTS } from "./squeeze-math.js";
 const SHOW = 150;
 // Starting lists, each a set of filters. #/screen/<key> opens one.
 const PRESETS = {
-  below_gap: { label: "Below zero on patient care, 15%+ above peers", f: { v: "below_gap", sort: "gap" } },
-  below_gap_other: { label: "Same, and still below zero after other income", f: { v: "below_gap", oth: "neg", sort: "gap" } },
-  covers: { label: "Supply gap covers the hit", f: { v: "covers", sort: "gap" } },
+  below_gap: { label: "Below zero already, 15%+ above peers", f: { v: "below_gap", sort: "gap" } },
+  covers: { label: "Closing part of the supply gap would cover the hit", f: { v: "covers", sort: "gap" } },
   drugs340: { label: "In 340B, 15%+ above 340B peers on drugs", f: { b340: "y", dmin: 0.15, sort: "gap" } },
 };
 const SORTS = {
@@ -95,7 +94,7 @@ export default {
         el("p", { class: "eyebrow" }, el("a", { href: "#/hospitals" }, "Hospitals"), " · Screen"),
         el("h1", {}, preset ? preset.label : "Every general acute hospital, ranked by how much rising supply costs and Medicaid cuts would take from its margin"),
         el("p", { class: "use" }, el("strong", {}, "Use this to "), "build a target list: filter by state, ownership, 340B, size or Medicaid share, sort by exposure or gap, and download it."),
-        el("p", { class: "lede" }, `${PRESSURES} Exposure is what those pressures, at the sizes set below, would take out of each hospital's patient care margin on its ${summary.data_year} cost report. `,
+        el("p", { class: "lede" }, `${PRESSURES} Exposure is what those pressures, at the sizes set below, would take out of each hospital's margin (total margin unless switched to patient care) on its ${summary.data_year} cost report, beyond revenue growth. `,
           "Gap above peers is supply and drug spend above the 25 most comparable hospitals, split into supplies and drugs underneath; gap to system leanest quarter is the same against its own sister hospitals. The two overlap. Gaps are where to look, not proof of waste.")),
       el("div", { class: "presets" }, el("span", { class: "muted small" }, "Start from: "),
         ...Object.entries(PRESETS).map(([k, x]) => el("a", { class: "pill" + (params[0] === k ? " on" : ""), href: `#/screen/${k}` }, x.label)),

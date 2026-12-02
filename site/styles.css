@@ -548,3 +548,7 @@ a.homerow .mini { height: 74px; margin: 4px 0 6px; pointer-events: none; }
 /* Home: lead finding and follow-up questions */
 .chart.pairs.hero { margin: 8px 0 4px; }
 a.homerow p.q { font-weight: 600; font-size: 17px; margin: 0 0 4px; }
+
+/* On/off assumptions */
+.slider.toggle .slabel { justify-content: flex-start; gap: 8px; align-items: center; cursor: pointer; }
+.slider.toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
