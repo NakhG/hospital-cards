@@ -100,14 +100,14 @@ let homeToken = 0;
 async function renderHome() {
   disposeCharts();
   const token = ++homeToken;
-  const [sq, ins, buyers, sales, tx, dev] = await Promise.all([loadSqueeze(), getJSON("data/insights.json"),
+  const [sq, ins, buyers, sales, tx, dev, bench] = await Promise.all([loadSqueeze(), getJSON("data/insights.json"),
     getJSON("data/buyers/summary.json"), getJSON("data/buyers/sales.json"),
-    getJSON("data/transplant/insights.json").catch(() => null), getJSON("data/devices/insights.json").catch(() => null)]);
+    getJSON("data/transplant/insights.json").catch(() => null), getJSON("data/devices/insights.json").catch(() => null), getJSON("data/benchmark.json")]);
+  const BM = bench.summary;
   if (token !== homeToken || location.hash.split("/")[1]) return;
   const { summary } = sq;
   const S = summary.systems, T = summary.system_test, H = summary.headline, C = summary.inventory?.cash;
   const pts = (v) => Math.round(v * 100);
-  const above = ["supplies", "drugs", "blood", "linen"].reduce((a, k) => a + (ins.categories[k].gap_dollars || 0), 0);
   const po = tx && tx.passed_on && tx.passed_on.all_organs;
   const poY = po ? Object.keys(po).sort().pop() : null;
 
@@ -120,11 +120,6 @@ async function renderHome() {
   };
   const ax = { show: false };
   const base = (o) => ({ animation: false, grid: { left: 4, right: 4, top: 6, bottom: 18 }, xAxis: ax, yAxis: ax, ...o });
-  const cats = ["supplies", "drugs", "blood", "linen"];
-  const miniInputs = (n) => chart(n).setOption(base({ grid: { left: 4, right: 4, top: 16, bottom: 18 },
-    xAxis: { type: "category", data: ["Supplies", "Drugs", "Blood", "Linen"], axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 10, interval: 0 } },
-    yAxis: ax, series: [{ type: "bar", silent: true, barWidth: "46%", data: cats.map((k) => ins.categories[k].gap_dollars || 0), itemStyle: { color: css("--accent"), borderRadius: [3, 3, 0, 0] },
-      label: { show: true, position: "top", color: css("--ink"), fontSize: 10, formatter: (p) => money(p.value, 1) } }] }));
   // Lines: only the first and last points are marked and labelled.
   const ends = (n, txt) => ({ symbolSize: (v, p) => (p.dataIndex === 0 || p.dataIndex === n - 1 ? 5 : 0),
     label: { show: true, position: "top", fontSize: 10, color: css("--ink"), formatter: (p) => (p.dataIndex === 0 || p.dataIndex === n - 1 ? txt(p.value) : "") } });
@@ -161,7 +156,7 @@ async function renderHome() {
       el("p", {}, "Cost reports show what a hospital spent and where it booked it, not what it paid per item or how much it used. Where that limits an answer, the page says so.")),
     el("h2", {}, "The questions"),
     el("div", { class: "findings home" },
-      row("#/inputs", "Inputs", `Hospitals above their closest peers on supplies, drugs, blood and linen spent up to ${money(above)} more than those peers in ${ins.year}, an upper bound that does not net hospitals below. ${C ? `Counted in days of their own spend, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of stock beyond the median ${C.reference_days} days.` : ""}`, miniInputs, "Where is the money?"),
+      row("#/inputs", "Inputs", `${BM.supply_flags} hospitals spent the most on supplies for the patients and services they have, two years running: about ${money(BM.supply_dollars)} above the level marking the costliest quarter in ${BM.year}, an upper bound. ${C ? `Separately, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of inventory beyond the median ${C.reference_days} days of their own spend.` : ""}`, null, "Where is the money?"),
       row("#/hospitals", "Hospitals", `One year of a Medicaid cut, supply and drug prices rising faster than revenue, and Medicare's 2027 outpatient rule would push ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals now above zero on total margin below it, ${H.thin_cash} of them with under 90 days of cash. The Medicaid cut does most of it. The chart: how the count grows as prices rise from 0% to 20%.`, miniCurve, "Which hospitals would a Medicaid cut push into losses?"),
       row("#/systems", "Systems", "Health systems share contracts and purchasing, but their hospitals' cost per case still ranges widely. How much does belonging to a system line its hospitals up?", null, "Do hospitals in one system spend alike?"),
       row("#/buyers", "Buyers", `Lasting financial warning signs followed ${buyers.warning} of ${buyers.observed} hospital sales that could be followed (${pct(buyers.rate, 1)}), against about ${pct(buyers.expected_rate, 1)} for comparable hospitals not sold: too few to call it an effect of the sale. Buyers do tend to buy hospitals already under strain.`, miniBuyers, "What happens after a hospital is sold?"),
@@ -173,6 +168,23 @@ async function renderHome() {
 }
 
 // Supplies and drugs separately, with the sister hospital's position beside them.
+// The booking-proof benchmark (export/export_benchmark.py): supply cost against what hospitals
+// with the same service mix, size, teaching, programs, 340B and state spend.
+const BENCH_NOTES = {
+  few_medicare: "it sees few traditional Medicare patients, so Medicare data describe its patients poorly",
+  public: "it is publicly owned, and public hospitals often report costs differently",
+  academic: "it is a major teaching hospital, whose rarest and most complex care the case mix may not capture",
+  small: "it has under 60 beds, where a few costly cases move the figures",
+};
+function benchLine({ s, h }) {
+  const parts = [`Supply cost per adjusted discharge ${signedPct(h.s)} against what hospitals with its service mix, size, teaching, programs, 340B status and state spend (${s.year}).`];
+  if (h.sf) parts.push(` In the costliest quarter in both ${s.years[0]} and ${s.years[1]}, on the supply lines and on all non-salary clinical cost, about ${money(h.sx)} above the level that marks the costliest quarter. A place to look, not a saving.`);
+  else if (h.s > s.supply_level) parts.push(" High on the supply lines, but not on all non-salary clinical cost or not both years, so part of it may be where costs are booked.");
+  if (h.df) parts.push(` Its drug cost is also in the costliest quarter both years, which public data cannot separate from infusion, specialty pharmacy or 340B volume.`);
+  if (h.notes.length && (h.sf || h.s > s.supply_level)) parts.push(` Read with care: ${h.notes.map((k) => BENCH_NOTES[k]).join("; ")}.`);
+  return parts.join("");
+}
+
 function gapTable(r) {
   if (r.sp == null) return null;
   const sis = r.sister && view.sqBy ? view.sqBy.get(r.sister.ccn) : null;
@@ -196,8 +208,8 @@ function stockAbove(r, summary) {
   const days = r.invd / (1 + r.gap_pct);
   if (days > C.max_days) return "";
   const independent = !r.sys && !r.own;
-  const parts = [` That is ${Math.round(days)} days of its own spend, against a median of ${C.reference_days}`];
-  if (days > C.reference_days) parts.push(`; at the median it would hold about ${money(r.inv * (1 - C.reference_days / days))} less${independent ? "" : ", though a system may keep stock for sister hospitals here"}`);
+  const parts = [` That is ${Math.round(days)} days of its own supply and drug spend, against a median of ${C.reference_days}`];
+  if (days > 2 * C.reference_days) parts.push(`, well above most hospitals${independent ? "" : ", though a system may keep stock for sister hospitals here"}. Days depend partly on which spending the cost report's supply lines capture`);
   if (independent && r.apd != null) parts.push(`. It pays its bills in ${r.apd} days of expenses`);
   return parts.join("") + ".";
 }
@@ -208,10 +220,9 @@ function servicesLine(svc, summary) {
   const names = Object.fromEntries(((summary && summary.services && summary.services.services) || []).map((s) => [s.line, s.name.toLowerCase()]));
   const above = Object.entries(svc).filter(([, v]) => v[2] > 0).sort((p, q) => q[1][2] - p[1][2]);
   if (!above.length) return "At or below the median for hospitals its size, at its local wages, on housekeeping, dietary, maintenance and linen.";
-  const total = above.reduce((s, [, v]) => s + v[2], 0);
-  return [`${money(total)} a year above the median for hospitals its size at its local wages, after overhead allocation: `,
-    above.slice(0, 3).map(([k, v]) => `${names[k] || k} ${money(v[2])} (${unitMoney(v[0])} against ${unitMoney(v[1])} per adjusted patient day, ${{ "in-house": "run in-house", contracted: "contracted", mixed: "partly contracted" }[v[3]]})`).join("; "),
-    ". Compared by size and the CMS wage index, not matched peers; plant operations is left out because it carries building costs. ", el("a", { href: "#/inputs" }, "In-house against contracted"), "."];
+  return ["Above the median for hospitals its size at its local wages, per adjusted patient day after overhead allocation: ",
+    above.slice(0, 3).map(([k, v]) => `${names[k] || k} ${unitMoney(v[0])} against ${unitMoney(v[1])} (${{ "in-house": "run in-house", contracted: "contracted", mixed: "partly contracted" }[v[3]]})`).join("; "),
+    ". Overhead allocation and how a department is booked move these figures, so they are a question to ask, not dollars to save. Plant operations is left out because it carries building costs. ", el("a", { href: "#/inputs" }, "In-house against contracted"), "."];
 }
 
 // The squeeze verdict at the top of a general acute card.
@@ -231,10 +242,11 @@ function squeezePanel(r, summary) {
         : [r.gp === 0 ? `It spends at or below its 25 closest look-alikes on supplies and drugs (${signedPct(r.gap_pct)}).`
           : `${money(r.gp)} a year above its 25 closest look-alikes on supplies and drugs (${signedPct(r.gap_pct)}).`,
           gapTable(r)]),
+      view.bench && view.bench.h ? el("dt", {}, "For what it treats") : null,
+      view.bench && view.bench.h ? el("dd", {}, benchLine(view.bench)) : null,
       el("dt", {}, "Inside its system"), el("dd", {}, systemLine(r)),
-      r.invd != null ? el("dt", {}, "Supplies and drugs on hand") : null,
-      r.invd != null ? el("dd", {}, `${r.invd} days of what comparable hospitals spend in a day${view.sqSummary?.inventory ? ` (hospitals within 5% of their peers hold a median ${view.sqSummary.inventory.near_peers_median_days})` : ""}.`,
-        stockAbove(r, view.sqSummary)) : null,
+      r.invd != null ? el("dt", {}, "Inventory on hand") : null,
+      r.invd != null ? el("dd", {}, stockAbove(r, view.sqSummary).trim()) : null,
       view.svc ? el("dt", {}, "Support services") : null,
       view.svc ? el("dd", {}, servicesLine(view.svc, view.sqSummary)) : null));
     if (x.v === "incomplete") {
@@ -570,9 +582,10 @@ function paintCard() {
 async function renderCard(ccn, year) {
   const entry = store.index.find((h) => h.c === ccn);
   if (!entry) { $("#app").replaceChildren(el("p", {}, "No hospital with that number.")); return; }
-  const [cards, tx, sqd, svc] = await Promise.all([loadState(entry.s || "XX"), getJSON("data/transplant/by_ccn.json").catch(() => ({})),
-    loadSqueeze().catch(() => null), getJSON("data/squeeze/services.json").catch(() => ({}))]);
+  const [cards, tx, sqd, svc, bench] = await Promise.all([loadState(entry.s || "XX"), getJSON("data/transplant/by_ccn.json").catch(() => ({})),
+    loadSqueeze().catch(() => null), getJSON("data/squeeze/services.json").catch(() => ({})), getJSON("data/benchmark.json").catch(() => null)]);
   view.svc = svc[ccn] || null;
+  view.bench = bench ? { s: bench.summary, h: bench.by_ccn[ccn] || null } : null;
   view.sq = sqd ? sqd.byCcn.get(ccn) || null : null;
   view.sqSummary = sqd ? sqd.summary : null;
   view.sqBy = sqd ? sqd.byCcn : null;

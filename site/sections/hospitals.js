@@ -1,4 +1,4 @@
-// Hospitals: the 2026 to 2028 stress test across every general acute hospital, and the way into the screen and cards.
+// Hospitals: the one-year stress test across every general acute hospital, and the way into the screen and cards.
 // Data: site/data/squeeze/{summary,hospitals}.json from export/export_squeeze.py.
 import { el, css, money, pct, titleCase, orgName, chart, scenario, setScenario, minus, labelWidth, isNarrow } from "../lib.js";
 import { loadSqueeze, sliders } from "./squeeze-ui.js";

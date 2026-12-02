@@ -3,35 +3,35 @@
 import { $, el, getJSON, css, money, unitMoney, pct, signedPct, titleCase, orgName, chart, minus, labelWidth, stacked } from "../lib.js";
 import { loadSqueeze } from "./squeeze-ui.js";
 
-const SPEND = ["supplies", "drugs", "blood", "linen"];
 
 export default {
   path: "inputs",
   nav: "Inputs",
   async render(app) {
-    const [ins, metrics, sq] = await Promise.all([getJSON("data/insights.json"), getJSON("data/metrics.json"), loadSqueeze()]);
+    const [ins, metrics, sq, bench] = await Promise.all([getJSON("data/insights.json"), getJSON("data/metrics.json"), loadSqueeze(), getJSON("data/benchmark.json")]);
+    const B = bench.summary;
     const { summary } = sq;
     const c = (k) => ins.categories[k];
     const label = (k) => metrics.spend_categories.find((x) => x.key === k).label;
-    const totalAbove = SPEND.reduce((a, k) => a + (c(k).gap_dollars || 0), 0);
 
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "Inputs"),
-        el("h1", {}, `Hospitals spending above their closest peers on supplies, drugs, blood and linen did so by up to ${money(totalAbove)} in ${ins.year}`),
-        el("p", { class: "use" }, el("strong", {}, "Use this to "), "size where the money is, input by input, before choosing which category to work on first."),
+        el("h1", {}, `${B.supply_flags} hospitals spent the most on supplies for what they treat, two years running`),
+        el("p", { class: "use" }, el("strong", {}, "Use this to "), "see how much hospitals spend on each input, which ones spend most for the patients and services they have, and what else ties up money: stock, equipment and support services."),
         el("p", { class: "deck" },
-          "Every hospital that takes Medicare files a yearly cost report. For each input, a hospital's spending is set beside the 25 hospitals most like it, matched on size, teaching, patients and specialty programs such as cancer or cardiac surgery. What it spends beyond their typical level is counted in dollars. ",
-          "This page goes input by input: what it costs, how much hospitals differ, and where the money sits. ",
-          "The dollar totals are an upper bound: half of hospitals sit above their peer median by construction, those below are not netted against them, and part of each gap is where a hospital books costs on its cost report rather than what it spends."),
+          `In both ${B.years[0]} and ${B.years[1]}, ${B.supply_flags} of ${B.tested.toLocaleString()} general acute hospitals were in the costliest quarter for supply cost per adjusted discharge, after accounting for their Medicare case mix, outpatient services, size, teaching, specialty programs, 340B status and state. `,
+          "Their total non-salary clinical cost was also in the costliest quarter both years, so the gap is not a matter of where they book supplies on the cost report. ",
+          `In ${B.year} they spent about ${money(B.supply_dollars)} more on supplies than the level that marks the costliest quarter for hospitals with their profile, which is itself ${signedPct(B.supply_level)} above the typical one.`),
+        el("p", {},
+          `Much of that sits in a few academic medical centers with rare, complex care and in public or integrated hospitals whose patients Medicare's data describe poorly. Leaving out hospitals with very few traditional Medicare patients and those under 60 beds gives ${B.supply_flags_clean} hospitals and ${money(B.supply_dollars_clean)}. `,
+          "It is an upper bound on what is worth a look, not a saving. Each hospital's own page shows whether it is flagged and why the comparison may not fit it. ",
+          `Drug spending is shown as a count only (${B.drug_flags} hospitals in the costliest quarter both years), because public data cannot separate it from outpatient infusion, specialty pharmacy or 340B volume.`),
         el("nav", { class: "presets" }, el("span", { class: "muted small" }, "Jump to: "),
           ...[["spend", "Supplies, drugs, blood and linen"], ["drugs340", "Drugs and 340B"], ["inventory", "Inventory and cash"],
             ["equipment", "Equipment"], ["services", "Hospital services"], ["linen", "Linen"], ["organs", "Organs"]].map(([id, t]) =>
             el("a", { class: "pill", href: `#/inputs`, onclick: (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); } }, t)))),
-      el("h2", {}, `Spend above closest peers, by input, ${ins.year}`),
-      el("div", { id: "by-input", class: "panel chart", style: "height:220px" }),
-      el("p", { class: "muted small" }, "Total dollars that hospitals spending more than their peers spent above the peer median, summed over hospitals. Hover for how many hospitals were 15% or more above."),
-      spendSection(ins, c, label),
+      spendSection(),
       drugSection(summary, sq.rows),
       inventorySection(summary.inventory),
       equipmentSection(summary.equipment),
@@ -39,33 +39,25 @@ export default {
       linenSection(summary.linen),
       organSection(),
       el("h2", {}, "How to read the numbers"),
-      el("p", {}, "Figures are as each hospital filed them on its Medicare cost report, in nominal dollars. A gap is a starting point for a question, not proof of waste. Spend per adjusted discharge combines what a hospital pays per item, how much it uses and its mix of patients; the cost report cannot separate price from quantity."));
+      el("p", {}, "Figures are as each hospital filed them on its Medicare cost report, in nominal dollars. Spend per adjusted discharge combines what a hospital pays per item, how much it uses and its mix of patients; the cost report cannot separate price from quantity."),
+      el("details", { class: "benchwrap" }, el("summary", {}, "How the costliest quarter is found"),
+        el("div", { class: "method" },
+          el("p", {}, "For each year, each hospital's supply cost per adjusted discharge is compared with what hospitals of its kind spend: the same Medicare inpatient case mix and share of surgical and device-heavy cases, the same Medicare outpatient mix, outpatient share of revenue, beds, teaching, Medicaid share, specialty programs (open heart, burn, trauma, transplant, cancer, implants), 340B status and state. The model explains about three quarters of the differences between hospitals."),
+          el("p", {}, "A hospital's position is steady from year to year (correlation 0.84), so the flags are not noise. Because hospitals book supplies on different lines of the cost report, a flag counts only when the hospital is also in the costliest quarter on all non-salary clinical cost, which does not depend on those choices. Hospitals whose outpatient share jumped by more than 15 points, usually a change in how the report is filed, are not flagged."),
+          el("p", {}, "What it cannot see: rare, complex care that Medicare's case mix measures poorly, prices that differ within a state, and the patients of hospitals that see few traditional Medicare patients. Probe: probes/benchmark_probe.py."))));
 
     drawTrend(c, label);
-    drawByInput(c, label, ins.year);
     drawServices(summary.services);
     drawEquipment(summary.equipment);
   },
 };
 
 // Supplies, drugs, blood and linen against peers, with hospitals that closed a gap.
-function spendSection(ins, c, label) {
-  const findings = SPEND.map((k) => {
-    const x = c(k);
-    return el("div", { class: "finding" },
-      el("h3", {}, label(k)),
-      el("p", {},
-        `${x.above_15.toLocaleString()} of ${x.hospitals.toLocaleString()} general acute hospitals spent at least 15% more than their closest peers in ${ins.year}, `,
-        `${money(x.gap_dollars)} above the peer medians in total. `));
-  });
+function spendSection() {
   return el("section", { id: "spend" },
     el("h2", {}, "Supply cost per hospital stay, 2011 onward"),
     el("div", { id: "trend", class: "panel chart" }),
-    el("p", { class: "muted small" }, "Median spend per adjusted discharge across general acute hospitals, in dollars of each year. Not adjusted for inflation."),
-    el("h2", {}, "Where the gaps are"),
-    el("div", { class: "findings" }, ...findings),
-    el("p", { class: "muted small" }, "Drug peers are matched on cancer programs, but outpatient infusion volume is not published per hospital, so a large infusion business can still lift the drug line. ",
-      el("a", { href: "#/screen" }, "Screen every hospital"), "."));
+    el("p", { class: "muted small" }, "Median spend per adjusted discharge across general acute hospitals that filed each year, in dollars of each year. Not adjusted for inflation, and the set of hospitals changes a little from year to year."));
 }
 
 function drawTrend(c, label) {
@@ -97,12 +89,12 @@ function drugSection(summary, rows) {
   const pbm = owners.filter((o) => o.owner_type === "insurer or PBM owned");
   return el("section", { id: "drugs340", class: "panel case" },
     el("p", { class: "eyebrow" }, "Drugs and 340B"),
-    el("h3", {}, arrTotal ? `${pct(pbm.reduce((t, o) => t + o.arrangements, 0) / arrTotal)} of hospital 340B contract pharmacy arrangements are with pharmacies owned by an insurer or its PBM` : "340B contract pharmacies"),
+    el("h3", {}, arrTotal ? `${pct(pbm.reduce((t, o) => t + o.arrangements, 0) / arrTotal)} of hospital 340B contract pharmacy arrangements are with pharmacies owned by a company that also runs an insurer or a PBM` : "340B contract pharmacies"),
     el("p", {},
       "The federal 340B program lets hospitals that serve many low-income patients buy outpatient drugs at a discount and dispense them through outside contract pharmacies. ",
-      arrTotal ? `Across all hospitals in the program, the largest owners of those pharmacies are ${pbm.slice(0, 3).map((o) => `${o.parent} (${pct(o.arrangements / arrTotal)})`).join(", ")}. ` : "",
-      big != null && few != null ? `340B hospitals with ten or more contract pharmacies run a median ${signedPct(big)} against their 340B peers on drugs, against ${signedPct(few)} for those with fewer, so a large network goes with a higher drug line. ` : "",
-      "A gap can also mean outpatient infusion and oncology volume booked on the drug line, which the cost report cannot tell apart."),
+      arrTotal ? `Across all hospitals in the program, the largest owners of those pharmacies are ${pbm.slice(0, 3).map((o) => `${o.parent} (${pct(o.arrangements / arrTotal)})`).join(", ")}. Most CVS arrangements are its retail stores rather than its PBM's mail or specialty pharmacies, and the count is of arrangements, not of prescriptions filled. ` : "",
+      big != null && few != null ? `340B hospitals with ten or more contract pharmacies run a median ${signedPct(big)} against their 340B peers on drugs, against ${signedPct(few)} for those with fewer. The link is weak, and the likeliest reason is accounting: a hospital restocks contract pharmacies with drugs bought at the 340B price, and those purchases land on its own drug line with no patient volume behind them. ` : "",
+      "A drug gap can also be outpatient infusion and oncology volume, which the cost report cannot tell apart."),
     el("p", { class: "more" }, el("a", { href: "#/screen/drugs340" }, "340B hospitals 15% or more above their 340B peers on drugs")),
     el("p", { class: "muted small" }, "Contract pharmacies and their owners from HRSA's 340B covered entity daily export. Drug peers share census region, transplant status and 340B status."));
 }
@@ -189,19 +181,6 @@ function organSection() {
 }
 
 // Dollars above peers by input, one bar each.
-function drawByInput(c, label, year) {
-  const node = $("#by-input");
-  if (!node) return;
-  const keys = [...SPEND].sort((p, q) => (c(q).gap_dollars || 0) - (c(p).gap_dollars || 0));
-  chart(node).setOption({
-    grid: { left: labelWidth(node, 190), right: 64, top: 10, bottom: 10 },
-    tooltip: { trigger: "item", formatter: (p) => `${label(keys[p.dataIndex])}: ${money(p.value)} above peers in ${year}; ${c(keys[p.dataIndex]).above_15.toLocaleString()} of ${c(keys[p.dataIndex]).hospitals.toLocaleString()} hospitals 15% or more above` },
-    xAxis: { type: "value", show: false },
-    yAxis: { type: "category", inverse: true, data: keys.map(label), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 13, width: labelWidth(node, 190) - 12, overflow: "break" } },
-    series: [{ type: "bar", barWidth: 18, data: keys.map((k) => c(k).gap_dollars || 0), itemStyle: { color: css("--accent"), borderRadius: [0, 4, 4, 0] },
-      label: { show: true, position: "right", color: css("--ink"), fontFamily: "IBM Plex Mono", formatter: (p) => money(p.value) } }],
-  });
-}
 
 // Housekeeping, dietary, maintenance, plant and linen: in-house against contracted, by size (summary.services).
 function servicesSection(S) {
