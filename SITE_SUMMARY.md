@@ -55,7 +55,7 @@ Every page opens with a "Use this to ..." line naming the decision it serves, an
 Chart colors: site blue and orange, checked for colorblind separation in light and dark (dark orange #e8621c); green and red are never the only signal. Label columns shrink on phones.
 
 ### Home (`#/`)
-- Leads with one finding: hospitals in the same health system spend almost as differently as strangers. The three largest systems sit beside random groups of the same size, then the $12.9B a year that matching each system's leaner quarter is worth, linked to Systems.
+- Leads with one finding: supply and drug spending varies almost as much within a health system as between unrelated hospitals. The three largest systems sit beside random groups of the same size, then the $12.9B a year that matching each system's leaner quarter is worth, linked to Systems.
 - "The questions that follow": one row per page, each opening with the question it answers (where is the money, which hospitals cannot absorb 2026 to 2028, what happens after a sale, what transplant programs pay for organs, how device makers' recall records compare, can the numbers be trusted), its headline number and a small chart.
 
 ### Inputs (`#/inputs`)

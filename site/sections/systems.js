@@ -86,7 +86,7 @@ function renderLanding(app, sq) {
   app.replaceChildren(
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Health systems"),
-      el("h1", {}, "Hospitals in the same health system spend almost as differently as hospitals picked at random"),
+      el("h1", {}, "Supply and drug spending varies almost as much within a health system as across hospitals picked at random"),
       el("p", { class: "use" }, el("strong", {}, "Use this to "), "see whether a system buys like one operation, and which of its own hospitals the others should copy."),
       el("p", { class: "deck" }, "A health system signs one set of supplier contracts for all its hospitals, so you would expect them to spend alike. ",
         "To check, each hospital is compared with the 25 hospitals most like it in size, teaching and patients. A hospital at +20% spends a fifth more on supplies and drugs than those look-alikes; one at \u221220% spends a fifth less.")),

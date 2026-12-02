@@ -161,7 +161,7 @@ async function renderHome() {
   $("#app").replaceChildren(
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Hospital spending on supplies, drugs and equipment, from public Medicare data"),
-      el("h1", {}, "Hospitals in the same health system spend almost as differently as strangers"),
+      el("h1", {}, "Supply and drug spending varies almost as much within a health system as between unrelated hospitals"),
       el("p", { class: "deck" },
         "A health system signs one set of supplier contracts for all its hospitals, so you would expect them to spend alike. They barely do."),
       el("p", {}, "Every hospital that takes Medicare files a public cost report. Here each one's supply and drug spending is set beside the 25 hospitals most like it in size, teaching role and patients. ",
