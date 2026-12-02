@@ -108,9 +108,6 @@ async function renderHome() {
   const S = summary.systems, T = summary.system_test, H = summary.headline, C = summary.inventory?.cash;
   const pts = (v) => Math.round(v * 100);
   const above = ["supplies", "drugs", "blood", "linen"].reduce((a, k) => a + (ins.categories[k].gap_dollars || 0), 0);
-  const after = sales.filter((s) => s.after), warn = after.filter((s) => s.warning);
-  const u = buyers.unsold;
-  const unsold = (u.losing_before.share * u.losing_before.pairs + u.positive_before.share * u.positive_before.pairs) / (u.losing_before.pairs + u.positive_before.pairs);
   const po = tx && tx.passed_on && tx.passed_on.all_organs;
   const poY = po ? Object.keys(po).sort().pop() : null;
 
@@ -137,9 +134,9 @@ async function renderHome() {
     yAxis: { ...ax, type: "value", min: 0 }, series: [{ type: "line", silent: true, data: summary.curve.map((c) => c.turn_negative), lineStyle: { color: css("--twin"), width: 2 },
       itemStyle: { color: css("--twin") }, areaStyle: { color: css("--twin-soft") }, ...ends(summary.curve.length, (v) => `${v} hospitals`) }] }));
   const miniBuyers = (n) => chart(n).setOption(base({ grid: { left: 70, right: 40, top: 4, bottom: 4 },
-    yAxis: { type: "category", inverse: true, data: ["Sold", "Never sold"], axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 11 } },
+    yAxis: { type: "category", inverse: true, data: ["Sold", "Not sold"], axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--muted"), fontSize: 11 } },
     xAxis: { ...ax, type: "value", max: (v) => v.max * 1.25 },
-    series: [{ type: "bar", silent: true, barWidth: 12, data: [{ value: warn.length / after.length, itemStyle: { color: css("--twin") } }, { value: unsold, itemStyle: { color: css("--muted") } }],
+    series: [{ type: "bar", silent: true, barWidth: 12, data: [{ value: buyers.rate, itemStyle: { color: css("--twin") } }, { value: buyers.expected_rate, itemStyle: { color: css("--muted") } }],
       itemStyle: { borderRadius: [0, 3, 3, 0] }, label: { show: true, position: "right", color: css("--ink"), fontSize: 11, formatter: (p) => pct(p.value, 1) } }] }));
   const miniOrgans = (n) => {
     const ys = Object.keys(po).sort().filter((y) => po[y].acquired && po[y].passed_on / po[y].acquired < 1);
@@ -167,7 +164,7 @@ async function renderHome() {
       row("#/inputs", "Inputs", `Hospitals above their closest peers on supplies, drugs, blood and linen spent up to ${money(above)} more than those peers in ${ins.year}, an upper bound that does not net hospitals below. ${C ? `Counted in days of their own spend, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of stock beyond the median ${C.reference_days} days.` : ""}`, miniInputs, "Where is the money?"),
       row("#/hospitals", "Hospitals", `One year of a Medicaid cut, supply and drug prices rising faster than revenue, and Medicare's 2027 outpatient rule would push ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals now above zero on total margin below it, ${H.thin_cash} of them with under 90 days of cash. The Medicaid cut does most of it. The chart: how the count grows as prices rise from 0% to 20%.`, miniCurve, "Which hospitals would a Medicaid cut push into losses?"),
       row("#/systems", "Systems", "Health systems share contracts and purchasing, but their hospitals' cost per case still ranges widely. How much does belonging to a system line its hospitals up?", null, "Do hospitals in one system spend alike?"),
-      row("#/buyers", "Buyers", `Sold hospitals show financial warning signs more often than hospitals that stay with their owner: ${pct(warn.length / after.length, 1)} of sales, on a longer follow-up than the comparison group, so the size of the gap is being re-measured.`, miniBuyers, "What happens after a hospital is sold?"),
+      row("#/buyers", "Buyers", `Lasting financial warning signs followed ${buyers.warning} of ${buyers.observed} hospital sales that could be followed (${pct(buyers.rate, 1)}), against about ${pct(buyers.expected_rate, 1)} for comparable hospitals not sold: too few to call it an effect of the sale. Buyers do tend to buy hospitals already under strain.`, miniBuyers, "What happens after a hospital is sold?"),
       po && poY ? row("#/transplant", "Organs", `Transplant centers passed on ${pct(po[poY].passed_on / po[poY].acquired)} of the organs they acquired in ${poY}, and what each program pays per organ against programs like it.`, miniOrgans, "What do transplant programs pay for organs?") : "",
       dev ? row("#/makers", "Suppliers", `FDA recall records for ${dev.makers} device makers, grouped under their current parent companies, with each maker's record against the industry.`, miniMakers, "How do device makers' recall records compare?") : "",
       row("#/build", "How it's built", "One pipeline from 70 federal files to every number here, with a probe behind each claim, and a design for running the same architecture on a health system's own supply chain data.", null, "Can the numbers be trusted?")),

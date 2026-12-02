@@ -21,22 +21,17 @@ export default {
   nav: "Buyers",
   async render(app) {
     const [sales, S] = await load();
-    const after = sales.filter((s) => s.after);
-    const warn = sales.filter((s) => s.warning).sort((p, q) => q.signals.length - p.signals.length || p.date.localeCompare(q.date));
-    const soldShare = warn.length / after.length;
-    const u = S.unsold;
-    const unsoldShare = (u.losing_before.share * u.losing_before.pairs + u.positive_before.share * u.positive_before.pairs) / (u.losing_before.pairs + u.positive_before.pairs);
-    const x = Math.round(soldShare / unsoldShare);
+    const after = sales.filter((s) => s.after && !s.public);
+    const warn = after.filter((s) => s.warning).sort((p, q) => q.signals.length - p.signals.length || p.date.localeCompare(q.date));
     const fmt = (v, kind) => (v == null ? "n/a" : kind === "money" ? money(v) : kind === "pct" ? pct(v, 1) : `${Math.round(v)}`);
     const pair = (s, key, kind) => `${fmt(s.before[key], kind)} to ${s.after ? fmt(s.after[key], kind) : "n/a"}`;
-
     const row = (s) => el("tr", {},
       el("td", {}, el("a", { href: `#/${s.ccn}` }, titleCase(s.name)), el("div", { class: "meta" }, `${titleCase(s.city || "")}, ${s.state}`)),
       el("td", {}, orgName(s.buyer), el("div", { class: "meta" }, `${s.date}${s.after && s.after.parent ? ` · reports ${orgName(s.after.parent)} as its parent` : ""}`)),
       el("td", { class: "num" }, pair(s, "npr", "money")),
       el("td", { class: "num" }, pair(s, "margin", "pct")),
-      el("td", { class: "num" }, s.after && s.after.home_office_statement ? "n/a" : pair(s, "ap_days", "days")),
-      el("td", { class: "num" }, s.after && s.after.home_office_statement ? "n/a" : pair(s, "cash", "money")),
+      el("td", { class: "num" }, s.after && s.after.home_office ? "n/a" : pair(s, "ap_days", "days")),
+      el("td", { class: "num" }, s.after && s.after.home_office ? "n/a" : pair(s, "cash", "money")),
       el("td", {}, s.signals.map((k) => el("span", { class: "vtag short" }, k)),
         ...(REPORTING[s.ccn] || []).map(([t, u]) => el("div", { class: "meta" }, el("a", { href: u, target: "_blank", rel: "noopener" }, t)))));
     const table = (list) => el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
@@ -45,62 +40,39 @@ export default {
         el("th", {}, "Warning signs"))),
       el("tbody", {}, ...list.map(row))));
 
-    const rateBox = el("div", { class: "panel chart", style: "height:260px" });
-    const slopeBox = el("div", { class: "panel chart", style: `height:${warn.length * 34 + 80}px` });
-    requestAnimationFrame(() => { drawRates(rateBox, S); drawSlopes(slopeBox, warn); });
+    const slopeBox = el("div", { class: "panel chart", style: `height:${Math.max(3, warn.length) * 40 + 90}px` });
+    requestAnimationFrame(() => drawSlopes(slopeBox, warn));
+    const [lo, hi] = S.rate_ci;
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "Buyers"),
-        el("h1", {}, "Sold hospitals show financial warning signs more often than hospitals that stay with their owner"),
-        el("p", { class: "use" }, el("strong", {}, "Use this to "), "check what has happened to hospitals after a sale before one is sold to a buyer, or before lending against or investing in one."),
+        el("h1", {}, `Serious financial trouble after a hospital sale is rare: ${S.warning} of ${S.observed} sales`),
+        el("p", { class: "use" }, el("strong", {}, "Use this to "), "see what the public record shows about hospitals after a sale, and which sales to look into, before lending against, investing in or selling to a buyer."),
         el("p", { class: "deck" },
-          `CMS records ${S.sales} sales of general acute and critical access hospitals between 2019 and mid-2024 that have a full-year cost report from before the sale; ${after.length} also have one from after. `,
-          `${warn.length} of those (${pct(soldShare, 1)}) show two or more warning signs afterwards. Among hospitals never sold, the same signs appear over a two-year span in ${pct(unsoldShare, 1)}. `,
-          "Sold hospitals are followed over a median of about five years and never-sold ones over two, and longer spans catch more warning signs, so the two rates overstate the difference; how much is being re-measured on matched spans."),
+          `CMS records ${S.sales} sales of general acute and critical access hospitals between 2019 and mid-2024. For ${S.observed} of them, the hospital filed a full-year cost report under the same provider number at least a year after the sale. `,
+          `${S.warning} of those (${pct(S.rate, 1)}) show two or more serious warning signs that last. Hospitals never sold, compared over the same number of years and starting from the same margin, show them about ${pct(S.expected_rate, 1)} of the time. `,
+          `With so few cases the true rate after a sale could be anywhere from about ${pct(lo, 1)} to ${pct(hi, 1)}, so this does not show that sales make trouble more likely. What it does show is that buyers tend to buy hospitals already under strain: the median sold hospital was at ${pct(S.before_margin_median_sold, 1)} on patient care the year before, against ${pct(S.margin_median_unsold, 1)} for hospitals never sold over the same years.`),
         el("p", { class: "lede" },
-          "The warning signs, comparing the last full-year cost report before the sale with the latest one after it: ",
+          "The warning signs, comparing the last full-year cost report before the sale with the first full year that starts at least twelve months after it, and still present in the latest report: ",
           Object.values(SIGNALS).join("; "), "."),
-        el("details", { class: "benchwrap" }, el("summary", {}, "How to read the warning signs"),
+        el("details", { class: "benchwrap" }, el("summary", {}, "What is left out, and why"),
           el("div", { class: "method" },
-            el("p", {}, "Unpaid bills and cash count only where no home office cost statement is filed for the hospital after the sale, because a parent that files one books what its hospitals owe it as their payables."),
-            el("p", {}, "A revenue or margin drop can also come from closing services on purpose, so these are places to look, not findings of wrongdoing. The sample is small, and cost reports lag a year or more, so recent sales may not show anything yet.")))),
-      el("h2", {}, "How often warning signs follow"),
-      rateBox,
-      el("p", { class: "muted small" }, `Share showing two or more warning signs. Sold: the last full-year report before the sale against the latest after it (${after.length} sales). Never sold: each report from 2020 to 2022 against the one two years later.`),
-      el("h2", {}, "Sales followed by warning signs: margin on patient care, before and after"),
+            el("p", {}, `${S.unobserved} sales have no full-year report under the same provider number a year or more after the sale: the hospital was merged into another provider number, closed, or has not filed yet. Their outcome is not observed here, and a hospital that closed would be among them.`),
+            el("p", {}, `${S.public_takeovers} sales moved the hospital into public ownership (a county, a district, a state university), which is not a sale to a buyer in the usual sense; they are listed but not counted.`),
+            el("p", {}, "The first year after a sale is skipped because a new owner's first report often covers a short or unusual period, with one-off accounting. Unpaid bills and cash count only where the hospital files without a home office, because leaving a chain moves payables from corporate books onto the hospital's own."),
+            el("p", {}, "A revenue or margin drop can also come from closing services on purpose. These are places to look, not findings of wrongdoing.")))),
+      el("h2", {}, "Sales followed by lasting warning signs"),
       slopeBox,
-      el("p", { class: "muted small" }, "Each row is a sold hospital with two or more warning signs. Margins below -100% are drawn at the edge; hover for the value. The table below has every figure."),
+      el("p", { class: "muted small" }, "Margin on patient care in the last full year before the sale and the first full year at least twelve months after it. Margins below -100% are drawn at the edge; hover for the value."),
       table(warn),
-      el("p", { class: "muted small" }, "Values as filed. Where a buyer has been the subject of published reporting, the links are shown; no link means none was checked, not that none exists."),
-      el("details", { class: "benchwrap" }, el("summary", {}, `All ${after.length} sales with a report from after the sale`),
+      el("p", { class: "muted small" }, "Salt Lake Regional's report before the sale covers only part of a year and its later reports look restructured; Methodist Hospital of Chicago was downsized on purpose by its new owner. Values as filed."),
+      el("details", { class: "benchwrap" }, el("summary", {}, `All ${after.length} sales with a report from a year or more after the sale`),
         table([...after].sort((p, q) => q.date.localeCompare(p.date)))),
+      el("details", { class: "benchwrap" }, el("summary", {}, `${S.public_takeovers} moves into public ownership`),
+        table(sales.filter((s) => s.public && s.after))),
       el("p", { class: "muted small" }, "Sources: CMS hospital change-of-ownership records; Medicare hospital cost reports (CMS form 2552-10); CMS Provider of Services file for exits. Method in export/export_buyers.py and probes/buyer_probe.py."));
   },
 };
-
-// Warning-sign rate, sold against never sold, split by whether the hospital was already losing money.
-function drawRates(node, S) {
-  const u = S.unsold;
-  const groups = ["Already losing money before", "Making money before"];
-  const sold = [S.sold_losing_before, S.sold_positive_before];
-  const never = [u.losing_before, u.positive_before];
-  const lab = (v) => `${(v * 100).toFixed(1)}%`;
-  chart(node).setOption({
-    grid: { left: labelWidth(node, 210), right: 56, top: 36, bottom: 24 },
-    legend: { top: 4, left: labelWidth(node, 210), textStyle: { color: css("--muted") } },
-    tooltip: { trigger: "item", formatter: (p) => p.seriesIndex === 0
-      ? `${groups[p.dataIndex]}, sold: ${sold[p.dataIndex].warning} of ${sold[p.dataIndex].sales} sales (${lab(p.value)})`
-      : `${groups[p.dataIndex]}, never sold: ${lab(p.value)} of ${never[p.dataIndex].pairs.toLocaleString()} two-year spans` },
-    xAxis: { type: "value", show: false, max: (v) => v.max * 1.15 },
-    yAxis: { type: "category", inverse: true, data: groups, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 13, width: labelWidth(node, 210) - 12, overflow: "break" } },
-    series: [
-      { type: "bar", name: "Sold", data: sold.map((g) => g.share), barWidth: 16, barGap: "30%", itemStyle: { color: css("--twin"), borderRadius: [0, 4, 4, 0] },
-        label: { show: true, position: "right", color: css("--ink"), fontFamily: "IBM Plex Mono", formatter: (p) => lab(p.value) } },
-      { type: "bar", name: "Never sold", data: never.map((g) => g.share), barWidth: 16, itemStyle: { color: css("--muted"), borderRadius: [0, 4, 4, 0] },
-        label: { show: true, position: "right", color: css("--ink"), fontFamily: "IBM Plex Mono", formatter: (p) => lab(p.value) } },
-    ],
-  });
-}
 
 // Margin before and after the sale for each flagged hospital, joined by a line.
 function drawSlopes(node, warn) {
