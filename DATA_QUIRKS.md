@@ -44,3 +44,13 @@ Traps found in the public data. Each was found the hard way; check here before t
 ## AHRQ, home office and ownership
 - **System membership.** The home office number misses some system members (Northside, Emory Midtown and UT Southwestern appear independent). Use AHRQ's Compendium (2023) for system membership.
 - **Public takeovers.** These are recorded as ownership changes. Use the cost report's control type (7 to 13 is governmental) to separate them.
+
+## Hospital price transparency files (CMS standard charges, v2)
+- Discovery: CommonSpirit and Providence publish system-level `cms-hpt.txt` indexes; HCA (bot checkpoint), AdventHealth (access denied), Ascension, Tenet and Trinity do not answer at their root domains. CommonSpirit's file names carry the hospital's EIN and NPI.
+- Several locations can share one file (Arizona General Mesa and Laveen are identical); de-duplicate by file before counting hospitals.
+- Implant items are mostly labelled with Medicare device-category descriptors ("JOINT DVC (IMP)", "LEAD PMKR") or the C-code itself, not brand or model. A C-code covers a family (C1776 is any implantable joint device), so category medians are coarse; about 37% of implant items fall into a named category.
+- Gross charges for the same description differ across hospitals (median 4.2x from lowest to highest within CommonSpirit), so chargemasters are hospital-specific; convert to cost with each hospital's own implant cost-to-charge ratio before comparing.
+- Numbers arrive as strings or numbers in the same field ("663.04" and 8265); parse both.
+- Commercial "case rate" rows for device-heavy MS-DRGs often leave out the implant, which the contract pays separately (a carve-out): CommonSpirit's commercial TAVR case rates sit at a median 0.39x what Medicare pays the same hospital, and pacemakers 0.54x. A DRG rate alone is not the price of a device-heavy case (probes/hpt_drg_rates_probe.py).
+- Pattern, "a price that is really a ratio": an item's acquisition cost estimated as gross charge x the hospital's cost-to-charge ratio inherits the ratio's noise. Within CommonSpirit, gross charges for the same item barely differ (25th-75th percentile 0.88-1.00), so a hospital "price index" built this way correlates 0.78 with its implant cost-to-charge ratio and says little about what it paid. Detect: correlate any CCR-based price with the CCR itself; if high, the comparison is the ratio. Chargemasters are not invoices.
+- Implant cost-to-charge ratios below about 0.15 (Woodland Heights 0.059, Mercy Gilbert 0.089) imply 7x to 17x markups and usually mean part of implant cost is booked elsewhere; anything divided by them explodes (commercial payment 14x cost).

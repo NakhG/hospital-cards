@@ -155,3 +155,11 @@ if os.environ.get("EXPORT"):
     pathlib.Path(__file__).resolve().parent.parent.joinpath("site", "data", "implants.json").write_text(
         json.dumps({"summary": summ, "systems": out}, separators=(",", ":")) + "\n", encoding="utf-8")
     print("wrote site/data/implants.json", summ)
+    # private per-hospital ratios for the price-transparency split (not published)
+    der = DATA / "derived"; der.mkdir(exist_ok=True)
+    with open(der / "implant_ratio_2023.csv", "w", encoding="utf-8") as f:
+        f.write("ccn,ratio,actual,expected,ccr72,system\n")
+        for c in cs:
+            k = (c, 2023)
+            f.write(f"{c},{R[c]:.4f},{cc[k][0]:.0f},{exp_[k]:.0f},{cc[k][0] / cc[k][1]:.4f},{ahrq.get(c, '')}\n")
+    print("wrote", der / "implant_ratio_2023.csv")

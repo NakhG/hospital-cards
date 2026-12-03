@@ -19,3 +19,8 @@ What was excluded, withdrawn or reframed, and why, so the same dead ends are not
 ## Margin and Medicaid
 - **Margin basis.** Total margin is the default, with patient-care margin available as an option, because lenders and boards read total margin.
 - **The Medicaid cut.** It is scaled by state from KFF's allocation of CBO's estimates. Only the ranking between states is used, not the level.
+
+## Price transparency files (December 2026)
+- Splitting the implant spread into price and use from price-transparency files was withdrawn before publication: the price index was mostly each hospital's cost-to-charge ratio (correlation 0.78), because a system's chargemaster barely differs by hospital. Invoice prices are needed and are not public.
+- Commercial implant payment as a multiple of estimated cost (median 3.1x at CommonSpirit) is not published: across hospitals it is driven by the cost-to-charge ratio (correlation -0.85). What holds is narrower: where implants are paid separately, commercial payers pay roughly 40% to 95% of the gross charge.
+- Commercial case rates for device-heavy DRGs are not comparable to Medicare without decoding implant carve-outs.

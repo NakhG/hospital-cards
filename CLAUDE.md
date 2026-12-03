@@ -10,6 +10,16 @@ Public-data analysis of hospital inputs (supplies, implants, drugs, equipment, s
 - **Fix the acceptance tests before seeing results:** coverage, one-year and three-year persistence, a mirror test, bias by size and teaching decile, and a named falsifier.
 - **Name no hospital or company** until the practitioner lens has seen the top of the list.
 
+## Pre-flight checks: how health data lies (run on every new table, metric or join)
+1. **Partial bundle.** A low rate or cost (below 0.7x a benchmark) usually means a component sits elsewhere: implants carved out of a case rate, a revenue code or cost-report line not counted, a pass-through. Inspect the adjacent revenue codes, contracting fields and cost-report lines before reading it.
+2. **Coarse buckets.** Billing codes (HCPCS C-codes, DRGs, revenue codes) pool unlike items. Check the spread inside a code before averaging; past about 2x, sub-segment on descriptions, units or a registry.
+3. **Units and denominators.** Each against box, per day against per stay, inpatient against outpatient, payer against all-payer. Look for integer multiples among extreme ratios.
+4. **Charges are not money.** Convert gross charges and percent-of-charge rates with each hospital's own cost-to-charge ratio, or to paid dollars, before comparing hospitals.
+5. **Entities and time drift.** Mergers, CCN, NPI and TIN changes, snapshot flags and reporting lags. Print join loss and align periods before claiming a trend.
+
+## Anomaly first
+Before stating a finding from a new metric, print its distribution (p1, p5, p25, p50, p75, p95, p99), null and join-loss rates, and look at the 10 highest and 10 lowest rows with their raw descriptions and notes. Explain them. When they reveal a new distortion, add it to DATA_QUIRKS.md as a general pattern (symptom, mechanism, how to detect it) before going on.
+
 ## After every data run, say
 1. What could be wrong with this number: a join, a unit, a definition, a booking choice or a filing error.
 2. Where the clinical, operations/finance and investor views disagree about it.
