@@ -142,7 +142,7 @@ function renderMaker(app, makers, ins, key) {
     el("section", {}, el("h2", {}, "How serious, and how long they stay open"), sev),
     el("section", {}, el("h2", {}, "Why recalls happened"),
       el("p", { class: "context" }, `FDA's root cause for each recall event since ${ins.last_year - 9}. The marker shows the share for all established makers.`), causes),
-    c1 || "", pay,
+    c1 || "",
     el("p", { class: "muted small" }, `Firm spellings matched: ${m.spellings.map(show).join("; ")}${m.n_spellings > m.spellings.length ? " and others" : ""}.`));
 
   if (showRoll) {
@@ -158,7 +158,7 @@ function renderMaker(app, makers, ins, key) {
       ],
     });
   }
-  if (payYears.length) {
+  if (false) {  // payments section removed
     chart($("#mk-pay")).setOption({
       grid: { left: 56, right: 12, top: 30, bottom: 24 },
       legend: { top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: css("--muted"), fontSize: 11 } },
