@@ -42,16 +42,15 @@ export default {
 
     const slopeBox = el("div", { class: "panel chart", style: `height:${Math.max(3, warn.length) * 40 + 90}px` });
     requestAnimationFrame(() => drawSlopes(slopeBox, warn));
-    const [lo, hi] = S.rate_ci;
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "Buyers"),
-        el("h1", {}, `Serious financial trouble after a hospital sale is rare: ${S.warning} of ${S.observed} sales`),
+        el("h1", {}, `Hospitals that get sold were already weaker: a median margin on patient care of ${pct(S.before_margin_median_sold, 1)} the year before the sale, against ${pct(S.margin_median_unsold, 1)} for hospitals never sold`),
         el("p", { class: "use" }, el("strong", {}, "Use this to "), "see what the public record shows about hospitals after a sale, and which sales to look into, before lending against, investing in or selling to a buyer."),
         el("p", { class: "deck" },
           `CMS records ${S.sales} sales of general acute and critical access hospitals between 2019 and mid-2024. For ${S.observed} of them, the hospital filed a full-year cost report under the same provider number at least a year after the sale. `,
           `${S.warning} of those (${pct(S.rate, 1)}) show two or more serious warning signs that last. Hospitals never sold, compared over the same number of years and starting from the same margin, show them about ${pct(S.expected_rate, 1)} of the time. `,
-          `With so few cases the true rate after a sale could be anywhere from about ${pct(lo, 1)} to ${pct(hi, 1)}, so this does not show that sales make trouble more likely. What it does show is that buyers tend to buy hospitals already under strain: the median sold hospital was at ${pct(S.before_margin_median_sold, 1)} on patient care the year before, against ${pct(S.margin_median_unsold, 1)} for hospitals never sold over the same years.`),
+          `So a sale on its own is not a warning sign; the hospital's condition before it is. The few that did struggle afterwards are listed below, with what changed.`),
         el("p", { class: "lede" },
           "The warning signs, comparing the last full-year cost report before the sale with the first full year that starts at least twelve months after it, and still present in the latest report: ",
           Object.values(SIGNALS).join("; "), "."),
@@ -65,7 +64,7 @@ export default {
       slopeBox,
       el("p", { class: "muted small" }, "Margin on patient care in the last full year before the sale and the first full year at least twelve months after it. Margins below -100% are drawn at the edge; hover for the value."),
       table(warn),
-      el("p", { class: "muted small" }, "Salt Lake Regional's report before the sale covers only part of a year and its later reports look restructured; Methodist Hospital of Chicago was downsized on purpose by its new owner. Values as filed."),
+      el("p", { class: "muted small" }, "Salt Lake Regional's report before the sale covers only part of a year and its later reports look restructured. Values as filed."),
       el("details", { class: "benchwrap" }, el("summary", {}, `All ${after.length} sales with a report from a year or more after the sale`),
         table([...after].sort((p, q) => q.date.localeCompare(p.date)))),
       el("details", { class: "benchwrap" }, el("summary", {}, `${S.public_takeovers} moves into public ownership`),

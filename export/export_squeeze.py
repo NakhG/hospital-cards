@@ -1,5 +1,4 @@
-"""Margin squeeze: how exposed is each general acute hospital, and could closing its
-supply and drug gap offset the hit?
+"""Margin stress test: how exposed is each general acute hospital to one year of pressure?
 
     python export/export_squeeze.py
 
@@ -30,25 +29,24 @@ curve from hospitals.json at the default assumptions and compares to summary.jso
     dc   days of cash on hand: (cash + temporary investments) / (operating expense per day)
     sg   supply gap against peers in dollars, signed; the offset uses max(0, sg)
   Assumptions a: supply_price, drug_price, tariff_supply, medicaid_cut, revenue_growth,
-    gap_close, gap_drugs (0 or 1), other_income (0 or 1), opps_340b.
+    other_income (0 or 1), opps_340b.
     base   = oi + a.other_income * (ot or 0)          total margin by default
     shock  = s*(a.supply_price + a.tariff_supply - g) + d*(a.drug_price - g)
              + m*a.medicaid_cut + a.opps_340b*o340,   g = a.revenue_growth
     after  = base - shock
-    offset = a.gap_close * (gp if a.gap_drugs else max(0, sg))   supplies only by default
+    sf, df, sx, bm  supply flag, drug flag, supply dollars above the costliest-quarter level and
+           benchmarked, from site/data/benchmark.json (export_benchmark.py, run first)
   Verdict, in order:
     incomplete  any of npr, oi, s, d, m is null, or npr <= 0
-    below_gap   base < 0 and gap_pct >= 0.15 (below zero before the shock, and 15% or
-                more above peers on supplies and drugs)
+    below_gap   base < 0 and flagged on supplies (sf)
     losing      base < 0 otherwise (below zero before the shock)
     absorbs     after >= 0
-    covers      gp is not null and after + offset >= 0
     nogap       gp is null (turns negative; no peer gap measured)
     lean        gap_pct <= 0 (turns negative; at or below peers, nothing to close)
     short       otherwise (turns negative; closing the gap share is not enough)
-  Turning negative means covers, nogap, lean or short.
+  Turning negative means nogap, lean or short.
   Headline: among hospitals not incomplete and with base >= 0, the count that turn
-  negative, the count a gap close covers, and the count that turn negative with under
+  negative, the count of those flagged on supplies, and the count that turn negative with under
   90 days of cash (thin_cash).
 
 Category split: sp and dp are supplies and drugs against peers (unit cost over
@@ -121,23 +119,20 @@ def verdict(h, a):
     shock = (s * (a["supply_price"] + a["tariff_supply"] - g) + d * (a["drug_price"] - g) + m * a["medicaid_cut"]
              + a.get("opps_340b", 0) * (h.get("o340") or 0))
     after = base - shock
-    gap = None if gp is None else (gp if a.get("gap_drugs") else max(0, h["sg"] or 0))
     if base < 0:
-        v = "below_gap" if h["gap_pct"] is not None and h["gap_pct"] >= ABOVE else "losing"
+        v = "below_gap" if h.get("sf") else "losing"
     elif after >= 0:
         v = "absorbs"
-    elif gap is not None and gap > 0 and after + a["gap_close"] * gap >= 0:
-        v = "covers"
-    elif gp is None:
+    elif not h.get("bm"):
         v = "nogap"
-    elif h["gap_pct"] <= 0:
-        v = "lean"
-    else:
+    elif h.get("sf"):
         v = "short"
+    else:
+        v = "lean"
     return v, shock, after
 
 
-TURNS = ("covers", "nogap", "lean", "short")
+TURNS = ("nogap", "lean", "short")
 
 
 def headline(rows, a):
@@ -146,7 +141,7 @@ def headline(rows, a):
     turn = sum(c[k] for k in TURNS)
     thin = sum(1 for h, v in zip(rows, vs) if v in TURNS and h.get("dc") is not None and h["dc"] < 90)
     return {"counts": dict(sorted(c.items())), "positive_before": c["absorbs"] + turn, "turn_negative": turn,
-            "covered_by_gap_close": c["covers"], "turn_negative_with_gap_measured": c["covers"] + c["lean"] + c["short"],
+            "turn_negative_flagged": c["short"], "turn_negative_with_gap_measured": c["lean"] + c["short"],
             "thin_cash": thin}
 
 
@@ -443,7 +438,7 @@ def below_gap_facts(hs, a):
     bg = [h for h in hs if verdict(h, a)[0] == "below_gap"]
     still = [h for h in bg if h["ot"] is not None and h["oi"] + h["ot"] < 0]
     return {"n": len(bg), "below_zero_with_other_income": len(still),
-            "gap_above_peers": int(sum(h["gp"] for h in bg))}
+            "supply_excess": int(sum(h["sx"] or 0 for h in bg))}
 
 
 # CY2027 OPPS final rule (CMS-1850-FC, published 6 Nov 2026).
@@ -502,7 +497,7 @@ def rule_340b_facts(hs, a, rule):
             "others_net": int(sum(h["o340"] for h in oth)),
             "missing": sum(1 for h in hs if h.get("o340") is None),
             "turn_negative_off": h0["turn_negative"], "turn_negative_on": h1["turn_negative"],
-            "covered_off": h0["covered_by_gap_close"], "covered_on": h1["covered_by_gap_close"],
+
             "total_net": int(sum(h["o340"] for h in m)),
             "affected_median_points": round(float(np.median([pts(h) for h in aff if pts(h) is not None])), 5),
             # ranked by share of net patient revenue, among hospitals losing $1M or more, so the
@@ -590,6 +585,7 @@ def main():
     gap_p = np.where(both, own / np.where(peer > 0, peer, np.nan) - 1, np.nan)
     pos = {(c, int(y)): i for i, (c, y) in enumerate(zip(B["ccn"], B["year"]))}
 
+    bench = json.loads((REPO / "site" / "data" / "benchmark.json").read_text(encoding="utf-8"))["by_ccn"]
     rows = []
     for h in mart:
         i = pos.get((h["ccn"], int(h["file_year"])))
@@ -623,7 +619,10 @@ def main():
             "sp": pct(sp), "dp": pct(dp), "sg": sg, "dg": dg,
             "mixed": bool(has and sp * dp < 0 and abs(sp) >= ABOVE and abs(dp) >= ABOVE),
             "ot": dollars(h["other_income"]),
-            "dc": round(cash[h["ccn"]]) if h["ccn"] in cash and 0 <= cash[h["ccn"]] < 5000 else None,
+            # a system hospital's cash often sits with its parent, so days of cash only outside systems
+            "dc": round(cash[h["ccn"]]) if h["ccn"] in cash and 0 <= cash[h["ccn"]] < 5000 and not h["home_office_number"] else None,
+            "sf": bool(bench.get(h["ccn"], {}).get("sf")), "df": bool(bench.get(h["ccn"], {}).get("df")),
+            "sx": bench.get(h["ccn"], {}).get("sx"), "bm": h["ccn"] in bench,
             "o340": o340.get(h["ccn"]), "a340": aff340.get(h["ccn"]),
         })
 
@@ -665,7 +664,7 @@ def main():
         r.pop("_peer_spend")
         r.pop("_gap_signed")
     cols_out = ["ccn", "name", "city", "state", "rural", "beds", "cmi", "sys", "sys_name", "npr", "oi", "s", "d", "m",
-                "b340", "b340t", "cp", "cpp", "b340y", "invd", "inv", "apd", "own", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot", "dc", "o340", "a340"]
+                "b340", "b340t", "cp", "cpp", "b340y", "invd", "inv", "apd", "own", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot", "dc", "sf", "df", "sx", "bm", "o340", "a340"]
     table = {"columns": cols_out, "rows": [[r[c] for c in cols_out] for r in rows]}
 
     A = assumptions()
@@ -686,7 +685,7 @@ def main():
         x = step / 100
         aa = dict(a, supply_price=x, drug_price=x, tariff_supply=0.0)
         hh = headline(hs, aa)
-        curve.append({"price": x, "turn_negative": hh["turn_negative"], "covered": hh["covered_by_gap_close"]})
+        curve.append({"price": x, "turn_negative": hh["turn_negative"]})
 
     complete = [h for h in hs if verdict(h, a)[0] != "incomplete"]
     shocks = [verdict(h, a)[1] for h in complete]
@@ -697,7 +696,7 @@ def main():
         "defaults": a,
         "headline": head,
         "supply_capture": SUPPLY_CAPTURE,
-        "headline_full_supply": {k: head_hi[k] for k in ("turn_negative", "covered_by_gap_close", "thin_cash")},
+        "headline_full_supply": {k: head_hi[k] for k in ("turn_negative", "turn_negative_flagged", "thin_cash")},
         "curve": curve,
         "coverage": {
             "hospitals": len(hs),

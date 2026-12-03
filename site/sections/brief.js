@@ -1,7 +1,7 @@
 // One-page brief for a general acute hospital: every figure the site holds on it, the questions the
 // cost report cannot answer, and who to call. Printable. #/brief/<provider number>.
 // Data: index.json, state/<st>.json (card), squeeze/{summary,hospitals,systems,services}.json.
-import { el, getJSON, money, unitMoney, pct, signedPct, titleCase, orgName, minus } from "../lib.js";
+import { el, getJSON, money, unitMoney, pct, signedPct, titleCase, orgName, minus, entity340b } from "../lib.js";
 import { loadSqueeze } from "./squeeze-ui.js";
 import { verdict, VERDICTS } from "./squeeze-math.js";
 
@@ -37,6 +37,7 @@ export default {
     const look = [];
     if (bh) look.push(["Supply cost for what it treats", signedPct(bh.s),
       bh.sf ? `costliest quarter in ${bench.summary.years.join(" and ")} on the supply lines and on all non-salary clinical cost; about ${money(bh.sx)} above that level, an upper bound`
+        + (bh.notes.includes("academic") ? "; a major teaching hospital, whose most complex care the case mix may not capture" : "") + (bh.notes.includes("public") ? "; publicly owned, and public hospitals often report costs differently" : "") + (bh.notes.includes("few_medicare") ? "; few traditional Medicare patients" : "")
         : bh.s > bench.summary.supply_level ? "high on the supply lines only, so partly how costs are booked" : `against hospitals with its service mix, size, teaching, programs, 340B status and state, ${bench.summary.year}`]);
     if (r.gp != null) look.push(["Supplies and drugs against its 25 closest peers", r.gp > 0 ? money(r.gp) : "none",
       r.sp == null ? signedPct(r.gap_pct) : `${signedPct(r.gap_pct)} combined: supplies ${signedPct(r.sp)} (${money(r.sg)}), drugs ${signedPct(r.dp)} (${money(r.dg)})`]);
@@ -85,7 +86,7 @@ export default {
           : el("p", {}, "Its spending could not be benchmarked this year."),
         el("p", { class: "muted small" }, "Each row is measured a different way and they overlap, so they are not added together. Gaps are where to look, not proof of waste."),
 
-        el("h2", {}, "One year of these pressures, at the sourced assumptions"),
+        el("h2", {}, "One year of these pressures, at the default assumptions (the Medicaid cut is illustrative)"),
         x.v === "incomplete" ? el("p", {}, "Missing figures; the stress test cannot be sized.") :
           el("div", {},
             tbl([["Pressure"], ["A year", 1], ["Margin points", 1]], [
@@ -93,8 +94,8 @@ export default {
               el("tr", { class: "strong" }, el("td", {}, d.other_income ? "Total margin, as filed to after" : "Margin on patient care, as filed to after"), el("td", { class: "num" }, `${money(x.base)} to ${money(x.after)}`),
                 el("td", { class: "num" }, `${pts(x.base / r.npr)} to ${pts(x.after / r.npr)}`)),
               r.dc != null ? el("tr", {}, el("td", {}, "Cash on hand"), el("td", { class: "num" }, `${r.dc} days`), el("td", {}, "")) : null]),
-            el("p", {}, el("strong", {}, VERDICTS[x.v].label), ". ", x.offset ? `Closing half its gap against peers is worth ${money(x.offset)} a year.` : "")),
-        r.b340 ? el("p", { class: "small" }, `In 340B as ${r.b340t}${r.b340y ? ` since ${r.b340y}` : ""}, ${r.cp} contract pharmacies${r.cpp != null && r.cp ? `, ${pct(r.cpp)} owned by an insurer or its PBM` : ""}.`) : null,
+            el("p", {}, el("strong", {}, VERDICTS[x.v].label), ". ", )),
+        r.b340 ? el("p", { class: "small" }, `In 340B as ${entity340b(r.b340t)}${r.b340y ? ` since ${r.b340y}` : ""}, ${r.cp} contract pharmacies${r.cpp != null && r.cp ? `, ${pct(r.cpp)} owned by an insurer or its PBM` : ""}.`) : null,
 
         el("h2", {}, "Questions the cost report cannot answer"),
         ask.length ? el("ol", { class: "brief-q" }, ...ask.map((q) => el("li", {}, q))) : el("p", {}, "Nothing in its figures stands out against peers."),

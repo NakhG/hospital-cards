@@ -4,8 +4,8 @@ import { el, css, money, pct, titleCase, orgName, chart, scenario, setScenario, 
 import { loadSqueeze, sliders } from "./squeeze-ui.js";
 import { headline, curve, verdict, VERDICTS } from "./squeeze-math.js";
 
-const VERDICT_ORDER = ["absorbs", "covers", "short", "lean", "nogap", "below_gap", "losing", "incomplete"];
-const VERDICT_COLOR = { absorbs: "--good", covers: "--accent", short: "--twin", lean: "--muted", nogap: "--line",
+const VERDICT_ORDER = ["absorbs", "short", "lean", "nogap", "below_gap", "losing", "incomplete"];
+const VERDICT_COLOR = { absorbs: "--good", short: "--twin", lean: "--muted", nogap: "--line",
   below_gap: "--bad", losing: "--flag", incomplete: "--track" };
 const SCENARIOS = {
   base: ["Base case", {}],
@@ -14,9 +14,8 @@ const SCENARIOS = {
   no340: ["Without the 2027 outpatient rule", { opps_340b: 0 }],
 };
 const LISTS = [
-  ["below_gap", "Below zero already, 15%+ above peers"],
-  ["covers", "Where closing part of the supply gap would cover the hit"],
-  ["drugs340", "340B hospitals 15%+ above 340B peers on drugs"],
+  ["below_gap", "Below zero already, flagged on supplies"],
+  ["drugs340", "340B hospitals in the costliest quarter on drugs"],
 ];
 
 // Medicare's CY2027 outpatient rule by hospital, from CMS's impact file (summary.rule_340b, export_squeeze.py opps_340b_rule).
@@ -31,7 +30,7 @@ function rule340Section(R, rows) {
       "From January 2027 Medicare pays hospitals in the 340B discount program the drug's average sales price minus 28% for outpatient drugs they bought at the discount, instead of plus 6%. ",
       "To keep the total unchanged, every hospital's other outpatient payments rise 7.5%, and a 2% deduction from those payments repays Medicare for raises it made from 2018 to 2022. Rural sole community, children's and cancer hospitals are exempt from the drug cut. ",
       `CMS publishes its own estimate of each hospital's outpatient payments under the rule. Beyond the 2.3% annual update, ${R.affected_losing.toLocaleString()} of the ${R.affected.toLocaleString()} 340B hospitals the cut applies to come out behind, a median ${money(R.affected_median)} a year, about ${(R.affected_median_points * 100).toFixed(2)} points of margin. ${R.others_gaining.toLocaleString()} of ${R.others.toLocaleString()} hospitals outside the program come out ahead, together ${money(-R.others_net)} a year. `,
-      `It is not a simple transfer: across all hospitals in CMS's file the net change is ${money(-R.total_net)} a year, because the file also carries the higher remedy deduction and the rule's smaller changes. It covers traditional Medicare only; Medicare Advantage contracts priced off these rates would carry it further. `,
+      `Across all hospitals in CMS's file the net change is ${money(-R.total_net)} a year, because the file also carries the higher remedy deduction and the rule's smaller changes. It covers traditional Medicare only; Medicare Advantage contracts priced off these rates would carry it further. `,
       `The stress test includes it by default: ${R.turn_negative_on} hospitals go below zero with it and ${R.turn_negative_off} without.`),
     box,
     el("p", { class: "muted small" }, "Each dot is a hospital: its gain or loss under the rule as a share of its net patient revenue. Effects beyond two points are drawn at the edge; hover for the hospital, click for its card."),
@@ -83,7 +82,7 @@ export default {
     const check = headline(rows, summary.defaults);
     const same = (x, y) => JSON.stringify(Object.entries(x).sort()) === JSON.stringify(Object.entries(y).sort());
     window.__squeezeParity = same(check.counts, summary.headline.counts)
-      && ["positive_before", "turn_negative", "covered_by_gap_close", "turn_negative_with_gap_measured"].every((k) => check[k] === summary.headline[k]);
+      && ["positive_before", "turn_negative", "turn_negative_flagged", "turn_negative_with_gap_measured"].every((k) => check[k] === summary.headline[k]);
     if (!window.__squeezeParity) console.error("Squeeze math differs from the export", check, summary.headline);
 
     const yr = summary.data_year, d = summary.defaults;
@@ -115,7 +114,7 @@ export default {
       sqHead, sqLine, vbar,
       el("h3", {}, "As supply and drug prices rise"),
       curveBox, curveNote,
-      el("h3", {}, "Where closing part of the supply gap would cover the hit"),
+      el("h3", {}, "Going below zero, with supply cost high for what they treat"),
       covers,
       rule340Section(summary.rule_340b, rows),
       el("h2", {}, "Lists to start from"),
@@ -129,7 +128,7 @@ export default {
           el("p", {}, "Specialty programs matched on: open heart surgery, burn and trauma units, transplant activity and implant-heavy surgery for supplies; chemotherapy, burn units, cancer discharges and radiation therapy for drugs (CMS Provider of Services file, Medicare discharges by DRG, cost report lines). After that matching, those programs explain about 1% of the differences that remain between hospitals (2024). Hospitals with burn units still run about 23% above their peers on drugs, and outpatient infusion volume is not published per hospital."),
           el("p", {}, "The stress test applies one year of pressure to each hospital's latest cost report. Revenue and every cost other than supplies and drugs grow at the revenue rate (2.3% by default, CMS's 2027 outpatient update); supply and drug prices grow at their own rates, so only the excess counts; Medicaid net revenue is cut; and CMS's own estimate of the 2027 outpatient rule is applied. It is not a forecast."),
           el("p", {}, "Margin counts other income (investments, donations, grants, cafeteria and parking) by default. Margin on patient care alone leaves it out, which is why about half of hospitals are below zero on that measure. Days of cash are cash and short-term investments over a day's operating expense, from the cost report balance sheet."),
-          el("p", {}, "The Medicaid cut is one percentage for every state, so it is illustrative: the law's effect depends on how much each state relies on provider taxes and directed payments. Closing a gap counts supplies only unless drug gaps are switched on, since drug spending above peers often comes with pharmacy or infusion revenue. In this project's data, about one in five hospitals that ran 15% or more above their peers got within 5% in three years, which is why the default is 20%."),
+          el("p", {}, "The Medicaid cut is one percentage for every state, so it is illustrative: the law's effect depends on how much each state relies on provider taxes and directed payments. Supply cost is flagged as high when a hospital has been in the costliest quarter for what it treats, two years running, on the supply lines and on all non-salary clinical cost (the Inputs page explains how)."),
           el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10), Medicare inpatient discharges by DRG, the CMS Provider of Services file, the HRSA 340B covered entity daily export; scenario defaults from Kaufman Hall, AHA and HFMA, cited under each slider."))));
 
     const cChart = chart(curveBox);
@@ -139,15 +138,14 @@ export default {
       paintSeg();
       const a = scenario.values;
       const h = headline(rows, a);
-      const share = pct(a.gap_close);
       const hp = headline(rows, { ...a, medicaid_cut: 0, opps_340b: 0 });
       const hm = headline(rows, { ...a, supply_price: 0, drug_price: 0, tariff_supply: 0, opps_340b: 0 });
       const hi = headline(rows.map((r) => ({ ...r, s: r.s == null ? null : r.s / summary.supply_capture })), a);
       const basis = a.other_income ? "total margin" : "margin on patient care";
-      sqHead.textContent = `${h.turn_negative.toLocaleString()} of ${h.positive_before.toLocaleString()} hospitals above zero on ${basis} would go below it, ${h.thin_cash.toLocaleString()} of them with under 90 days of cash`;
+      sqHead.textContent = `${h.turn_negative.toLocaleString()} of ${h.positive_before.toLocaleString()} hospitals above zero on ${basis} would go below it, ${h.thin_cash.toLocaleString()} of them outside health systems with under 90 days of cash`;
       sqLine.textContent = `With the Medicaid cut alone, ${hm.turn_negative} would; with the price increases alone, ${hp.turn_negative}. ` +
         `The cost report's supply lines miss supplies some hospitals book inside departments; counting supply spend at the fuller level gives ${hi.turn_negative}, so read the count as ${Math.min(h.turn_negative, hi.turn_negative)} to ${Math.max(h.turn_negative, hi.turn_negative)}. ` +
-        `Closing ${share} of the supply spend above peers would cover ${h.covered_by_gap_close}${a.gap_drugs ? " (drug gaps included)" : ""}; ${h.counts.lean || 0} are already at or below their peers.`;
+        `${h.turn_negative_flagged} of them also have supply cost in the costliest quarter for what they treat, two years running: the hospitals where supply spending is the first place to look, listed below.`;
 
       const counts = VERDICT_ORDER.map((k) => h.counts[k] || 0);
       const most = Math.max(...counts, 1);
@@ -161,8 +159,7 @@ export default {
       const at = Math.min(20, Math.round(a.supply_price * 100));
       const nw = isNarrow(curveBox);
       cChart.setOption({
-        grid: { left: 48, right: 24, top: nw ? 78 : 52, bottom: 32 },
-        legend: { top: 0, left: nw ? 0 : "center", orient: nw ? "vertical" : "horizontal", textStyle: { color: css("--muted") } },
+        grid: { left: 48, right: 24, top: 30, bottom: 32 },
         tooltip: { trigger: "axis" },
         xAxis: { type: "category", data: xs, ...axis, splitLine: { show: false } },
         yAxis: { type: "value", ...axis, name: "hospitals", nameTextStyle: { color: css("--muted") } },
@@ -171,18 +168,15 @@ export default {
             lineStyle: { width: 2.5, color: css("--twin") }, itemStyle: { color: css("--twin") },
             markLine: { silent: true, symbol: "none", lineStyle: { color: css("--muted"), type: "dashed" },
               label: { formatter: "supply price now", position: "insideEndTop", color: css("--muted") }, data: [{ xAxis: at }] } },
-          { type: "line", name: `Still below zero after closing ${share} of the gap`, data: cv.map((c) => c.turn_negative - c.covered), symbolSize: 4,
-            lineStyle: { width: 2.5, color: css("--accent") }, itemStyle: { color: css("--accent") },
-            areaStyle: { color: css("--accent-soft"), opacity: 0.5 } },
         ],
       }, true);
-      curveNote.textContent = `Supply and drug prices rising together by the amount on the axis, tariffs at zero, revenue up ${pct(a.revenue_growth, 1)}. The Medicaid cut (${pct(a.medicaid_cut)}) and the 2027 outpatient rule stay on throughout, so the line starts above zero even with no price increase. The distance between the lines is what closing ${share} of the supply gap is worth, counted in hospitals kept at zero or better.`;
+      curveNote.textContent = `Supply and drug prices rising together by the amount on the axis, tariffs at zero, revenue up ${pct(a.revenue_growth, 1)}. The Medicaid cut (${pct(a.medicaid_cut)}) and the 2027 outpatient rule stay on throughout, so the line starts above zero even with no price increase.`;
 
-      const list = rows.map((r) => ({ r, x: verdict(r, a) })).filter((o) => o.x.v === "covers")
-        .sort((p, q) => q.r.gp - p.r.gp).slice(0, 8);
+      const list = rows.map((r) => ({ r, x: verdict(r, a) })).filter((o) => o.x.v === "short")
+        .sort((p, q) => (q.r.sx || 0) - (p.r.sx || 0)).slice(0, 8);
       covers.replaceChildren(...(list.length ? list.map(({ r, x }) => el("li", {},
         el("a", { href: `#/${r.ccn}` }, titleCase(r.name)), ` (${titleCase(r.city || "")}, ${r.state}${r.sys_name ? ", " + orgName(r.sys_name) : ""}): `,
-        `${money(x.after)} after the pressures; ${share} of its gap above peers is ${money(x.offset)}${r.dc != null ? `; ${r.dc} days of cash` : ""}.`))
+        `${money(x.after)} after the pressures; supply spending about ${money(r.sx)} above the costliest-quarter level for what it treats${r.dc != null ? `; ${r.dc} days of cash` : ""}.`))
         : [el("li", {}, "None under these assumptions.")]));
     }
     paint();

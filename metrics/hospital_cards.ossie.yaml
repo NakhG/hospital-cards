@@ -226,4 +226,4 @@ datasets:
         datatype: Float
         custom_extensions:
           - vendor_name: HC_CARDS
-            data: '{"label":"Equipment age","unit":"years","group":"Capital","lo":0,"hi":30,"caveat":"Accumulated depreciation over the year''s depreciation. Implausible when a hospital books little depreciation on the movable equipment line.","basis":"of depreciation built up","short":"Equipment age"}'
+            data: '{"label":"Equipment age (years of depreciation built up)","unit":"years","group":"Capital","lo":0,"hi":30,"caveat":"Accumulated depreciation over the year''s depreciation. Implausible when a hospital books little depreciation on the movable equipment line.","basis":"of depreciation built up","short":"Equipment age"}'

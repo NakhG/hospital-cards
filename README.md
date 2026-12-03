@@ -6,7 +6,7 @@ What US hospitals spend on medical inputs and equipment (supplies and implants, 
 
 ## What it finds
 
-Every finding was checked by a methods review in December 2026 (see the probes named under each), and several earlier claims were withdrawn or narrowed as a result.
+Each finding is tested by the probe named under it.
 
 - **160 hospitals spent the most on supplies for what they treat, two years running.** Supply cost per adjusted discharge is set against what hospitals with the same Medicare service mix (MS-DRG and APC), size, teaching, specialty programs, 340B status and state spend. A hospital is flagged only when it is in the costliest quarter on the cost report's supply lines and on all non-salary clinical cost, in both 2023 and 2024, so where it books supplies does not decide the flag. In 2024 they spent about $2.0B above the level marking the costliest quarter, an upper bound and not a saving; much of it sits at academic and public hospitals that Medicare data describe poorly (`probes/benchmark_probe.py`).
 - **Health systems pull their hospitals together, modestly.** On that booking-proof, mix-normalized measure, a hospital's system accounts for about a fifth of the variation in clinical non-salary cost beyond what nearby hospitals in other systems share (`probes/normalization_probe.py`).

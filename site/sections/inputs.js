@@ -17,16 +17,16 @@ export default {
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "Inputs"),
-        el("h1", {}, `${B.supply_flags} hospitals spent the most on supplies for what they treat, two years running`),
+        el("h1", {}, `${B.supply_flags} hospitals were in the costliest quarter for supply cost, two years running, after accounting for what they treat`),
         el("p", { class: "use" }, el("strong", {}, "Use this to "), "see how much hospitals spend on each input, which ones spend most for the patients and services they have, and what else ties up money: stock, equipment and support services."),
         el("p", { class: "deck" },
-          `In both ${B.years[0]} and ${B.years[1]}, ${B.supply_flags} of ${B.tested.toLocaleString()} general acute hospitals were in the costliest quarter for supply cost per adjusted discharge, after accounting for their Medicare case mix, outpatient services, size, teaching, specialty programs, 340B status and state. `,
+          `In both ${B.years[0]} and ${B.years[1]}, ${B.supply_flags} of the ${B.tested.toLocaleString()} general acute hospitals benchmarked were in the costliest quarter for supply cost per adjusted discharge (a discharge scaled up for outpatient work, so inpatient and outpatient volume count together), after accounting for their Medicare case mix, outpatient services, size, teaching, specialty programs, 340B status and state. `,
           "Their total non-salary clinical cost was also in the costliest quarter both years, so the gap is not a matter of where they book supplies on the cost report. ",
           `In ${B.year} they spent about ${money(B.supply_dollars)} more on supplies than the level that marks the costliest quarter for hospitals with their profile, which is itself ${signedPct(B.supply_level)} above the typical one.`),
         el("p", {},
           `Much of that sits in a few academic medical centers with rare, complex care and in public or integrated hospitals whose patients Medicare's data describe poorly. Leaving out hospitals with very few traditional Medicare patients and those under 60 beds gives ${B.supply_flags_clean} hospitals and ${money(B.supply_dollars_clean)}. `,
           "It is an upper bound on what is worth a look, not a saving. Each hospital's own page shows whether it is flagged and why the comparison may not fit it. ",
-          `Drug spending is shown as a count only (${B.drug_flags} hospitals in the costliest quarter both years), because public data cannot separate it from outpatient infusion, specialty pharmacy or 340B volume.`),
+          `On drugs, ${B.drug_flags} hospitals were in the costliest quarter both years; much of that is likely outpatient infusion, specialty pharmacy or 340B volume, which public data cannot separate from purchasing.`),
         el("nav", { class: "presets" }, el("span", { class: "muted small" }, "Jump to: "),
           ...[["spend", "Supplies, drugs, blood and linen"], ["drugs340", "Drugs and 340B"], ["inventory", "Inventory and cash"],
             ["equipment", "Equipment"], ["services", "Hospital services"], ["linen", "Linen"], ["organs", "Organs"]].map(([id, t]) =>
@@ -43,7 +43,7 @@ export default {
       el("details", { class: "benchwrap" }, el("summary", {}, "How the costliest quarter is found"),
         el("div", { class: "method" },
           el("p", {}, "For each year, each hospital's supply cost per adjusted discharge is compared with what hospitals of its kind spend: the same Medicare inpatient case mix and share of surgical and device-heavy cases, the same Medicare outpatient mix, outpatient share of revenue, beds, teaching, Medicaid share, specialty programs (open heart, burn, trauma, transplant, cancer, implants), 340B status and state. The model explains about three quarters of the differences between hospitals."),
-          el("p", {}, "A hospital's position is steady from year to year (correlation 0.84), so the flags are not noise. Because hospitals book supplies on different lines of the cost report, a flag counts only when the hospital is also in the costliest quarter on all non-salary clinical cost, which does not depend on those choices. Hospitals whose outpatient share jumped by more than 15 points, usually a change in how the report is filed, are not flagged."),
+          el("p", {}, "A hospital's position is steady from year to year (correlation 0.84), so the flags are not one-year noise, though lasting differences in patients or bookkeeping would persist too. Because hospitals book supplies on different lines of the cost report, a flag counts only when the hospital is also in the costliest quarter on all non-salary clinical cost, which does not depend on those choices. Hospitals whose outpatient share jumped by more than 15 points, usually a change in how the report is filed, are not flagged."),
           el("p", {}, "What it cannot see: rare, complex care that Medicare's case mix measures poorly, prices that differ within a state, and the patients of hospitals that see few traditional Medicare patients. Probe: probes/benchmark_probe.py."))));
 
     drawTrend(c, label);
@@ -95,7 +95,7 @@ function drugSection(summary, rows) {
       arrTotal ? `Across all hospitals in the program, the largest owners of those pharmacies are ${pbm.slice(0, 3).map((o) => `${o.parent} (${pct(o.arrangements / arrTotal)})`).join(", ")}. Most CVS arrangements are its retail stores rather than its PBM's mail or specialty pharmacies, and the count is of arrangements, not of prescriptions filled. ` : "",
       big != null && few != null ? `340B hospitals with ten or more contract pharmacies run a median ${signedPct(big)} against their 340B peers on drugs, against ${signedPct(few)} for those with fewer. The link is weak, and the likeliest reason is accounting: a hospital restocks contract pharmacies with drugs bought at the 340B price, and those purchases land on its own drug line with no patient volume behind them. ` : "",
       "A drug gap can also be outpatient infusion and oncology volume, which the cost report cannot tell apart."),
-    el("p", { class: "more" }, el("a", { href: "#/screen/drugs340" }, "340B hospitals 15% or more above their 340B peers on drugs")),
+    el("p", { class: "more" }, el("a", { href: "#/screen/drugs340" }, "340B hospitals in the costliest quarter on drugs, two years running")),
     el("p", { class: "muted small" }, "Contract pharmacies and their owners from HRSA's 340B covered entity daily export. Drug peers share census region, transplant status and 340B status."));
 }
 
@@ -176,8 +176,8 @@ function linenSection(L) {
 function organSection() {
   return el("section", { id: "organs", class: "panel case" },
     el("p", { class: "eyebrow" }, "Organs"),
-    el("h3", {}, "The same kidney costs very different amounts depending on who procures it"),
-    el("p", {}, "The cost a transplant hospital records for acquiring an organ has risen sharply since 2011, and transplant centers pass on a growing share of the organs they acquire. ",
+    el("h3", {}, "What transplant programs spend per usable kidney has risen by half since 2011"),
+    el("p", {}, "What adult transplant programs spend per usable kidney rose about half from 2011 to 2024 in dollars of each year, and centers pass on a growing share of the organs they acquire. ",
       el("a", { href: "#/transplant" }, "Organ costs and transplant programs"), "."));
 }
 

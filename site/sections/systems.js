@@ -7,7 +7,7 @@ import { verdict, VERDICTS, turnsNegative } from "./squeeze-math.js";
 
 export default {
   path: "systems",
-  nav: "Systems",
+  nav: null,
   async render(app, params) {
     const sq = await loadSqueeze();
     if (params[0]) return renderSystem(app, sq, decodeURIComponent(params[0]));
@@ -38,7 +38,7 @@ function ownershipNote(o) {
   const sp = (k) => (T[k] ? `${pts(T[k].real)} against ${pts(T[k].random)}` : null);
   return el("p", { class: "lede" },
     `AHRQ's Compendium of U.S. Health Systems draws system lines independently of the cost report, and with its ${o.spread_all.systems} systems the result is the same: ${pts(o.spread_all.real)} points against ${pts(o.spread_all.random)} by chance. `,
-    `Ownership changes how much hospitals spend. The median hospital in an investor-owned system sits ${lv("Investor-owned")} against its peers, in a Catholic system ${lv("Catholic nonprofit")}, in a secular nonprofit system ${lv("Nonprofit")} and in a public system ${lv("Public")}. `,
+    `Spending levels differ by ownership type, partly because systems acquire different kinds of hospitals. The median hospital in an investor-owned system sits ${lv("Investor-owned")} against its peers, in a Catholic system ${lv("Catholic nonprofit")}, in a secular nonprofit system ${lv("Nonprofit")} and in a public system ${lv("Public")}. `,
     `It barely changes how evenly: inside each type, sister hospitals spread almost as widely as random hospitals of that type (investor-owned ${sp("Investor-owned")}, secular nonprofit ${sp("Nonprofit")}, Catholic ${sp("Catholic nonprofit")}). `,
     `Of ${o.home_office_hospitals.toLocaleString()} hospitals grouped here by cost-report home office, ${o.home_office_agree.toLocaleString()} sit in the same AHRQ system as the rest of their group. AHRQ's ownership codes agree with the cost report's type of control for 99% of hospitals.`);
 }
@@ -91,7 +91,7 @@ function renderLanding(app, sq) {
       el("p", { class: "deck" }, "Systems share contracts and purchasing, which mainly sets prices. Cost per case also depends on how much is used, which patients are treated and how each hospital books its costs. ",
         "To see how far a system's hospitals line up, each hospital is compared with the 25 hospitals most like it in size, teaching and patients. A hospital at +20% spends a fifth more on supplies and drugs than those look-alikes; one at \u221220% spends a fifth less.")),
     el("h2", {}, "Six of the largest systems, each beside a random group of the same size"),
-    el("p", {}, "Each dot is a hospital. The shaded band holds the middle half of each group, and its width in percentage points is printed beside it. If a system bought like one operation, its band would be much narrower than the random one."),
+    el("p", {}, "Each dot is a hospital. The shaded band holds the middle half of each group, and its width in percentage points is printed beside it."),
     pairChart,
     el("div", { class: "screenbar" }, el("p", { class: "muted small" }, "Each random group is drawn from the hospitals of all the systems tested. The first view shows a typical draw, the middle one of 101; draw again to see single draws, which vary."), again),
     el("p", { class: "lede" }, `The same holds across all ${T.systems} systems with five or more comparable hospitals: they are tighter than ${pct(1 - T.combined.share_random_as_tight)} of ${T.draws} random reshuffles, so systems pull their hospitals a little closer and still leave them far apart. `,
@@ -108,16 +108,14 @@ function renderLanding(app, sq) {
     el("h2", {}, `Where each system's hospitals sit: the ${top.length} with the most dollars at stake`),
     stripChart,
     el("p", { class: "muted small" }, "Each dot is a hospital; click one for its page. The blue tick marks the system's leanest quarter: a quarter of its own hospitals already spend at or below that level against their peers. Systems where one hospital carries half or more of the dollars are left off."),
-    el("p", { class: "lede" }, `If every hospital matched its own system's leanest quarter, the systems would spend up to ${money(S.standardization_total)} a year less. `,
-      "Treat that as an upper bound: it counts every hospital above its system's leanest quarter, some of that position is how costs are booked rather than spent, and it does not net hospitals below. A flagship is compared with other flagships, not with community hospitals."),
     el("h2", {}, "Every system"),
     el("div", { class: "screenbar" }, el("p", { class: "muted small" }, "Sort by dollars to leanest quarter per benchmarked hospital, by spread, or by total. Spreads in systems with few hospitals rest on few points; the count is in the second column. Where one hospital carries half or more of the dollars, the question is about that hospital, often a flagship with a specialty program, not the system."), seg),
     el("div", { class: "tablewrap panel" }, el("table", { class: "sq-table" },
       el("thead", {}, el("tr", {}, el("th", {}, "System"), el("th", { class: "num" }, "Benchmarked"), el("th", { class: "num" }, "Spread, middle half"),
-        el("th", { class: "num" }, "To leanest quarter, per hospital"), el("th", { class: "num" }, "To leanest quarter, total"),
-        el("th", {}, "Owner (AHRQ)"), el("th", {}, "Hospital nearest leanest quarter"), el("th", {}, "Where the dollars come from"), el("th", { class: "num" }, "Go below zero if costs rise and Medicaid is cut (settings below)"))),
+        el("th", { class: "num" }, "To leanest quarter, per hospital (upper bound)"), el("th", { class: "num" }, "To leanest quarter, total (upper bound)"),
+        el("th", {}, "Owner (AHRQ)"), el("th", {}, "Hospital nearest leanest quarter"), el("th", {}, "Where the dollars come from"), el("th", { class: "num" }, "Go below zero on total margin under the settings below"))),
       body)),
-    el("p", { class: "muted small" }, `Systems are grouped by the home office number on each hospital's ${summary.data_year} cost report. Hospitals whose supply or drug gap is outside the plausible range are left out. The last column counts hospitals above zero on patient care today that would go below it if supply and drug prices rise and Medicaid is cut by the amounts set below.`),
+    el("p", { class: "muted small" }, `Systems are grouped by the home office number on each hospital's ${summary.data_year} cost report. Hospitals whose supply or drug gap is outside the plausible range are left out. The last column counts hospitals above zero today that would go below it under the settings below, on total margin unless switched to patient care.`),
     sliders(summary, paint, { compact: true }));
 }
 

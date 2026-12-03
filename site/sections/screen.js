@@ -7,9 +7,9 @@ import { verdict, VERDICTS } from "./squeeze-math.js";
 const SHOW = 150;
 // Starting lists, each a set of filters. #/screen/<key> opens one.
 const PRESETS = {
-  below_gap: { label: "Below zero already, 15%+ above peers", f: { v: "below_gap", sort: "gap" } },
-  covers: { label: "Closing part of the supply gap would cover the hit", f: { v: "covers", sort: "gap" } },
-  drugs340: { label: "In 340B, 15%+ above 340B peers on drugs", f: { b340: "y", dmin: 0.15, sort: "gap" } },
+  below_gap: { label: "Below zero already, flagged on supplies", f: { v: "below_gap", sort: "gap" } },
+  covers: { label: "Flagged on supplies, where closing part of it would cover the hit", f: { v: "covers", sort: "gap" } },
+  drugs340: { label: "In 340B, costliest quarter on drugs two years running", f: { b340: "y", df: "y", sort: "gap" } },
 };
 const SORTS = {
   exposure: ["Exposure, dollars", (o) => o.x.shock ?? -Infinity],
@@ -58,6 +58,7 @@ export default {
         (!+f.mcd || (r.m != null && r.npr > 0 && r.m / r.npr >= +f.mcd)) &&
         (!+f.smin || (r.sp != null && r.sp >= +f.smin)) &&
         (!+f.dmin || (r.dp != null && r.dp >= +f.dmin)) &&
+        (!f.df || r.df) &&
         (!f.oth || (r.oi != null && r.ot != null && r.oi + r.ot < 0)) &&
         (!f.v || x.v === f.v));
       const key = SORTS[f.sort][1];

@@ -2,7 +2,7 @@
 
 Hospital Supply Spending is a static site about what US hospitals spend on supplies, drugs, equipment and support services. It is built from public Medicare cost reports and related federal files. Each page asks one question a hospital operator, lender or investor would ask, and says how far public data can answer it.
 
-Rebuilt in December 2026 after a methods review; the review notes and fix list are kept outside the repo (FIX_LIST.md, `$HC_DATA_DIR/reviews/`). Every finding now passes the two reviewer briefs in `.claude/agents/` before publication.
+Every finding passes the two reviewer briefs in `.claude/agents/` before publication; review notes are kept outside the repo.
 
 ## Readers
 
@@ -24,16 +24,16 @@ A neutral introduction (cost reports show what a hospital spent and where it boo
 - **Linen:** in-house cheaper at larger system hospitals only.
 
 ### Hospitals (`#/hospitals`)
-One year of pressure on each hospital's latest report: Medicaid cut (uniform, illustrative), supply and drug prices above revenue growth (2.3%), tariffs, and Medicare's 2027 outpatient rule. Total margin by default (switch to patient care). 151 of 2,062 hospitals above zero go below it (151 to 165 with fuller supply spend), 103 of them with under 90 days of cash; the Medicaid cut alone does 79. Gap offset counts supplies only by default at 20%. Verdict rows, price curve, the 2027 rule section (affected 340B hospitals net about $3.6B a year; loss table ranked by share of revenue), preset lists into the screen. Browser math is parity-checked against the export.
+One year of pressure on each hospital's latest report: Medicaid cut (uniform, illustrative), supply and drug prices above revenue growth (2.3%), tariffs, and Medicare's 2027 outpatient rule. Total margin by default (switch to patient care). 151 of 2,062 hospitals above zero go below it (151 to 165 with fuller supply spend); 40 of them sit outside health systems with under 90 days of cash; the Medicaid cut alone does 79. Six of the 151 also have supply cost in the costliest quarter for what they treat and are listed as the first places to look. The 2027 rule section (affected 340B hospitals net about $3.6B a year; loss table ranked by share of revenue), preset lists into the screen. Browser math is parity-checked against the export.
 
 ### Hospital card (`#/<provider number>`) and brief (`#/brief/<provider number>`)
 Notice for implausible filings; where it spends more than hospitals like it (position strip, gap against 25 look-alikes, the booking-proof supply flag with confidence notes, its system, inventory in days, support services per patient day); the stress-test bridge with other income and cash. The brief carries the same figures and questions only the hospital can answer. Named turnarounds and "who to call" were removed.
 
-### Systems (`#/systems`)
-Hospitals in one system are only a little more alike on supply and drug cost than random groups (spread 36 against 38 points on the cost report's lines; part of the spread is bookkeeping). On the booking-proof, mix-normalized measure a system accounts for about a fifth of the variation beyond nearby hospitals in other systems. The table of systems and the leanest-quarter total are labelled an upper bound.
+### Systems (`#/systems/<home office>`)
+Reached from hospital cards, not the navigation: each system's hospitals against their peers and the sister hospital nearest the system's leanest quarter. A system accounts for about a fifth of the variation in booking-proof, mix-normalized cost beyond nearby hospitals in other systems, too modest a finding to lead with.
 
 ### Buyers (`#/buyers`)
-Lasting financial warning signs followed 3 of 140 sales that could be followed (2.1%, 0.7% to 6.1%) against about 0.8% for never-sold hospitals matched on start year, span, type and margin band: too few to call an effect. Buyers buy weaker hospitals (median patient-care margin -7.5% against -3.8%). Unobserved sales and public takeovers are listed separately.
+Hospitals that get sold were already weaker: median margin on patient care -7.5% the year before, against -3.8% for hospitals never sold. Lasting trouble afterwards was rare (3 of 140 sales that could be followed, about the rate of comparable unsold hospitals); those three are listed with what changed. Unobserved sales and public takeovers are listed separately.
 
 ### Suppliers (`#/makers`)
 Class I device recalls rose from 71 events (6%) in 2013 to 125 (13%) in 2025 while recalls fell. Maker cards show the recall record, severity, how long recalls stay open, root causes and Open Payments. Rates against peer makers were withdrawn: ten years of clearances miss older products still sold.

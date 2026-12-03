@@ -42,7 +42,7 @@ const LAYERS = [
 
 // One-line key figure under each stage of the public pipeline.
 const KEY = { Sources: "70 files, hashed", Ingest: "7 fetch scripts", Warehouse: "40 models, 82 tests", Metrics: "one YAML definition each",
-  Benchmark: "25 peers per hospital", Probes: "16, one per claim", Export: "checked in the browser", Site: "static, no build step" };
+  Benchmark: "service-mix model and 25 look-alikes", Probes: "16, one per claim", Export: "checked in the browser", Site: "static, no build step" };
 
 // A left-to-right flow of labelled steps that wraps on narrow screens; loop marks a design whose last step feeds back.
 function chain(steps, loop = false) {

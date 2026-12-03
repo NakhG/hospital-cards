@@ -38,8 +38,8 @@ function renderLanding(app, programs, ins) {
     const x = o[organ];
     leadsBox.replaceChildren(
       el("p", { class: "context" },
-        `${x.above_15} of ${x.programs} ${organ} programs spent at least 15% more per usable organ than their 10 closest peers in ${ins.year}, `,
-        `Programs at the 90th percentile spent ${unitMoney(x.p90_cpu)} per usable organ, `,
+        `${x.above_15} of ${x.programs} ${organ} programs spent at least 15% more per usable organ than their 10 closest peers in ${ins.year}. `,
+        `Peers are not matched on region or local wages, so programs in high-cost areas rank higher. Programs at the 90th percentile spent ${unitMoney(x.p90_cpu)} per usable organ, `,
         `against ${unitMoney(x.p10_cpu)} at the 10th.`),
       el("div", { class: "panel" }, ...x.leads.filter((l) => !isPeds(l.ccn)).map((l) => el("a", { class: "tx-lead", href: `#/transplant/${l.ccn}/${organ}` },
         el("div", { class: "grow" }, el("strong", {}, titleCase(l.name)), el("div", { class: "meta" },
@@ -56,7 +56,7 @@ function renderLanding(app, programs, ins) {
     el("p", { class: "lede" },
       `The median went from ${unitMoney(u0)} to ${unitMoney(u1)} per usable kidney, in dollars of each year, not adjusted for inflation. `,
       `Per kidney transplanted it rose more, ${pct(kidneyGrowth)} (${unitMoney(t("kidney", first("kidney")))} to ${unitMoney(t("kidney", lastY("kidney")))}), because programs pass on a growing share of the kidneys they acquire and keep the cost. `,
-      `Hearts went from ${unitMoney(t("heart", first("heart")))} to ${unitMoney(t("heart", lastY("heart")))}, and lungs from ${unitMoney(t("lung", first("lung")))} to ${unitMoney(t("lung", lastY("lung")))}.`),
+      `Per heart transplanted, cost went from ${unitMoney(t("heart", first("heart")))} to ${unitMoney(t("heart", lastY("heart")))}, and lungs from ${unitMoney(t("lung", first("lung")))} to ${unitMoney(t("lung", lastY("lung")))}.`),
     el("p", { class: "lede" },
       "Every Medicare-certified transplant program reports what it spends to obtain organs: procurement organization fees, donor care, surgeons' excision fees, tissue typing and transport. ",
       "Each program is compared with the programs of the same organ most alike in volume, organ sources and hospital size. Medicare reimburses its share of acquisition cost, and the program charges the rest to other payers through its standard acquisition charge, so a gap is a cost to the health system as a whole more than to the hospital's own margin."),
@@ -201,7 +201,7 @@ function passedOnSection(ins) {
       `For kidneys, centers passed on ${k[y1].passed_on.toLocaleString()} in ${y1} against ${k[y0].passed_on.toLocaleString()} in ${y0} (${pct(share(k[y1]))} of kidneys acquired, from ${pct(share(k[y0]))}). `,
       `In September 2026 the HHS Office of Inspector General estimated that Medicare paid about ${money(po.oig.estimate)} over ${po.oig.years} (90% range ${money(po.oig.low)} to ${money(po.oig.high)}) for organs that were not used in Medicare transplants, because that guidance conflicts with the statute. `,
       el("a", { href: po.oig.url, target: "_blank", rel: "noopener" }, "OIG report."),
-      " The cost report shows whether each organ passed on went to another transplant center or to a procurement organization, and what the center was paid for it, though not who received it. Many are organs recovered at the center and handed to its procurement organization rather than bought and resold, and some may be organs later discarded. The question the audit raises is how Medicare counts these organs, not whether centers waste them."),
+      " The cost report shows whether each organ passed on went to another transplant center or to a procurement organization, and what the center was paid for it, though not who received it. Many are organs recovered at the center and handed to its procurement organization rather than bought and resold, and some may be organs later discarded. The question the audit raises is how Medicare counts these organs."),
     el("div", { id: "tx-passed", class: "panel chart" }),
     el("p", { class: "muted small" }, "Worksheet D-4 Part IV: organs acquired, less transplanted here, sent to research and found unusable. Full-year reports of Medicare-certified transplant centers."),
   ];
@@ -263,7 +263,7 @@ function renderProgram(app, programs, ins, ccn, organ, passed = {}) {
         ? `Spent ${money(dollars)} more acquiring ${organ}s in ${p.years[at]} than its 10 closest peers would have, ${signedPct(gap)} per usable organ.`
         : `Spent ${money(-dollars)} less acquiring ${organ}s in ${p.years[at]} than its 10 closest peers would have, ${signedPct(gap)} per usable organ.`),
       el("p", {},
-        `${unitMoney(p.cpu[at])} per usable organ against ${unitMoney(p.peer[at])} for peers. Medicare's share of its usable organs was ${pct(p.s_medicare[at])}, `,
+        `${unitMoney(p.cpu[at])} per usable organ against ${unitMoney(p.peer[at])} for peers. Medicare's share of its usable organs was ${pct(p.s_medicare[at])}. `,
         "Medicare's share counts organs passed on to other centers as Medicare usable under CMS guidance, so it can overstate what Medicare actually used."),
       before !== null ? el("p", {}, `Three years earlier it was ${signedPct(before)} against its peers, so the gap is `,
         el("strong", {}, gap < before - 0.05 ? "narrowing" : gap > before + 0.05 ? "widening" : "holding"), ".") : null,

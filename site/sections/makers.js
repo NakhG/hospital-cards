@@ -60,8 +60,7 @@ function renderLanding(app, makers, ins) {
     el("p", { class: "use" }, el("strong", {}, "Use this to "), "see a device maker's recall record, how serious its recalls were and why they happened, before signing or renewing a contract."),
     el("p", { class: "lede" },
       `FDA uses class I when a product could cause serious injury or death. There were ${last.class1} class I recall events in ${last.year}, against ${first.class1} in ${first.year}, while recalls overall fell from ${num(first.events)} to ${num(last.events)}. `,
-      "Part of that rise may be how FDA classifies recalls, and the most recent causes are often still under investigation. Some class I recalls of surgical trays and kits pass on a recall of a component made by another company, so one problem can appear more than once."),
-    el("p", { class: "lede" }, "Rates against other makers are not shown: counting a maker's products from ten years of FDA clearances misses older products still on the market, which skews any comparison between companies.")),
+      "Part of that rise may be how FDA classifies recalls, and the most recent causes are often still under investigation. Some class I recalls of surgical trays and kits pass on a recall of a component made by another company, so one problem can appear more than once.")),
     el("div", { id: "mk-ind", class: "panel chart", style: "height:340px" }),
     el("p", { class: "muted small" }, "Recall events by the year they began, every maker. Class is published from 2013."),
 
@@ -77,10 +76,9 @@ function renderLanding(app, makers, ins) {
     filter, list,
 
     el("h2", {}, "How to read this"),
-    el("p", { class: "context" }, "A recall is counted once per event, however many products it covers. Recall counts partly reflect how much a company sells: across makers, recalls grow faster than product lines, which is why peers are matched on size as well as specialty. A higher rate is a reason to ask a vendor about its quality system. On its own it does not show that the products are less safe."),
+    el("p", { class: "context" }, "A recall is counted once per event, however many products it covers. Recall counts partly reflect how much a company sells, so a maker with more recalls is not necessarily less safe; the record is a reason to ask a vendor about its quality system."),
     el("p", { class: "context" }, "Recalls cannot be tied to a hospital. FDA publishes where a recalled product was distributed, not who bought it, so these cards say nothing about any one hospital's exposure."),
-    el("p", { class: "context" }, ins.seed_from_memory ? `Companies are grouped under today's owner from a curated list. ${ins.seed_from_memory} of these makers rest on ownership rows not yet checked against a source; each card says so.` : "Companies are grouped under today's owner from a curated list; each card links the source for its grouping."),
-    el("p", { class: "context" }, `${ins.holder_suppressed.length} makers get no ratio because fewer than half of their recalled products that cite a clearance were cleared under a name matched to them, usually private-label or acquired products. Their product lines would be undercounted and their rate overstated.`));
+    el("p", { class: "context" }, ins.seed_from_memory ? `Companies are grouped under today's owner from a curated list. ${ins.seed_from_memory} of these makers rest on ownership rows not yet checked against a source; each card says so.` : "Companies are grouped under today's owner from a curated list; each card links the source for its grouping."));
 
   stacked($("#mk-ind"), ind.map((d) => String(d.year)),
     { title: "Device recall events a year", type: "bar", data: ind.map((d) => d.events), color: css("--muted"), fmt: (v) => v.toLocaleString(), tip: (v) => `${v.toLocaleString()} events` },
@@ -96,10 +94,7 @@ function renderMaker(app, makers, ins, key) {
 
   const holderPct = m.holder.share === null ? null : pct(m.holder.share);
   const showRoll = false;
-  // Rates against peer makers are withdrawn until they are rebuilt within product codes (FIX_LIST.md):
-  // ten years of clearances miss older products still sold, and whole-firm peers mix unlike devices.
-  const summary = el("p", { class: "context" }, `${name} had ${m.recent_n} recall events from ${ins.last_year - 9} to ${ins.last_year}, ${m.class1_n} of them class I. `,
-    "A rate against other makers is not shown: counting product lines from FDA clearances misses older products still on the market, which differ a lot between makers, so the comparison would favour some companies and penalise others.");
+  const summary = el("p", { class: "context" }, `${name} had ${m.recent_n} recall events from ${ins.last_year - 9} to ${ins.last_year}, ${m.class1_n} of them class I.`);
   const memory = m.seed && m.seed.status === "from memory"
     ? el("p", { class: "notice" }, `Grouping under ${name} (${m.seed.basis}) was written from memory and has not yet been checked against a source.`)
     : m.seed && m.seed.source ? el("p", { class: "muted small" }, `Grouped under ${name}: ${m.seed.basis}. Source: `,

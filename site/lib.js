@@ -127,4 +127,7 @@ export const isDefaultScenario = () =>
   Object.keys(scenario.defaults || {}).every((k) => Math.abs(scenario.values[k] - scenario.defaults[k]) < 1e-9);
 
 // Organization names: keep short all-capital acronyms (HCA, BJC) as filed, title-case the rest.
+export const ENTITY_340B = { DSH: "a disproportionate share hospital (DSH)", RRC: "a rural referral center", SCH: "a sole community hospital",
+  CAN: "a free-standing cancer hospital", PED: "a children's hospital", CAH: "a critical access hospital" };
+export const entity340b = (t) => ENTITY_340B[t] || t;
 export const orgName = (s) => (s && /^[A-Z&]{2,5}$/.test(s.trim()) ? s.trim() : titleCase(s));
