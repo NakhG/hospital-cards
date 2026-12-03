@@ -1,6 +1,6 @@
 """Hospital price transparency files (CMS standard charges, schema v2): implant items and implant-DRG rates.
 
-    HC_DATA_DIR=<data folder> python ingest/fetch_hpt.py <system> [--limit N]
+    HC_DATA_DIR=<data folder> python ingest/fetch_hpt.py <system> [--limit N] [--reverse]
 
 Reads $HC_DATA_DIR/raw/hpt/index/<system>.txt (the system's cms-hpt.txt), and for each location streams its
 machine-readable file, keeps only
@@ -21,7 +21,7 @@ IMPLANT_DRG = {"469", "470", "521", "522", "466", "467", "468", "453", "454", "4
                "471", "472", "473", "242", "243", "244", "222", "223", "224", "225", "226", "227", "275", "276", "277",
                "246", "247", "248", "249", "321", "322", "266", "267", "216", "217", "218", "219", "220", "221", "001", "002"}
 COLS = ["system", "location", "file", "hospital_name", "state", "last_updated", "description", "cdm", "rc", "hcpcs", "drg",
-        "setting", "gross", "cash", "minimum", "maximum", "payer", "plan", "neg_dollar", "neg_pct", "methodology"]
+        "setting", "gross", "cash", "minimum", "maximum", "payer", "plan", "neg_dollar", "neg_pct", "methodology", "notes"]
 
 
 def num(v):
@@ -40,15 +40,46 @@ def keep(codes):
     return (implant or (drg in IMPLANT_DRG)), rc, hc, drg, cdm
 
 
+def duck():
+    """A DuckDB connection with bounded memory that spills to disk instead of failing on large files."""
+    con = duckdb.connect()
+    con.execute(f"set memory_limit='{os.environ.get('HPT_MEMORY', '6GB')}'")
+    con.execute(f"set temp_directory='{(HPT / 'spill').as_posix()}'")
+    return con
+
+
+TOTAL = {}                                                     # file -> items in the file, for the manifest
+
+
+def json_items(path):
+    """DuckDB parses the whole file natively and keeps only implant and implant-DRG items (much faster than Python)."""
+    con = duck()
+    p = pathlib.Path(path).as_posix()
+    TOTAL[path] = con.execute(f"select len(standard_charge_information) from read_json('{p}', maximum_object_size=4000000000)").fetchall()[0][0]
+    meta = dict(zip(("hospital_name", "last_updated_on"), con.execute(
+        f"select hospital_name, last_updated_on::varchar from read_json('{p}', maximum_object_size=4000000000)").fetchall()[0]))
+    drgs = ",".join("'" + d + "'" for d in IMPLANT_DRG)
+    q = f"""select to_json(it) from (select unnest(standard_charge_information) it from read_json('{p}', maximum_object_size=4000000000))
+        where len(list_filter(it.code_information, x -> (x.type = 'RC' and lpad(x.code::varchar, 4, '0') in ('0275','0276','0278'))
+              or (x.type in ('HCPCS','CPT') and regexp_matches(upper(x.code::varchar), '^(C1[789][0-9][0-9]|C2[0-8][0-9][0-9]|L8[0-9]{{3}})$'))
+              or (x.type = 'MS-DRG' and lpad(x.code::varchar, 3, '0') in ({drgs})))) > 0"""
+    return meta, [json.loads(r[0]) for r in con.execute(q).fetchall()]
+
+
 def rows_json(fh, base):
-    meta = {}
-    parser = ijson.parse(fh)
-    for prefix, event, value in parser:                       # header fields come first
-        if prefix in ("hospital_name", "last_updated_on") and event in ("string", "number"):
-            meta[prefix] = value
-        if prefix == "standard_charge_information" and event == "start_array":
-            break
-    for it in ijson.items(parser, "standard_charge_information.item"):
+    try:
+        meta, items = json_items(fh.name)
+    except Exception:                                          # unusual layouts fall back to the streaming parser
+        meta, items = {}, None
+    if items is None:
+        parser = ijson.parse(fh)
+        for prefix, event, value in parser:
+            if prefix in ("hospital_name", "last_updated_on") and event in ("string", "number"):
+                meta[prefix] = value
+            if prefix == "standard_charge_information" and event == "start_array":
+                break
+        items = ijson.items(parser, "standard_charge_information.item")
+    for it in items:
         codes = [(c.get("code"), c.get("type")) for c in it.get("code_information", [])]
         ok, rc, hc, drg, cdm = keep(codes)
         if not ok:
@@ -58,16 +89,16 @@ def rows_json(fh, base):
                           description=it.get("description"), cdm=cdm, rc=rc, hcpcs=hc, drg=drg, setting=sc.get("setting"))
             yield dict(common, gross=num(sc.get("gross_charge")), cash=num(sc.get("discounted_cash")),
                        minimum=num(sc.get("minimum")), maximum=num(sc.get("maximum")), payer=None, plan=None,
-                       neg_dollar=None, neg_pct=None, methodology=None)
+                       neg_dollar=None, neg_pct=None, methodology=None, notes=sc.get("additional_generic_notes"))
             for p in sc.get("payers_information", []) or []:
                 yield dict(common, gross=None, cash=None, minimum=None, maximum=None, payer=p.get("payer_name"), plan=p.get("plan_name"),
                            neg_dollar=num(p.get("standard_charge_dollar")), neg_pct=num(p.get("standard_charge_percentage")),
-                           methodology=p.get("methodology"))
+                           methodology=p.get("methodology"), notes=p.get("additional_payer_notes"))
 
 
 def csv_filtered(path):
     """DuckDB reads the CSV (row 3 is the header) and keeps only implant and DRG rows, so Python sees few rows."""
-    con = duckdb.connect()
+    con = duck()
     con.execute(f"create view v as select * from read_csv('{pathlib.Path(path).as_posix()}', skip=2, header=true, all_varchar=true, "
                 "ignore_errors=true, null_padding=true, max_line_size=10000000)")
     cols = [r[0] for r in con.execute("describe v").fetchall()]
@@ -112,7 +143,8 @@ def rows_csv(fh, base):
                        minimum=num(r.get("standard_charge|min")), maximum=num(r.get("standard_charge|max")),
                        payer=r.get("payer_name") or None, plan=r.get("plan_name") or None,
                        neg_dollar=num(r.get("standard_charge|negotiated_dollar")), neg_pct=num(r.get("standard_charge|negotiated_percentage")),
-                       methodology=r.get("standard_charge|methodology") or None)
+                       methodology=r.get("standard_charge|methodology") or None,
+                       notes=r.get("additional_payer_notes") or r.get("additional_generic_notes") or None)
         else:                                                  # wide layout: payer|plan in the column names
             yield dict(common, gross=num(r.get("standard_charge|gross")), cash=num(r.get("standard_charge|discounted_cash")),
                        minimum=num(r.get("standard_charge|min")), maximum=num(r.get("standard_charge|max")),
@@ -122,7 +154,7 @@ def rows_csv(fh, base):
                 if v:
                     yield dict(common, gross=None, cash=None, minimum=None, maximum=None, payer=payer, plan=plan,
                                neg_dollar=num(v) if kind == "dollar" else None, neg_pct=num(v) if kind == "percentage" else None,
-                               methodology=r.get(f"standard_charge|{payer}|{plan}|methodology"))
+                               methodology=r.get(f"standard_charge|{payer}|{plan}|methodology"), notes=r.get(f"additional_payer_notes|{payer}|{plan}"))
 
 
 def index_entries(system):
@@ -140,16 +172,17 @@ def index_entries(system):
     return out
 
 
-def main(system, limit=None):
+def main(system, limit=None, reverse=False):
     out_dir = HPT / "rows" / system; out_dir.mkdir(parents=True, exist_ok=True)
     seen = set()
-    for e in index_entries(system)[:limit]:
+    entries = index_entries(system)[:limit]
+    for e in (entries[::-1] if reverse else entries):          # --reverse: a second worker meets the first in the middle
         url = e["mrf-url"]; name = url.rstrip("/").split("/")[-1]
         dest = out_dir / (re.sub(r"[^A-Za-z0-9_.-]", "_", name) + ".parquet")
         if url in seen or dest.exists():
             continue
         seen.add(url)
-        tmp = HPT / "tmp" / name; tmp.parent.mkdir(exist_ok=True)
+        tmp = HPT / "tmp" / f"{os.getpid()}_{name}"; tmp.parent.mkdir(exist_ok=True)
         t0 = time.time(); sha = hashlib.sha256(); size = 0
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=600) as r, open(tmp, "wb") as f:
@@ -160,18 +193,23 @@ def main(system, limit=None):
                 rows = list((rows_csv if name.lower().endswith(".csv") else rows_json)(fh, base))
         except Exception as ex:                                # one bad file does not stop the run
             print(f"FAILED {e['location']}: {type(ex).__name__}: {str(ex)[:150]}", flush=True)
+            with open(HPT / "FAILED_FILES.log", "a", encoding="utf-8") as fl:
+                fl.write(chr(9).join([time.strftime("%Y-%m-%d %H:%M"), system, e["location"], url, f"{type(ex).__name__}: {str(ex)[:300]}"]) + chr(10))
             tmp.unlink(missing_ok=True); continue
-        con = duckdb.connect()
-        con.execute(f"create table t ({', '.join(c + (' double' if c in ('gross','cash','minimum','maximum','neg_dollar','neg_pct') else ' varchar') for c in COLS)})")
-        con.executemany(f"insert into t values ({','.join(['?'] * len(COLS))})", [[r.get(c) for c in COLS] for r in rows])
-        con.execute(f"copy t to '{dest.as_posix()}' (format parquet, compression zstd)")
-        con.close(); tmp.unlink(missing_ok=True)
+        stage = tmp.with_suffix(".rows.csv")                   # one bulk load; row-by-row inserts took minutes per file
+        with open(stage, "w", encoding="utf-8", newline="") as sf:
+            w = csv.writer(sf); w.writerow(COLS); w.writerows([[r.get(c) for c in COLS] for r in rows])
+        types = {c: ("DOUBLE" if c in ('gross', 'cash', 'minimum', 'maximum', 'neg_dollar', 'neg_pct') else "VARCHAR") for c in COLS}
+        con = duck()
+        con.execute(f"copy (select * from read_csv('{stage.as_posix()}', header=true, columns={types}, quote='\"', escape='\"', max_line_size=10000000)) "
+                    f"to '{dest.as_posix()}' (format parquet, compression zstd)")
+        con.close(); tmp.unlink(missing_ok=True); stage.unlink(missing_ok=True)
         with open(HPT / "manifest.jsonl", "a", encoding="utf-8") as m:
             m.write(json.dumps({"system": system, "location": e["location"], "url": url, "bytes": size, "sha256": sha.hexdigest(),
-                                "rows_kept": len(rows), "retrieved": time.strftime("%Y-%m-%d")}) + "\n")
+                                "items_total": TOTAL.get(str(tmp)), "rows_kept": len(rows), "retrieved": time.strftime("%Y-%m-%d")}) + "\n")
         print(f"{e['location'][:45]:45} {size / 1e6:7.1f} MB  kept {len(rows):7d} rows  {time.time() - t0:5.0f}s", flush=True)
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(a[0], int(a[a.index("--limit") + 1]) if "--limit" in a else None)
+    main(a[0], int(a[a.index("--limit") + 1]) if "--limit" in a else None, "--reverse" in a)
