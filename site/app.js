@@ -2,7 +2,8 @@
 import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario, orgName, setScenario, minus, labelWidth, entity340b } from "./lib.js";
 import sections from "./sections/index.js";
 import { loadSqueeze, sliders, PRESSURES } from "./sections/squeeze-ui.js";
-import { verdict, VERDICTS } from "./sections/squeeze-math.js";
+import { verdict, VERDICTS, operators, byOwnership } from "./sections/squeeze-math.js";
+import { drawOperators } from "./sections/operators.js";
 
 const TYPE = {
   STH: "General acute hospital", CAH: "Critical access hospital", PH: "Psychiatric hospital",
@@ -147,13 +148,26 @@ async function renderHome() {
       series: [{ type: "line", silent: true, data: yr.map((r) => r.class1 / r.events), lineStyle: { color: css("--accent"), width: 2 }, itemStyle: { color: css("--accent") },
         ...ends(yr.length, (v) => `${pct(v)} class I`) }] }));
   };
+  // Lead: what one year of pressure takes from hospital margins, and which systems carry it.
+  const dflt = summary.defaults;
+  const totalShock = sq.rows.reduce((t, h) => { const x = verdict(h, dflt); return x.v === "incomplete" ? t : t + x.shock; }, 0);
+  const ops = operators(sq.rows, dflt, summary.ahrq_systems);
+  const G = byOwnership(ops);
+  const top = [...ops].sort((p, q) => q.sd - p.sd).slice(0, 15);
+  const hero = el("div", { class: "panel chart" });
+  minis.push([hero, (n) => drawOperators(n, top)]);
+  const pt = (v) => (v * 100).toFixed(1);
   $("#app").replaceChildren(
     el("section", { class: "intro" },
-      el("p", { class: "eyebrow" }, "From public Medicare data"),
-      el("h1", {}, "What US hospitals spend on supplies, drugs and equipment, set against hospitals like them"),
+      el("p", { class: "eyebrow" }, "Hospital finances and supply spending, from public Medicare data"),
+      el("h1", {}, `One year of Medicaid cuts and rising costs would take ${money(totalShock)} from hospital margins, and it falls hardest on nonprofit and public systems`),
       el("p", { class: "deck" },
-        "Every hospital that takes Medicare files a yearly cost report, and the reports are public. Each page here asks one question a hospital operator or investor would ask, and shows how far the public record can answer it."),
-      el("p", {}, "Cost reports show what a hospital spent and where it booked it, not what it paid per item or how much it used. Where that limits an answer, the page says so.")),
+        `Investor-owned chains' hospitals would lose ${pt(G["Investor-owned"].pts)} points of a ${pct(G["Investor-owned"].before, 0)} margin. Nonprofit systems would lose ${pt(G.Nonprofit.pts)} points of ${pct(G.Nonprofit.before, 0)}, and public systems ${pt(G.Public.pts)} of ${pct(G.Public.before, 0)}. `,
+        "Those nonprofit and public systems are also the largest buyers of supplies and drugs."),
+      el("p", {}, "The pressures: the 2025 law's Medicaid cuts, scaled to each state's share; supply and drug prices rising faster than revenue; and Medicare's 2027 outpatient rule. Each hospital's latest cost report is run through one year of them. Below, the 15 systems that buy the most supplies and drugs, ranked by that spend: the hollow dot is their hospitals' margin today, the coloured dot after the pressures.")),
+    hero,
+    el("p", { class: "muted small" }, "Margins are the systems' hospitals' combined margin on their Medicare cost reports, including other income: hospital books, not company accounts. They leave out interest, taxes and corporate costs not charged to hospitals, so for investor-owned chains they run well above reported company margins; the change is the comparable part. Systems as defined by AHRQ's Compendium of U.S. Health Systems (2023). ",
+      el("a", { href: "#/hospitals" }, "Every system and hospital, with the assumptions you can change"), "."),
     el("h2", {}, "The questions"),
     el("div", { class: "findings home" },
       row("#/inputs", "Inputs", `${BM.supply_flags} hospitals spent the most on supplies for the patients and services they have, two years running: about ${money(BM.supply_dollars)} above the level marking the costliest quarter in ${BM.year}, an upper bound. ${C ? `Separately, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of inventory beyond the median ${C.reference_days} days of their own spend.` : ""}`, null, "Where is the money?"),

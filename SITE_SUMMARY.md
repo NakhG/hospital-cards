@@ -12,7 +12,8 @@ Every finding passes the two reviewer briefs in `.claude/agents/` before publica
 ## Pages
 
 ### Home (`#/`)
-A neutral introduction (cost reports show what a hospital spent and where it booked it, not price or quantity), then one row per page, each opening with its question, its headline number and, where useful, a small chart with labelled ends.
+Leads with one finding and one chart: one year of the pressures takes about $22B from hospital margins and falls hardest on nonprofit and public systems (points lost by ownership), with a before-and-after margin chart for the 15 systems that buy the most supplies and drugs (`site/sections/operators.js`, live from the stress-test math). Then one row per page.
+
 
 ### Inputs (`#/inputs`)
 - **Headline:** 160 general acute hospitals were in the costliest quarter for supply cost per adjusted discharge in both 2023 and 2024, given their Medicare service mix (MS-DRG and APC), size, teaching, specialty programs, 340B status and state, and also in the costliest quarter on all non-salary clinical cost, so booking does not decide the flag. About $2.0B above the costliest-quarter level in 2024, an upper bound; 110 hospitals and $1.7B without hospitals Medicare describes poorly. Drugs as a count only (486). No hospitals named on the page. Method fold. Source: `export/export_benchmark.py`, `probes/benchmark_probe.py`.
@@ -24,6 +25,7 @@ A neutral introduction (cost reports show what a hospital spent and where it boo
 - **Linen:** in-house cheaper at larger system hospitals only.
 
 ### Hospitals (`#/hospitals`)
+Includes a section by health system: the same before-and-after chart for the 20 largest buyers and a table of the 25 systems with the most taken, following the assumption settings.
 One year of pressure on each hospital's latest report: Medicaid cut (uniform, illustrative), supply and drug prices above revenue growth (2.3%), tariffs, and Medicare's 2027 outpatient rule. Total margin by default (switch to patient care). 148 of 2,062 hospitals above zero go below it (148 to 162 with fuller supply spend); 43 of them sit outside health systems with under 90 days of cash; the Medicaid cut alone does 85. The Medicaid cut is a national average scaled by state from KFF's allocation of CBO's estimates (dbt/seeds/medicaid_cut_by_state.csv). Seven of the 148 also have supply cost in the costliest quarter for what they treat and are listed as the first places to look. The 2027 rule section (affected 340B hospitals net about $3.6B a year; loss table ranked by share of revenue), preset lists into the screen. Browser math is parity-checked against the export.
 
 ### Hospital card (`#/<provider number>`) and brief (`#/brief/<provider number>`)

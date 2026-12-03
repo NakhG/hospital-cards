@@ -563,6 +563,8 @@ def main():
         "select parent, owner_type, count(*) from stg_340b_contract_pharmacy group by 1, 2 order by 3 desc, 1").fetchall()]
     ahrq = {c: (s, o) for c, s, o in con.sql(
         "select ccn, ahrq_system_id, ahrq_system_ownership from stg_ahrq_hospital where ahrq_system_id is not null").fetchall()}
+    ahrq_names = {s: [n, o] for s, n, o in con.sql(
+        "select distinct ahrq_system_id, ahrq_system_name, ahrq_system_ownership from stg_ahrq_hospital where ahrq_system_id is not null").fetchall()}
     linen = linen_facts(con)
     services, per_service = services_facts(con)
     o340, aff340, rule340 = opps_340b_rule(con)
@@ -626,7 +628,7 @@ def main():
             # a system hospital's cash often sits with its parent, so days of cash only outside systems
             "dc": round(cash[h["ccn"]]) if h["ccn"] in cash and 0 <= cash[h["ccn"]] < 5000 and not h["home_office_number"] else None,
             "sf": bool(bench.get(h["ccn"], {}).get("sf")), "df": bool(bench.get(h["ccn"], {}).get("df")),
-            "sx": bench.get(h["ccn"], {}).get("sx"), "bm": h["ccn"] in bench, "mf": mfac.get(h["state"], 1.0),
+            "sx": bench.get(h["ccn"], {}).get("sx"), "bm": h["ccn"] in bench, "mf": mfac.get(h["state"], 1.0), "asys": ahrq[h["ccn"]][0] if h["ccn"] in ahrq else None,
             "o340": o340.get(h["ccn"]), "a340": aff340.get(h["ccn"]),
         })
 
@@ -668,7 +670,7 @@ def main():
         r.pop("_peer_spend")
         r.pop("_gap_signed")
     cols_out = ["ccn", "name", "city", "state", "rural", "beds", "cmi", "sys", "sys_name", "npr", "oi", "s", "d", "m",
-                "b340", "b340t", "cp", "cpp", "b340y", "invd", "inv", "apd", "own", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot", "dc", "sf", "df", "sx", "bm", "mf", "o340", "a340"]
+                "b340", "b340t", "cp", "cpp", "b340y", "invd", "inv", "apd", "own", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot", "dc", "sf", "df", "sx", "bm", "mf", "asys", "o340", "a340"]
     table = {"columns": cols_out, "rows": [[r[c] for c in cols_out] for r in rows]}
 
     A = assumptions()
@@ -700,6 +702,8 @@ def main():
         "defaults": a,
         "headline": head,
         "supply_capture": SUPPLY_CAPTURE,
+        # AHRQ Compendium of U.S. Health Systems (2023): system id -> [name, ownership], for the operator view
+        "ahrq_systems": {s: v for s, v in sorted(ahrq_names.items()) if any(h["asys"] == s for h in hs)},
         "headline_full_supply": {k: head_hi[k] for k in ("turn_negative", "turn_negative_flagged", "thin_cash")},
         "curve": curve,
         "coverage": {

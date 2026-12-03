@@ -67,3 +67,29 @@ export function curve(rows, a) {
 export function rowsOf(table) {
   return table.rows.map((r) => Object.fromEntries(table.columns.map((c, i) => [c, r[i]])));
 }
+
+// Health systems (AHRQ Compendium) under the current assumptions: what the pressures take from the
+// combined margin of each system's hospitals, as cost reports show it (hospital books, not company accounts).
+export function operators(rows, a, names) {
+  const by = new Map();
+  for (const h of rows) {
+    if (!h.asys) continue;
+    const x = verdict(h, a);
+    if (x.v === "incomplete") continue;
+    const g = by.get(h.asys) || { id: h.asys, name: names[h.asys]?.[0] || h.asys, own: names[h.asys]?.[1] || "", n: 0, npr: 0, base: 0, shock: 0, sd: 0, neg: 0 };
+    g.n++; g.npr += h.npr; g.base += x.base; g.shock += x.shock; g.sd += h.s + h.d;
+    if (TURNS.includes(x.v)) g.neg++;
+    by.set(h.asys, g);
+  }
+  return [...by.values()].map((g) => ({ ...g, before: g.base / g.npr, after: (g.base - g.shock) / g.npr, pts: g.shock / g.npr }));
+}
+export function byOwnership(ops) {
+  const out = {};
+  for (const g of ops) {
+    const k = /investor/i.test(g.own) ? "Investor-owned" : /public/i.test(g.own) ? "Public" : "Nonprofit";
+    const o = out[k] || (out[k] = { npr: 0, base: 0, shock: 0, sd: 0, n: 0 });
+    o.npr += g.npr; o.base += g.base; o.shock += g.shock; o.sd += g.sd; o.n += g.n;
+  }
+  for (const o of Object.values(out)) { o.before = o.base / o.npr; o.pts = o.shock / o.npr; }
+  return out;
+}

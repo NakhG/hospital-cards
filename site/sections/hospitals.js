@@ -2,7 +2,8 @@
 // Data: site/data/squeeze/{summary,hospitals}.json from export/export_squeeze.py.
 import { el, css, money, pct, titleCase, orgName, chart, scenario, setScenario, minus, labelWidth, isNarrow } from "../lib.js";
 import { loadSqueeze, sliders } from "./squeeze-ui.js";
-import { headline, curve, verdict, VERDICTS } from "./squeeze-math.js";
+import { headline, curve, verdict, VERDICTS, operators } from "./squeeze-math.js";
+import { drawOperators, operatorTable } from "./operators.js";
 
 const VERDICT_ORDER = ["absorbs", "short", "lean", "nogap", "below_gap", "losing", "incomplete"];
 const VERDICT_COLOR = { absorbs: "--good", short: "--twin", lean: "--muted", nogap: "--line",
@@ -90,6 +91,7 @@ export default {
     const sqLine = el("p", {});
     const vbar = el("div", { class: "panel vrows" });
     const curveBox = el("div", { class: "panel chart" });
+    const opsBox = el("div", { class: "panel chart" }), opsSlot = el("div", {});
     const curveNote = el("p", { class: "muted small" });
     const covers = el("ol", { class: "plain" });
     const sliderSlot = el("div", {});
@@ -112,6 +114,11 @@ export default {
       el("div", { class: "screenbar" }, scenSeg),
       el("details", { class: "edit" }, el("summary", {}, "Edit assumptions"), sliderSlot),
       sqHead, sqLine, vbar,
+      el("h2", {}, "By health system"),
+      el("p", { class: "context" }, "What the same pressures take from each system's hospitals, for the 20 systems that buy the most supplies and drugs. A distributor's or group purchasing organization's largest customers sit here; so does a lender's credit question."),
+      opsBox,
+      el("p", { class: "muted small" }, "Hollow dot: margin of the system's hospitals today, counting other income; coloured dot: after the pressures. Hospital books from Medicare cost reports, not company accounts. Systems as defined by AHRQ's Compendium of U.S. Health Systems (2023)."),
+      opsSlot,
       el("h3", {}, "As supply and drug prices rise"),
       curveBox, curveNote,
       el("h3", {}, "Going below zero, with supply cost high for what they treat"),
@@ -153,6 +160,10 @@ export default {
         el("span", { class: "vlabel" }, VERDICTS[k].label),
         el("span", { class: "vnum" }, counts[i].toLocaleString()),
         el("span", { class: "vtrack" }, el("span", { class: "vfill", style: `width:${Math.max(0.6, counts[i] / most * 100)}%;background:var(${VERDICT_COLOR[k]})` })))));
+
+      const ops = operators(rows, a, summary.ahrq_systems);
+      drawOperators(opsBox, [...ops].sort((p, q) => q.sd - p.sd).slice(0, 20));
+      opsSlot.replaceChildren(el("h3", {}, "Systems with the most taken, in dollars"), operatorTable(ops, 25));
 
       const cv = curve(rows, a);
       const xs = cv.map((c) => `${Math.round(c.price * 100)}%`);
