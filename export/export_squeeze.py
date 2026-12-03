@@ -32,7 +32,9 @@ curve from hospitals.json at the default assumptions and compares to summary.jso
     other_income (0 or 1), opps_340b.
     base   = oi + a.other_income * (ot or 0)          total margin by default
     shock  = s*(a.supply_price + a.tariff_supply - g) + d*(a.drug_price - g)
-             + m*a.medicaid_cut + a.opps_340b*o340,   g = a.revenue_growth
+             + m*a.medicaid_cut*mf + a.opps_340b*o340,   g = a.revenue_growth
+    mf     the state's share of the 2025 law's federal Medicaid cut over the national share
+           (KFF's allocation of CBO's estimates, dbt/seeds/medicaid_cut_by_state.csv)
     after  = base - shock
     sf, df, sx, bm  supply flag, drug flag, supply dollars above the costliest-quarter level and
            benchmarked, from site/data/benchmark.json (export_benchmark.py, run first)
@@ -116,7 +118,7 @@ def verdict(h, a):
         return "incomplete", None, None
     g = a.get("revenue_growth", 0)
     base = oi + a.get("other_income", 0) * (h.get("ot") or 0)
-    shock = (s * (a["supply_price"] + a["tariff_supply"] - g) + d * (a["drug_price"] - g) + m * a["medicaid_cut"]
+    shock = (s * (a["supply_price"] + a["tariff_supply"] - g) + d * (a["drug_price"] - g) + m * a["medicaid_cut"] * (h.get("mf") or 1)
              + a.get("opps_340b", 0) * (h.get("o340") or 0))
     after = base - shock
     if base < 0:
@@ -585,6 +587,8 @@ def main():
     gap_p = np.where(both, own / np.where(peer > 0, peer, np.nan) - 1, np.nan)
     pos = {(c, int(y)): i for i, (c, y) in enumerate(zip(B["ccn"], B["year"]))}
 
+    with open(REPO / "dbt" / "seeds" / "medicaid_cut_by_state.csv", encoding="utf-8") as f:
+        mfac = {r["state"]: float(r["factor"]) for r in csv.DictReader(f)}
     bench = json.loads((REPO / "site" / "data" / "benchmark.json").read_text(encoding="utf-8"))["by_ccn"]
     rows = []
     for h in mart:
@@ -622,7 +626,7 @@ def main():
             # a system hospital's cash often sits with its parent, so days of cash only outside systems
             "dc": round(cash[h["ccn"]]) if h["ccn"] in cash and 0 <= cash[h["ccn"]] < 5000 and not h["home_office_number"] else None,
             "sf": bool(bench.get(h["ccn"], {}).get("sf")), "df": bool(bench.get(h["ccn"], {}).get("df")),
-            "sx": bench.get(h["ccn"], {}).get("sx"), "bm": h["ccn"] in bench,
+            "sx": bench.get(h["ccn"], {}).get("sx"), "bm": h["ccn"] in bench, "mf": mfac.get(h["state"], 1.0),
             "o340": o340.get(h["ccn"]), "a340": aff340.get(h["ccn"]),
         })
 
@@ -664,7 +668,7 @@ def main():
         r.pop("_peer_spend")
         r.pop("_gap_signed")
     cols_out = ["ccn", "name", "city", "state", "rural", "beds", "cmi", "sys", "sys_name", "npr", "oi", "s", "d", "m",
-                "b340", "b340t", "cp", "cpp", "b340y", "invd", "inv", "apd", "own", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot", "dc", "sf", "df", "sx", "bm", "o340", "a340"]
+                "b340", "b340t", "cp", "cpp", "b340y", "invd", "inv", "apd", "own", "gap_pct", "gp", "gs", "sister", "year", "sp", "dp", "sg", "dg", "mixed", "ot", "dc", "sf", "df", "sx", "bm", "mf", "o340", "a340"]
     table = {"columns": cols_out, "rows": [[r[c] for c in cols_out] for r in rows]}
 
     A = assumptions()

@@ -49,7 +49,7 @@ export default {
 
     const pts = (v) => `${(v * 100).toFixed(1)}`;
     const g = d.revenue_growth || 0;
-    const shock = [["Supply prices and tariffs, above revenue growth", r.s * (d.supply_price + d.tariff_supply - g)], ["Drug prices, above revenue growth", r.d * (d.drug_price - g)], ["Medicaid cut", r.m * d.medicaid_cut]];
+    const shock = [["Supply prices and tariffs, above revenue growth", r.s * (d.supply_price + d.tariff_supply - g)], ["Drug prices, above revenue growth", r.d * (d.drug_price - g)], ["Medicaid cut", r.m * d.medicaid_cut * (r.mf ?? 1)]];
     if (d.opps_340b && r.o340) shock.push([r.o340 > 0 ? "Medicare's 2027 outpatient rule" : "Medicare's 2027 outpatient rule (a gain)", r.o340 * d.opps_340b]);
 
     // Questions only the hospital can answer, chosen by what its figures show.
@@ -86,7 +86,7 @@ export default {
           : el("p", {}, "Its spending could not be benchmarked this year."),
         el("p", { class: "muted small" }, "Each row is measured a different way and they overlap, so they are not added together. Gaps are where to look, not proof of waste."),
 
-        el("h2", {}, "One year of these pressures, at the default assumptions (the Medicaid cut is illustrative)"),
+        el("h2", {}, "One year of these pressures, at the default assumptions"),
         x.v === "incomplete" ? el("p", {}, "Missing figures; the stress test cannot be sized.") :
           el("div", {},
             tbl([["Pressure"], ["A year", 1], ["Margin points", 1]], [

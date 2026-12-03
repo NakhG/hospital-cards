@@ -23,7 +23,7 @@ export function verdict(h, a) {
     return { v: "incomplete", shock: null, after: null, offset: null, base: null };
   const g = a.revenue_growth || 0;
   const base = oi + (a.other_income || 0) * (h.ot || 0);
-  const shock = s * (a.supply_price + a.tariff_supply - g) + d * (a.drug_price - g) + m * a.medicaid_cut
+  const shock = s * (a.supply_price + a.tariff_supply - g) + d * (a.drug_price - g) + m * a.medicaid_cut * (h.mf ?? 1)
     + (a.opps_340b || 0) * (h.o340 || 0);
   const after = base - shock;
   let v;

@@ -252,7 +252,7 @@ function squeezePanel(r, summary) {
       lines.push(el("p", {}, "This hospital's latest report is missing revenue, operating income, supply, drug or Medicaid figures, so the squeeze cannot be sized."));
     } else {
       const g = a.revenue_growth || 0;
-      const parts = [["supplies", r.s * (a.supply_price + a.tariff_supply - g)], ["drugs", r.d * (a.drug_price - g)], ["Medicaid revenue", r.m * a.medicaid_cut]];
+      const parts = [["supplies", r.s * (a.supply_price + a.tariff_supply - g)], ["drugs", r.d * (a.drug_price - g)], ["Medicaid revenue", r.m * a.medicaid_cut * (r.mf ?? 1)]];
       if (a.opps_340b && r.o340) parts.push([r.o340 > 0 ? "2027 outpatient rule" : "2027 outpatient rule, a gain", Math.abs(r.o340 * a.opps_340b)]);
       lines.push(el("p", { class: "verdict " + x.v }, el("strong", {}, VERDICTS[x.v].label), " ", el("span", { class: "muted" }, VERDICTS[x.v].note)));
       lines.push(el("dl", { class: "sq" },
@@ -307,7 +307,7 @@ function drawSteps(node, r, a, x) {
     : [["As filed", r.oi, "total"]];
   items.push(["Supply prices and tariffs", -r.s * (a.supply_price + a.tariff_supply - g), "step"],
     ["Drug prices", -r.d * (a.drug_price - g), "step"],
-    ["Medicaid cut", -r.m * a.medicaid_cut, "step"]);
+    ["Medicaid cut", -r.m * a.medicaid_cut * (r.mf ?? 1), "step"]);
   if (a.opps_340b && r.o340) items.push(["2027 outpatient rule", -r.o340 * a.opps_340b, "step"]);
   items.push(["After the pressures", x.after, "total"]);
   const base = [];
