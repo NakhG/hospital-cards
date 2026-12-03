@@ -28,6 +28,10 @@ Traps found in the public data. Each was found the hard way; check here before t
 - **Small cells suppressed.** CMS suppresses DRG cells under 11 discharges, so small hospitals are partly or wholly missing.
 - **Snapshot flags.** 340B registration and Provider of Services program flags are current snapshots; applying them to past years is an approximation.
 
+- CMS's IPPS AOR file gives device charges per MS-DRG, but by grouper version: weight each claims year with a matching version (V41 fits 2020-2023 far better than V42, which renumbered stents to 321/322 and defibrillators to 275-277). Never let an unmatched DRG default to zero.
+- Suppressed DRG cells (<11) understate small hospitals' volume and are device-heavy; scale by S-3 line 14 column 13 Medicare discharges over DRG-file discharges, and expect a residual size gradient.
+- A line-72 implant cost-to-charge ratio above 0.8 (Aspirus Wausau 2.06 in 2023) is a filing problem.
+
 ## Transplant (Worksheet D-4)
 - **2015 misfilings.** Six 2015 program-year reports list tens of thousands of organs passed on against dozens acquired. Drop program-years where organs passed on exceed organs acquired.
 - **Children's hospitals.** These carry provider numbers XX3300 to XX3399 and should not be benchmarked against adult programs.
