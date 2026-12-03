@@ -18,7 +18,7 @@ const REPORTING = {
 
 export default {
   path: "buyers",
-  nav: "Buyers",
+  nav: null,
   async render(app) {
     const [sales, S] = await load();
     const after = sales.filter((s) => s.after && !s.public);

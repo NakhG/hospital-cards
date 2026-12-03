@@ -49,3 +49,22 @@ export function operatorTable(ops, limit = 25) {
       el("td", { class: "num" }, `${pct(g.before, 1)} to ${pct(g.after, 1)}`),
       el("td", { class: "num" }, String(g.neg)))))));
 }
+
+// The largest buyers: supply and drug spend by system, with each one's share of the national total.
+export function drawMarket(node, rows, total) {
+  const nw = isNarrow(node), lw = nw ? Math.round(node.clientWidth * 0.42) : 230;
+  node.style.height = `${rows.length * 26 + 60}px`;
+  const col = OWN_COLOR();
+  const c = echarts.getInstanceByDom(node) || chart(node);
+  c.setOption({
+    grid: { left: lw, right: nw ? 70 : 90, top: 30, bottom: 16, outerBoundsMode: "none" },
+    legend: { top: 0, left: nw ? 0 : lw, data: ["Investor-owned", "Nonprofit", "Public"], textStyle: { color: css("--muted") } },
+    tooltip: { trigger: "item", formatter: (p) => `${p.data.r.name}<br>${money(p.data.r.v)} of supplies and drugs, ${pct(p.data.r.v / total, 1)} of all hospitals'` },
+    xAxis: { type: "value", show: false },
+    yAxis: { type: "category", inverse: true, data: rows.map((r) => label(r)), axisTick: { show: false }, axisLine: { show: false },
+      axisLabel: { color: css("--ink"), fontSize: 12, width: lw - 10, overflow: "truncate" } },
+    series: ["Investor-owned", "Nonprofit", "Public"].map((k) => ({ type: "bar", name: k, stack: "x", barWidth: 14, itemStyle: { color: col[k] },
+      data: rows.map((r) => (ownGroup(r.own) === k ? { value: r.v, r, itemStyle: { color: col[k], borderRadius: [0, 3, 3, 0] } } : { value: 0, r })),
+      label: { show: true, position: "right", color: css("--ink"), fontSize: 11, formatter: (p) => (ownGroup(p.data.r.own) === k ? `${money(p.data.r.v)} · ${pct(p.data.r.v / total, 1)}` : "") } })),
+  }, true);
+}

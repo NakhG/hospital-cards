@@ -1,6 +1,6 @@
 // Hospitals: the one-year stress test across every general acute hospital, and the way into the screen and cards.
 // Data: site/data/squeeze/{summary,hospitals}.json from export/export_squeeze.py.
-import { el, css, money, pct, titleCase, orgName, chart, scenario, setScenario, minus, labelWidth, isNarrow } from "../lib.js";
+import { el, getJSON, css, money, pct, titleCase, orgName, chart, scenario, setScenario, minus, labelWidth, isNarrow } from "../lib.js";
 import { loadSqueeze, sliders } from "./squeeze-ui.js";
 import { headline, curve, verdict, VERDICTS, operators } from "./squeeze-math.js";
 import { drawOperators, operatorTable } from "./operators.js";
@@ -87,6 +87,8 @@ export default {
     if (!window.__squeezeParity) console.error("Squeeze math differs from the export", check, summary.headline);
 
     const yr = summary.data_year, d = summary.defaults;
+    const bs = await getJSON("data/buyers/summary.json").catch(() => null);
+    const buyersLine = bs ? `${pct(bs.before_margin_median_sold, 1)} the year before a sale, against ${pct(bs.margin_median_unsold, 1)} for hospitals never sold.` : "";
     const sqHead = el("h2", {});
     const sqLine = el("p", {});
     const vbar = el("div", { class: "panel vrows" });
@@ -106,14 +108,13 @@ export default {
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, `Hospitals, ${yr} Medicare cost reports`),
         el("h1", {}, "Which hospitals a Medicaid cut and rising supply costs would push into losses"),
-        el("p", { class: "use" }, el("strong", {}, "Use this to "), "see which hospitals one year of these pressures would push below zero, how much cash they hold, and whether their supply spending leaves room to respond."),
         el("p", { class: "deck" },
-          "The 2025 reconciliation law limits Medicaid provider taxes and steps down state-directed payments from 2028, supply and drug prices are rising faster than revenue, tariffs threaten imported supplies, and Medicare's 2027 outpatient rule pays 340B hospitals less for drugs. ",
-          "Each general acute hospital's latest cost report is put through one year of those pressures, with the Medicaid cut scaled to its state's share of the law's cuts. Margin here counts all income, including investments and donations, as a lender or board would; you can switch to the margin on patient care alone. ",
-          "Pick a scenario, or set each assumption yourself.")),
+          "One year of the 2025 law's Medicaid cuts, scaled to each state's share, plus supply and drug prices rising faster than revenue and Medicare's 2027 outpatient rule, run through each hospital's latest cost report. ",
+          "Margin counts all income, as a lender or board would; pick a scenario or set each assumption yourself.")),
       el("div", { class: "screenbar" }, scenSeg),
       el("details", { class: "edit" }, el("summary", {}, "Edit assumptions"), sliderSlot),
       sqHead, sqLine, vbar,
+      el("p", { class: "muted small" }, "Hospitals that get sold tend to be the ones already under strain: a median margin on patient care of ", buyersLine, " ", el("a", { href: "#/buyers" }, "What happens after a sale"), "."),
       el("h2", {}, "By health system"),
       el("p", { class: "context" }, "What the same pressures take from each system's hospitals, for the 20 systems that buy the most supplies and drugs. A distributor's or group purchasing organization's largest customers sit here; so does a lender's credit question."),
       opsBox,

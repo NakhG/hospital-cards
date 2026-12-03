@@ -2,6 +2,7 @@
 // Data: site/data/{insights,metrics}.json (export_cards.py) and site/data/squeeze/summary.json (export_squeeze.py).
 import { $, el, getJSON, css, money, unitMoney, pct, signedPct, titleCase, orgName, chart, minus, labelWidth, stacked } from "../lib.js";
 import { loadSqueeze } from "./squeeze-ui.js";
+import { drawMarket } from "./operators.js";
 
 
 export default {
@@ -10,6 +11,16 @@ export default {
   async render(app) {
     const [ins, metrics, sq, bench] = await Promise.all([getJSON("data/insights.json"), getJSON("data/metrics.json"), loadSqueeze(), getJSON("data/benchmark.json")]);
     const B = bench.summary;
+    const bySys = new Map(); let total = 0;
+    for (const h of sq.rows) {
+      const v = (h.s || 0) + (h.d || 0); total += v;
+      if (h.asys) bySys.set(h.asys, (bySys.get(h.asys) || 0) + v);
+    }
+    const ranked = [...bySys.entries()].sort((p, q) => q[1] - p[1]);
+    const share = (k) => ranked.slice(0, k).reduce((s, [, v]) => s + v, 0) / total;
+    const mkt = { total, top15: share(15), top50: share(50), systems: ranked.length };
+    const marketBox = el("div", { class: "panel chart" });
+    requestAnimationFrame(() => drawMarket(marketBox, ranked.slice(0, 15).map(([id, v]) => ({ id, v, name: summary.ahrq_systems[id][0], own: summary.ahrq_systems[id][1] })), total));
     const { summary } = sq;
     const c = (k) => ins.categories[k];
     const label = (k) => metrics.spend_categories.find((x) => x.key === k).label;
@@ -17,9 +28,16 @@ export default {
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, "Inputs"),
-        el("h1", {}, `${B.supply_flags} hospitals were in the costliest quarter for supply cost, two years running, after accounting for what they treat`),
-        el("p", { class: "use" }, el("strong", {}, "Use this to "), "see how much hospitals spend on each input, which ones spend most for the patients and services they have, and what else ties up money: stock, equipment and support services."),
-        el("p", { class: "deck" },
+        el("h1", {}, `Hospitals booked ${money(mkt.total)} of supplies and drugs in ${B.year}, and the 15 largest health systems bought only ${pct(mkt.top15, 0)} of it`),
+        el("p", { class: "deck" }, `The top 50 systems account for ${pct(mkt.top50, 0)}, spread across ${mkt.systems} systems in all, so the buying power that contracts are built on is far more scattered than the largest names suggest. ${B.supply_flags} hospitals spend well above hospitals like them; the section below says which.`),
+        marketBox,
+        el("p", { class: "muted small" }, "Supply and drug spend on each general acute hospital's latest Medicare cost report, summed by health system as AHRQ's Compendium defines them (2023). The cost report's supply lines miss supplies some hospitals book inside departments, so totals understate spend; shares are a guide to concentration, not exact."),
+        el("nav", { class: "presets" }, el("span", { class: "muted small" }, "Jump to: "),
+          ...[["spend", "Supplies, drugs, blood and linen"], ["drugs340", "Drugs and 340B"], ["inventory", "Inventory and cash"],
+            ["equipment", "Equipment"], ["services", "Hospital services"], ["linen", "Linen"], ["organs", "Organs"]].map(([id, t]) =>
+            el("a", { class: "pill", href: `#/inputs`, onclick: (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); } }, t)))),
+      el("h2", { id: "flags" }, `${B.supply_flags} hospitals spent the most on supplies for what they treat, two years running`),
+      el("p", {},
           `In both ${B.years[0]} and ${B.years[1]}, ${B.supply_flags} of the ${B.tested.toLocaleString()} general acute hospitals benchmarked were in the costliest quarter for supply cost per adjusted discharge (a discharge scaled up for outpatient work, so inpatient and outpatient volume count together), after accounting for their Medicare case mix, outpatient services, size, teaching, specialty programs, 340B status and state. `,
           "Their total non-salary clinical cost was also in the costliest quarter both years, so the gap is not a matter of where they book supplies on the cost report. ",
           `In ${B.year} they spent about ${money(B.supply_dollars)} more on supplies than the level that marks the costliest quarter for hospitals with their profile, which is itself ${signedPct(B.supply_level)} above the typical one.`),
@@ -27,10 +45,6 @@ export default {
           `Much of that sits in a few academic medical centers with rare, complex care and in public or integrated hospitals whose patients Medicare's data describe poorly. Leaving out hospitals with very few traditional Medicare patients and those under 60 beds gives ${B.supply_flags_clean} hospitals and ${money(B.supply_dollars_clean)}. `,
           "It is an upper bound on what is worth a look, not a saving. Each hospital's own page shows whether it is flagged and why the comparison may not fit it. ",
           `On drugs, ${B.drug_flags} hospitals were in the costliest quarter both years; much of that is likely outpatient infusion, specialty pharmacy or 340B volume, which public data cannot separate from purchasing.`),
-        el("nav", { class: "presets" }, el("span", { class: "muted small" }, "Jump to: "),
-          ...[["spend", "Supplies, drugs, blood and linen"], ["drugs340", "Drugs and 340B"], ["inventory", "Inventory and cash"],
-            ["equipment", "Equipment"], ["services", "Hospital services"], ["linen", "Linen"], ["organs", "Organs"]].map(([id, t]) =>
-            el("a", { class: "pill", href: `#/inputs`, onclick: (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); } }, t)))),
       spendSection(),
       drugSection(summary, sq.rows),
       inventorySection(summary.inventory),
