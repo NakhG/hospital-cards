@@ -23,6 +23,7 @@ Traps found in the public data. Each was found the hard way; check here before t
 - **Implants (Worksheet D).** Medicare's own cost of implants charged to patients is on Worksheet D-3 (inpatient, line 72 column 3) and Worksheet D Part V (outpatient, line 72 column 5). It is cost derived from charges times the line's cost-to-charge ratio.
 
 ## Medicare discharges and services
+- Procedure-family volumes are highly collinear across hospitals (large hospitals do everything). Fitting per-family cost weights from hospital totals identifies size, not per-procedure intensity: implied weights come out at $0 or 5x plausible. Take weights from outside the fit.
 - **Fee-for-service only.** MS-DRG (inpatient) and APC (outpatient) volumes are traditional Medicare. Kaiser hospitals and some public hospitals see few such patients (fee-for-service discharges under 2.5% of adjusted discharges), so Medicare-based case mix describes them poorly.
 - **Small cells suppressed.** CMS suppresses DRG cells under 11 discharges, so small hospitals are partly or wholly missing.
 - **Snapshot flags.** 340B registration and Provider of Services program flags are current snapshots; applying them to past years is an approximation.
