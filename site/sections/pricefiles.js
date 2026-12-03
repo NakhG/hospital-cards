@@ -2,30 +2,31 @@
 import { el, css, chart, getJSON, pct, isNarrow } from "../lib.js";
 
 const x = (v) => `${v.toFixed(2)}x`;
+const SYS = { commonspirit: "CommonSpirit", providence: "Providence" };
 
-// One row per step: a dot at the median and a bar over the middle half, on a shared "times Medicare" axis.
-function dotbar(box, items, label) {
-  const nw = isNarrow(box), lw = nw ? Math.round(box.clientWidth * 0.42) : 300;
-  box.style.height = `${items.length * 44 + 60}px`;
+// One row per group: a dot at the median and a bar over the middle half, on a shared "times Medicare" axis.
+function dotbar(box, items) {
+  const nw = isNarrow(box), lw = nw ? Math.round(box.clientWidth * 0.46) : 330;
+  box.style.height = `${items.length * 40 + 64}px`;
   const ink = css("--ink"), muted = css("--muted"), accent = css("--accent");
   chart(box).setOption({
-    grid: { left: lw, right: nw ? 24 : 60, top: 12, bottom: 42, outerBoundsMode: "none" },
-    tooltip: { trigger: "item", formatter: (p) => { const s = items[p.data.i]; return `${s.name}<br>median ${x(s.med)}, middle half ${x(s.p25)} to ${x(s.p75)}<br>${s.rows} rates at ${s.hospitals} hospitals`; } },
-    xAxis: { type: "value", min: 0, max: 3.5, name: label, nameLocation: "middle", nameGap: 28, nameTextStyle: { color: muted },
-      axisLabel: { color: muted, formatter: (v) => `${v}x` }, interval: 0.5, splitLine: { lineStyle: { color: css("--line") } } },
+    grid: { left: lw, right: nw ? 40 : 60, top: 16, bottom: 42, outerBoundsMode: "none" },
+    tooltip: { trigger: "item", formatter: (p) => { const s = items[p.data.i]; return `${s.name}<br>median ${x(s.med)}, middle half ${x(s.p25)} to ${x(s.p75)}<br>${s.rows} rates at ${s.hospitals} hospitals; counting each hospital once, ${x(s.hm)}`; } },
+    xAxis: { type: "value", min: 0, max: 3.5, interval: 0.5, name: "DRG 470 rate over the same hospital's Medicare payment", nameLocation: "middle", nameGap: 28,
+      nameTextStyle: { color: muted }, axisLabel: { color: muted, formatter: (v) => `${v}x` }, splitLine: { lineStyle: { color: css("--line") } } },
     yAxis: { type: "category", inverse: true, data: items.map((s) => s.name), axisTick: { show: false }, axisLine: { show: false },
       axisLabel: { color: ink, fontSize: 12, width: lw - 12, overflow: "break" } },
     series: [
-      { type: "custom", data: items.map((s, i) => ({ value: [s.p25, s.p75, i], i })),
+      { type: "custom", data: items.map((s, i) => ({ value: [s.p25, Math.min(s.p75, 3.5), i], i })),
         renderItem: (params, api) => {
           const a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), api.value(2)]);
-          return { type: "rect", shape: { x: a[0], y: a[1] - 3, width: b[0] - a[0], height: 6, r: 3 }, style: { fill: accent, opacity: 0.25 } };
+          return { type: "rect", shape: { x: a[0], y: a[1] - 3, width: Math.max(2, b[0] - a[0]), height: 6, r: 3 }, style: { fill: accent, opacity: 0.25 } };
         } },
-      { type: "scatter", symbolSize: 11, itemStyle: { color: accent, borderColor: css("--bg") || "#fff", borderWidth: 2 },
+      { type: "scatter", symbolSize: 11, itemStyle: { color: accent, borderColor: "#fff", borderWidth: 2 },
         data: items.map((s, i) => ({ value: [s.med, i], i })),
-        label: { show: true, position: "right", distance: 8, color: ink, fontSize: 12, formatter: (p) => x(items[p.data.i].med) } },
-      { type: "line", markLine: { silent: true, symbol: "none", lineStyle: { color: muted, type: "dashed" }, label: { formatter: "Medicare", color: muted, position: "insideStartTop" },
-        data: [{ xAxis: 1 }] }, data: [] },
+        label: { show: true, position: "right", distance: 8, color: ink, fontSize: 12, formatter: (p) => x(items[p.data.i].med) },
+        markLine: { silent: true, symbol: "none", lineStyle: { color: muted, type: "dashed" }, label: { formatter: "Medicare", color: muted, position: "insideStartTop" },
+          data: [{ xAxis: 1 }] } },
     ],
   });
 }
@@ -35,58 +36,51 @@ export default {
   nav: null,
   async render(app) {
     const D = await getJSON("data/pricefiles.json");
-    const L = D.ladder, first = L[0], last = L[L.length - 1], S = D.split, nat = S["national or Blue carrier"];
-    const odd = S["Medicare Advantage, Medi-Cal or prison plan"], rented = S["rented network"];
-    const pv = D.ma_sys.providence, cs = D.ma_sys.commonspirit;
-    const box1 = el("div", { class: "panel chart" }), box2 = el("div", { class: "panel chart" });
-    const trap = (title, body, detect, size) => el("li", {}, el("strong", {}, title + " "), body, " ",
-      el("em", {}, "Detect: "), detect, size ? [" ", el("span", { class: "muted" }, size)] : null);
+    const [NAT, RENT, REG, PART] = D.classes, G = D.grid, P = D.pool;
+    const cs = G.commonspirit, pv = G.providence, mcs = D.ma_sys.commonspirit, mpv = D.ma_sys.providence;
+    const box = el("div", { class: "panel chart" });
+    const pat = (title, body, detect, size) => el("li", {}, el("strong", {}, title + " "), body, " ", el("em", {}, "Test: "), detect,
+      size ? [" ", el("span", { class: "muted" }, size)] : null);
     app.replaceChildren(el("article", { class: "memo" },
-      el("p", { class: "eyebrow" }, `Field guide · hospital price files, CommonSpirit and Providence, 2026 · for teams that build on price-transparency data`),
-      el("h1", {}, `The same files put a commercial hip or knee replacement at ${first.row_median.toFixed(1)} or ${last.row_median.toFixed(1)} times Medicare, depending on five filtering choices`),
+      el("p", { class: "eyebrow" }, "Field guide · hospital price files from two nonprofit systems, 2026 · for teams that build on price-transparency data"),
+      el("h1", {}, `Where a rate is marked as in use, national and Blue insurers pay about ${cs[NAT].row_median.toFixed(1)} times Medicare for a hip or knee replacement in both systems' price files. A median of every row labelled commercial says ${P["every row"].row_median.toFixed(1)}.`),
       el("ul", { class: "memo-points" },
-        el("li", {}, `Hospitals now publish what each insurer pays them. We read ${D.files} of these files from two large nonprofit systems and took one price: the commercial rate for MS-DRG 470, a hip or knee replacement without major complications, over what traditional Medicare paid the same hospital for it.`),
-        el("li", {}, `Taking every row labelled commercial gives a median of ${x(first.row_median)} Medicare. Removing rates the payer never used, daily rates, figures shared across many payers, and products that are not broad commercial plans gives ${x(last.row_median)}. For national and Blue carriers alone it is ${x(nat.row_median)}.`),
-        el("li", {}, `Each filter below is a pattern in the files with a simple test for it. The sizes are for these two systems; other systems' files will differ, so the tests matter more than the numbers.`)),
-      el("h2", {}, "How the price moves as each filter is applied"),
-      el("p", {}, "Commercial DRG 470 rates over the same hospital's Medicare payment. The dot is the median rate; the bar spans the middle half. Filters apply in order, each on top of the ones above."),
-      box1,
-      el("p", { class: "muted small" }, `Rates: ${first.rows} at ${first.hospitals} hospitals before filtering, ${last.rows} at ${last.hospitals} after. Counting each hospital once gives ${x(first.hospital_median)} and ${x(last.hospital_median)}: files that list many products for one carrier weigh more in the row median.`),
-      el("h2", {}, "Who is left under “commercial” after filtering"),
-      el("p", {}, "The same filtered rates, split by the kind of payer. A median across all of them still mixes very different contracts."),
-      box2,
+        el("li", {}, `Hospitals must publish the rates each insurer has agreed to pay them. We read ${D.files} of these files from CommonSpirit and Providence and took one price: the inpatient rate for MS-DRG 470, the Medicare payment group for a hip or knee replacement without major complications, over what traditional Medicare paid the same hospital for it in 2024.`),
+        el("li", {}, `For national insurers and Blue plans the two systems land close together: a median of ${x(cs[NAT].row_median)} Medicare at CommonSpirit and ${x(pv[NAT].row_median)} at Providence, or ${x(cs[NAT].hospital_median)} and ${x(pv[NAT].hospital_median)} counting each hospital once. At CommonSpirit that rests on ${cs[NAT].hospitals} of the ${D.nat_any_cs} hospitals where these insurers file a DRG 470 rate; at the rest, every such rate is marked as unused. Of CommonSpirit's ${D.cs_rows} commercial rows, ${D.cs_placeholders} are rates no one used and ${D.low_cs_ma} carry a Medicare Advantage figure from the same file.`),
+        el("li", {}, "The six patterns below each come with a simple test. The sizes are for these two systems; other systems' files will differ, so the tests matter more than the numbers.")),
+      el("h2", {}, "The same price, by system and kind of payer"),
+      el("p", {}, "The dot is the median rate and the bar spans the middle half. The top two rows take every rate filed under a commercial plan name. The rest drop rates no one used, daily rates and rates marked “other”, then split by payer."),
+      box,
+      el("p", { class: "muted small" }, "National or Blue: UnitedHealthcare, Aetna, Cigna and Blue Cross Blue Shield plans, Anthem and Wellpoint, Regence and Premera. Rented networks (discount networks that insurers and employers rent) are left out of the chart: 10 rates. Medicaid, Medicare Advantage, medical-group or prison plans: plans for public programs, or groups of doctors paid to manage care, listed under commercial plan names. “Other regional plan” at CommonSpirit still includes HMO and regional plans whose figures look partial, such as Kaiser and Health Plan of Nevada. Rows show the number of rates."),
       el("h2", {}, "The patterns, and how to test for each"),
       el("ol", { class: "memo-points" },
-        trap("A rate nobody paid.", "Many rows carry a note such as “No services performed during 12-month lookback period”: a contract term the payer did not use at that hospital that year. These rates run lower than the ones in use, so leaving them in pulls the median down more than any other filter here.",
-          "search payer notes for “lookback” or “no services”; report those rates apart.",
-          `${pct(D.placeholder_share)} of commercial DRG dollar rates across both systems, all of them in CommonSpirit's files.`),
-        trap("A daily rate beside case rates.", "Some DRG rows are per diems, a payment per day of the stay, filed in the same column as payments per case.",
-          "read the methodology field before treating a dollar amount as a case price.", `${pct(D.perdiem_share)} of commercial DRG dollar rates.`),
-        trap("One figure, many payers.", "The same dollar amount for the same DRG on one file under four or more unrelated payers is usually a default or one component of a payment, not a negotiated price.",
-          "count payers per file, DRG and dollar amount.", `${pct(D.shared_share)} of payer rates on DRG rows. It barely moves the commercial joint price, and a payer that truly pays Medicare's rate will legitimately share a figure with others, so check before dropping.`),
-        trap("“Commercial” is many products.", "Under one carrier sit PPO, HMO, narrow-network, exchange and individual-market products, each priced separately.",
-          "classify plan names into broad and narrow products, and compare like with like.",
-          `At the same hospital, the same carrier's highest DRG 470 product rate is a median ${x(D.product_spread)} its lowest (${D.product_pairs} carrier-hospital pairs).`),
-        trap("Payers that are not commercial at all.", "Medicare Advantage plans, Medi-Cal managed care plans and a prison health program appear under commercial plan names. Their DRG rates are a fraction of a full case, which suggests the rest of the payment comes some other way, such as capitation. That is an inference; the files do not say. Rented networks such as First Health sit at the other end, at up to six or seven times Medicare.",
-          "classify payers before averaging, and read any rate below 0.7 times Medicare as a partial payment until shown otherwise.",
-          `After filtering: ${x(odd.row_median)} Medicare for these plans (${odd.rows} rates), ${x(rented.row_median)} for rented networks with a middle half up to ${x(rented.p75)}.`),
-        trap("A Medicare Advantage case rate that cannot be a full payment.", `CommonSpirit lists Medicare Advantage case rates only for implant-heavy DRGs (joint replacement, spinal fusion, pacemakers, heart valves), at a median ${x(cs.row_median)} what Medicare pays, the same for nearly every plan. Providence's Medicare Advantage DRG rates sit at ${x(pv.row_median)} Medicare, as expected. The CommonSpirit figure is most likely a partial payment, perhaps for the implant alone; the files do not say.`,
-          "check that Medicare Advantage rates sit near 1.0 times Medicare before trusting your Medicare figure, and look at which DRGs carry a rate at all.", null),
-        trap("The name that matches the wrong hospital.", "Price files carry no state and no Medicare provider number, and hospitals in a system share names (St. Joseph, St. Luke's, Providence).",
-          "limit candidates to the system's own hospitals, list any provider number claimed by two files, and check each match by name, city and state; leave doubtful ones unmatched.",
-          `Matching location names against every U.S. hospital, ${D.naive_outside_system} of ${D.naive_matched} matches landed on a hospital outside the file's own system, several in other states.`),
-        trap("Many DRGs, one contract.", "A carrier's DRG rates at a hospital are usually one base rate times each DRG's weight, so its gap to other carriers is nearly the same on every DRG.",
-          "before counting results across DRGs as separate evidence, check how much a carrier's gap moves between DRGs at the same hospital.", "Here it barely moved (log standard deviation 0.015).")),
+        pat("A rate no one used.", `Many rows carry a note such as “No services performed during 12-month lookback period”: a contract term the insurer did not use at that hospital that year. For national and Blue insurers at CommonSpirit they sit at a median ${x(D.nat_placeholder.row_median)} Medicare (${D.nat_placeholder.rows} rates), against ${x(cs[NAT].row_median)} for the rates in use. They make up ${pct(D.placeholder_share.commonspirit)} of CommonSpirit's commercial DRG dollar rates and none of Providence's, so leaving them in also changes which system a pooled figure reflects.`,
+          "search payer notes for “lookback” or “no services” and report those rates apart; compare systems separately before pooling.", null),
+        pat("A low figure that repeats across payers.", `CommonSpirit's Medicare Advantage rates for DRG 470 (Medicare Advantage plans are private plans that provide Medicare benefits) sit at a median ${x(mcs.row_median)} what traditional Medicare pays, with about three distinct figures shared by around ten plans per file. Providence's sit at ${x(mpv.row_median)}, as expected. Of CommonSpirit's commercial rates below 0.7 times Medicare, ${D.low_cs_ma} of ${D.low_cs} equal one of those figures on the same file to the cent; none match a figure from another file. All come from medical groups, Medi-Cal and Medicare Advantage-type plans and other regional plans, none from national insurers. Whatever the figure is, it is too low to be a full payment for the stay; the files do not say what it covers.`,
+          "Medicare Advantage rates should sit near 1.0 times Medicare. Check that first, then compare commercial figures with Medicare Advantage figures on the same file.", null),
+        pat("Public-program plans filed as commercial.", `Medicaid managed-care plans (Medi-Cal in California), Medicare Advantage plans, groups of doctors paid to manage care, and a prison health program appear under commercial plan names. At CommonSpirit their DRG 470 rates sit at a median ${x(cs[PART].row_median)} Medicare (${cs[PART].rows} rates at ${cs[PART].hospitals} hospitals). Medicaid plans usually pay well below Medicare, and medical groups may be paid a fixed monthly amount per member instead; the files do not say which applies.`,
+          "classify payers before averaging, and treat any rate below 0.7 times Medicare as a partial or public-program rate until shown otherwise.", null),
+        pat("One insurer, many products.", "Under one insurer at one hospital sit PPO, HMO, narrow-network, exchange and individual-market products, each priced separately.",
+          "classify plan names into products and compare like with like.",
+          `For national and Blue insurers, the highest product rate at a hospital is a median ${x(D.product_spread)} the lowest (${D.product_pairs} insurer-hospital pairs; a quarter of pairs at ${x(D.product_p75)} or more).`),
+        pat("A daily rate beside case rates.", "Some DRG rows are per diems, a payment for each day of the stay, filed in the same column as payments for the whole case.",
+          "read the methodology field before treating a dollar amount as a case price.", `${pct(D.perdiem_share)} of commercial DRG dollar rates in these files.`),
+        pat("The name that matches the wrong hospital.", "These files carry no state and no Medicare provider number, and hospitals in one system share names (St. Joseph, St. Luke's, Providence).",
+          "match only among the system's own hospitals, list any provider number claimed by two files, and check each match by name and city; leave doubtful ones unmatched.",
+          `Matching location names against every U.S. hospital, as a tool without state would, put roughly a third of matches (${D.naive_outside} to 41 of ${D.naive_matched}, depending on how ties are broken) on a hospital outside the file's own system.`)),
       el("details", { class: "benchwrap" }, el("summary", {}, "Method and caveats"),
         el("div", { class: "method" },
-          el("p", {}, `Files: ${D.files} machine-readable standard-charge files (CMS format, version 2) from CommonSpirit and Providence, dated April and September 2026. Rates: inpatient dollar amounts for MS-DRG 470 under plan names containing “commercial”; percent-of-charge rates are left out. Hospitals: matched to Medicare provider numbers among each system's own hospitals in AHRQ's Compendium, with doubtful matches left out.`),
-          el("p", {}, `Medicare: each hospital's average total Medicare payment for DRG 470 in 2023 claims. Where that cell is suppressed (under 11 cases), the hospital's Medicare payment level across all its DRGs times the national DRG 470 payment (within 3% of the actual figure at the median where both exist); this fills ${pct(last.est_share)} of the filtered rates. Medicare's inpatient rates rose about 9% from 2023 to 2026, so against current Medicare each multiple here is about 8% lower.`),
-          el("p", {}, "Filters and payer classes are regular expressions on payer and plan names, listed in the probe. The order of the filters changes each step's size, so the probe also reports what the final figure would be with each filter left out: the placeholder filter matters most."),
+          el("p", {}, `Files: ${D.files} machine-readable standard-charge files (CMS format, version 2) from CommonSpirit and Providence, dated April and September 2026. Two systems are not a sample of U.S. hospitals. Rates: inpatient dollar amounts for MS-DRG 470 under plan names containing “commercial”; percent-of-charge rates are left out. Hospitals: matched to Medicare provider numbers among each system's own hospitals in AHRQ's list of health systems, with doubtful matches left out.`),
+          el("p", {}, `Medicare: each hospital's average total Medicare payment for DRG 470 in 2024 claims. Where that figure is withheld for privacy (under 11 cases), the hospital's Medicare payment level across all its DRGs times the national DRG 470 payment, which comes within 2% of the actual figure at the median where both exist; this fills ${pct(P.filtered.est_share)} of the filtered rates. Medicare's inpatient base rates rose about 3% a year after 2024, so against 2026 Medicare each multiple would be a few percent lower.`),
+          el("p", {}, `Medians count each rate once, so a file that lists many products for one insurer weighs more. Counting each hospital once gives national and Blue insurers ${x(cs[NAT].hospital_median)} at CommonSpirit and ${x(pv[NAT].hospital_median)} at Providence. Payer classes are matched on payer and plan names; the lists are in the probe.`),
           el("p", {}, "Probe: probes/hpt_field_guide_probe.py. Hospital matching: probes/hpt_match.py. More patterns across Medicare data: DATA_QUIRKS.md in the repository."))),
     ));
-    requestAnimationFrame(() => {
-      dotbar(box1, L.map((s, i) => ({ name: i ? `${s.step}` : "every row labelled commercial", med: s.row_median, p25: s.p25, p75: s.p75, rows: s.rows, hospitals: s.hospitals })), "Commercial rate over Medicare, DRG 470");
-      dotbar(box2, Object.entries(S).filter(([, s]) => s.rows).map(([k, s]) => ({ name: `${k} (${s.rows})`, med: s.row_median, p25: s.p25, p75: Math.min(s.p75, 3.5), rows: s.rows, hospitals: s.hospitals })), "Commercial rate over Medicare, DRG 470");
-    });
+    const items = [];
+    for (const k of ["commonspirit", "providence"]) { const s = G[k]["every row"]; items.push({ name: `${SYS[k]}: every commercial row (${s.rows})`, med: s.row_median, p25: s.p25, p75: s.p75, rows: s.rows, hospitals: s.hospitals, hm: s.hospital_median }); }
+    for (const cl of [NAT, REG, RENT, PART]) for (const k of ["commonspirit", "providence"]) {
+      const s = G[k][cl];
+      if (s.rows >= 10) items.push({ name: `${SYS[k]}: ${cl} (${s.rows})`, med: s.row_median, p25: s.p25, p75: s.p75, rows: s.rows, hospitals: s.hospitals, hm: s.hospital_median });
+    }
+    requestAnimationFrame(() => dotbar(box, items));
   },
 };
