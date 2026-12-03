@@ -552,3 +552,8 @@ a.homerow p.q { font-weight: 600; font-size: 17px; margin: 0 0 4px; }
 /* On/off assumptions */
 .slider.toggle .slabel { justify-content: flex-start; gap: 8px; align-items: center; cursor: pointer; }
 .slider.toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+/* Memo */
+.memo { max-width: 760px; }
+.memo-points li { margin-bottom: 8px; font-size: 17px; }
+.memo h2 { margin-top: 32px; }

@@ -13,6 +13,7 @@ import transplant from "./transplant.js";
 import makers from "./makers.js";
 import build from "./build.js";
 import brief from "./brief.js";
+import memo from "./memo.js";
 
 // Sections with nav: null have no header link; they are reached from another page.
 export default [
@@ -23,6 +24,7 @@ export default [
   makers,
   build,
   brief,
+  memo,
   screen,
   transplant,
 ];
