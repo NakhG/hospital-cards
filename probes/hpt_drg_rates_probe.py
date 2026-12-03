@@ -1,4 +1,5 @@
-"""Commercial rates for implant MS-DRGs against Medicare, and the spread between national carriers at the same hospital.
+"""SUPERSEDED for the carrier spread by hpt_carrier_spread_probe.py: hospital matching here predates the audit in hpt_match.py.
+Commercial rates for implant MS-DRGs against Medicare, and the spread between national carriers at the same hospital.
 
     HC_DATA_DIR=<data folder> python probes/hpt_drg_rates_probe.py
 
@@ -94,3 +95,57 @@ print("spread between national carriers at the same hospital and DRG:")
 ok2 = lambda payer, plan, notes, np_: not re.search(r"no services performed|lookback", notes, re.I) and not ODD.search(f"{payer} {plan}")
 cs = spread(com, "commercial", ok2)
 spread(ma, "Medicare Advantage", ok2)
+
+# --- Carrier held fixed (practitioner review). Blue plans split into the companies they are.
+COMPANY = [("United", r"united|uhc|optum|umr"), ("Aetna", r"aetna"), ("Cigna", r"cigna"), ("Anthem", r"anthem|wellpoint"),
+           ("Blue Shield of California", r"blue shield ca|blue shield of ca"), ("Regence", r"regence"), ("Premera", r"premera"),
+           ("BCBS Arizona", r"bcbs - az|bcbs az|arizona"), ("BCBS Texas", r"bcbs - tx|bcbs tx|texas"), ("Other Blue", r"bcbs|blue")]
+company = lambda p: next((n for n, rx in COMPANY if re.search(rx, p or "", re.I)), None)
+cell = collections.defaultdict(list)                      # (hospital, DRG, company) -> rate over Medicare
+for loc, file, d, payer, plan, meth, dol, notes, np_ in com:
+    if not ok2(payer, plan, notes, np_): continue
+    c = ccn(loc); co = company(payer); m = medicare(c, d) if c else None
+    if c and co and m: cell[(c, d, co)].append(dol / m)
+cell = {k: float(np.median(v)) for k, v in cell.items()}
+print("each company's rate over Medicare, median across the hospital-DRGs it prices (national carriers):")
+for co in [n for n, _ in COMPANY]:
+    v = [x for (c, d, k), x in cell.items() if k == co]
+    if len(v) >= 20: print(f"  {co:26} {len(v):4} hospital-DRGs at {len({c for (c, d, k) in cell if k == co}):3} hospitals: median {np.median(v):.2f}x, middle half {np.percentile(v, 25):.2f} to {np.percentile(v, 75):.2f}")
+# Two-way decomposition of log(rate / Medicare): hospital-DRG effect + company effect + residual
+keys = list(cell); y = np.log([cell[k] for k in keys]); hd = [(k[0], k[1]) for k in keys]; co = [k[2] for k in keys]
+a = collections.defaultdict(float); b = collections.defaultdict(float)
+for _ in range(50):
+    s = collections.defaultdict(list)
+    for yi, h, c in zip(y, hd, co): s[h].append(yi - b[c])
+    a = {h: np.mean(v) for h, v in s.items()}
+    s = collections.defaultdict(list)
+    for yi, h, c in zip(y, hd, co): s[c].append(yi - a[h])
+    b = {c: np.mean(v) for c, v in s.items()}
+res_ = np.array([yi - a[h] - b[c] for yi, h, c in zip(y, hd, co)])
+multi = [i for i, h in enumerate(hd) if sum(1 for x in hd if x == h) >= 2]
+yv = y[multi]; tot = np.var(yv)
+print(f"log rate over Medicare, {len(multi)} carrier prices at hospital-DRGs with 2+ carriers: variance explained by hospital-DRG "
+      f"{np.var([a[hd[i]] for i in multi]) / tot:.0%}, by company {np.var([b[co[i]] for i in multi]) / tot:.0%}, left over {np.var(res_[multi]) / tot:.0%}")
+print("  company effects (relative to the average carrier at the same hospital and DRG): " + ", ".join(f"{c} {np.exp(v - np.mean(list(b.values()))):.2f}x" for c, v in sorted(b.items(), key=lambda kv: kv[1])))
+
+# --- Carve-out check for every family: share of carrier contracts with a DRG rate that also list inpatient implant item prices
+imp = {r for r in duckdb.sql(f"""select distinct file, payer, plan from read_parquet({f}) where drg is null and payer is not null and setting in ('inpatient', 'both')
+        and (neg_dollar > 0 or neg_pct > 0) and regexp_matches(plan, '(?i)commer')""").fetchall()}
+print("share of contracts with a DRG rate that also list separate implant prices (carve-out signal), by family and company:")
+for fam in FAM:
+    sh = collections.defaultdict(lambda: [0, 0])
+    for loc, file, d, payer, plan, meth, dol, notes, np_ in com:
+        if FAMOF[d] != fam or not ok2(payer, plan, notes, np_): continue
+        co_ = company(payer)
+        if co_: sh[co_][0] += (file, payer, plan) in imp; sh[co_][1] += 1
+    print(f"  {fam:14} " + ", ".join(f"{k} {v[0] / v[1]:.0%} of {v[1]}" for k, v in sorted(sh.items(), key=lambda kv: -kv[1][1]) if v[1] >= 10))
+
+# --- Strict spread: no carve-out signal on the contract, no delegated, HMO-only or medical-group products
+DELEG = re.compile(r"hmo|dhmf|foundation|medical group|\bipa\b|delegat|capitat|exchange|covered ca|marketplace|individual", re.I)
+strict = lambda payer, plan, notes, np_, file=None: ok2(payer, plan, notes, np_) and not DELEG.search(plan or "")
+rows_s = [r for r in com if (r[1], r[3], r[4]) not in imp and strict(r[3], r[4], r[7], r[8])]
+print(f"strict spread ({len(rows_s):,} of {len(com):,} commercial rows: no implant prices on the contract, no delegated, HMO or exchange products):")
+st = spread(rows_s, "commercial strict", ok2)
+allx = [z[0] for v in st.values() for z in v]
+if allx: print(f"  all families together: {len(allx)} hospital-DRGs at {len({z[2] for v in st.values() for z in v})} hospitals, median {np.median(allx):.2f}x, "
+              f"middle half {np.percentile(allx, 25):.2f} to {np.percentile(allx, 75):.2f}")

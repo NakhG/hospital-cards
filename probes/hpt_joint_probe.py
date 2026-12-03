@@ -1,4 +1,5 @@
-"""Commercial price of a hip or knee replacement against Medicare, carve-outs accounted for.
+"""Hospital matching here predates the audit in hpt_match.py; T4 outcome in DECISIONS.md.
+Commercial price of a hip or knee replacement against Medicare, carve-outs accounted for.
 
     HC_DATA_DIR=<data folder> python probes/hpt_joint_probe.py
 
