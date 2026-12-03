@@ -320,6 +320,13 @@ def main():
             m = ok & (organ == o) & (year == y) & np.isfinite(num("cpt"))
             if m.sum() >= 10:
                 trend[str(y)] = r4(np.median(num("cpt")[m]))
+        # cost per usable organ, adult programs only (children's hospitals: provider numbers XX3300-XX3399)
+        adult = np.array([not (len(c) == 6 and c[2:4] == "33") for c in ccn])
+        trend_u = {}
+        for y in range(int(year.min()), latest_year + 1):
+            m = ok & adult & (organ == o) & (year == y) & np.isfinite(cpu)
+            if m.sum() >= 10:
+                trend_u[str(y)] = r4(np.median(cpu[m]))
         m = usable_gap & (organ == o) & (year == latest_year)
         dollars = (cpu[m] - peer_med[m]) * usable[m]
         spread = np.percentile(cpu[ok & (organ == o) & (year == latest_year)], [10, 90]) if (ok & (organ == o) & (year == latest_year)).sum() >= 10 else [np.nan, np.nan]
@@ -328,6 +335,7 @@ def main():
         ins["organs"][o] = {
             "programs": int((organ[ok] == o).sum() and (ok & (organ == o) & (year == latest_year)).sum()),
             "trend_cost_per_transplant": trend,
+            "trend_cost_per_usable_adult": trend_u,
             "p10_cpu": r4(spread[0]), "p90_cpu": r4(spread[1]),
             "above_15": int((gap[m] >= ABOVE).sum()),
             "gap_dollars": r4(float(dollars[dollars > 0].sum())) if m.any() else None,

@@ -17,13 +17,17 @@ export default {
   },
 };
 
+// Children's hospitals (provider numbers XX3300 to XX3399) are matched against adult programs,
+// so their position against peers is not comparable and is not shown as a lead or a gap.
+const isPeds = (ccn) => /^\d{2}33\d{2}$/.test(ccn);
+
 function renderLanding(app, programs, ins) {
   const o = ins.organs;
   const first = (k) => Object.keys(o[k].trend_cost_per_transplant)[0];
   const lastY = (k) => Object.keys(o[k].trend_cost_per_transplant).slice(-1)[0];
   const t = (k, y) => o[k].trend_cost_per_transplant[y];
   const kidneyGrowth = t("kidney", lastY("kidney")) / t("kidney", first("kidney")) - 1;
-  const totalGap = ORGANS.reduce((a, k) => a + (o[k].gap_dollars || 0), 0);
+  const uk = o.kidney.trend_cost_per_usable_adult, uy = Object.keys(uk), u0 = uk[uy[0]], u1 = uk[uy[uy.length - 1]];
   let organ = "kidney";
 
   const leadsBox = el("div", {});
@@ -35,28 +39,27 @@ function renderLanding(app, programs, ins) {
     leadsBox.replaceChildren(
       el("p", { class: "context" },
         `${x.above_15} of ${x.programs} ${organ} programs spent at least 15% more per usable organ than their 10 closest peers in ${ins.year}, `,
-        `${money(x.gap_dollars)} above the peer medians in total. Programs at the 90th percentile spent ${unitMoney(x.p90_cpu)} per usable organ, `,
+        `Programs at the 90th percentile spent ${unitMoney(x.p90_cpu)} per usable organ, `,
         `against ${unitMoney(x.p10_cpu)} at the 10th.`),
-      el("div", { class: "panel" }, ...x.leads.map((l) => el("a", { class: "tx-lead", href: `#/transplant/${l.ccn}/${organ}` },
+      el("div", { class: "panel" }, ...x.leads.filter((l) => !isPeds(l.ccn)).map((l) => el("a", { class: "tx-lead", href: `#/transplant/${l.ccn}/${organ}` },
         el("div", { class: "grow" }, el("strong", {}, titleCase(l.name)), el("div", { class: "meta" },
           `${l.state} · ${unitMoney(l.cpu)} per usable organ against ${unitMoney(l.peer)} for peers · Medicare share ${pct(l.medicare_share)}`)),
         el("div", { class: "tx-gap" }, signedPct(l.gap), el("div", { class: "basis" }, `${money(l.dollars)} a year`))))),
-      x.closed_share !== null ? el("p", { class: "muted small" },
-        `Of ${organ} programs that were 15% or more above their peers, ${pct(x.closed_share)} were within 5% of them three years later.`) : null);
+      el("p", { class: "muted small" }, "Children's hospitals are left out of this list: their peers are adult programs, so the comparison does not fit them."));
   };
   paintLeads();
 
   app.replaceChildren(el("section", { class: "intro" },
     el("p", { class: "eyebrow" }, "Transplant programs"),
-    el("h1", {}, `The cost of acquiring a kidney for transplant rose ${pct(kidneyGrowth)} from ${first("kidney")} to ${lastY("kidney")}`),
-    el("p", { class: "use" }, el("strong", {}, "Use this to "), "see what a transplant program pays per organ against its peers, and how much of that depends on the procurement organization serving it."),
+    el("h1", {}, `What adult transplant programs spend to acquire each usable kidney rose ${pct(u1 / u0 - 1)} from ${uy[0]} to ${uy[uy.length - 1]}`),
+    el("p", { class: "use" }, el("strong", {}, "Use this to "), "see what a transplant program pays per organ against programs like it, and what the organ procurement organizations serving it spend."),
     el("p", { class: "lede" },
-      `Median acquisition cost per kidney transplanted went from ${unitMoney(t("kidney", first("kidney")))} to ${unitMoney(t("kidney", lastY("kidney")))}. `,
+      `The median went from ${unitMoney(u0)} to ${unitMoney(u1)} per usable kidney, in dollars of each year, not adjusted for inflation. `,
+      `Per kidney transplanted it rose more, ${pct(kidneyGrowth)} (${unitMoney(t("kidney", first("kidney")))} to ${unitMoney(t("kidney", lastY("kidney")))}), because programs pass on a growing share of the kidneys they acquire and keep the cost. `,
       `Hearts went from ${unitMoney(t("heart", first("heart")))} to ${unitMoney(t("heart", lastY("heart")))}, and lungs from ${unitMoney(t("lung", first("lung")))} to ${unitMoney(t("lung", lastY("lung")))}.`),
     el("p", { class: "lede" },
       "Every Medicare-certified transplant program reports what it spends to obtain organs: procurement organization fees, donor care, surgeons' excision fees, tissue typing and transport. ",
-      `Compared with programs of the same organ that are most alike in volume, organ sources and hospital size, programs above their peers spent ${money(totalGap)} more in ${ins.year}. `,
-      "Medicare reimburses its share of that cost, so the rest lands on other payers and the hospital."),
+      "Each program is compared with the programs of the same organ most alike in volume, organ sources and hospital size. Medicare reimburses its share of acquisition cost, and the program charges the rest to other payers through its standard acquisition charge, so a gap is a cost to the health system as a whole more than to the hospital's own margin."),
     el("h2", {}, "Acquisition cost per organ transplanted"),
     el("div", { id: "tx-trend", class: "panel chart" }),
     el("p", { class: "muted small" }, "Median across programs, in dollars of each year. Not adjusted for inflation."),
@@ -198,7 +201,7 @@ function passedOnSection(ins) {
       `For kidneys, centers passed on ${k[y1].passed_on.toLocaleString()} in ${y1} against ${k[y0].passed_on.toLocaleString()} in ${y0} (${pct(share(k[y1]))} of kidneys acquired, from ${pct(share(k[y0]))}). `,
       `In September 2026 the HHS Office of Inspector General estimated that Medicare paid about ${money(po.oig.estimate)} over ${po.oig.years} (90% range ${money(po.oig.low)} to ${money(po.oig.high)}) for organs that were not used in Medicare transplants, because that guidance conflicts with the statute. `,
       el("a", { href: po.oig.url, target: "_blank", rel: "noopener" }, "OIG report."),
-      " Organs passed on are where that question starts; the cost report does not show where each one went."),
+      " The cost report shows whether each organ passed on went to another transplant center or to a procurement organization, and what the center was paid for it, though not who received it. Many are organs recovered at the center and handed to its procurement organization rather than bought and resold, and some may be organs later discarded. The question the audit raises is how Medicare counts these organs, not whether centers waste them."),
     el("div", { id: "tx-passed", class: "panel chart" }),
     el("p", { class: "muted small" }, "Worksheet D-4 Part IV: organs acquired, less transplanted here, sent to research and found unusable. Full-year reports of Medicare-certified transplant centers."),
   ];
@@ -251,7 +254,9 @@ function renderProgram(app, programs, ins, ccn, organ, passed = {}) {
   const before = j >= 0 && p.peer[j] ? p.cpu[j] / p.peer[j] - 1 : null;
   const others = keys.filter((k) => k !== `${ccn}-${organ}`).map((k) => programs[k].organ);
 
-  const summary = gap === null ? el("p", { class: "context muted" },
+  const summary = isPeds(ccn) ? el("p", { class: "context" },
+    `A children's hospital. Its peers are adult programs, so its cost against them is not a fair comparison and is not shown. It spent ${unitMoney(p.cpu[at])} per usable ${organ} in ${p.years[at]}.`)
+    : gap === null ? el("p", { class: "context muted" },
     "No benchmark for the latest year. Programs need at least 5 usable organs and a full-year report.")
     : el("div", { class: "summary" },
       el("p", { class: "headline" }, dollars > 0
@@ -259,7 +264,7 @@ function renderProgram(app, programs, ins, ccn, organ, passed = {}) {
         : `Spent ${money(-dollars)} less acquiring ${organ}s in ${p.years[at]} than its 10 closest peers would have, ${signedPct(gap)} per usable organ.`),
       el("p", {},
         `${unitMoney(p.cpu[at])} per usable organ against ${unitMoney(p.peer[at])} for peers. Medicare's share of its usable organs was ${pct(p.s_medicare[at])}, `,
-        dollars > 0 ? `so roughly ${money(dollars * (1 - (p.s_medicare[at] || 0)))} of the gap falls on other payers and the hospital.` : "."),
+        "Medicare's share counts organs passed on to other centers as Medicare usable under CMS guidance, so it can overstate what Medicare actually used."),
       before !== null ? el("p", {}, `Three years earlier it was ${signedPct(before)} against its peers, so the gap is `,
         el("strong", {}, gap < before - 0.05 ? "narrowing" : gap > before + 0.05 ? "widening" : "holding"), ".") : null,
       opoLine(p, ins), passedLine(passed[`${ccn}|${organ}`], organ));

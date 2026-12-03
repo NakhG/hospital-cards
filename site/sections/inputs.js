@@ -162,11 +162,12 @@ function linenSection(L) {
   const m = L.metros;
   return el("section", { id: "linen", class: "panel case" },
     el("p", { class: "eyebrow" }, "Laundry and linen"),
-    el("h3", {}, "Larger hospitals that run their own laundry spend less on linen than those that buy the service"),
+    el("h3", {}, "Larger system hospitals that run their own laundry spend less on linen than those that buy the service; independent hospitals do not"),
     el("p", {},
       `Counting the plant's share of buildings, equipment and benefits, hospitals of 150 beds or more with their own laundry spent a median $${big.in_house.toFixed(2)} per adjusted patient day on linen in ${L.year}, against $${big.outsourced.toFixed(2)} for those with no laundry staff (${big.n_in_house} and ${big.n_outsourced} hospitals). `,
       `Under 150 beds the two come out about even ($${small.in_house.toFixed(2)} against $${small.outsourced.toFixed(2)}). `,
       `Hospitals in the same metro area are somewhat more alike on linen than hospitals picked at random, a spread of ${Math.round(m.real * 100)}% of the median against ${Math.round(m.random * 100)}%, but still far apart for a service bought from the same local market. `,
+      "The in-house advantage comes from hospitals in health systems, where a central laundry may serve several hospitals and recover its cost from them; among independent hospitals of 150 beds or more it reverses. ",
       "The cost report does not show which vendor a hospital uses, so whether pooling volume would lower the price is untested."),
     el("p", { class: "muted small" }, "In-house means laundry salaries are a quarter or more of direct linen cost (Worksheet A line 8); cost after overhead allocation is Worksheet B Part I line 8. General acute hospitals, full-year reports; metros are CBSAs with five or more hospitals."));
 }
@@ -186,17 +187,15 @@ function organSection() {
 function servicesSection(S) {
   if (!S || !S.services) return "";
   const by = Object.fromEntries(S.services.map((s) => [s.line, s]));
-  const diff = (s, i) => { const b = by[s].bands[i]; return b.in_house && b.contracted ? b.contracted / b.in_house - 1 : null; };
   const hk = by["09"].contracted_share, dt = by["10"].contracted_share;
-  const say = (v) => (v == null ? "n/a" : `${Math.abs(Math.round(v * 100))}% ${v < 0 ? "less" : "more"}`);
   return el("section", { id: "services", class: "panel case" },
     el("p", { class: "eyebrow" }, "Hospital services"),
-    el("h3", {}, "Contracting out housekeeping, dietary and maintenance has roughly doubled since 2012. It costs less at larger hospitals and more at small ones"),
+    el("h3", {}, "The share of hospitals with no staff of their own in housekeeping, dietary and maintenance has roughly doubled since 2012, mostly in health systems"),
     el("p", {},
       `The share of general acute hospitals with no staff of their own in housekeeping went from ${pct(hk[0][1])} in ${hk[0][0]} to ${pct(hk[hk.length - 1][1])} in ${hk[hk.length - 1][0]}, and in dietary from ${pct(dt[0][1])} to ${pct(dt[dt.length - 1][1])}. `,
-      `Counting each department's share of buildings, equipment and benefits, hospitals of 100 to 249 beds that contract maintenance spend ${say(diff("06", 1))} per adjusted patient day than those that run it themselves, and ${say(diff("10", 1))} on dietary. `,
-      `Under 100 beds the sign flips for housekeeping (${say(diff("09", 0))}) and maintenance (${say(diff("06", 0))}); one likely reason is that a contractor's fixed overhead and margin weigh more on a small hospital. `,
-      "Hospitals choose to contract for reasons the cost report cannot see, such as a closed kitchen or a union contract, so these are places to look before a rebid, not a forecast of what switching would save."),
+      "Most of the rise is in hospitals that belong to a system, where staff may sit on a sister company's payroll rather than with an outside contractor, so “no staff of its own” is not always a vendor. ",
+      "The chart compares cost per adjusted patient day for hospitals with and without their own staff in each service. Read it with care: many hospitals book maintenance together with plant operations, and dietary looks cheaper when contracted only after overhead is spread across departments, not on its own direct cost. ",
+      "Hospitals choose to contract for reasons the cost report cannot see, such as a closed kitchen or a union contract, so these are questions to ask before a rebid, not a forecast of what switching would save."),
     el("div", { id: "svc-chart", class: "chart", style: "height:330px" }),
     el("p", { class: "muted small" }, `Each dot compares the median cost per adjusted patient day of hospitals that contract a service with hospitals of the same size that run it themselves, after overhead allocation, ${S.year}, general acute hospitals. Left of the line, contracting costs less. In-house: salaries a quarter or more of the department's direct cost (Worksheet A); contracted: salaries under 5%. Hover a dot for the dollars and the number of hospitals. Each hospital card compares its own services with hospitals its size.`),
     el("div", { id: "svc-trend", class: "chart", style: "height:230px" }),
