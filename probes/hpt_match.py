@@ -26,7 +26,11 @@ REJECT = {
     "Grace Surgical Hospital", "Kadlec Freestanding Emergency Room", "St Elias Specialty Hospital", "Providence Hood River Memorial Hospital",
     "Providence Seaside Hospital", "Providence Seward Hospital", "Providence Valdez Medical Center", "Providence Portland Medical Center",
     "Providence St Joseph Hospital", "Providence St Joseph Medical Center", "Providence St Mary Medical Center",
-    "Swedish Medical Center - Redmond Campus"}
+    "Swedish Medical Center - Redmond Campus",
+    # second pass, after candidate order was fixed (ties had been broken by query order): sibling campuses sharing a CCN
+    "St Mary Medical Center", "Providence Saint Joseph Medical Center", "CHI Saint Joseph Health - Flaget Memorial Hospital",
+    "CHI Saint Joseph Health - Saint Joseph Berea", "CHI Saint Joseph Health - Saint Joseph Jessamine",
+    "St. Joseph's Behavioral Health Center", "Mercy Medical Center Mt. Shasta"}
 
 
 def matcher(con, threshold=0.5):
@@ -34,14 +38,14 @@ def matcher(con, threshold=0.5):
     for sysn, name in SYSTEMS.items():
         cand[sysn] = [(c, tok(n) | tok(city)) for c, n, city in con.sql(f"""
             select h.ccn, h.hospital_name, h.city from fct_hospital_squeeze h join stg_ahrq_hospital a using (ccn)
-            where h.is_current and a.ahrq_system_name = '{name}'""").fetchall()]
+            where h.is_current and a.ahrq_system_name = '{name}' order by h.ccn""").fetchall()]
 
     @functools.lru_cache(maxsize=None)
     def ccn(system, location, hospital_name=None):
         if location in REJECT: return None
         best, score = None, 0.0
         for q in (tok(location), tok(hospital_name)):
-            if not q: continue
+            if not q: continue                          # candidates are in CCN order, so ties resolve the same way every run
             for c, t in cand.get(system, []):
                 s = len(q & t) / max(1, len(q))          # share of the file's name words found in the hospital's name or city
                 if s > score: best, score = c, s

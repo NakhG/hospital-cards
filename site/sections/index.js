@@ -15,6 +15,7 @@ import build from "./build.js";
 import brief from "./brief.js";
 import memo from "./memo.js";
 import implants from "./implants.js";
+import pricefiles from "./pricefiles.js";
 
 // Sections with nav: null have no header link; they are reached from another page.
 export default [
@@ -27,6 +28,7 @@ export default [
   brief,
   memo,
   implants,
+  pricefiles,
   screen,
   transplant,
 ];
