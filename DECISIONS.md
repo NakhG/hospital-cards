@@ -1,0 +1,21 @@
+# Decisions
+
+What was excluded, withdrawn or reframed, and why, so the same dead ends are not walked twice. Details are in the probes named.
+
+## The supply benchmark
+- **Lead measure.** The supply benchmark rests on a service-mix model with a booking-proof check, not peer gaps on single cost-report lines (`probes/benchmark_probe.py`). Peer-gap dollars summed nationally ($29.8B) were dropped: half of hospitals sit above a median by construction, and booking drives part of each gap.
+- **Drug dollars.** These are shown only as a count of hospitals: public data cannot separate drug spend from outpatient infusion, specialty pharmacy or 340B volume.
+- **Turnarounds.** Hospitals closing a gap to peers were withdrawn: the closing rate matched what noise produces, and the named examples were denominator jumps or reclassification.
+
+## Systems, buyers and organs
+- **The systems finding.** Narrowed and taken off the lead. Systems explain about a fifth of booking-proof cost variation beyond nearby hospitals in other systems: real, but too modest to lead with. The level claim (system hospitals spend less) was selection.
+- **Buyers.** "Four times as often" was withdrawn: the follow-up spans were unequal. On matched spans the difference is too small to call. What holds is that sold hospitals were weaker before the sale.
+- **Procurement organizations.** The organization's effect on transplant cost was withdrawn: it came from children's hospitals and does not hold for adult programs.
+
+## Makers and the stress test
+- **Device makers.** Recall rates against peer makers were withdrawn: the product-line denominator is uneven across makers.
+- **The stress-test offset.** "Closing part of the supply gap would cover the hit" was removed: on the booking-proof flag, it covered no hospital.
+
+## Margin and Medicaid
+- **Margin basis.** Total margin is the default, with patient-care margin available as an option, because lenders and boards read total margin.
+- **The Medicaid cut.** It is scaled by state from KFF's allocation of CBO's estimates. Only the ranking between states is used, not the level.

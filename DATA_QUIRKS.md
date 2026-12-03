@@ -1,0 +1,41 @@
+# Data quirks
+
+Traps found in the public data. Each was found the hard way; check here before trusting a surprising number.
+
+## Medicare cost reports (HCRIS 2552-10)
+
+**Joins and record numbers**
+- **Two snapshots, two record numbers.** The CMS cost report summary file and the raw HCRIS files are separate snapshots, and for recent reports their record numbers differ. Join raw worksheet cells to a hospital-year on provider and reporting period (`stg_hcris_rpt`). Joining on the summary record number silently dropped about 40% of 2024 reports.
+
+**Where costs are booked**
+- **Supplies.** Worksheet A lines 14, 71 and 72 hold only the supplies a hospital chooses to book there; many leave supplies in the operating room, cath lab or other departments. These lines hold a median 52% of non-salary clinical cost (column 2, lines 14, 15 and 30 to 117), with a 10th to 90th percentile range of 32% to 71%. Any gap on these lines needs confirming on a measure that does not depend on booking.
+- **Maintenance.** Many hospitals report maintenance (line 6) together with plant operations (line 7). Compare the two combined.
+- **Allocated cost.** Allocation can reverse a comparison. Contracted dietary looks cheaper than in-house only after overhead allocation (Worksheet B); on direct cost it is 4% to 5% dearer.
+
+**Margins and balance sheets**
+- **Hospitals with home offices.** For system hospitals, cash and payables can sit with the parent: days of cash read near zero, and leaving a chain moves payables onto the hospital's own books. Compute days of cash only for hospitals without a home office.
+- **Hospital books are not company accounts.** Cost-report margins leave out interest, taxes and unallocated corporate cost, so investor-owned chains show hospital margins well above their reported company margins. Compare changes, not levels.
+- **Public hospitals.** County and state hospitals often book tax support and public funding outside patient revenue. 118 general acute hospitals show patient-care margins below −50%; flag them and do not rank them.
+
+**Filing errors and filing changes**
+- **Equipment purchases.** Some reports carry filing errors, such as $2.99B of purchases on a $0.41B opening balance. Trim purchases above three times the opening balance, or above $50M with no opening balance.
+- **Outpatient share.** Jumps of more than 15 points from one year to the next are usually filing changes (for example 0.04 to 0.59). Exclude those hospital-years from gaps and turnarounds.
+- **Implants (Worksheet D).** Medicare's own cost of implants charged to patients is on Worksheet D-3 (inpatient, line 72 column 3) and Worksheet D Part V (outpatient, line 72 column 5). It is cost derived from charges times the line's cost-to-charge ratio.
+
+## Medicare discharges and services
+- **Fee-for-service only.** MS-DRG (inpatient) and APC (outpatient) volumes are traditional Medicare. Kaiser hospitals and some public hospitals see few such patients (fee-for-service discharges under 2.5% of adjusted discharges), so Medicare-based case mix describes them poorly.
+- **Small cells suppressed.** CMS suppresses DRG cells under 11 discharges, so small hospitals are partly or wholly missing.
+- **Snapshot flags.** 340B registration and Provider of Services program flags are current snapshots; applying them to past years is an approximation.
+
+## Transplant (Worksheet D-4)
+- **2015 misfilings.** Six 2015 program-year reports list tens of thousands of organs passed on against dozens acquired. Drop program-years where organs passed on exceed organs acquired.
+- **Children's hospitals.** These carry provider numbers XX3300 to XX3399 and should not be benchmarked against adult programs.
+- **Passed-on organs.** Lines 76 to 79 show where they went (another center or a procurement organization), and column 3 shows the revenue received.
+
+## FDA devices
+- **Recall rates.** A maker's product lines counted from ten years of clearances miss older products still on sale, from 87% of the cited clearances at ICU Medical to 33% at Baxter. Recall rates per product line are not comparable across makers.
+- **Kit recalls.** Class I recalls of kits and trays (Medline, for example) often pass on a component maker's recall, so one problem appears more than once.
+
+## AHRQ, home office and ownership
+- **System membership.** The home office number misses some system members (Northside, Emory Midtown and UT Southwestern appear independent). Use AHRQ's Compendium (2023) for system membership.
+- **Public takeovers.** These are recorded as ownership changes. Use the cost report's control type (7 to 13 is governmental) to separate them.
