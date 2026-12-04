@@ -111,6 +111,14 @@ select
     r.drug_cost,
     r.organ_acquisition_cost,
 
+    -- spending composition (thesis T19)
+    r.employee_benefits_cost,
+    r.central_supply_salaries,
+    r.pharmacy_salaries,
+    r.wksht_a_total_cost,
+    r.ag_nonsalary_cost,
+    r.drug_line_salaries,
+
     r.movable_equip_begin,
     r.movable_equip_purchases,
     r.movable_equip_acquisitions,

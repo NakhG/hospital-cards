@@ -102,10 +102,10 @@ async function renderHome() {
   disposeCharts();
   const token = ++homeToken;
   const opt = (p) => getJSON(p).catch(() => null);
-  const [sq, ins, buyers, sales, tx, dev, bench, SOC, BUN, EQ, IMP, PP] = await Promise.all([loadSqueeze(), getJSON("data/insights.json"),
+  const [sq, ins, buyers, sales, tx, dev, bench, SOC, BUN, EQ, IMP, PP, MIX] = await Promise.all([loadSqueeze(), getJSON("data/insights.json"),
     getJSON("data/buyers/summary.json"), getJSON("data/buyers/sales.json"),
     getJSON("data/transplant/insights.json").catch(() => null), getJSON("data/devices/insights.json").catch(() => null), getJSON("data/benchmark.json"),
-    opt("data/inputs/site_of_care.json"), opt("data/inputs/bundle_implants.json"), opt("data/inputs/equipment.json"), opt("data/implants.json"), opt("data/drugs/pricing_power.json")]);
+    opt("data/inputs/site_of_care.json"), opt("data/inputs/bundle_implants.json"), opt("data/inputs/equipment.json"), opt("data/implants.json"), opt("data/drugs/pricing_power.json"), opt("data/inputs/spending_mix.json")]);
   const BM = bench.summary;
   if (token !== homeToken || location.hash.split("/")[1]) return;
   const { summary } = sq;
@@ -176,6 +176,7 @@ async function renderHome() {
     const P = EQ.panel, a = P[0], b = P[P.length - 1];
     found.push(["#/equipment", "Equipment buying", `In the same ${EQ.panel_n.toLocaleString()} hospitals, equipment purchases rose ${pr(b.purchases / a.purchases - 1)} from 2011 to 2024 while operating expense rose ${pr(b.opex / a.opex - 1)}, so equipment fell from ${(a.share * 100).toFixed(1)}% to ${(b.share * 100).toFixed(1)}% of spending. Purchases barely follow last year's margin.`]);
   }
+  if (MIX) found.push(["#/spending", "Where hospital spending went", `Drugs rose from ${(MIX.main.drugs.share_a * 100).toFixed(1)}% to ${(MIX.main.drugs.share_b * 100).toFixed(1)}% of hospital operating expense from 2011 to 2024, the largest gain of any input we can name, with ${pr(MIX.drug_top_tenth)} of the increase at one hospital in ten. Salaries, benefits and depreciation lost share; supplies charged to patients held theirs.`]);
   if (IMP) found.push(["#/implants", "Implant cost inside health systems", `About ${money(IMP.summary.above_system_best, 0)} a year of hospitals' implant cost for Medicare patients sits above each health system's own best quarter, and hospitals keep their place from year to year.`]);
   found.push(["#/systems", "Scale in purchasing", "Hospitals in nonprofit systems spanning five or more states report about 9% lower operating cost per adjusted discharge than those in single-state nonprofit systems, and the gap is wider on supplies and drugs. An association, not proof that scale causes it."]);
   found.push(["#/inputs", "Supplies, drugs and services", `${BM.supply_flags} hospitals spent the most on supplies for the patients and services they have, two years running. Hospitals that contracted out housekeeping saw its cost rise about 4% more than peers did.`]);

@@ -12,7 +12,8 @@
     'movable_equip_depreciation', 'movable_equip_lease_cost',
     'movable_equip_balance_sheet', 'movable_equip_accum_depreciation',
     'net_patient_revenue_raw', 'net_income_raw',
-    'mcr_opps_drug_cost', 'mcr_opps_total_cost', 'mcr_opps_payment'
+    'mcr_opps_drug_cost', 'mcr_opps_total_cost', 'mcr_opps_payment',
+    'employee_benefits_cost', 'central_supply_salaries', 'pharmacy_salaries', 'wksht_a_total_cost', 'ag_nonsalary_cost', 'drug_line_salaries'
 ] %}
 
 select

@@ -35,3 +35,9 @@ net_income_raw,G300000,02900,00100,false,Worksheet G-3 line 29,Net income (recon
 mcr_opps_drug_cost,D00A185,07300,00500,true,Worksheet D Part V line 73 col 5,Medicare outpatient PPS cost of drugs charged to patients
 mcr_opps_total_cost,D00A185,20200,00500,false,Worksheet D Part V line 202 col 5,Medicare outpatient PPS cost of all services
 mcr_opps_payment,E00A18B,00300,00100,false,Worksheet E Part B line 3,Medicare outpatient PPS payments
+employee_benefits_cost,A000000,00400,00700,true,Worksheet A line 4 col 7,Employee benefits department
+central_supply_salaries,A000000,01400,00100,true,Worksheet A line 14 col 1,Central services and supply salaries
+pharmacy_salaries,A000000,01500,00100,true,Worksheet A line 15 col 1,Pharmacy salaries
+wksht_a_total_cost,A000000,20000,00300,false,Worksheet A line 200 col 3,Total direct cost as booked before reclassification
+ag_nonsalary_cost,A000000,00500,00200,true,Worksheet A line 5 col 2,Administrative and general other than salaries (as booked)
+drug_line_salaries,A000000,07300,00100,true,Worksheet A line 73 col 1,Salaries on drugs charged to patients
