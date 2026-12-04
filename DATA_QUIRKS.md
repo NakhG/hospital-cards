@@ -83,3 +83,18 @@ Traps found in the public data. Each was found the hard way; check here before t
 - Pattern, "a generic in name only": a molecule can have an approved generic application in the Orange Book that was never launched, leaving one brand on the market. Defining "generic" by approval puts single-source brands into the one-maker group. Require a generic NDC actually listed that year.
 - The ASP crosswalk zips also hold COVID-19, PrEP, NOC, AWP and OPPS crosswalks; pick the ASP file by name. The NDC column is "NDC2" in most quarters and "NDC" in some. Payment limits are ASP plus 6%, two quarters behind, per billing unit, and a few codes are paid on another basis in some quarters (the Notes column says "AMP-based"). Some Internet Archive captures are stored gzipped; check the first two bytes.
 - NDC directory listings (current and excluded files, with start and end marketing dates) give a maker count for every injectable, but a listing can outlive sales; against the Part B crosswalk the two counts correlate 0.91 and the directory runs higher for 40% of drugs.
+
+## CMS parent organization labels lag deals
+**Symptom:** a company's Medicare Advantage enrollment in CMS's Monthly Enrollment by Plan jumps one or two quarters after the company reported the jump (Anthem and MMM Holdings in 2021; Molina and Bright Health's California plans in 2024).
+**Mechanism:** CMS updates a contract's "Parent Organization" field when the contract changes hands in its systems, which can trail the deal's close. Names also drift with renames (Anthem to Elevance in September 2022; Molina's trailing comma until February 2024).
+**Detect:** map parent names to companies through a seed (dbt/seeds/ma_parent_company.csv) and list every name variant before aggregating; drop quarters with an announced acquisition or sale.
+
+## Company "Medicare" lines that are not Medicare Advantage
+**Symptom:** a company's reported Medicare membership runs far above its CMS Medicare Advantage count (Molina about 45% above in 2021) and the gap shrinks to nothing when a program ends.
+**Mechanism:** Molina and Centene report Medicare-Medicaid demonstration plans (CMS organization type "Demo") inside their Medicare line. Those demos ended in 2025 and members moved into special needs plans that CMS counts as Medicare Advantage.
+**Detect:** compare levels on one date per company before comparing changes; read the footnote on the company's Medicare line.
+
+## CMS monthly files switch text encoding
+**Symptom:** DuckDB rejects a month's CSV as invalid UTF-8.
+**Mechanism:** some Monthly Enrollment by Plan CSVs are UTF-8 and some Windows-1252.
+**Detect:** decode on extract and store everything as UTF-8 (ingest/fetch_ma_enrollment.py does this).

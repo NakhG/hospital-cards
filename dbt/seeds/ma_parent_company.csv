@@ -1,0 +1,18 @@
+parent_organization,company,ticker,note
+"UnitedHealth Group, Inc.",UnitedHealth Group,UNH,
+Humana Inc.,Humana,HUM,
+CVS Health Corporation,CVS Health (Aetna),CVS,
+Centene Corporation,Centene,CNC,
+"WellCare Health Plans, Inc.",Centene,CNC,WellCare merged into Centene January 2020; its contracts moved to Centene's name by March 2020
+Anthem Inc.,Elevance Health,ELV,Anthem renamed Elevance Health in June 2022; CMS changed the name in September 2022
+"Elevance Health, Inc.",Elevance Health,ELV,
+CIGNA,Cigna,CI,Cigna sold its Medicare Advantage business to Health Care Service Corporation in March 2025
+The Cigna Group,Cigna,CI,
+"Molina Healthcare, Inc.,",Molina Healthcare,MOH,CMS name has a trailing comma until February 2024
+"Molina Healthcare, Inc",Molina Healthcare,MOH,
+"Molina Healthcare, Inc.",Molina Healthcare,MOH,
+"Alignment Healthcare USA, LLC",Alignment Healthcare,ALHC,
+"Clover Health Holdings, Inc.",Clover Health,CLOV,
+"Bright Health, Inc.",Bright Health (NeueHealth),NEUE,Bright Health left Medicare Advantage in 2024
+"Bright Health Group, Inc.",Bright Health (NeueHealth),NEUE,
+"Oscar Health, Inc.",Oscar Health,OSCR,Oscar left Medicare Advantage after 2023

@@ -415,6 +415,587 @@
     "sha256": "291749abb7dca4d20aa93e7a5f6c560c4052206a626b8755963a7891b0dc8af2",
     "url": "https://downloads.cms.gov/FILES/HCRIS/HOSP10FY2024.ZIP"
   },
+  "ma_enrollment/2019-12": {
+    "bytes": 491869,
+    "last_modified": null,
+    "retrieved": "2026-12-04",
+    "sha256": "fd83caa819e1b1b41d327a9107e22650d6d5d61998d60f789ecc34374626010f",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-december-2019.zip"
+  },
+  "ma_enrollment/2020-01": {
+    "bytes": 552021,
+    "last_modified": "Thu, 09 Jan 2020 14:34:50 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "14c6871f3e7a1a8603caa9914dabcfc32e6db73a41188cb5f67e1bf029772898",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-january-2020.zip"
+  },
+  "ma_enrollment/2020-02": {
+    "bytes": 551792,
+    "last_modified": null,
+    "retrieved": "2026-12-04",
+    "sha256": "fee8894cccf08f81150db0e6db151308baf363701a0d6fd885f24cd7cedb387f",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-february-2020.zip"
+  },
+  "ma_enrollment/2020-03": {
+    "bytes": 551139,
+    "last_modified": "Fri, 13 Mar 2020 12:45:56 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "b3872c94daa8ae62c134b2ac6f07df6e10cbc16a5f35ccb4cd4bc9716c1ce1b9",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-march-2020.zip"
+  },
+  "ma_enrollment/2020-04": {
+    "bytes": 551094,
+    "last_modified": "Tue, 14 Apr 2020 12:54:27 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "bbc5f96237a1d959ded9eb4166f06f1ddea64b449ae2345c012f42a3491f9d77",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-april-2020.zip"
+  },
+  "ma_enrollment/2020-05": {
+    "bytes": 550957,
+    "last_modified": "Wed, 13 May 2020 19:14:12 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "bbc14346b41412034237b5d0bcdb68491e468e827761e0ac8418322e30c0aa5f",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-may-2020.zip"
+  },
+  "ma_enrollment/2020-06": {
+    "bytes": 551729,
+    "last_modified": "Fri, 12 Jun 2020 14:01:24 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "1bba778887c88c299b52bf4093a38eeed1f9cbdc2c5b1751350df902e3d10782",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-june-2020.zip"
+  },
+  "ma_enrollment/2020-07": {
+    "bytes": 552582,
+    "last_modified": "Tue, 14 Jul 2020 17:57:00 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "f58aec15207a8dd63046e2570d13f612e8a60b1d01b7f24ebad33c3f64d66402",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-july-2020.zip"
+  },
+  "ma_enrollment/2020-08": {
+    "bytes": 552661,
+    "last_modified": "Mon, 17 Aug 2020 12:39:28 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "4618e4d96c4845d7eeca4ede8758780381dcbde57bdd00cb70be675056053f50",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-august-2020.zip"
+  },
+  "ma_enrollment/2020-09": {
+    "bytes": 552812,
+    "last_modified": "Mon, 14 Sep 2020 14:35:42 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "174689e22940ad40153a4806b9c957a9ee3f683b157498071dec8e7dfa7b71d7",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-september-2020.zip"
+  },
+  "ma_enrollment/2020-10": {
+    "bytes": 852802,
+    "last_modified": "Fri, 16 Oct 2020 17:43:10 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "ecd04e7d175bc8b66ced7a741723312ac589cf2950289aaab79946c1fb20174a",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-october-2020.zip"
+  },
+  "ma_enrollment/2020-11": {
+    "bytes": 553286,
+    "last_modified": "Fri, 13 Nov 2020 21:14:54 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "37274640c0fb463f750be885e4e97e6a288cb4be2a0f0befae7889578ba7e59f",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-november-2020.zip"
+  },
+  "ma_enrollment/2020-12": {
+    "bytes": 553106,
+    "last_modified": "Mon, 14 Dec 2020 17:57:27 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "01fa51cbbce24e61146e61d3dd3317635d760d59812c98864471c36f7344c7e4",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-december-2020.zip"
+  },
+  "ma_enrollment/2021-01": {
+    "bytes": 600944,
+    "last_modified": "Thu, 14 Jan 2021 14:27:47 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "49c24dcceb477e2fcc48d34792f2dd85ef4eeb11179d0f502143cfef510a6763",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-january-2021.zip"
+  },
+  "ma_enrollment/2021-02": {
+    "bytes": 601138,
+    "last_modified": "Thu, 11 Feb 2021 18:36:20 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "14c2deb5749ba103dfb25b69ac5927a9cfad92cc30e1e9411829ab3a3b523ff2",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-february-2021.zip"
+  },
+  "ma_enrollment/2021-03": {
+    "bytes": 601885,
+    "last_modified": "Thu, 11 Mar 2021 18:56:50 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "07f92cabce03659023825abfb12b1eca74f5e86cb27e34a5ff75066f17f41545",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-march-2021.zip"
+  },
+  "ma_enrollment/2021-04": {
+    "bytes": 926600,
+    "last_modified": "Mon, 12 Apr 2021 17:05:02 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "e1c15bed5949354023e6de60c1fdfa50487a45e95af16138ea189d865e13664a",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-april-2021.zip"
+  },
+  "ma_enrollment/2021-05": {
+    "bytes": 605017,
+    "last_modified": "Fri, 14 May 2021 14:25:18 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "8bbceb72e94ed7bccc73750561ccadd5e48fbf62d1ee4edc2ea1c5a973f33840",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-may-2021.zip"
+  },
+  "ma_enrollment/2021-06": {
+    "bytes": 600974,
+    "last_modified": "Mon, 14 Jun 2021 13:39:21 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "93cfbbc7469beec05cf33de737b240dd971235d758dc7fa7f667abb1a9357a60",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-june-2021.zip"
+  },
+  "ma_enrollment/2021-07": {
+    "bytes": 600760,
+    "last_modified": "Tue, 13 Jul 2021 19:14:12 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "1d923a31c7d172d3681b5c4b3bd5550a1e4a74f494c39bce4db175c80dbf192b",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-july-2021.zip"
+  },
+  "ma_enrollment/2021-08": {
+    "bytes": 601641,
+    "last_modified": "Thu, 12 Aug 2021 19:30:21 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "edd0f7bf254bf87169a5b452dd52a31810805e4b5189d4f731704c5a9ccb6712",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-august-2021.zip"
+  },
+  "ma_enrollment/2021-09": {
+    "bytes": 600761,
+    "last_modified": "Tue, 14 Sep 2021 16:19:01 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "43ab0907b6e8ec1a56a50c160192cdc2b25d3ca6a8e31f815474437254cca851",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-september-2021.zip"
+  },
+  "ma_enrollment/2021-10": {
+    "bytes": 929114,
+    "last_modified": "Thu, 14 Oct 2021 13:03:00 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "2dc0bdd0c07cdb018ee074331a7be4394025920f8d719869d82b7462703f3038",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-october-2021.zip"
+  },
+  "ma_enrollment/2021-11": {
+    "bytes": 602124,
+    "last_modified": "Fri, 12 Nov 2021 15:46:04 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "76bb3c02630dd828314f847000111cdad8c8a8d386109cf60a78fd14dc29bcff",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-november-2021.zip"
+  },
+  "ma_enrollment/2021-12": {
+    "bytes": 602345,
+    "last_modified": "Tue, 14 Dec 2021 15:35:06 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "bdb271b5a3fa5ddc537adc7973164e696338cc6761ed5765b85e2bb86f472729",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-december-2021.zip"
+  },
+  "ma_enrollment/2022-01": {
+    "bytes": 635211,
+    "last_modified": "Thu, 27 Jan 2022 18:48:07 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "2109fe17f91ffd64428af2284b7857d49025e57057c29627c4963e7d630d6aa2",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-january-2022.zip"
+  },
+  "ma_enrollment/2022-02": {
+    "bytes": 634335,
+    "last_modified": "Mon, 14 Feb 2022 16:31:55 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "df080191a799067cdea424bf373da22f59586f163e0c2ac7927ec3f543e6c868",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-february-2022.zip"
+  },
+  "ma_enrollment/2022-03": {
+    "bytes": 633881,
+    "last_modified": "Mon, 14 Mar 2022 17:58:56 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "6d31ceb507245cdc008414aa64e4b75a8842e955f6fa6ae8651aff19c89e8e4b",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-march-2022.zip"
+  },
+  "ma_enrollment/2022-04": {
+    "bytes": 635610,
+    "last_modified": "Thu, 14 Apr 2022 13:30:38 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "73e8c208cf461a188c395f658afa0d2f6011231b979207bd83e6249bba234501",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-april-2022.zip"
+  },
+  "ma_enrollment/2022-05": {
+    "bytes": 635104,
+    "last_modified": "Thu, 12 May 2022 15:10:14 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "a957157c17e5d8b717d8c0d990b2a0306a846784f579388e3351edef3868aed8",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-may-2022.zip"
+  },
+  "ma_enrollment/2022-06": {
+    "bytes": 638119,
+    "last_modified": "Mon, 13 Jun 2022 18:01:19 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "4a1bf5a9645e8839ec8e1e05b6eb968a66164a215cfcec8b7da840ff340577fc",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-june-2022.zip"
+  },
+  "ma_enrollment/2022-07": {
+    "bytes": 635880,
+    "last_modified": "Mon, 11 Jul 2022 16:02:43 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "4659589930b1ed77633714526ff1e28a06b5a3f6e4a07033e7aaad9d7f712d62",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-july-2022.zip"
+  },
+  "ma_enrollment/2022-08": {
+    "bytes": 634473,
+    "last_modified": "Thu, 11 Aug 2022 16:21:21 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "8435f7cbbd1cf05dfe2545e3f204d86464b62962bdac53fb1d906a1fc2406f1e",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-august-2022.zip"
+  },
+  "ma_enrollment/2022-09": {
+    "bytes": 635419,
+    "last_modified": "Mon, 12 Sep 2022 13:56:10 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "bc612c383ec0ef58ea96f4ee96e300d76aa9c7b714be1d3cfc98af5ab473fbcf",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-september-2022.zip"
+  },
+  "ma_enrollment/2022-10": {
+    "bytes": 634849,
+    "last_modified": "Thu, 13 Oct 2022 12:01:44 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "e30d493ac9d32aa52ec86d7ea4472f185263ba9dcae10c711aede0aa6d757ed1",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-october-2022.zip"
+  },
+  "ma_enrollment/2022-11": {
+    "bytes": 635192,
+    "last_modified": "Mon, 14 Nov 2022 15:57:08 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "cf4ecc345caaa1ebaf8a9a1740c87a01dd77a00b9e13ad26e40e9b94b52b97c9",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-november-2022.zip"
+  },
+  "ma_enrollment/2022-12": {
+    "bytes": 635083,
+    "last_modified": "Wed, 14 Dec 2022 12:56:22 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "26737f51c5654de98a52d670ee474e44edb761bde441b846e4134e4718e3fcdd",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-december-2022.zip"
+  },
+  "ma_enrollment/2023-01": {
+    "bytes": 668390,
+    "last_modified": "Tue, 21 Mar 2023 19:10:30 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "50bf6ed7ad856ac644e9acf2503262e61053f8b230feb23d87420c11e81af30d",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-january-2023.zip"
+  },
+  "ma_enrollment/2023-02": {
+    "bytes": 669232,
+    "last_modified": "Tue, 21 Mar 2023 19:09:53 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "f477d7769663c8ac0d6f30e8191a954f9445c349f17822315e30183e4f266336",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-february-2023.zip"
+  },
+  "ma_enrollment/2023-03": {
+    "bytes": 668459,
+    "last_modified": "Mon, 13 Mar 2023 18:36:24 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "daa4dcb2be778096a5ef2ffeaf1e6abbbf2b46ebab96218905fc926dabbed984",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-march-2023.zip"
+  },
+  "ma_enrollment/2023-04": {
+    "bytes": 668808,
+    "last_modified": "Tue, 11 Apr 2023 12:43:52 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "be4c366a39dfe66a7c312bf2828bdf9d398ba7a4e7fcc95f6dec701f40784fed",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-april-2023.zip"
+  },
+  "ma_enrollment/2023-05": {
+    "bytes": 1049811,
+    "last_modified": "Fri, 12 May 2023 17:47:41 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "97d6d21ad306eddeaa4d1c447f75ca85a45ae063d13a635fbe252e18c136b17a",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-may-2023.zip"
+  },
+  "ma_enrollment/2023-06": {
+    "bytes": 669708,
+    "last_modified": "Tue, 13 Jun 2023 18:47:22 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "fcaa7a07cb37eaaed49dee9ffe71149062631a7552a57794f3bb08a9f71e36c6",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-june-2023.zip"
+  },
+  "ma_enrollment/2023-08": {
+    "bytes": 670584,
+    "last_modified": "Mon, 14 Aug 2023 14:24:32 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "30a4e393be339ff2fa0e81cd21607fdf9b71292c798cbc2c9cad6a5109e12268",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-august-2023.zip"
+  },
+  "ma_enrollment/2023-09": {
+    "bytes": 659784,
+    "last_modified": "Thu, 21 Sep 2023 13:10:37 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "33808fd2f9a9465a3226f8e9d6ad4a2d805172e56f0f335069449dc4762eec10",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-september-2023.zip"
+  },
+  "ma_enrollment/2023-10": {
+    "bytes": 665114,
+    "last_modified": "Tue, 10 Oct 2023 18:04:08 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "451bf4fef2af146ee91c949d9c2dcb972bb662e70d29124645e62a0da127a9f7",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-october-2023.zip"
+  },
+  "ma_enrollment/2023-11": {
+    "bytes": 660186,
+    "last_modified": "Mon, 13 Nov 2023 14:52:22 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "276cdcdc49a47f820b4f5700cbb7c8fc48c528e957b22401416c78b316180f1e",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-november-2023.zip"
+  },
+  "ma_enrollment/2023-12": {
+    "bytes": 661084,
+    "last_modified": "Tue, 12 Dec 2023 17:34:32 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "da6d4a224aa27a7869a43263301ed2abdbb9d11e0953f44e29dc5f8b57de7c8d",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-december-2023.zip"
+  },
+  "ma_enrollment/2024-01": {
+    "bytes": 671185,
+    "last_modified": "Tue, 16 Jan 2024 17:02:42 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "23a1ae0fbe45930416e75af8f7612d76f9339fd6cd81c5d70ea75ad37dea254f",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-january-2024.zip"
+  },
+  "ma_enrollment/2024-02": {
+    "bytes": 670313,
+    "last_modified": "Mon, 12 Feb 2024 15:21:19 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "81dad346339bd9cd519ad9412c2d47ff84dc3bd033ccbcabf0b2e82c3488b0cf",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-february-2024.zip"
+  },
+  "ma_enrollment/2024-03": {
+    "bytes": 670677,
+    "last_modified": "Wed, 13 Mar 2024 14:53:34 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "5f91b42a1f9ef10e5079f1b0ca624ff1ab972a75ecf05ad408cc560fff74d76e",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-march-2024.zip"
+  },
+  "ma_enrollment/2024-04": {
+    "bytes": 668846,
+    "last_modified": "Fri, 12 Apr 2024 13:20:35 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "dc60f2a7f4b94eadbf8c026a487a4f55e8e5a8add55826565717552949aafa43",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-april-2024.zip"
+  },
+  "ma_enrollment/2024-05": {
+    "bytes": 669600,
+    "last_modified": "Thu, 09 May 2024 17:23:03 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "4ea2ff78d874e06510c45165233e637fe4a2fe8b62f61bfff1b4f9acb7342f63",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-may-2024.zip"
+  },
+  "ma_enrollment/2024-06": {
+    "bytes": 671373,
+    "last_modified": "Tue, 11 Jun 2024 17:39:17 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "df7fdb435b025425c2af2cdb286bb24ade6aa768f923e58e337de5a2e7bd1952",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-june-2024.zip"
+  },
+  "ma_enrollment/2024-07": {
+    "bytes": 674078,
+    "last_modified": "Fri, 12 Jul 2024 16:19:07 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "0c58399083d5a7279c375d2bdc6bfe3de8cbe79d8c911a19ca83d0d826574805",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-july-2024.zip"
+  },
+  "ma_enrollment/2024-08": {
+    "bytes": 663887,
+    "last_modified": "Tue, 20 Aug 2024 19:01:24 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "00899cd9171febb845149407b76808c05a1486a88ead5cd961c7382a148a8f83",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-august-2024-updated.zip"
+  },
+  "ma_enrollment/2024-09": {
+    "bytes": 667720,
+    "last_modified": "Thu, 12 Sep 2024 16:11:45 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "cffb730eab9b78b9a7b0214fc0560431d708b3338ff14555a6fc79826d273cd8",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-september-2024.zip"
+  },
+  "ma_enrollment/2024-10": {
+    "bytes": 659495,
+    "last_modified": "Thu, 10 Oct 2024 17:06:09 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "f686ba36744466d95dd83ac0db5d58ca417d8cca711313c61ab4f0167bcbe545",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-october-2024.zip"
+  },
+  "ma_enrollment/2024-11": {
+    "bytes": 655886,
+    "last_modified": "Wed, 13 Nov 2024 20:52:22 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "7871ac369e77cb006a255181a04d86506942bd8649325e3c74a7d0dcca11c812",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-november-2024.zip"
+  },
+  "ma_enrollment/2024-12": {
+    "bytes": 659815,
+    "last_modified": "Thu, 12 Dec 2024 17:32:15 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "16a83b76dbb0582bf4528080c17f4781a004f9e85b8fad395f461fc9a4369a81",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-december-2024.zip"
+  },
+  "ma_enrollment/2025-01": {
+    "bytes": 626655,
+    "last_modified": "Thu, 27 Feb 2025 15:49:31 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "c6004260c517ff0b76fa6ac1d1e3ad2402097317cc265a4bd983a3ae11d989db",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-january-2025.zip"
+  },
+  "ma_enrollment/2025-02": {
+    "bytes": 630535,
+    "last_modified": "Tue, 25 Feb 2025 18:07:58 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "06f4decc427a7e829b5e3c49f8bc9c72a01c8f61122bd63cafc4334df73e18b2",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-february-2025.zip"
+  },
+  "ma_enrollment/2025-03": {
+    "bytes": 622261,
+    "last_modified": "Thu, 13 Mar 2025 22:01:41 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "0a62f73f8ab04bf92531a7c110f4e974346b866f5d6e2c0cb20abd840d2b2090",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-march-2025.zip"
+  },
+  "ma_enrollment/2025-04": {
+    "bytes": 630422,
+    "last_modified": "Wed, 09 Apr 2025 19:46:48 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "ac932c2d5ccc03e91ed99c2a9e40c8d05671a10586ef6e6a359ee1cec71d3034",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-2025-04.zip"
+  },
+  "ma_enrollment/2025-05": {
+    "bytes": 631266,
+    "last_modified": "Fri, 09 May 2025 20:20:47 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "ac8806d98c5ef537537ccb84e6cd07acaaf99beee0e1a7cc6988b551d1cc58e9",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-may-2025.zip"
+  },
+  "ma_enrollment/2025-06": {
+    "bytes": 631062,
+    "last_modified": "Thu, 12 Jun 2025 16:34:44 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "1fb8993d09e0a536b782829d2a85277b080560e2932eb27fe2859f6d67d87703",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-june-2025.zip"
+  },
+  "ma_enrollment/2025-07": {
+    "bytes": 632295,
+    "last_modified": "Tue, 08 Jul 2025 16:57:39 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "b3272f5adce72af728355666d703211859f2a0e1de161905ccc44b7ab6825abe",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-july-2025.zip"
+  },
+  "ma_enrollment/2025-08": {
+    "bytes": 631573,
+    "last_modified": "Mon, 11 Aug 2025 14:28:06 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "6de58eae0ca1fc77df64f34ec7ecb174586fafef70f68d04e33453765aff7b99",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-august-2025.zip"
+  },
+  "ma_enrollment/2025-09": {
+    "bytes": 631876,
+    "last_modified": "Wed, 10 Sep 2025 17:13:56 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "e2c38f0a75013b01df2321a737c8e0cc1bb17e0a23e51dc27aa8037923ddcc3a",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-september-2025.zip"
+  },
+  "ma_enrollment/2025-10": {
+    "bytes": 639529,
+    "last_modified": "Wed, 05 Nov 2025 20:28:51 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "7530d9bdac757d2d45360d6ddba5caca99a6849e44b521d6d60e97745c0092e0",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-october-2025.zip"
+  },
+  "ma_enrollment/2025-11": {
+    "bytes": 636043,
+    "last_modified": "Mon, 24 Nov 2025 11:57:32 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "59f646842b5b059818508f5e7e0c99f9bb4e3db25c79ea40691a495c7839f729",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-november-2025.zip"
+  },
+  "ma_enrollment/2025-12": {
+    "bytes": 639238,
+    "last_modified": "Thu, 11 Dec 2025 16:00:05 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "603fb4f95e38f14e3f6f05a14959fa6c3ac5725f77759f6c75f62adb021c4324",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-december-2025.zip"
+  },
+  "ma_enrollment/2026-01": {
+    "bytes": 624827,
+    "last_modified": "Thu, 12 Feb 2026 16:08:44 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "211774465b82d8e5b745716aae61674de89cdb32b8dddbf6b856392f3b88305b",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-january-2026.zip"
+  },
+  "ma_enrollment/2026-02": {
+    "bytes": 624290,
+    "last_modified": "Thu, 12 Feb 2026 19:01:40 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "e55200cfa2556791e0f139b44008d1f6a7a522d0411fb7e716cca438ced845b5",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-february-2026.zip"
+  },
+  "ma_enrollment/2026-03": {
+    "bytes": 624337,
+    "last_modified": "Fri, 13 Mar 2026 15:37:27 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "745f31d37df754942921e5f32b8ca15d726d8fdb88be0d61e521c77ffdc973b0",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-march-2026.zip"
+  },
+  "ma_enrollment/2026-04": {
+    "bytes": 625068,
+    "last_modified": "Mon, 13 Apr 2026 14:15:04 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "6c6bed5c2812350ae7d4b5322d441c0cc493256cc188aaf49daeeed96c6e0c3d",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-april-2026.zip"
+  },
+  "ma_enrollment/2026-05": {
+    "bytes": 624324,
+    "last_modified": "Mon, 11 May 2026 18:17:06 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "b5a17fefa5de842f79b8870e0b100776a9d3a5ced96843e74101e40ad9f9a409",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-may-2026.zip"
+  },
+  "ma_enrollment/2026-06": {
+    "bytes": 619869,
+    "last_modified": "Thu, 11 Jun 2026 20:05:48 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "dca75d56db73e8e883cfc44b2914b9900e35ce6cedafb4643304f5eb7c3bd12f",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-june-2026.zip"
+  },
+  "ma_enrollment/2026-07": {
+    "bytes": 624048,
+    "last_modified": "Tue, 14 Jul 2026 12:37:10 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "e13d4874aceb5ffc60f64b904a727f03b6a16c7f91ab3e6874a45d7bdc6ddd25",
+    "url": "https://www.cms.gov/files/zip/monthly-report-plan-2026-07-zip.zip"
+  },
+  "ma_enrollment/2026-08": {
+    "bytes": 624389,
+    "last_modified": "Fri, 14 Aug 2026 12:35:53 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "3e309ebcadc84ffc61e9f67e45330c20001d6dd016dad31847dcc245b483584a",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-august-2026.zip"
+  },
+  "ma_enrollment/2026-09": {
+    "bytes": 624881,
+    "last_modified": "Mon, 14 Sep 2026 13:32:22 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "590cc7902cba5e8246dea4a13a8c6c1822faca7dcee6b7de1bcf45b4bdefbafc",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-september-2026.zip"
+  },
+  "ma_enrollment/2026-10": {
+    "bytes": 624934,
+    "last_modified": "Wed, 14 Oct 2026 14:17:56 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "9158631725dfe6d003360915fe7c592fd1b9f522c6ec7d22923efb79e6516f45",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-october-2026.zip"
+  },
+  "ma_enrollment/2026-11": {
+    "bytes": 624979,
+    "last_modified": "Thu, 12 Nov 2026 14:46:19 GMT",
+    "retrieved": "2026-12-04",
+    "sha256": "9614b2a2d99f8a2e24e74f15a61b08e4fd1511e67656ae918d2d0d096326ce6f",
+    "url": "https://www.cms.gov/files/zip/monthly-enrollment-plan-november-2026.zip"
+  },
   "opo/cost_report_providers": {
     "bytes": 3771,
     "last_modified": "Mon, 05 Oct 2026 23:51:58 GMT",

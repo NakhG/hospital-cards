@@ -9,6 +9,26 @@ seeds:
       - name: line_num
         data_tests: [not_null]
 
+  - name: ma_parent_company
+    description: Maps CMS parent organization names, which drift with mergers and renames, to listed companies.
+    columns:
+      - name: parent_organization
+        data_tests: [unique, not_null]
+      - name: ticker
+        data_tests: [not_null]
+
+  - name: insurer_reported_ma
+    description: Medicare Advantage membership each insurer reported in its earnings release, as first reported, with SEC accession. Written by ingest/parse_sec_ma_membership.py.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "ticker || period_end"
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: ma_members
+        data_tests: [not_null]
+
 models:
   - name: stg_cost_report_summary
     description: CMS Hospital Provider Cost Report summary file, 2011 onward, one row per filed report.
@@ -88,3 +108,26 @@ models:
       - name: hospital_year_id
         data_tests: [unique, not_null]
 
+  - name: stg_ma_enrollment_plan
+    description: CMS Monthly Enrollment by Plan, one row per contract, plan and month from December 2019.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "report_month || contract_id || coalesce(plan_id, '')"
+    columns:
+      - name: report_month
+        data_tests: [not_null]
+      - name: contract_id
+        data_tests: [not_null]
+      - name: organization_type
+        data_tests: [not_null]
+
+  - name: fct_ma_enrollment_company_month
+    description: Medicare Advantage and stand-alone Part D enrollment per listed parent company and month.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "report_month || ticker"
+    columns:
+      - name: ticker
+        data_tests: [not_null]
