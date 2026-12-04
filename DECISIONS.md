@@ -63,3 +63,9 @@ Probe: probes/generic_pricing_power_probe.py. "price rises about 12% when a drug
 
 ## Site of care (December 2026)
 Profit per procedure group (MS-DRG margin) for the site-of-care memo was not published. Built from public data two ways, with each hospital's own cost-to-charge ratio or with national department ratios, the ranking of procedure groups was unrelated (rank correlation -0.13), and neither matched the cost reports' Medicare inpatient margin. Supply and implant cost per case and the volume precedent did not depend on that choice and are published.
+
+## Implants inside Medicare's surgical bundles (December 2026)
+- Published: implant dollars in TEAM's five episode types and in CJR-X joints, traditional Medicare only, inpatient at 2024 volume and hospital outpatient from 2025 claims; TEAM's share as a range (hidden small cells); implant cost against TEAM target prices as a ratio across bases, weighted by setting.
+- Not published: a count of CJR-X hospitals. CMS has not released a list, and the derived count (31+ joint cases in one visible year) is a lower bound.
+- Not published as a finding: the 2016 CJR precedent. Hospitals in the 67 randomly drawn metro areas show -0.6% in Medicare inpatient implant cost against case mix (95% range -5.2% to +4.1%); the rule set in advance needed a range inside +/-5% to call it no effect, so it is inconclusive. The control group used 300+ visible joint cases in 2013 claims in place of CMS's 400-episode rule.
+- Withdrawn before publication: a first draft used FY2025 spinal fusion DRG codes against FY2023 claims and missed most spine cases; a neck fusion ratio of 41% counted inpatient cases only (32% once outpatient episodes are weighted in).

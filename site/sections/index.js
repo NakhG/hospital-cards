@@ -17,6 +17,7 @@ import memo from "./memo.js";
 import implants from "./implants.js";
 import pricefiles from "./pricefiles.js";
 import siteofcare from "./siteofcare.js";
+import bundles from "./bundles.js";
 
 // Sections with nav: null have no header link; they are reached from another page.
 export default [
@@ -31,6 +32,7 @@ export default [
   implants,
   pricefiles,
   siteofcare,
+  bundles,
   screen,
   transplant,
 ];
