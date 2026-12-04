@@ -144,7 +144,15 @@ function inventorySection(inv) {
           el("td", { class: "num" }, String(Math.round(h.days))),
           el("td", { class: "num strong" }, money(h.above)),
           el("td", {}, h.system ? orgName(h.system) : h.ahrq ? "In a system, per AHRQ" : "Independent")))))),
-      el("p", { class: "muted small" }, `Stock beyond the median is inventory times one minus ${C.reference_days} over the hospital's days on hand. Days to pay bills is accounts payable over operating expense per day, independent hospitals only. Latest full-year reports; ${C.left_off} reports showing more than ${C.max_days} days of stock are left off as filing problems. Probe: probes/inventory_cash_probe.py.`)) : "");
+      el("p", { class: "muted small" }, `Stock beyond the median is inventory times one minus ${C.reference_days} over the hospital's days on hand. Days to pay bills is accounts payable over operating expense per day, independent hospitals only. Latest full-year reports; ${C.left_off} reports showing more than ${C.max_days} days of stock are left off as filing problems. Probe: probes/inventory_cash_probe.py.`),
+      el("h4", {}, "Holding little stock before COVID did not show up as higher supply spending through 2021"),
+      el("p", {},
+        "Hospitals with the fewest days of inventory on their own books at the end of fiscal 2019 (under 42 days, the lowest quarter of 2,578 general acute hospitals) saw supply and drug spending per case-mix-adjusted discharge rise about as much through fiscal 2021 as hospitals of the same size, system status and region: 0.4 points less, against a rise of about 16% for both. ",
+        "The 95% interval rules out a gap of more than about 2 points either way. Before 2020 the two groups moved together, and the same comparison over 2015 to 2017 shows nothing. "),
+      el("p", {},
+        "What this cannot see: most of these hospitals belong to systems, which can hold stock in a system warehouse or on consignment rather than on the hospital's books, and too few independent hospitals were in the comparison to say anything about them. ",
+        "Protective equipment was too small a share of spending to register (on one industry estimate, about $25,000 a year at a 200-bed hospital before 2020), and donated or government-supplied equipment never appears as cost. ",
+        "Nor do expediting fees booked elsewhere, cancelled cases or staff time spent finding supplies. The result also pools hospitals whose fiscal years end in December and in June, which met the shock at different points. Probe: probes/lean_covid_probe.py.")) : "");
 }
 
 // Equipment: purchases, leases and age, general acute hospitals.
