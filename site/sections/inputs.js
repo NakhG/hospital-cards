@@ -152,7 +152,15 @@ function inventorySection(inv) {
       el("p", {},
         "What this cannot see: most of these hospitals belong to systems, which can hold stock in a system warehouse or on consignment rather than on the hospital's books, and too few independent hospitals were in the comparison to say anything about them. ",
         "Protective equipment was too small a share of spending to register (on one industry estimate, about $25,000 a year at a 200-bed hospital before 2020), and donated or government-supplied equipment never appears as cost. ",
-        "Nor do expediting fees booked elsewhere, cancelled cases or staff time spent finding supplies. The result also pools hospitals whose fiscal years end in December and in June, which met the shock at different points. Probe: probes/lean_covid_probe.py.")) : "");
+        "Nor do expediting fees booked elsewhere, cancelled cases or staff time spent finding supplies. The result also pools hospitals whose fiscal years end in December and in June, which met the shock at different points. Probe: probes/lean_covid_probe.py."),
+      el("h4", {}, "Medicare's payment for a stock of essential medicines goes by size and ownership, and is unrelated to how much stock a hospital holds"),
+      el("p", {},
+        "Since October 2024, Medicare pays inpatient-payment (IPPS) hospitals with 100 beds or fewer that are not part of a chain for keeping six months of 86 essential medicines on hand. ",
+        "On 2024 cost reports, which come before the payment started, between about 280 and 470 general acute IPPS hospitals (9% to 15%) fit that description: the higher count uses the cost report's home office field, the lower also drops hospitals that AHRQ places in a health system. ",
+        "Among the quarter of hospitals holding the fewest days of supply and drug spend, 16% would qualify, the same as among all hospitals, and 64% of that quarter have more than 100 beds. Small hospitals hold more days of stock than large ones (a median of about 61 to 65 days against 50), whether or not they belong to a chain. "),
+      el("p", {},
+        "The payment covers only Medicare's inpatient share of the cost. At the median eligible hospital, Medicare inpatient care is about 5.5% of charges (middle half 3.6% to 8.8%), so if CMS shares the cost that way, it would pay for a small part of a six-month stock. The 1,350 critical access hospitals are paid outside IPPS and are not covered. ",
+        "Days of inventory here are all supplies and drugs, so they cannot show how much of the 86 medicines a hospital keeps, or stock held for it by a system warehouse or wholesaler. Probe: probes/buffer_stock_probe.py.")) : "");
 }
 
 // Equipment: purchases, leases and age, general acute hospitals.
