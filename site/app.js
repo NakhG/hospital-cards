@@ -170,7 +170,7 @@ async function renderHome() {
       el("a", { href: "#/hospitals" }, "Every system and hospital, with the assumptions you can change"), ". ",
       el("a", { href: "#/memo" }, "The one-page memo: why the chains are insulated, and what it means for suppliers and investors"), ". ",
       el("a", { href: "#/implants" }, "Second memo: implant cost inside health systems"), ". ",
-      el("a", { href: "#/site-of-care" }, "Third memo: the surgeries Medicare lets out of the hospital in 2027, and the supply dollars that go with them"), ". ",
+      el("a", { href: "#/site-of-care" }, "Third memo: the implants, supplies and drugs that ride with surgery Medicare lets out of the hospital in 2027"), ". ",
       el("a", { href: "#/pricefiles" }, "Field guide: reading hospital price files"), "."),
     el("h2", {}, "The questions"),
     el("div", { class: "findings home" },

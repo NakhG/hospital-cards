@@ -146,11 +146,14 @@ if __name__ == "__main__":
         if not t["n"]: continue
         si = sum((A[d]["sup"] + A[d]["dev"]) * kscale * out[d]["n"] for d in ds if d in out and d in A)
         dv = sum(A[d]["dev"] * kscale * out[d]["n"] for d in ds if d in out and d in A)
+        rx = sum(A[d]["rx"] * kscale * out[d]["n"] for d in ds if d in out and d in A)
         sh = sum(A[d]["short"] * out[d]["n"] for d in ds if d in out and d in A) / t["n"]
         # totals on the AOR's unsuppressed claim counts (the provider file hides cells under 11)
         n_aor = sum(A[d]["n"] for d in ds if d in A)
         fam_rows.append(dict(family=f, wave=wave, cases=n_aor, pay=t["pay"] / t["n"], cost=t["cost"] / t["n"], margin=margin(t),
-                             supply_implant=si / t["n"], implant=dv / t["n"], supply_implant_total=si / t["n"] * n_aor, short_stay=sh))
+                             supply_implant=si / t["n"], implant=dv / t["n"], supply_implant_total=si / t["n"] * n_aor, short_stay=sh,
+                             supply=(si - dv) / t["n"], drug=rx / t["n"], implant_total=dv / t["n"] * n_aor, supply_total=(si - dv) / t["n"] * n_aor,
+                             drug_total=rx / t["n"] * n_aor))
         print(f"   one night or less: at least {sh:.0%} of stays")
         print(f"{f:30s} {wave} {t['n']:8,.0f} {t['pay'] / t['n']:8,.0f} {t['cost'] / t['n']:8,.0f} {margin(t):+6.1%} {margin(t) - avg:+6.1%} {si / t['n']:8,.0f} {dv / t['n']:8,.0f} {si / 1e6:8,.0f}")
     for wave in (2027, 2028):
@@ -184,6 +187,10 @@ if __name__ == "__main__":
             series.setdefault(lab, {})[y] = duckdb.sql(f"select sum(Tot_Dschrgs::double) from '{f}' {wh}").fetchall()[0][0]
     for lab, s in series.items():
         print(f"  {lab:32s} " + " ".join(f"{y % 100:02d}:{100 * s[y] / s[2017]:4.0f}" for y in range(2013, 2025)))
+    hk = FAM["Hip and knee replacement"][1]
+    hk_si = sum((A[d]["sup"] + A[d]["dev"]) * kscale * out[d]["n"] for d in hk if d in out) / sum(out[d]["n"] for d in hk if d in out)
+    series["Hip and knee implants and supplies, inpatient, at 2023 cost per case"] = {y: v * hk_si for y, v in series["Hip and knee replacement"].items()}
+    print(f"  hip/knee inpatient implants+supplies at 2023 cost per case ${hk_si:,.0f}: 2017 ${series['Hip and knee replacement'][2017] * hk_si / 1e9:.2f}B -> 2024 ${series['Hip and knee replacement'][2024] * hk_si / 1e9:.2f}B")
     drop = {lab: s[2024] / s[2017] - 1 for lab, s in series.items()}
     print(f"  2017->2024: " + ", ".join(f"{k} {v:+.0%}" for k, v in drop.items()))
     print(f"  hip/knee minus medical {100 * (drop['Hip and knee replacement'] - drop['Medical cases, no rule change']):+.0f} points; minus surgery still inpatient-only {100 * (drop['Hip and knee replacement'] - drop['Surgery still inpatient-only']):+.0f} points (bar -30)")
@@ -230,13 +237,15 @@ if __name__ == "__main__":
         inp = std[low][1] / std[low][0] * UPD
         si_low = (A[low]["sup"] + A[low]["dev"]) * kscale
         rep_rows.append(dict(family=f, code=code, descriptor=r["Short Descriptor"], apc=r["APC"].strip(), drg=low, drg_desc=desc[low],
-                             outpatient=round(rate), inpatient=round(inp), supply_implant=round(si_low)))
+                             outpatient=round(rate), inpatient=round(inp), supply_implant=round(si_low), implant=round(A[low]["dev"] * kscale),
+                             supply=round(A[low]["sup"] * kscale), drug=round(A[low]["rx"] * kscale)))
         print(f"  {f:26s} {code} {r['Short Descriptor'][:26]:26s} SI {r['SI'].strip():3s} outpatient {rate:8,.0f} | DRG {low} national, FY2027 approx {inp:8,.0f} "
               f"ratio {rate / inp:.0%} | raw family average {fr['pay']:8,.0f} ratio {rate / fr['pay']:.0%} | supply+implant (DRG {low}) {si_low:7,.0f} = {si_low / rate:.0%} of outpatient")
     if "--export" in sys.argv:
         # DRG margins are left out: two cost builds disagree on their ranking (T3), so they are not published
         path = pathlib.Path(sys.argv[sys.argv.index("--export") + 1]); path.parent.mkdir(parents=True, exist_ok=True)
-        keep = ("family", "wave", "cases", "pay", "supply_implant", "implant", "supply_implant_total", "short_stay")
+        keep = ("family", "wave", "cases", "pay", "supply_implant", "implant", "supply_implant_total", "short_stay", "supply", "drug",
+                "implant_total", "supply_total", "drug_total")
         json.dump(dict(cases=round(tot["n"]),
                        families=[{k: (round(r[k], 3) if k == "short_stay" else round(r[k]) if isinstance(r[k], float) else r[k]) for k in keep} for r in fam_rows],
                        representative=rep_rows,
