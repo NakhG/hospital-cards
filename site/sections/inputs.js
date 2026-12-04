@@ -152,7 +152,7 @@ function inventorySection(inv) {
       el("p", {},
         "What this cannot see: most of these hospitals belong to systems, which can hold stock in a system warehouse or on consignment rather than on the hospital's books, and too few independent hospitals were in the comparison to say anything about them. ",
         "Protective equipment was too small a share of spending to register (on one industry estimate, about $25,000 a year at a 200-bed hospital before 2020), and donated or government-supplied equipment never appears as cost. ",
-        "Nor do expediting fees booked elsewhere, cancelled cases or staff time spent finding supplies. The result also pools hospitals whose fiscal years end in December and in June, which met the shock at different points. Probe: probes/lean_covid_probe.py."),
+        "Nor do expediting fees booked elsewhere, cancelled cases or staff time spent finding supplies. Measuring each hospital's stock on its last report before March 2020, and its spending in the first full year after, gives the same answer (0.4 points, interval about 2 points either way), whether that report ended weeks or months before the shock. Probes: probes/lean_covid_probe.py and probes/lean_covid_timing_probe.py."),
       el("h4", {}, "Medicare's payment for a stock of essential medicines goes by size and ownership, and is unrelated to how much stock a hospital holds"),
       el("p", {},
         "Since October 2024, Medicare pays inpatient-payment (IPPS) hospitals with 100 beds or fewer that are not part of a chain for keeping six months of 86 essential medicines on hand. ",
