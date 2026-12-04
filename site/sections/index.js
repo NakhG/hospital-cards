@@ -18,6 +18,7 @@ import implants from "./implants.js";
 import pricefiles from "./pricefiles.js";
 import siteofcare from "./siteofcare.js";
 import bundles from "./bundles.js";
+import equipment from "./equipment.js";
 
 // Sections with nav: null have no header link; they are reached from another page.
 export default [
@@ -33,6 +34,7 @@ export default [
   pricefiles,
   siteofcare,
   bundles,
+  equipment,
   screen,
   transplant,
 ];

@@ -172,6 +172,7 @@ async function renderHome() {
       el("a", { href: "#/implants" }, "Second memo: implant cost inside health systems"), ". ",
       el("a", { href: "#/site-of-care" }, "Third memo: the implants, supplies and drugs that ride with surgery Medicare lets out of the hospital in 2027"), ". ",
       el("a", { href: "#/bundles" }, "Fourth memo: implant dollars inside Medicare's surgical bundles, TEAM now and CJR-X from 2028"), ". ",
+      el("a", { href: "#/equipment" }, "Fifth memo: hospital equipment buying, steady replacement in a shrinking share of spending"), ". ",
       el("a", { href: "#/pricefiles" }, "Field guide: reading hospital price files"), "."),
     el("h2", {}, "The questions"),
     el("div", { class: "findings home" },
