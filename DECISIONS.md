@@ -48,3 +48,6 @@ The test was whether generic injectables with one or two makers go short more of
 
 ## Essential-medicines buffer-stock payment (December 2026)
 Published as a reach note, not a gap: eligibility is set by size and chain status and is unrelated to how little stock a hospital holds. "Medicare covers about 30% of the cost" (Medicare share of days) was replaced before publication with Medicare's inpatient share of charges, about 5.5% at the median eligible hospital, because the payment covers only the inpatient (IPPS) share; CMS's exact formula is not verified. The eligible count is given as a range (about 280 to 470) because the cost report cannot show chain membership directly.
+
+## Blood as a shortage exposure (December 2026)
+Not built. Half of general acute hospitals report no cost on the cost report's blood lines, so blood use per case cannot be measured from them. A version based on transfusion-heavy procedure mix would need transfusion rates by DRG from a source not yet loaded.
