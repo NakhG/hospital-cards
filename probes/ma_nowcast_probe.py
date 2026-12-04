@@ -40,10 +40,15 @@ def main():
     by = {}
     for r in rep:
         by.setdefault(r["ticker"], []).append(r)
-    out = []
+    prev_q = {"03-31": ("-1", "12-31"), "06-30": ("0", "03-31"), "09-30": ("0", "06-30"), "12-31": ("0", "09-30")}
+    out, skipped = [], []
     for t, rs in by.items():
         rs.sort(key=lambda r: r["period_end"])
         for prev, cur in zip(rs, rs[1:]):
+            dy, md = prev_q[cur["period_end"][5:]]
+            if prev["period_end"] != f"{int(cur['period_end'][:4]) + int(dy)}-{md}":
+                skipped.append(f"{t} {cur['period_end']}")  # prior quarter missing: no quarterly change to test
+                continue
             m0, m1 = prev["period_end"][:7], cur["period_end"][:7]
             if (t, cur["period_end"]) in EXCLUDE or (t, m0) not in cms or (t, m1) not in cms:
                 continue
@@ -70,6 +75,7 @@ def main():
         ok = mae_c < mae_n / 2 and (not mat or hit / len(mat) >= 0.8)
         print(f"  mean abs error: CMS {mae_c:.2%}, no change {mae_n:.2%}; direction {hit}/{len(mat)} in quarters"
               f" moving over 1%  -> {'PASS' if ok else 'FAIL'}")
+    print(f"\nskipped, prior quarter not parsed: {', '.join(skipped) or 'none'}")
 
 
 if __name__ == "__main__":

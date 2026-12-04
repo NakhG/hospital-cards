@@ -62,13 +62,13 @@ def cvs(t):
 
 def elv(t):
     """Elevance medical membership table, thousands; first column = quarter-end."""
-    m = re.search(r"Medicare Advantage ([\d,]+) ([\d,]+) ([\d,]+) \(?-?[\d.]+\)? ?%", t)
+    m = re.search(r"Medicare Advantage ([\d,]+) ([\d,]+) ([\d,]+) \(?-?[\d.]+ ?\)? ?%", t)
     return 1000 * num(m.group(1)) if m else None
 
 
 def cnc(t):
     """Centene at-risk membership by line of business, members; 'Medicare' (MA incl. its Medicare-Medicaid plans)."""
-    m = re.search(r"Total Commercial [\d,]+ [\d,]+ (?:[\d,]+ )?Medicare(?: \(\d\))? ([\d,]{7,}) ", t)
+    m = re.search(r"Medicare(?: \(\d\))* ([\d,]{6,}) [\d,]{6,} (?:Medicare PDP|Medicare Prescription Drug Plan|Medicare Part D)", t)
     return num(m.group(1)) if m else None
 
 
