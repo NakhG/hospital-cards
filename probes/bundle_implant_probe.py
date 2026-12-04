@@ -10,7 +10,8 @@ Stage 1, exposure (descriptive):
   inpatient implant cost (Worksheet D-3 Part A line 72 col 3, FY2023 reports).
   Episodes: the five TEAM episode types from CMS's PY1 target price file, written in grouper V41 DRGs (spinal fusion
   453-455, 459-460, 471-473 before the FY2025 split into 402, 426-430, 447-451).
-  Inpatient cases are aged to 2024 claims volume (per DRG; spinal fusion as a group across the FY2025 DRG split).
+  Inpatient cases are aged to 2024 claims volume per DRG, except spinal fusion, kept at FY2023 volume because the FY2025
+  DRG split hides late-2024 cases in suppressed cells.
   Hospital split: claims counts by hospital (Medicare Inpatient by Provider and Service, 2023) scaled per DRG to AOR
   counts (cells under 11 are suppressed in the claims file; the TEAM share's lower bound puts every hidden case outside
   TEAM). TEAM = CMS participant list (August 2026). CJR-X = IPPS hospitals outside Maryland and TEAM; CMS has not
@@ -110,7 +111,9 @@ rows, team_lo = [], 0.0
 for k, ds in EP.items():
     # age FY2023 AOR cases to 2024 claims volume: per DRG where the grouper is unchanged; spinal fusion as a group (FY2025 split)
     if k == "Spinal fusion":
-        f = (sum(tot24[d] for d in ds + SPINE_V42)) / sum(tot[d] for d in ds); age = {d: f for d in ds}
+        # kept at FY2023 volume: in 2024 claims the FY2025 split spreads October-December cases over new DRG cells, most
+        # under the 11-case cut (unchanged neck fusion DRGs 471-473 +3%, split DRGs -31%, new DRGs only 4.4K visible)
+        age = {d: 1.0 for d in ds}
     else:
         f = sum(tot24[d] for d in ds) / sum(tot[d] for d in ds)  # episode-wide where a DRG's visible cells are thin
         age = {d: tot24[d] / tot[d] if tot[d] >= 500 else f for d in ds}
@@ -120,7 +123,7 @@ for k, ds in EP.items():
             by[bucket(c)] += n * A[d]["n"] / tot[d] * age[d] * A[d]["dev"]
             if c in TEAM: team_lo += n * age[d] * A[d]["dev"]  # lower bound: suppressed cases all outside TEAM
     total = sum(A[d]["n"] * age[d] * A[d]["dev"] for d in ds)
-    rows.append(dict(episode=k, setting="Inpatient", year="2024 claims", cases=round(n_cases), implant_per_case=round(total / n_cases),
+    rows.append(dict(episode=k, setting="Inpatient", year="2024 claims (spinal fusion FY2023)", cases=round(n_cases), implant_per_case=round(total / n_cases),
                      implant_total=round(total), coverage=round(sum(tot[d] for d in ds) / sum(A[d]["n"] for d in ds), 3),
                      split={b: round(by[b]) for b in BUCKETS}, status=status(by, total, k == "Hip and knee replacement")))
 # outpatient: joints spread by each hospital's APC 5115 cases; spinal fusion by its inpatient fusion cases (no hospital-level code counts)
