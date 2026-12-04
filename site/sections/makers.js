@@ -1,7 +1,7 @@
 // Device makers: how often a maker's products are recalled against peers selling similar devices.
 // Data: site/data/devices/{makers,insights}.json from export/export_devices.py.
 import { $, el, getJSON, css, money, pct, chart, stacked } from "../lib.js";
-import { loadDrugWatch, drugWatchSection, drawDrugWatch } from "./drug-watch.js";
+import { loadDrugWatch, drugWatchSection, drawDrugWatch, drawPricePower } from "./drug-watch.js";
 
 const load = () => Promise.all([getJSON("data/devices/makers.json"), getJSON("data/devices/insights.json")]);
 const x = (v) => (v === null || v === undefined || !isFinite(v) ? "n/a" : `${v >= 10 ? Math.round(v) : v.toFixed(1)}×`);
@@ -22,9 +22,9 @@ export default {
     renderLanding(app, makers, ins);
     const dw = drugWatchSection(drugs);
     if (dw) {
-      app.append(dw); drawDrugWatch(drugs);
+      app.append(dw); drawDrugWatch(drugs); drawPricePower(drugs);
       const jump = el("a", { href: "#/makers", onclick: (e) => { e.preventDefault(); dw.scrollIntoView({ behavior: "smooth" }); } }, "generic injectables with one or two makers");
-      $(".intro", app)?.append(el("p", { class: "muted small" }, "Also on this page: ", jump, ", their shortage history and Medicare price trend."));
+      $(".intro", app)?.append(el("p", { class: "muted small" }, "Also on this page: ", jump, ", their shortage history, and what a new maker does to price."));
     }
   },
 };

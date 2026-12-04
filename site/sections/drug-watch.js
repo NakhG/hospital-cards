@@ -2,7 +2,26 @@
 // Data: site/data/drugs/fragility.json from probes/drug_fragility_probe.py --write (thesis T10).
 import { $, el, getJSON, css, pct, signedPct, chart, minus, labelWidth } from "../lib.js";
 
-export const loadDrugWatch = () => getJSON("data/drugs/fragility.json").catch(() => null);
+export const loadDrugWatch = () => Promise.all([getJSON("data/drugs/fragility.json"), getJSON("data/drugs/pricing_power.json").catch(() => null)])
+  .then(([f, pp]) => { f.pp = pp; return f; }).catch(() => null);
+
+// Price by number of makers and after entry (probes/generic_pricing_power_review_probe.py, thesis T15 after review).
+const ab = (v) => `${Math.abs(v * 100).toFixed(1)}%`;
+const sp = (v) => minus(`${v > 0 ? "+" : ""}${(v * 100).toFixed(1)}%`);
+function priceBlock(pp) {
+  if (!pp) return [];
+  const e4 = pp.entry12_4q, e8 = pp.entry12_8q, pre = pp.entry12_pre, cl = pp.entry12_clean_4q;
+  return [
+    el("h3", {}, "Fewer makers, firmer prices; a new maker cuts them"),
+    el("p", { class: "context" },
+      `Among these drugs, Medicare's average sales price for a drug whose only maker stayed alone rose a median ${sp(pp.drift_1.median)} a year (${pp.first} to ${pp.last}, ${pp.drift_1.molecules} drugs). With two makers it held flat (${sp(pp.drift_2.median)}), with three to five it fell ${ab(pp.drift_3_5.median)}, and with six or more ${ab(pp.drift_6.median)}. `,
+      `When a maker entered a drug that had one or two, its price fell a median ${ab(e4.median)} within a year (95% interval ${sp(e4.lo)} to ${sp(e4.hi)}; ${e4.n} entries in ${e4.molecules} drugs) and ${ab(e8.median)} within two, against drugs in the same group whose maker count did not change. Entry into drugs with three or more makers moved price less (down ${ab(pp.entry3_4q.median)} in a year).`),
+    el("div", { id: "dw-price", class: "panel chart dw-chart" }),
+    el("p", { class: "muted small" },
+      `Price is the Part B payment limit per billing unit (106% of the average sales price, net of discounts, across all US buyers), which trails sales by two quarters; it is not what a hospital pays under its purchasing contract. Prices were already drifting down in the year before an entry (${sp(pre.median)}), partly because CMS lists a new maker about a year after its first sales; for entries with no other maker change in the year before, the one-year drop is ${ab(cl.median)}. `,
+      "What the files cannot show is a maker leaving: CMS keeps a maker on its list a median of about nine quarters after its products stop being marketed, so exits cannot be dated and are not reported. Lines are 95% intervals from resampling whole drugs. Probe: probes/generic_pricing_power_review_probe.py."),
+  ];
+}
 
 const cap = (s) => s.toLowerCase().replace(/(^|[\s+(-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\+/g, " + ");
 const years = (ys) => {
@@ -68,6 +87,7 @@ export function drugWatchSection(F) {
     ...F.text.lede.map((p) => el("p", { class: "context" }, p)),
     el("div", { id: "dw-chart", class: "panel chart dw-chart" }),
     el("p", { class: "muted small" }, F.text.chart_note),
+    ...priceBlock(F.pp),
     el("h3", {}, F.text.list_title),
     filter, list,
     el("p", { class: "muted small" }, F.text.list_note),
@@ -99,6 +119,35 @@ export function drawDrugWatch(F) {
         label: { show: !nw, position: "top", distance: 4, color: css("--ink"), fontSize: 11, formatter: (p) => f(p.data.value[0]) },
         markLine: { silent: true, symbol: "none", data: [{ xAxis: T.base }], lineStyle: { color: css("--muted"), type: "dashed", width: 1 },
           label: { show: true, position: "end", color: css("--muted"), fontSize: 11, formatter: `all ${f(T.base)}` } } },
+    ],
+  });
+}
+
+// Yearly price change by number of makers, then the change after a maker enters a one- or two-maker drug.
+export function drawPricePower(F) {
+  const node = $("#dw-price");
+  if (!node || !F || !F.pp) return;
+  const pp = F.pp;
+  const R = [["— Yearly change, maker count unchanged"], ["1 maker", pp.drift_1], ["2 makers", pp.drift_2], ["3 to 5 makers", pp.drift_3_5], ["6 or more", pp.drift_6],
+    ["— After a maker enters a 1- or 2-maker drug"], ["Within a year", pp.entry12_4q], ["Within two years", pp.entry12_8q]];
+  const names = R.map((r) => r[0]), nw = node.clientWidth < 520, lw = nw ? 118 : labelWidth(node, 250);
+  node.style.height = `${R.length * 30 + 60}px`;
+  const lo = Math.floor(Math.min(...R.filter((r) => r[1]).map((r) => r[1].lo)) * 20) / 20, hi = Math.ceil(Math.max(...R.filter((r) => r[1]).map((r) => r[1].hi)) * 20) / 20;
+  chart(node).setOption({
+    grid: { left: lw, right: nw ? 12 : 24, top: 8, bottom: 40, outerBoundsMode: "none" },
+    tooltip: { trigger: "item", formatter: (p) => { const [l, r] = R[p.data.value[1]];
+      return `${l}: median ${sp(r.median)} (95% interval ${sp(r.lo)} to ${sp(r.hi)}), ${r.n.toLocaleString()} ${l.startsWith("Within") ? "entries" : "drug-years"}, ${r.molecules} drugs`; } },
+    xAxis: { type: "value", min: lo, max: Math.max(hi, 0.05), name: "Change in Medicare's price", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: css("--muted") },
+      axisLabel: { color: css("--muted"), formatter: (v) => minus(`${Math.round(v * 100)}%`) }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "category", inverse: true, data: names, axisTick: { show: false }, axisLine: { show: false },
+      axisLabel: { color: css("--ink"), fontSize: 12, width: lw - 10, overflow: "truncate", formatter: (v) => (v.startsWith("—") ? `{h|${v.slice(1).trim()}}` : v),
+        rich: { h: { color: css("--muted"), fontSize: 11, fontWeight: 600 } } } },
+    series: [
+      { type: "lines", coordinateSystem: "cartesian2d", silent: true, data: R.map((r, i) => (r[1] ? { coords: [[r[1].lo, i], [r[1].hi, i]] } : null)).filter(Boolean),
+        lineStyle: { color: css("--accent-soft"), width: 4, opacity: 1, cap: "round" } },
+      { type: "scatter", symbolSize: 11, z: 4, data: R.map((r, i) => (r[1] ? { value: [r[1].median, i], itemStyle: { color: r[1].median > 0 ? css("--twin") : css("--accent"), borderColor: css("--panel"), borderWidth: 2 } } : null)).filter(Boolean),
+        label: { show: !nw, position: "top", distance: 4, color: css("--ink"), fontSize: 11, formatter: (p) => sp(p.data.value[0]) },
+        markLine: { silent: true, symbol: "none", data: [{ xAxis: 0 }], lineStyle: { color: css("--muted"), type: "dashed", width: 1 }, label: { show: false } } },
     ],
   });
 }
