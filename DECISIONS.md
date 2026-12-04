@@ -57,3 +57,9 @@ The first run grouped hospitals by the cost report's home office and was withdra
 
 ## Acquisitions and supply spending (December 2026)
 Published as a bounded null on the Buyers page: about 98 real sales, 2016 to 2022, rule out a cut in supply and drug spending per case of more than about 6% to 7% in the two years after. "Independent hospitals look 12% to 18% cheaper per case after a sale" was not published: it was one of six splits, its denominator moved, and home-office numbers miss some system members. Internal transfers inside one system were removed from the sales.
+
+## Generic drug pricing power (December 2026)
+Probe: probes/generic_pricing_power_probe.py. "price rises about 12% when a drug falls to one maker" was withdrawn before publication. CMS's NDC-HCPCS crosswalk keeps a maker listed a median nine quarters after its products stop being marketed, so exits cannot be dated from public files; most of the 24 one-maker events were stale listings, relabelers or unit changes. What held up, on calendar-exact windows against drugs with the same maker count: entry into a drug with one or two makers cuts its Medicare average sales price about 14% within a year and about a quarter within two.
+
+## Site of care (December 2026)
+Profit per procedure group (MS-DRG margin) for the site-of-care memo was not published. Built from public data two ways, with each hospital's own cost-to-charge ratio or with national department ratios, the ranking of procedure groups was unrelated (rank correlation -0.13), and neither matched the cost reports' Medicare inpatient margin. Supply and implant cost per case and the volume precedent did not depend on that choice and are published.
