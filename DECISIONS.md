@@ -51,3 +51,6 @@ Published as a reach note, not a gap: eligibility is set by size and chain statu
 
 ## Blood as a shortage exposure (December 2026)
 Not built. Half of general acute hospitals report no cost on the cost report's blood lines, so blood use per case cannot be measured from them. A version based on transfusion-heavy procedure mix would need transfusion rates by DRG from a source not yet loaded.
+
+## Multi-state systems (December 2026)
+The first run grouped hospitals by the cost report's home office and was withdrawn before publication: the "multi-state nonprofit" group held for-profit hospitals, and several national nonprofit systems file under regional home offices. On AHRQ system membership and ownership, hospitals in nonprofit systems spanning five or more states spend about 8% to 9% less per adjusted discharge than single-state system hospitals with similar patients and services, on clinical cost and total operating cost alike. A first reading that this was where costs are booked did not hold. It is published as an association: it may reflect which hospitals these systems own. For-profit chains cannot be compared this way (too few single-state for-profit hospitals). "The largest systems' hospitals are no more alike than chance" was not published: it changes with the year and the system definition.
