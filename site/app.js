@@ -101,9 +101,11 @@ let homeToken = 0;
 async function renderHome() {
   disposeCharts();
   const token = ++homeToken;
-  const [sq, ins, buyers, sales, tx, dev, bench] = await Promise.all([loadSqueeze(), getJSON("data/insights.json"),
+  const opt = (p) => getJSON(p).catch(() => null);
+  const [sq, ins, buyers, sales, tx, dev, bench, SOC, BUN, EQ, IMP, PP] = await Promise.all([loadSqueeze(), getJSON("data/insights.json"),
     getJSON("data/buyers/summary.json"), getJSON("data/buyers/sales.json"),
-    getJSON("data/transplant/insights.json").catch(() => null), getJSON("data/devices/insights.json").catch(() => null), getJSON("data/benchmark.json")]);
+    getJSON("data/transplant/insights.json").catch(() => null), getJSON("data/devices/insights.json").catch(() => null), getJSON("data/benchmark.json"),
+    opt("data/inputs/site_of_care.json"), opt("data/inputs/bundle_implants.json"), opt("data/inputs/equipment.json"), opt("data/implants.json"), opt("data/drugs/pricing_power.json")]);
   const BM = bench.summary;
   if (token !== homeToken || location.hash.split("/")[1]) return;
   const { summary } = sq;
@@ -157,10 +159,38 @@ async function renderHome() {
   const hero = el("div", { class: "panel chart" });
   minis.push([hero, (n) => drawOperators(n, top)]);
   const pt = (v) => (v * 100).toFixed(1);
+  // The findings, one line each, newest policy first. Numbers come from each memo's own data file.
+  const bn = (v) => money(v, v >= 1e9 ? 1 : 0), pr = (v) => `${Math.round(Math.abs(v) * 100)}%`;
+  const found = [];
+  if (SOC) {
+    const F = SOC.families, w = (y) => F.filter((f) => f.wave === y).reduce((a, f) => a + f.implant_total + f.supply_total + f.drug_total, 0);
+    const tv = F.find((f) => f.family === "Catheter heart valve replacement and repair");
+    found.push(["#/site-of-care", "Surgery leaving the hospital admission", `${bn(w(2027))} a year of implants, supplies and drugs ride with the surgery Medicare lets out of the inpatient admission in 2027, and ${bn(w(2028))} with the heart and brain surgery expected next${tv ? `, ${bn(tv.implant_total)} of it in catheter heart valves` : ""}. When hip and knee replacement got the same permission, inpatient cases fell 80%.`]);
+  }
+  if (BUN) {
+    const T = BUN.totals, sp = BUN.episodes.filter((e) => e.episode === "Spinal fusion").reduce((a, e) => a + e.status.none, 0);
+    found.push(["#/bundles", "Implants inside Medicare's surgical bundles", `Bundles cover up to ${bn(T.team)} a year of hospital implant spending now and ${bn(T.team + T.cjrx_joints)} from 2028, when hip and knee replacement joins nationwide. ${bn(sp)} of spinal fusion implants stays outside both models.`]);
+  }
+  if (PP) found.push(["#/makers", "Generic injectable prices", `Medicare's price for a generic injectable with one maker rose a median ${pr(PP.drift_1.median)} a year; when a new maker entered a drug with one or two, its price fell about ${pr(PP.entry12_4q.median)} within a year and ${pr(PP.entry12_8q.median)} within two.`]);
+  if (EQ) {
+    const P = EQ.panel, a = P[0], b = P[P.length - 1];
+    found.push(["#/equipment", "Equipment buying", `In the same ${EQ.panel_n.toLocaleString()} hospitals, equipment purchases rose ${pr(b.purchases / a.purchases - 1)} from 2011 to 2024 while operating expense rose ${pr(b.opex / a.opex - 1)}, so equipment fell from ${(a.share * 100).toFixed(1)}% to ${(b.share * 100).toFixed(1)}% of spending. Purchases barely follow last year's margin.`]);
+  }
+  if (IMP) found.push(["#/implants", "Implant cost inside health systems", `About ${money(IMP.summary.above_system_best, 0)} a year of hospitals' implant cost for Medicare patients sits above each health system's own best quarter, and hospitals keep their place from year to year.`]);
+  found.push(["#/systems", "Scale in purchasing", "Hospitals in nonprofit systems spanning five or more states report about 9% lower operating cost per adjusted discharge than those in single-state nonprofit systems, and the gap is wider on supplies and drugs. An association, not proof that scale causes it."]);
+  found.push(["#/inputs", "Supplies, drugs and services", `${BM.supply_flags} hospitals spent the most on supplies for the patients and services they have, two years running. Hospitals that contracted out housekeeping saw its cost rise about 4% more than peers did.`]);
+  const findingRow = ([href, page, text]) => el("a", { class: "finding homerow", href }, el("p", { class: "eyebrow" }, page), el("p", {}, text));
   $("#app").replaceChildren(
     el("section", { class: "intro" },
-      el("p", { class: "eyebrow" }, "Hospital finances and supply spending, from public Medicare data"),
-      el("h1", {}, `One year of Medicaid cuts and rising costs would take ${money(totalShock)} from hospital margins, and it falls hardest on nonprofit and public systems`),
+      el("p", { class: "eyebrow" }, "Hospital input spending, from public Medicare data · for investors and supply leaders"),
+      el("h1", {}, "Where hospital money for implants, supplies, drugs and equipment is moving, and why"),
+      el("p", { class: "deck" }, "Each finding below was tested against rules written before the results were seen, then checked by a methods reviewer and a supply chain practitioner."),
+      el("p", { class: "muted small" }, "Dollar figures built from claims cover traditional (fee-for-service) Medicare patients, so the market behind each one is larger. Cost-report figures, such as equipment and supplies, cover every patient.")),
+    el("h2", {}, "Findings"),
+    el("div", { class: "findings home" }, ...found.map(findingRow)),
+    el("section", { class: "intro" },
+      el("p", { class: "eyebrow" }, "Stress test"),
+      el("h2", {}, `One year of Medicaid cuts and rising costs would take ${money(totalShock)} from hospital margins, and it falls hardest on nonprofit and public systems`),
       el("p", { class: "deck" },
         `Investor-owned chains' hospitals would lose ${pt(G["Investor-owned"].pts)} points of a ${pct(G["Investor-owned"].before, 0)} margin. Nonprofit systems would lose ${pt(G.Nonprofit.pts)} points of ${pct(G.Nonprofit.before, 0)}, and public systems ${pt(G.Public.pts)} of ${pct(G.Public.before, 0)}. `,
         "Those nonprofit and public systems are also the largest buyers of supplies and drugs."),
@@ -168,17 +198,11 @@ async function renderHome() {
     hero,
     el("p", { class: "muted small" }, "Margins are the systems' hospitals' combined margin on their Medicare cost reports, including other income: hospital books, not company accounts. They leave out interest, taxes and corporate costs not charged to hospitals, so for investor-owned chains they run well above reported company margins; the change is the comparable part. Systems as defined by AHRQ's Compendium of U.S. Health Systems (2023). ",
       el("a", { href: "#/hospitals" }, "Every system and hospital, with the assumptions you can change"), ". ",
-      el("a", { href: "#/memo" }, "The one-page memo: why the chains are insulated, and what it means for suppliers and investors"), ". ",
-      el("a", { href: "#/implants" }, "Second memo: implant cost inside health systems"), ". ",
-      el("a", { href: "#/site-of-care" }, "Third memo: the implants, supplies and drugs that ride with surgery Medicare lets out of the hospital in 2027"), ". ",
-      el("a", { href: "#/bundles" }, "Fourth memo: implant dollars inside Medicare's surgical bundles, TEAM now and CJR-X from 2028"), ". ",
-      el("a", { href: "#/equipment" }, "Fifth memo: hospital equipment buying, steady replacement in a shrinking share of spending"), ". ",
+      el("a", { href: "#/memo" }, "The stress-test memo: why the chains are insulated, and what it means for suppliers"), ". ",
       el("a", { href: "#/pricefiles" }, "Field guide: reading hospital price files"), "."),
-    el("h2", {}, "The questions"),
+    el("h2", {}, "Tools and method"),
     el("div", { class: "findings home" },
-      row("#/inputs", "Inputs", `${BM.supply_flags} hospitals spent the most on supplies for the patients and services they have, two years running: about ${money(BM.supply_dollars)} above the level marking the costliest quarter in ${BM.year}, an upper bound. ${C ? `Separately, ${C.hospitals.toLocaleString()} benchmarked hospitals hold ${money(C.all.dollars)} of inventory beyond the median ${C.reference_days} days of their own spend.` : ""}`, null, "Where is the money?"),
       row("#/hospitals", "Hospitals", `One year of a Medicaid cut, supply and drug prices rising faster than revenue, and Medicare's 2027 outpatient rule would push ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals now above zero on total margin below it, ${H.thin_cash} of them with under 90 days of cash. The Medicaid cut does most of it. The chart: how the count grows as prices rise from 0% to 20%.`, miniCurve, "Which hospitals would a Medicaid cut push into losses?"),
-      dev ? row("#/makers", "Suppliers", `FDA recall records for ${dev.makers} device makers, grouped under their current parent companies, with each maker's recall record, severity and causes.`, miniMakers, "How do device makers' recall records compare?") : "",
       row("#/build", "How it's built", "One pipeline from 70 federal files to every number here, with a probe behind each claim, and a design for running the same architecture on a health system's own supply chain data.", null, "Can the numbers be trusted?")),
     el("p", { class: "muted small" }, "Every figure is as hospitals filed it. Gaps are where to look, not proof of waste."));
   requestAnimationFrame(() => minis.forEach(([box, draw]) => draw(box)));

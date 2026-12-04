@@ -12,7 +12,7 @@ export default {
     const box = el("div", { class: "panel chart" });
     app.replaceChildren(el("article", { class: "memo" },
       el("p", { class: "eyebrow" }, `Memo · Medicare cost reports and claims, ${S.year} · for value analysis, supply chain and medtech readers`),
-      el("h1", {}, `About ${money(S.above_system_best)} a year of hospitals' implant cost for Medicare patients sits above each health system's own best quarter`),
+      el("h1", {}, `About ${money(S.above_system_best, 0)} a year of hospitals' implant cost for Medicare patients sits above each health system's own best quarter`),
       el("ul", { class: "memo-points" },
         el("li", {}, `For each hospital, its Medicare implant cost, inpatient and outpatient, is set against what its own mix of procedures should cost, using CMS's device charges for every inpatient payment group (MS-DRG), converted to cost, and CMS's device cost for every comprehensive outpatient payment group (APC). Outpatient cases carry ${Math.round(S.outpatient_share * 100)}% of the expected cost at the median hospital. Across ${S.hospitals.toLocaleString()} larger hospitals, one at the 75th percentile spends ${S.iqr.toFixed(2)} times as much for its procedures as one at the 25th, and the ranking holds from year to year (correlation ${S.persist_1y}).`),
         el("li", {}, `A hospital's system accounts for ${Math.round(S.system_share * 100)}% of the variation, against ${Math.round(S.random_share * 100)}% for random groups. Inside a typical system, hospitals still sit ${S.within_iqr.toFixed(2)} times apart from the 25th to the 75th percentile.`),

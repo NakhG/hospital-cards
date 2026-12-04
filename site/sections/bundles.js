@@ -26,7 +26,8 @@ export default {
 
     app.replaceChildren(el("article", { class: "memo" },
       el("p", { class: "eyebrow" }, "Memo · CMS TEAM and CJR-X bundled payment models, Medicare claims and cost reports · for implant investors and hospital supply leaders"),
-      el("h1", {}, `Medicare's surgical bundles cover up to ${m(T.team)} a year of hospital implant spending on traditional Medicare patients today, and ${m(T.team + T.cjrx_joints)} from 2028, when hip and knee replacement joins nationwide`),
+      el("h1", {}, `Medicare's surgical bundles cover up to ${m(T.team)} a year of hospital implant spending today and ${m(T.team + T.cjrx_joints)} from 2028`),
+      el("p", { class: "deck" }, `Traditional Medicare patients only. The jump in 2028 is hip and knee replacement joining nationwide; spinal fusion stays mostly outside.`),
       el("ul", { class: "memo-points" },
         el("li", {}, `A bundle makes the hospital answer for all of Medicare's spending on a surgery and the weeks after it, measured against a target price. Traditional Medicare is the government-run fee-for-service program, as opposed to private Medicare Advantage plans.`),
         el("li", {}, `TEAM (the Transforming Episode Accountability Model) has been mandatory since January 2026 for about 720 hospitals in selected metro areas. It covers five surgeries whose implants cost hospitals about ${m(T.all)} a year for traditional Medicare patients, and TEAM hospitals hold ${pc(T.team_lo / T.all)} to ${pc(T.team / T.all)} of that implant spending.`),

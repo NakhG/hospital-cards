@@ -21,10 +21,17 @@ export default {
     if (params[0]) return renderMaker(app, makers, ins, decodeURIComponent(params[0]));
     renderLanding(app, makers, ins);
     const dw = drugWatchSection(drugs);
+    const pp = drugs && drugs.pp;
     if (dw) {
-      app.append(dw); drawDrugWatch(drugs); drawPricePower(drugs);
-      const jump = el("a", { href: "#/makers", onclick: (e) => { e.preventDefault(); dw.scrollIntoView({ behavior: "smooth" }); } }, "generic injectables with one or two makers");
-      $(".intro", app)?.append(el("p", { class: "muted small" }, "Also on this page: ", jump, ", their shortage history, and what a new maker does to price."));
+      const recalls = [...app.childNodes];
+      const jump = el("a", { href: "#/makers", onclick: (e) => { e.preventDefault(); recalls[0].scrollIntoView({ behavior: "smooth" }); } }, "device makers' recall records");
+      const head = pp ? el("section", { class: "intro" },
+        el("p", { class: "eyebrow" }, "Suppliers · Medicare drug prices, FDA shortage and recall records"),
+        el("h1", {}, `A generic injectable with one maker gains about ${Math.round(pp.drift_1.median * 100)}% a year in Medicare's price; a new maker cuts it about ${Math.round(-pp.entry12_4q.median * 100)}% within a year`),
+        el("p", { class: "deck" }, "For makers of hospital injectables and the hospitals that buy them: where pricing power sits, and which drugs with one or two makers have gone short."),
+        el("p", { class: "muted small" }, "Further down: ", jump, ".")) : null;
+      app.replaceChildren(...[head, dw, ...recalls].filter(Boolean));
+      drawDrugWatch(drugs); drawPricePower(drugs);
     }
   },
 };
@@ -63,7 +70,7 @@ function renderLanding(app, makers, ins) {
 
   app.replaceChildren(el("section", { class: "intro" },
     el("p", { class: "eyebrow" }, "Device makers"),
-    el("h1", {}, `Class I device recalls rose from ${first.class1} events (${pct(sh(first))}) in ${first.year} to ${last.class1} (${pct(sh(last))}) in ${last.year}, while recalls overall fell`),
+    el("h2", {}, `Device recalls: class I recalls rose from ${first.class1} events (${pct(sh(first))}) in ${first.year} to ${last.class1} (${pct(sh(last))}) in ${last.year}, while recalls overall fell`),
     el("p", { class: "use" }, el("strong", {}, "Use this to "), "see a device maker's recall record, how serious its recalls were and why they happened, before signing or renewing a contract."),
     el("p", { class: "lede" },
       `FDA uses class I when a product could cause serious injury or death. There were ${last.class1} class I recall events in ${last.year}, against ${first.class1} in ${first.year}, while recalls overall fell from ${num(first.events)} to ${num(last.events)}. `,
