@@ -62,6 +62,7 @@ export default {
 
     drawTrend(c, label);
     drawServices(summary.services);
+    drawSwitch();
     drawEquipment(summary.equipment);
   },
 };
@@ -213,7 +214,55 @@ function servicesSection(S) {
     el("div", { id: "svc-chart", class: "chart", style: "height:330px" }),
     el("p", { class: "muted small" }, `Each dot compares the median cost per adjusted patient day of hospitals that contract a service with hospitals of the same size that run it themselves, after overhead allocation, ${S.year}, general acute hospitals. Left of the line, contracting costs less. In-house: salaries a quarter or more of the department's direct cost (Worksheet A); contracted: salaries under 5%. Hover a dot for the dollars and the number of hospitals. Each hospital card compares its own services with hospitals its size.`),
     el("div", { id: "svc-trend", class: "chart", style: "height:230px" }),
-    el("p", { class: "muted small" }, "Share of general acute hospitals with no salaries of their own in each service, first cost report year against latest. Probe: probes/purchased_services_probe.py."));
+    el("p", { class: "muted small" }, "Share of general acute hospitals with no salaries of their own in each service, first cost report year against latest. Probe: probes/purchased_services_probe.py."),
+    el("h4", {}, "When hospitals switched to a contractor, housekeeping cost did not fall"),
+    el("p", {},
+      `We followed ${SWITCH.n_hk} general acute hospitals that moved housekeeping from their own staff to a contractor between 2013 and 2022, and compared each with hospitals of the same size, ownership (for-profit or not), region and year that kept their own staff. `,
+      `Two years after the switch, housekeeping cost was about ${SWITCH.hk_all}% above the peers' trend. That holds whether it is counted in total dollars or per square foot or hour served (the measure each hospital uses to spread housekeeping cost across its departments, which stayed flat). `,
+      `None of the measures shows a saving. At the median switcher, about ${SWITCH.hk_dollars} a year on a housekeeping budget of ${SWITCH.hk_budget}. `,
+      `The rise sits mostly with for-profit hospitals and with hospitals that also contracted out dietary in the same year; nonprofit and government hospitals were close to flat. Dietary switchers (${SWITCH.n_dt}) show no clear change in total dollars.`),
+    el("p", {},
+      "This shows what happened alongside the switch and does not prove that contracting caused it. Hospitals that switched also cut payroll in other departments, about 9% in all against their peers, and the cost report cannot see what a contract covers, whether work booked elsewhere moved onto the line, or how clean the rooms were. ",
+      "Studies of English hospitals found contracted cleaning cheaper (and, in one, linked to more MRSA infections), so a US hospital weighing a contract has reason to test the promised saving against its own cost a year or two later."),
+    el("div", { id: "svc-switch", class: "chart", style: "height:250px" }),
+    el("p", { class: "muted small" }, "Change in the service's cost after overhead allocation (Worksheet B Part I) from the two years before the switch to the two years after, minus the median change at peer hospitals that kept their own staff. Bars are 95% intervals from resampling whole hospitals; the two rows splitting housekeeping switchers have none. Switch: salaries at least half of the department's direct cost for two years, then a tenth or less for two years. Housekeeping is per unit of the hospital's own housekeeping allocation statistic (Worksheet B-1); dietary is in total dollars, because contractors count meals differently. Before the switch, switchers' cost moved with their peers (−0.3%), and hospitals that brought housekeeping back in-house moved the other way (−3.3%). Probe: probes/contracting_switch_probe.py."));
+}
+
+// Contracting switch test (probes/contracting_switch_probe.py, run 2026-12-03); value and 95% interval in percent.
+const SWITCH = {
+  n_hk: 383, n_dt: 351, hk_all: 4, hk_dollars: "$67K", hk_budget: "$1.55M",
+  rows: [
+    ["Housekeeping, all switchers", 3.9, 1.1, 8.1, 376],
+    ["For-profit hospitals", 9.0, 3.2, 13.9, 149],
+    ["Nonprofit and government", 1.6, -1.4, 5.3, 227],
+    ["Housekeeping and dietary together", 8.3, null, null, 133],
+    ["Housekeeping alone", 2.3, null, null, 243],
+    ["Dietary, all switchers", 2.3, -2.9, 6.8, 342],
+  ],
+};
+
+function drawSwitch() {
+  const node = $("#svc-switch");
+  if (!node) return;
+  const R = SWITCH.rows, names = R.map((r) => r[0]), f = (v) => minus(`${v > 0 ? "+" : ""}${v.toFixed(1)}%`);
+  const lw = node.clientWidth < 520 ? 150 : labelWidth(node, 230);
+  chart(node).setOption({
+    grid: { left: lw, right: 24, top: 8, bottom: 40 },
+    tooltip: { trigger: "item", formatter: (p) => { const r = R[p.data.value[1]];
+      return `${r[0]}: ${f(r[1])}${r[2] != null ? ` (95% interval ${f(r[2])} to ${f(r[3])})` : ""}, ${r[4]} hospitals`; } },
+    xAxis: { type: "value", min: -5, max: 15, name: "Cost change against peers that kept their own staff", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: css("--muted") },
+      axisLabel: { color: css("--muted"), formatter: (v) => (v === 0 ? "same" : minus(`${v > 0 ? "+" : ""}${v}%`)) }, splitLine: { lineStyle: { color: css("--line") } } },
+    yAxis: { type: "category", inverse: true, data: names, axisTick: { show: false }, axisLine: { show: false },
+      axisLabel: { color: css("--ink"), fontSize: 12, width: lw - 10, overflow: "truncate" } },
+    series: [
+      { type: "lines", coordinateSystem: "cartesian2d", silent: true, data: R.map((r, i) => r[2] == null ? null : { coords: [[r[2], i], [r[3], i]] }).filter(Boolean),
+        lineStyle: { color: css("--accent-soft"), width: 4, opacity: 1, cap: "round" } },
+      { type: "scatter", name: "Change", symbolSize: 11, z: 4, data: R.map((r, i) => ({ value: [r[1], i] })),
+        itemStyle: { color: css("--accent"), borderColor: css("--panel"), borderWidth: 2 },
+        label: { show: true, position: "top", distance: 4, color: css("--ink"), fontSize: 11, formatter: (p) => minus(`${p.data.value[0] > 0 ? "+" : ""}${p.data.value[0].toFixed(1)}%`) },
+        markLine: { silent: true, symbol: "none", data: [{ xAxis: 0 }], lineStyle: { color: css("--ink"), type: "solid", width: 1 }, label: { show: false } } },
+    ],
+  });
 }
 
 const SHORT = { "06": "Maintenance", "07": "Plant and utilities", "08": "Linen", "09": "Housekeeping", "10": "Dietary" };
