@@ -49,17 +49,21 @@ def main():
         call = {m: base * cms[(t, f"{y}-{m}", b)] / cms[(t, f"{y - 1}-12", b)] - base for m in ("01", "03")}
         pts = lambda v: 100 * v / base
         rows.append((t, y, r["filing_date"], JAN_POSTED[y], MAR_POSTED[y], end_key, pts(actual - base), pts(guide),
-                     pts(call["01"]), pts(call["03"])))
+                     pts(call["01"]), pts(call["03"]), r["kind"]))
     print("company year  guidance  CMS Jan   CMS Mar   actual to | change, % of prior year-end: actual  guide  Jan  Mar"
           " | miss: guide  Jan  Mar")
-    for t, y, gd, jd, md, ek, a, gu, cj, cm in rows:
-        print(f"{t} {y}  {gd}  {jd or 'unknown':10}  {md}  {ek:16} | {a:+6.1f} {gu:+6.1f} {cj:+6.1f} {cm:+6.1f}"
-              f" | {abs(gu - a):5.1f} {abs(cj - a):5.1f} {abs(cm - a):5.1f}")
+    # a floor ("at least") misses only if actual lands below it
+    gmiss = lambda r: max(0.0, r[7] - r[6]) if r[10] == "floor" else abs(r[7] - r[6])
+    for r in rows:
+        t, y, gd, jd, md, ek, a, gu, cj, cm, kind = r
+        print(f"{t} {y}  {gd}  {jd or 'unknown':10}  {md}  {ek:16} | {a:+6.1f} {gu:+6.1f}{'+' if kind == 'floor' else ' '}{cj:+6.1f} {cm:+6.1f}"
+              f" | {gmiss(r):5.1f} {abs(cj - a):5.1f} {abs(cm - a):5.1f}")
     done = [r for r in rows if "latest" not in r[5]]
-    for name, i in (("guidance", 7), ("CMS January", 8), ("CMS March", 9)):
-        print(f"mean miss, completed years ({len(done)}): {name} {sum(abs(r[i] - r[6]) for r in done) / len(done):.1f} points")
-    sur = [r for r in done if abs(r[7] - r[6]) > 2]
-    closer = sum(abs(r[9] - r[6]) < abs(r[7] - r[6]) and (r[9] - r[7]) * (r[6] - r[7]) > 0 for r in sur)
+    print(f"mean miss, completed company-years ({len(done)}): guidance {sum(gmiss(r) for r in done) / len(done):.1f} points")
+    for name, i in (("CMS January", 8), ("CMS March", 9)):
+        print(f"mean miss, completed company-years ({len(done)}): {name} {sum(abs(r[i] - r[6]) for r in done) / len(done):.1f} points")
+    sur = [r for r in done if gmiss(r) > 2]
+    closer = sum(abs(r[9] - r[6]) < gmiss(r) and (r[9] - r[7]) * (r[6] - r[7]) > 0 for r in sur)
     print(f"surprise years (actual off guidance by over 2 points): {len(sur)}; CMS March closer and same direction in {closer}")
 
 
