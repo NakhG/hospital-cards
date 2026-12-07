@@ -178,7 +178,7 @@ def index_entries(system):
             if cur.get("mrf-url"): out.append(cur)
             cur = {"location": v}
         elif k in ("mrf-url", "source-page-url"):
-            cur[k] = v.split("?")[0]
+            cur[k] = v.split("?")[0] if ("?target=" in v or k == "source-page-url") else v
     if cur.get("mrf-url"): out.append(cur)
     return out
 
@@ -201,7 +201,21 @@ def main(system, limit=None, reverse=False):
                     f.write(chunk); sha.update(chunk); size += len(chunk)
             base = {"system": system, "location": e["location"], "file": name}
             with open(tmp, "rb") as fh:
-                rows = list((rows_csv if name.lower().endswith(".csv") else rows_json)(fh, base))
+                head = fh.read(4)
+            if head[:2] == b"PK":                              # zipped file: unpack the largest member
+                import zipfile
+                with zipfile.ZipFile(tmp) as z:
+                    mem = max(z.infolist(), key=lambda i: i.file_size)
+                    inner = tmp.with_name(tmp.name + "_" + re.sub(r"[^A-Za-z0-9_.-]", "_", mem.filename.split("/")[-1]))
+                    with z.open(mem) as src, open(inner, "wb") as dst:
+                        while chunk := src.read(1 << 20):
+                            dst.write(chunk)
+                tmp.unlink(); tmp = inner
+                with open(tmp, "rb") as fh:
+                    head = fh.read(4)
+            is_json = head.lstrip(b"\xef\xbb\xbf \r\n\t")[:1] in (b"{", b"[")
+            with open(tmp, "rb") as fh:
+                rows = list((rows_json if is_json else rows_csv)(fh, base))
         except Exception as ex:                                # one bad file does not stop the run
             print(f"FAILED {e['location']}: {type(ex).__name__}: {str(ex)[:150]}", flush=True)
             with open(HPT / "FAILED_FILES.log", "a", encoding="utf-8") as fl:
