@@ -98,3 +98,8 @@ Traps found in the public data. Each was found the hard way; check here before t
 **Symptom:** DuckDB rejects a month's CSV as invalid UTF-8.
 **Mechanism:** some Monthly Enrollment by Plan CSVs are UTF-8 and some Windows-1252.
 **Detect:** decode on extract and store everything as UTF-8 (ingest/fetch_ma_enrollment.py does this).
+
+## Price-file item lists are catalogs, not usage
+- **Symptom:** a 25-bed critical access hospital lists hip and knee implants from five makers; every hospital in a system lists the same ten spine makers.
+- **Mechanism:** hospitals publish their chargemaster, which is maintained at the system, region or hospital level. An item's presence means it can be billed there, not that it is used.
+- **Detect:** hash each hospital's item list within a category and count identical lists; measure the average share of a system's hospitals each item appears at. If lists repeat or items appear at most hospitals, presence says nothing about use at a single hospital.

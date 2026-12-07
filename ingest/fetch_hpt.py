@@ -12,6 +12,7 @@ byte count and sha256 are logged in $HC_DATA_DIR/raw/hpt/manifest.jsonl. --drugs
 JSON (streamed) and CSV (tall and
 wide layouts) are both read. Files already parsed are skipped, so the run can be resumed.
 """
+import codecs
 import csv, hashlib, io, json, os, pathlib, re, sys, time, urllib.request
 import duckdb, ijson
 
@@ -109,7 +110,7 @@ def csv_filtered(path):
     """DuckDB reads the CSV (row 3 is the header) and keeps only implant and DRG rows, so Python sees few rows."""
     con = duck()
     con.execute(f"create view v as select * from read_csv('{pathlib.Path(path).as_posix()}', skip=2, header=true, all_varchar=true, "
-                "ignore_errors=true, null_padding=true, max_line_size=10000000)")
+                "ignore_errors=true, null_padding=true, strict_mode=false, max_line_size=10000000)")
     cols = [r[0] for r in con.execute("describe v").fetchall()]
     low = {c.strip().lower(): c for c in cols}
     conds = []
@@ -215,9 +216,11 @@ def main(system, limit=None, reverse=False):
                     head = fh.read(4)
             is_json = head.lstrip(b"\xef\xbb\xbf \r\n\t")[:1] in (b"{", b"[")
             with open(tmp, "rb") as fh:
+                if fh.read(3) != codecs.BOM_UTF8:            # skip a UTF-8 byte-order mark; the JSON parser rejects it
+                    fh.seek(0)
                 rows = list((rows_json if is_json else rows_csv)(fh, base))
         except Exception as ex:                                # one bad file does not stop the run
-            print(f"FAILED {e['location']}: {type(ex).__name__}: {str(ex)[:150]}", flush=True)
+            print(f"FAILED {e['location']}: {type(ex).__name__}: {str(ex)[:150]}".encode("ascii", "replace").decode(), flush=True)
             with open(HPT / "FAILED_FILES.log", "a", encoding="utf-8") as fl:
                 fl.write(chr(9).join([time.strftime("%Y-%m-%d %H:%M"), system, e["location"], url, f"{type(ex).__name__}: {str(ex)[:300]}"]) + chr(10))
             tmp.unlink(missing_ok=True); continue
