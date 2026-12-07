@@ -119,3 +119,23 @@ models:
     columns:
       - name: maker_year_id
         data_tests: [unique, not_null]
+
+  - name: stg_maude_monthly_counts
+    description: MAUDE adverse-event reports per product code and month received (death or injury, and all).
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "kind || report_month || product_code"
+    columns:
+      - name: product_code
+        data_tests: [not_null]
+
+  - name: int_device_recall_code_month
+    description: Device recall events by product code and start month, with class and parent.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "res_event_number || product_code"
+    columns:
+      - name: initiated_month
+        data_tests: [not_null]
