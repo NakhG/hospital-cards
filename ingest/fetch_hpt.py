@@ -8,7 +8,8 @@ machine-readable file, keeps only
   case rates for implant MS-DRGs (joint, spine, cardiac devices, stents, valves)
 and writes $HC_DATA_DIR/raw/hpt/rows/<system>/<file>.parquet, one row per item, setting and payer (payer null
 for the gross, cash, minimum and maximum row). The raw file is deleted after parsing; the index entry, URL,
-byte count and sha256 are logged in $HC_DATA_DIR/raw/hpt/manifest.jsonl. JSON (streamed) and CSV (tall and
+byte count and sha256 are logged in $HC_DATA_DIR/raw/hpt/manifest.jsonl. --drugs keeps drug lines instead (HCPCS J, Q and C9000-C96xx codes) and writes to raw/hpt/rows_drugs/<system>/.
+JSON (streamed) and CSV (tall and
 wide layouts) are both read. Files already parsed are skipped, so the run can be resumed.
 """
 import csv, hashlib, io, json, os, pathlib, re, sys, time, urllib.request
@@ -20,6 +21,8 @@ UA = {"User-Agent": "Mozilla/5.0 (research; public price transparency files)"}
 IMPLANT_DRG = {"469", "470", "521", "522", "466", "467", "468", "453", "454", "455", "456", "457", "458", "459", "460",
                "471", "472", "473", "242", "243", "244", "222", "223", "224", "225", "226", "227", "275", "276", "277",
                "246", "247", "248", "249", "321", "322", "266", "267", "216", "217", "218", "219", "220", "221", "001", "002"}
+MODE = "drugs" if "--drugs" in sys.argv else "implants"
+DRUG_RE = r"^(J[0-9]{4}|Q[0-9]{4}|C9[0-6][0-9][0-9])$"
 COLS = ["system", "location", "file", "hospital_name", "state", "last_updated", "description", "cdm", "rc", "hcpcs", "drg",
         "setting", "gross", "cash", "minimum", "maximum", "payer", "plan", "neg_dollar", "neg_pct", "methodology", "notes"]
 
@@ -37,6 +40,8 @@ def keep(codes):
     drg = next((str(c).zfill(3) for c, t in codes if t == "MS-DRG"), None)
     cdm = next((str(c) for c, t in codes if t == "CDM"), None)
     implant = (rc in ("0275", "0276", "0278")) or bool(hc and re.match(r"^(C1[789]\d\d|C2[0-8]\d\d|L8\d\d\d)$", hc))
+    if MODE == "drugs":
+        return bool(hc and re.match(DRUG_RE, hc)), rc, hc, drg, cdm
     return (implant or (drg in IMPLANT_DRG)), rc, hc, drg, cdm
 
 
@@ -59,10 +64,14 @@ def json_items(path):
     meta = dict(zip(("hospital_name", "last_updated_on"), con.execute(
         f"select hospital_name, last_updated_on::varchar from read_json('{p}', maximum_object_size=4000000000)").fetchall()[0]))
     drgs = ",".join("'" + d + "'" for d in IMPLANT_DRG)
-    q = f"""select to_json(it) from (select unnest(standard_charge_information) it from read_json('{p}', maximum_object_size=4000000000))
-        where len(list_filter(it.code_information, x -> (x.type = 'RC' and lpad(x.code::varchar, 4, '0') in ('0275','0276','0278'))
+    if MODE == "drugs":
+        cond = "(x.type in ('HCPCS','CPT') and regexp_matches(upper(x.code::varchar), '" + DRUG_RE + "'))"
+    else:
+        cond = f"""(x.type = 'RC' and lpad(x.code::varchar, 4, '0') in ('0275','0276','0278'))
               or (x.type in ('HCPCS','CPT') and regexp_matches(upper(x.code::varchar), '^(C1[789][0-9][0-9]|C2[0-8][0-9][0-9]|L8[0-9]{{3}})$'))
-              or (x.type = 'MS-DRG' and lpad(x.code::varchar, 3, '0') in ({drgs})))) > 0"""
+              or (x.type = 'MS-DRG' and lpad(x.code::varchar, 3, '0') in ({drgs}))"""
+    q = f"""select to_json(it) from (select unnest(standard_charge_information) it from read_json('{p}', maximum_object_size=4000000000))
+        where len(list_filter(it.code_information, x -> {cond})) > 0"""
     return meta, [json.loads(r[0]) for r in con.execute(q).fetchall()]
 
 
@@ -106,7 +115,9 @@ def csv_filtered(path):
     conds = []
     for i in range(1, 6):
         code, typ = low.get(f"code|{i}"), low.get(f"code|{i}|type")
-        if code and typ:
+        if code and typ and MODE == "drugs":
+            conds.append(f"""(upper("{typ}") in ('HCPCS','CPT') and regexp_matches(upper("{code}"), '{DRUG_RE}'))""")
+        elif code and typ:
             conds.append(f"""(upper("{typ}") = 'RC' and lpad("{code}", 4, '0') in ('0275','0276','0278'))""")
             conds.append(f"""(upper("{typ}") in ('HCPCS','CPT') and regexp_matches(upper("{code}"), '^(C1[789][0-9][0-9]|C2[0-8][0-9][0-9]|L8[0-9]{{3}})$'))""")
             conds.append(f"""(upper("{typ}") = 'MS-DRG' and lpad("{code}", 3, '0') in ({",".join("'" + d + "'" for d in IMPLANT_DRG)}))""")
@@ -173,7 +184,7 @@ def index_entries(system):
 
 
 def main(system, limit=None, reverse=False):
-    out_dir = HPT / "rows" / system; out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = HPT / ("rows_drugs" if MODE == "drugs" else "rows") / system; out_dir.mkdir(parents=True, exist_ok=True)
     seen = set()
     entries = index_entries(system)[:limit]
     for e in (entries[::-1] if reverse else entries):          # --reverse: a second worker meets the first in the middle
@@ -206,7 +217,7 @@ def main(system, limit=None, reverse=False):
         con.close(); tmp.unlink(missing_ok=True); stage.unlink(missing_ok=True)
         with open(HPT / "manifest.jsonl", "a", encoding="utf-8") as m:
             m.write(json.dumps({"system": system, "location": e["location"], "url": url, "bytes": size, "sha256": sha.hexdigest(),
-                                "items_total": TOTAL.get(str(tmp)), "rows_kept": len(rows), "retrieved": time.strftime("%Y-%m-%d")}) + "\n")
+                                "items_total": TOTAL.get(str(tmp)), "rows_kept": len(rows), "mode": MODE, "retrieved": time.strftime("%Y-%m-%d")}) + "\n")
         print(f"{e['location'][:45]:45} {size / 1e6:7.1f} MB  kept {len(rows):7d} rows  {time.time() - t0:5.0f}s", flush=True)
 
 
