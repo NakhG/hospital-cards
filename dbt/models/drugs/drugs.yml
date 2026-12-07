@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: stg_fda_drug_recall
+    description: openFDA drug recalls, one row per recall number, with injectable and manufacturing-quality flags.
+    columns:
+      - name: recall_number
+        data_tests: [unique, not_null]
+      - name: report_date
+        data_tests: [not_null]
+      - name: recalling_firm
+        data_tests: [not_null]
+
+  - name: stg_fda_warning_letter
+    description: FDA warning letters, 2021 on, incomplete listing.
+    columns:
+      - name: issue_date
+        data_tests: [not_null]
