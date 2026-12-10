@@ -103,3 +103,8 @@ Traps found in the public data. Each was found the hard way; check here before t
 - **Symptom:** a 25-bed critical access hospital lists hip and knee implants from five makers; every hospital in a system lists the same ten spine makers.
 - **Mechanism:** hospitals publish their chargemaster, which is maintained at the system, region or hospital level. An item's presence means it can be billed there, not that it is used.
 - **Detect:** hash each hospital's item list within a category and count identical lists; measure the average share of a system's hospitals each item appears at. If lists repeat or items appear at most hospitals, presence says nothing about use at a single hospital.
+
+## Drug rates posted per vial or per milliliter, read as per billing unit
+- **Symptom:** a few posted drug rates sit far below the drug's ASP (under 1x) or far above it (over 10x) while the rest of the same payer's rates cluster near 1.5x to 3x.
+- **Mechanism:** price files mix rates per HCPCS billing unit (for J9271, 1 mg), per vial and per milliliter, often without saying which. A per-vial rate read as per-unit looks 100 times too high; a per-milliliter rate (25 mg) or a partial package reads too low.
+- **Detect:** express every rate as a multiple of ASP per billing unit. Keep a rate only when exactly one unit reading lands in a plausible band, then drop per-package rows under 1x and any row over 10x. Count one rate per system, payer and plan, since a system posts the same contract at every hospital, and report the median under each cleaning rule.

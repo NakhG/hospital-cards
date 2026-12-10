@@ -42,7 +42,8 @@ COINS = 0.20                  # Medicare Part B coinsurance
 SEQ = 0.02                    # sequestration: cuts Medicare's share, not the patient's
 R340_2027 = -0.28             # 340B-acquired drugs from January 2027, CY2027 OPPS final rule
 SURVEY_340B = -0.334          # CMS 2026 acquisition cost survey, 340B drugs, aggregate margin to ASP (all drugs)
-SURVEY_NON = 0.027            # same survey, drugs bought outside 340B
+SURVEY_NON = 0.027            # same survey, drugs bought outside 340B (reference only)
+PROMPT_PAY = 0.02             # assumed wholesaler prompt-payment discount on a non-GPO (WAC) account
 MIN_REBATE = 0.231            # basic Medicaid rebate for brand drugs, share of AMP
 
 SRC = {
@@ -55,7 +56,7 @@ SRC = {
     "rule2027": ("CMS, CY2027 outpatient payment final rule fact sheet (November 4, 2026)",
                  "https://www.cms.gov/newsroom/fact-sheets/calendar-year-2027-hospital-outpatient-prospective-payment-system-opps-ambulatory-surgical-center-0"),
     "survey": ("CMS, outpatient drug acquisition cost survey, technical report (Table 7)", "https://www.cms.gov/files/document/opps-drug-acquisition-cost-survey-technical-report.pdf"),
-    "ceiling": ("42 U.S.C. 256b (340B ceiling price) and 1396r-8(c) (Medicaid rebate of at least 23.1% of AMP)", "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section256b"),
+    "ceiling": ("42 U.S.C. 256b (340B ceiling price) and 1396r-8(c) (Medicaid rebate of at least 23.1% of AMP)", "https://www.law.cornell.edu/uscode/text/42/256b"),
     "merck10k": ("Merck, 2025 annual report (Form 10-K): patent table and biosimilar risk", "https://www.merck.com/wp-content/uploads/sites/124/2026/02/MRK-12.31.2025-10K-FINAL.pdf"),
     "hpt": ("Hospital price files posted under the federal price transparency rule (two large nonprofit systems)", None),
 }
@@ -91,18 +92,24 @@ def commercial():
     hosp = collections.defaultdict(list)
     for r in clean:
         hosp[(r["hosp"], r["payer"], r["plan"])].append(float(r["m"]))
+    systems = sorted({r["sys"] for r in clean})
+    syspay = collections.defaultdict(list)
+    for r in clean:
+        syspay[(r["sys"], r["payer"])].append(float(r["m"]))
     sens = {
         "one rate per system, payer and plan (used)": p50,
+        "one rate per system and payer": q(syspay)[1],
         "every hospital's copy counted": q(hosp)[1],
         "no cleaning beyond the unit rule": q(contracts(rows))[1],
         "rates posted per billing unit only": q(contracts([r for r in clean if r["basis"] == "unit"]))[1],
-        "first system only": q(contracts([r for r in clean if r["sys"] == "commonspirit"]))[1],
-        "second system only": q(contracts([r for r in clean if r["sys"] == "providence"]))[1],
+        "first system only": q(contracts([r for r in clean if r["sys"] == systems[0]]))[1],
+        "second system only": q(contracts([r for r in clean if r["sys"] == systems[1]]))[1],
     }
-    med = [float(r["m"]) for r in csv.DictReader(open(ROWS, encoding="utf-8")) if r["hc"] == HCPCS and r["ptype"] == "medicare"]
-    return dict(contracts=len(con), hospitals=len({r["hosp"] for r in clean}), systems=2, rows=len(clean), dropped=len(rows) - len(clean),
+    # Rows typed "medicare" in these files are Medicare Advantage plans' contracts (Aetna, Humana and others), not traditional Medicare.
+    ma = contracts([r for r in csv.DictReader(open(ROWS, encoding="utf-8")) if r["hc"] == HCPCS and r["ptype"] == "medicare"])
+    return dict(contracts=len(con), hospitals=len({r["hosp"] for r in clean}), systems=len(systems), rows=len(clean), dropped=len(rows) - len(clean),
                 p25=p25, p50=p50, p75=p75, sensitivity=sens, median_range=[min(sens.values()), max(sens.values())],
-                medicare_check=round(float(np.median(med)), 3))
+                ma_check=q(ma)[1], ma_contracts=len(ma))
 
 
 def r2(x):
@@ -133,14 +140,15 @@ def main():
     asp = pl / 1.06
     asp_dose, pl_dose = asp * DOSE_MG, pl * DOSE_MG
     com = commercial()
-    non = (asp_dose * (1 + SURVEY_NON), WAC_DOSE)
+    non = (asp_dose, WAC_DOSE)
+    out = (WAC_DOSE * (1 - PROMPT_PAY), WAC_DOSE)
     ceil = (asp_dose * (1 - MIN_REBATE), WAC_DOSE * (1 - MIN_REBATE))
-    non_note = ("Not public. From ASP plus 2.7%, what CMS's 2026 survey found hospitals outside 340B paid on average across all drugs, "
-                "to the list price: Keytruda has one maker, so there is little to negotiate.")
-    c_note = ("Not public. Keytruda has no sub-ceiling deal, so a 340B hospital pays about the legal ceiling price: at least 23.1% below "
-              "the maker's average price (AMP), which lies between ASP and list. Lower if Keytruda's price rose faster than inflation.")
-    out_note = ("Most 340B hospitals may not use a group purchasing organization for these drugs (HRSA's GPO prohibition), so doses "
-                "bought outside 340B come at about list price.")
+    non_note = ("Not public. From ASP, the average that buyers outside 340B pay after discounts and rebates, to the list price. "
+                "A single hospital's price depends on its GPO and wholesaler terms.")
+    c_note = ("Not public. Assumed: about the legal ceiling price, with no deeper discount for Keytruda. The ceiling is at least 23.1% below "
+              "the maker's average manufacturer price (AMP), taken to lie between ASP and list. Lower if Keytruda's price rose faster than inflation.")
+    out_note = ("Not public. The 340B law bars disproportionate share, children's and free-standing cancer hospitals from buying these drugs "
+                "through a group purchasing organization (GPO), so doses they buy outside 340B come at about list price, or up to about 2% less with prompt-payment terms (assumed).")
     allowed_com = asp_dose * com["p50"]
     rng = [r2(asp_dose * com["p25"]), r2(asp_dose * com["p75"])]
     sc = [
@@ -150,27 +158,33 @@ def main():
         scenario("medicare340_2027", "Medicare, 340B hospital, 2027, bought through 340B", asp_dose * (1 + R340_2027), ceil, c_note, year=2027, via="340B",
                  note="From January 2027 Medicare pays ASP minus 28% for drugs a hospital bought through 340B. CMS raises payment for other "
                       "outpatient services by the same total amount, spread across all hospitals."),
-        scenario("medicare340_2027_out", "Medicare, 340B hospital, 2027, bought outside 340B", pl_dose, non, out_note, year=2027,
-                 note="A 340B hospital can buy its Medicare doses outside the program instead and be paid ASP plus 6%, like any other hospital."),
+        scenario("medicare340_2027_out", "Medicare, 340B hospital, 2027, bought outside 340B", pl_dose, out, out_note, year=2027,
+                 note="Assumed: doses a 340B hospital buys outside the program are paid ASP plus 6%, as they were when Medicare last paid less for 340B drugs, from 2018 to 2022."),
         scenario("commercial340", "Commercial, 340B hospital", allowed_com, ceil, c_note, medicare=False, allowed_range=rng, via="340B",
-                 note="Commercial rates are set in each insurer's contract and are not tied to the 340B discount, unless the contract says so."),
+                 note="Commercial rates are set in each insurer's contract. Some insurers pay less for claims marked as 340B; this assumes the same posted rate."),
     ]
     S = {x["id"]: x for x in sc}
     choice = dict(y2026=S["medicare340"]["margin"], through=S["medicare340_2027"]["margin"], outside=S["medicare340_2027_out"]["margin"],
+                  stay_loss=r2(S["medicare340"]["received"] - S["medicare340_2027"]["received"]),
                   lost=[r2(S["medicare340"]["margin"]["low"] - S["medicare340_2027_out"]["margin"]["high"]),
-                        r2(S["medicare340"]["margin"]["high"] - S["medicare340_2027_out"]["margin"]["low"])])
+                        r2(S["medicare340"]["margin"]["high"] - S["medicare340_2027_out"]["margin"]["low"])],
+                  # Staying in 340B beats buying outside when 8,322 - c340 > 12,251 - c_out, i.e. c340 < c_out - 3,930.
+                  breakeven=[r2(out[0] - (S["medicare340_2027_out"]["received"] - S["medicare340_2027"]["received"])),
+                             r2(out[1] - (S["medicare340_2027_out"]["received"] - S["medicare340_2027"]["received"]))],
+                  advantage=[r2(S["medicare340_2027_out"]["margin"]["low"] - S["medicare340_2027"]["margin"]["high"]),
+                             r2(S["medicare340_2027_out"]["margin"]["high"] - S["medicare340_2027"]["margin"]["low"])])
     up = dict(
         wac=dict(value=r2(WAC_DOSE), tier="measured", src="wac"),
         asp=dict(value=r2(asp_dose), tier="measured", src="asp"),
         payment_limit=dict(value=r2(pl_dose), tier="measured", src="asp6"),
         rate340_2027=dict(value=r2(asp_dose * (1 + R340_2027)), tier="measured", src="rule2027"),
-        cost_non=dict(low=r2(non[0]), high=r2(non[1]), tier="estimate", src="survey"),
+        cost_non=dict(low=r2(non[0]), high=r2(non[1]), tier="estimate", src="asp"),
         cost340=dict(low=r2(ceil[0]), high=r2(ceil[1]), tier="estimate", src="ceiling"),
         survey340=dict(value=r2(asp_dose * (1 + SURVEY_340B)), tier="estimate", src="survey"),
         discounts=dict(value=r2(WAC_DOSE - asp_dose), tier="measured", src="asp"),
     )
     changes = [
-        dict(date="2027", what="Medicare pays ASP minus 28% for drugs a hospital bought through 340B, down from ASP plus 6%. Doses bought outside 340B stay at ASP plus 6%.", src="rule2027"),
+        dict(date="2027", what="Medicare pays ASP minus 28% for drugs a hospital bought through 340B, down from ASP plus 6%. Our assumption, not checked against the rule text: doses bought outside 340B stay at ASP plus 6%, as from 2018 to 2022.", src="rule2027"),
         dict(date="2028", what="Merck's annual report lists 2028 for Keytruda's key U.S. patent and expects biosimilar competition from then. "
                                "Keytruda Qlex, the version injected under the skin, has U.S. patent protection listed to 2043 and the same list price per dose.", src="merck10k"),
     ]
@@ -184,7 +198,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"ASP ${asp_dose:,.0f}; limit ${pl_dose:,.0f}; list ${WAC_DOSE:,.0f}; non-340B cost ${non[0]:,.0f}-{non[1]:,.0f}; ceiling ${ceil[0]:,.0f}-{ceil[1]:,.0f}")
-    print("commercial", {k: com[k] for k in ("contracts", "hospitals", "rows", "dropped", "p25", "p50", "p75", "median_range", "medicare_check")})
+    print("commercial", {k: com[k] for k in ("contracts", "hospitals", "rows", "dropped", "p25", "p50", "p75", "median_range", "ma_check")})
     print("sens", com["sensitivity"])
     for x in sc:
         print(f"  {x['id']:22} paid ${x['received']:>9,.0f}  margin ${x['margin']['low']:>8,.0f} to ${x['margin']['high']:>8,.0f}")

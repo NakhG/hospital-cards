@@ -7,7 +7,7 @@ import { el, getJSON, chart, css, isNarrow } from "../lib.js";
 const usd = (v) => `${v < 0 ? "−" : ""}$${Math.abs(Math.round(v)).toLocaleString()}`;
 const signed = (v) => `${v > 0 ? "+" : ""}${usd(v)}`;
 const round = (v, to = 100) => Math.round(v / to) * to;
-const span = (r) => `${signed(r.low)} to ${signed(r.high)}`;
+const span = (r) => (Math.round(r.low) === Math.round(r.high) ? signed(r.low) : `${signed(r.low)} to ${signed(r.high)}`);
 const TIER = { measured: "Published price, rule or posted rate", estimate: "Estimate from published figures", not_public: "Exists, not public" };
 
 function tierKey() {
@@ -98,10 +98,10 @@ function detail(s) {
   const loss = m.high < 0, mixed = m.low < 0 && m.high > 0;
   return el("div", { class: "fd-detail" },
     el("p", { class: "fd-keepline" }, "The hospital's margin on the drug: ",
-      el("strong", { class: loss ? "loss" : "" }, mixed ? `about break-even (${span(m)})` : span(m)), " per dose."),
+      el("strong", { class: loss ? "loss" : "" }, mixed ? `thin, roughly break-even (${span(m)})` : span(m)), " per dose."),
     el("p", { class: "fd-cap" }, [`Paid to the hospital for the drug: ${usd(s.received)}`, ...s.inflow.map((f) => `${f.label}: ${usd(f.value)}`),
       s.withheld ? `held back by Medicare's 2% across-the-board cut (sequestration), which applies to Medicare's share only: ${usd(s.withheld)}` : null,
-      `Cost of the drug: ${usd(s.buy.low)} to ${usd(s.buy.high)}`].filter(Boolean).join(" · ")),
+      `Cost of the drug: ${s.buy.low === s.buy.high ? `about ${usd(s.buy.low)}` : `${usd(s.buy.low)} to ${usd(s.buy.high)}`}`].filter(Boolean).join(" · ")),
     s.allowed_range ? el("p", { class: "fd-cap" }, `Posted rates vary by contract. The middle half runs from ${usd(s.allowed_range[0])} to ${usd(s.allowed_range[1])}, which moves the margin by the same amount.`) : null,
     s.note ? el("p", { class: "fd-note" }, s.note) : null,
     el("p", { class: "muted small" }, s.buy.note));
@@ -136,13 +136,14 @@ export default {
     app.replaceChildren(
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, `Follow the dollar · ${d.as_of}`),
-        el("h1", {}, `One infusion of ${d.drug.name}: about break-even for the hospital when traditional Medicare pays, about ${usd(round(comMid, 500))} when a commercial insurer pays`),
-        el("p", { class: "deck" }, `Same drug, same dose, same list price of ${usd(u.wac.value)}. The hospital's margin on the drug depends on who pays, and on whether it buys through 340B, the federal program that lets qualifying hospitals buy drugs at a steep discount. In 2027 Medicare's new 340B rate takes about ${usd(round(ch.lost[0]))} to ${usd(round(ch.lost[1]))} per Medicare dose from those hospitals.`),
+        el("h1", {}, `One infusion of ${d.drug.name}: roughly break-even for the hospital when traditional Medicare pays, about ${usd(round(comMid, 500))} at the median commercial contract`),
+        el("p", { class: "deck" }, `Same drug, same dose, same list price of ${usd(u.wac.value)}. The hospital's margin on the drug depends on who pays, and on whether it buys through 340B, the federal program that lets qualifying hospitals buy drugs at a steep discount. From 2027, a 340B hospital that changes nothing is paid ${usd(round(ch.stay_loss))} less per traditional Medicare dose, and loses money on it.`),
         el("p", { class: "use" }, el("strong", {}, "Use this to "), "see what one infusion is worth to a hospital under each payer, and what a 340B hospital can do about Medicare's 2027 cut.")),
+      el("p", { class: "muted small" }, "Terms used below. ASP (average sales price): what the maker nets on average from buyers outside 340B, after discounts. CMS: the federal agency that runs Medicare. Coinsurance: the patient's share of Medicare's rate, 20%, often paid by a supplemental plan."),
       el("h2", {}, "Each price of one dose"),
       ladder(d),
       tierKey(),
-      el("p", { class: "muted small" }, `List price is ${usd(u.wac.value)}. Makers net an average ${usd(u.asp.value)} from buyers outside 340B (ASP, the average sales price, reported with a two-quarter lag), after discounts, rebates and prompt-payment terms. A posted rate is the price an insurer agreed to in its contract with the hospital, which hospitals must now publish; it is not always what the hospital collects. These come from ${c.contracts} contracts (one per system, insurer and plan) covering ${c.hospitals} hospitals in two large nonprofit systems, mostly in western states: a median of ${c.p50.toFixed(1)} times ASP, and between ${c.median_range[0].toFixed(1)} and ${c.median_range[1].toFixed(1)} times under every cleaning rule we tried. The same files show traditional Medicare at ${c.medicare_check.toFixed(2)} times ASP, as the rules require.`),
+      el("p", { class: "muted small" }, `List price is ${usd(u.wac.value)}. Makers net an average ${usd(u.asp.value)} from buyers outside 340B (ASP, the average sales price, reported with a two-quarter lag), after discounts, rebates and prompt-payment terms. A posted rate is the price an insurer agreed to in its contract with the hospital, which hospitals must now publish; it is not always what the hospital collects. These come from ${c.contracts} contracts (one per system, insurer and plan) covering ${c.hospitals} hospitals in two large nonprofit systems, mostly in western states: a median of ${c.p50.toFixed(1)} times ASP, and between ${c.median_range[0].toFixed(1)} and ${c.median_range[1].toFixed(1)} times under every cut we tried. Contracts count equally, not by how many doses they pay for. Medicare Advantage plans' contracts in the same files have a median of ${c.ma_check.toFixed(2)} times ASP, near traditional Medicare's 1.06, which fits a correct reading of the rates posted per billing unit.`),
       el("h2", {}, "Where the money for one dose goes"),
       toggle,
       el("div", { class: "fd-flowwrap" }, flowNode, flowLegend),
@@ -154,7 +155,10 @@ export default {
         choiceTile("2026, bought through 340B", ch.y2026, "Medicare pays ASP plus 6%"),
         choiceTile("2027, bought through 340B", ch.through, "Medicare pays ASP minus 28%"),
         choiceTile("2027, bought outside 340B", ch.outside, "Medicare pays ASP plus 6%; the hospital pays about list")),
-      el("p", {}, `Either way, the 2027 rule removes about ${usd(round(ch.lost[0]))} to ${usd(round(ch.lost[1]))} per Medicare dose. Buying those doses outside 340B keeps the drug line near break-even instead of a loss, at the cost of tracking which doses went to which patients. Commercial doses keep the 340B discount.`),
+      el("p", {}, `A 340B hospital that keeps buying through 340B is paid ${usd(round(ch.stay_loss))} less per traditional Medicare dose, all of its old margin and more. Buying its Medicare doses outside 340B instead gives up ${usd(round(ch.lost[0]))} to ${usd(round(ch.lost[1]))} of the 2026 margin but loses ${usd(round(ch.advantage[0]))} to ${usd(round(ch.advantage[1]))} less per dose than staying.`),
+      el("p", {}, el("strong", {}, "The number to check: "), `staying in 340B for Medicare doses only pays if the hospital's 340B price for Keytruda is below about ${usd(round(ch.breakeven[0]))} to ${usd(round(ch.breakeven[1]))}, roughly a third under list. A 340B hospital can read its own ceiling price in HRSA's pricing system. An inflation penalty on Keytruda would lower the ceiling toward that line; it would also make the 2026 margin, and so the cut, larger.`),
+      el("p", {}, "In practice the choice is a setting, not a new way of buying. Many 340B hospitals stock one supply and let split-billing software decide, dose by dose after the fact, which account replaces it: 340B, GPO or WAC (list price). Buying Medicare doses outside 340B means routing them to the WAC account and leaving off the claim's 340B marker. The cost is the lost spread, plus keeping the accounts clean enough for an audit."),
+      el("p", { class: "muted small" }, "These are gross figures. CMS raises payment for other outpatient services by the same total amount across all hospitals, so a 340B hospital's net loss is smaller by an amount that depends on its other outpatient volume. When Medicare last paid less for 340B drugs, from 2018 to 2022, children's hospitals, cancer hospitals exempt from the payment system and rural sole community hospitals were exempt; whether 2027 repeats that is not confirmed here."),
       el("h2", {}, "What changes next"),
       el("ol", { class: "fd-changes" }, ...d.changes.map((x) => el("li", {}, el("span", { class: "fd-date" }, x.date), el("span", {}, x.what, " ", link(x.src))))),
       el("h2", {}, "What this leaves out"),
@@ -164,14 +168,14 @@ export default {
         el("li", {}, "Some insurers require the drug to come from their own specialty pharmacy (white bagging); then the hospital neither buys nor bills it."),
         el("li", {}, "Unpaid Medicare coinsurance is reimbursed only in part (65%) as bad debt."),
         el("li", {}, "Medicare's 6% add-on is meant to cover pharmacy handling; after sequestration it is closer to 4.3%. Waste, handling and 340B program costs are not subtracted. The infusion visit itself is paid separately."),
-        el("li", {}, "Any hospital types the 2027 rule exempts are not modeled.")),
+        el("li", {}, "No blended figure across payers: most Keytruda patients are on Medicare, traditional or Advantage, so the commercial margin is the exception, not the average dose.")),
       el("details", { class: "panel fd-sources" }, el("summary", {}, "Where each number comes from"),
         el("ul", {},
           el("li", {}, el("strong", {}, "Published price or rule: "), "the list price (", link("wac", "Merck"), "), Medicare's rate of ASP plus 6% (", link("asp6", "CMS"), ", from the ", link("asp", "October 2026 file"), "), the 20% coinsurance (", link("coins", "Medicare.gov"), "), the 2% sequestration cut to Medicare's share (", link("seq", "explainer"), "), and the 2027 340B rate (", link("rule2027", "CMS final rule"), ")."),
           el("li", {}, el("strong", {}, "Posted rates: "), `${c.rows} commercial rates from hospital price files. A rate is kept only when its unit (per milligram or per vial) can be read one way; ${c.dropped} more were dropped as likely vial or milliliter misreads. Median under each cut: `,
             Object.entries(c.sensitivity).map(([k, v]) => `${k} ${v.toFixed(2)}x`).join("; "), "."),
-          el("li", {}, el("strong", {}, "Estimates: "), `what a hospital pays for the drug. Outside 340B: from ASP plus 2.7%, what CMS's survey found hospitals paid on average across all drugs (`, link("survey", "technical report"), `), to list. In 340B: the legal ceiling price, at least 23.1% below the maker's average manufacturer price (AMP), taken to lie between ASP and list (`, link("ceiling", "statute"), `). CMS's survey average for all 340B drugs, ASP minus 33.4% (${usd(u.survey340.value)} here), is lower, but it is driven by generics and older drugs and only ${Math.round(d.survey.response_340b * 100)}% of 340B hospitals answered.`),
-          el("li", {}, el("strong", {}, "Rules named, not linked: "), "HRSA's group purchasing prohibition for 340B hospitals (Policy Release 2013-1)."),
+          el("li", {}, el("strong", {}, "Estimates: "), `what a hospital pays for the drug. Outside 340B: from ASP to list. CMS's survey found hospitals outside 340B paid ASP plus 2.7% on average across all drugs (`, link("survey", "technical report"), `). Bought outside 340B by a hospital barred from GPOs: list, less up to an assumed 2% for prompt payment. In 340B: the legal ceiling price, at least 23.1% below the maker's average manufacturer price (AMP), taken to lie between ASP and list (`, link("ceiling", "statute"), `). CMS's survey average for all 340B drugs, ASP minus 33.4% (${usd(u.survey340.value)} here), is lower, but it is driven by generics and older drugs and only ${Math.round(d.survey.response_340b * 100)}% of 340B hospitals answered.`),
+          el("li", {}, el("strong", {}, "Group purchasing ban: "), "42 U.S.C. 256b(a)(4)(L)(iii) and (M), for disproportionate share, children's and free-standing cancer hospitals (", link("ceiling", "statute"), ")."),
           el("li", {}, el("strong", {}, "Not public: "), "the wholesaler's fee, the GPO's admin fee and any one hospital's contract price."))));
     drawFlow = flow(flowNode, flowLegend);
     draw();
