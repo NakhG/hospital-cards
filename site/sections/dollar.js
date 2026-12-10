@@ -3,6 +3,12 @@
 // not public). What a hospital pays for the drug is never public, so costs and margins are ranges; the flow chart
 // draws the middle of each range and the text gives both ends.
 import { el, getJSON, chart, css, isNarrow } from "../lib.js";
+import { renderAblation } from "./ablation.js";
+
+// Two stories share the route: #/dollar (one drug dose) and #/dollar/ablation (one device-heavy procedure).
+const switcher = (cur) => el("nav", { class: "fd-stories", "aria-label": "Stories" },
+  el("a", { href: "#/dollar", "aria-current": cur === "drug" ? "page" : null }, "One Keytruda dose"),
+  el("a", { href: "#/dollar/ablation", "aria-current": cur === "ablation" ? "page" : null }, "One heart ablation"));
 
 const usd = (v) => `${v < 0 ? "−" : ""}$${Math.abs(Math.round(v)).toLocaleString()}`;
 const signed = (v) => `${v > 0 ? "+" : ""}${usd(v)}`;
@@ -115,7 +121,8 @@ function choiceTile(label, r, sub) {
 export default {
   path: "dollar",
   nav: "Follow the dollar",
-  async render(app) {
+  async render(app, params = []) {
+    if (params[0] === "ablation") return renderAblation(app, switcher("ablation"));
     const d = await getJSON("data/dollar/keytruda.json");
     const S = Object.fromEntries(d.scenarios.map((s) => [s.id, s]));
     const c = d.commercial, u = d.upstream, ch = d.choice2027;
@@ -137,6 +144,7 @@ export default {
       el("span", { class: "fd-lg" }, s.label), el("span", { class: "fd-sm", "aria-hidden": "true" }, SHORT[s.id] || s.label)));
     const link = (k, txt = "Source") => el("a", { href: d.sources[k].url, target: "_blank", rel: "noopener" }, txt);
     app.replaceChildren(
+      switcher("drug"),
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, `Follow the dollar · ${d.as_of}`),
         el("h1", {}, `One infusion of ${d.drug.name}: roughly break-even for the hospital when traditional Medicare pays, about ${usd(round(comMid, 500))} at the median commercial contract`),
