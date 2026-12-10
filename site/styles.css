@@ -684,4 +684,14 @@ a.homerow p.q { font-weight: 600; font-size: 17px; margin: 0 0 4px; }
 .ab-steps { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .ab-steps li { min-width: 0; }
 .ab-steps li { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; padding: 10px 14px; }
-.ab-code { font: 12px/1.5 var(--mono); background: var(--bg); border-radius: 8px; padding: 10px; overflow-x: auto; white-space: pre; margin: 4px 0 0; }
+.ab-code { font: 12px/1.5 var(--mono); background: var(--bg); border-radius: 8px; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 0; }
+
+.fd-toggle .fd-sm { display: none; }
+@media (max-width: 560px) {
+  .fd-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%; box-sizing: border-box; }
+  .fd-toggle button { width: 100%; min-height: 40px; line-height: 1.25; padding: 6px 8px; text-align: left; }
+  .fd-toggle .fd-lg { display: none; }
+  .fd-toggle .fd-sm { display: inline; }
+}
+.ab-swipe { display: none; margin: 4px 0; }
+@media (max-width: 760px) { .ab-swipe { display: block; } }

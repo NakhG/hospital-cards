@@ -131,7 +131,10 @@ export default {
       drawFlow(S[cur]);
       detailNode.replaceChildren(detail(S[cur]));
     };
-    for (const s of d.scenarios) toggle.append(el("button", { "data-id": s.id, onclick: () => { cur = s.id; draw(); } }, s.label));
+    const SHORT = { medicare: "Medicare", commercial: "Commercial", medicare340: "340B · Medicare 2026", medicare340_2027: "340B · Medicare 2027, in 340B",
+      medicare340_2027_out: "340B · Medicare 2027, outside", commercial340: "340B · Commercial" };
+    for (const s of d.scenarios) toggle.append(el("button", { "data-id": s.id, "aria-label": s.label, onclick: () => { cur = s.id; draw(); } },
+      el("span", { class: "fd-lg" }, s.label), el("span", { class: "fd-sm", "aria-hidden": "true" }, SHORT[s.id] || s.label)));
     const link = (k, txt = "Source") => el("a", { href: d.sources[k].url, target: "_blank", rel: "noopener" }, txt);
     app.replaceChildren(
       el("section", { class: "intro" },

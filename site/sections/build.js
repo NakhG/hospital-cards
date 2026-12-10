@@ -124,6 +124,7 @@ export default {
         tile(String(s.files_in_used_folders), "downloaded files logged and hashed", `${gb(s.bytes_in_used_folders)}, in ${s.raw_folders_used - s.raw_unlogged.length} of the ${s.raw_folders_used} source folders the pages use`)),
       el("h2", {}, "Trace a number back to its source"),
       picker, readout,
+      el("p", { class: "muted small ab-swipe" }, "The graph is wider than the screen: swipe sideways to follow it."),
       el("div", { class: "ab-scroll" }, graphNode),
       el("div", { class: "fd-key ab-key" }, ...ORDER.map((l) => el("span", {}, el("i", { class: `ab-sw l${ORDER.indexOf(l)}` }), el("b", {}, l), ` ${LAYER_NOTE[l]}`))),
       el("p", { class: "muted small" }, `The graph shows only what feeds a page: ${a.graph.nodes.length} files, tables and scripts, ${a.graph.edges.length} links. Lineage inside the warehouse comes from dbt. Which raw folder or table an export script reads is found by searching its code, so a link can be missed. Which site file each script writes is declared, and the build fails if a declared file is missing, a site file has no writer, or a headline above stops tracing to its table.`),
