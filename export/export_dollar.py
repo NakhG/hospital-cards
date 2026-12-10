@@ -57,6 +57,9 @@ SRC = {
                  "https://www.cms.gov/newsroom/fact-sheets/calendar-year-2027-hospital-outpatient-prospective-payment-system-opps-ambulatory-surgical-center-0"),
     "survey": ("CMS, outpatient drug acquisition cost survey, technical report (Table 7)", "https://www.cms.gov/files/document/opps-drug-acquisition-cost-survey-technical-report.pdf"),
     "ceiling": ("42 U.S.C. 256b (340B ceiling price) and 1396r-8(c) (Medicaid rebate of at least 23.1% of AMP)", "https://www.law.cornell.edu/uscode/text/42/256b"),
+    "fr2027": ("CY2027 outpatient payment final rule, Federal Register 91 FR 70284 (November 6, 2026)", "https://www.federalregister.gov/d/2026-22739"),
+    "ipay2028": ("CMS, drugs selected for Medicare price negotiation, initial price applicability year 2028", "https://www.cms.gov/files/document/factsheet-medicare-negotiation-selected-drug-list-ipay-2028.pdf"),
+    "cpi": ("BLS, consumer price index for all urban consumers (CUUR0000SA0)", "https://data.bls.gov/timeseries/CUUR0000SA0"),
     "merck10k": ("Merck, 2025 annual report (Form 10-K): patent table and biosimilar risk", "https://www.merck.com/wp-content/uploads/sites/124/2026/02/MRK-12.31.2025-10K-FINAL.pdf"),
     "hpt": ("Hospital price files posted under the federal price transparency rule (two large nonprofit systems)", None),
 }
@@ -112,6 +115,15 @@ def commercial():
                 ma_check=q(ma)[1], ma_contracts=len(ma))
 
 
+def inflation():
+    """Keytruda's Medicare payment limit against consumer prices over the same span. Each quarterly ASP file reflects sales
+    two quarters earlier: the January 2020 file covers July to September 2019, the October 2026 file April to June 2026."""
+    first, last = 50.264, payment_limit()                # J9271 payment limit per mg, January 2020 and October 2026 files (raw/drugs/asp_zip)
+    cpi0 = (256.571 + 256.558 + 256.759) / 3             # CPI-U NSA, July to September 2019 (BLS)
+    cpi1 = (333.020 + 335.123 + 333.952) / 3             # April to June 2026
+    return dict(asp_growth=round(last / first - 1, 3), cpi_growth=round(cpi1 / cpi0 - 1, 3), since="2019", to="2026", src="cpi")
+
+
 def r2(x):
     return round(float(x), 2)
 
@@ -159,7 +171,7 @@ def main():
                  note="From January 2027 Medicare pays ASP minus 28% for drugs a hospital bought through 340B. CMS raises payment for other "
                       "outpatient services by the same total amount, spread across all hospitals."),
         scenario("medicare340_2027_out", "Medicare, 340B hospital, 2027, bought outside 340B", pl_dose, out, out_note, year=2027,
-                 note="Assumed: doses a 340B hospital buys outside the program are paid ASP plus 6%, as they were when Medicare last paid less for 340B drugs, from 2018 to 2022."),
+                 note="The final rule pays drugs bought outside 340B at ASP plus 6%, for 340B and other hospitals alike. The claim carries a new ND modifier instead of the JG modifier that marks a 340B dose."),
         scenario("commercial340", "Commercial, 340B hospital", allowed_com, ceil, c_note, medicare=False, allowed_range=rng, via="340B",
                  note="Commercial rates are set in each insurer's contract. Some insurers pay less for claims marked as 340B; this assumes the same posted rate."),
     ]
@@ -184,14 +196,16 @@ def main():
         discounts=dict(value=r2(WAC_DOSE - asp_dose), tier="measured", src="asp"),
     )
     changes = [
-        dict(date="2027", what="Medicare pays ASP minus 28% for drugs a hospital bought through 340B, down from ASP plus 6%. Our assumption, not checked against the rule text: doses bought outside 340B stay at ASP plus 6%, as from 2018 to 2022.", src="rule2027"),
+        dict(date="2027", what="Medicare pays ASP minus 28% for drugs a hospital bought through 340B, down from ASP plus 6%, and ASP plus 6% for drugs bought outside it. Rural sole community hospitals, children's hospitals and cancer hospitals paid outside the usual outpatient system are exempt. Payment for other outpatient services rises an estimated 7.5% to keep total spending level.", src="fr2027"),
         dict(date="2028", what="Merck's annual report lists 2028 for Keytruda's key U.S. patent and expects biosimilar competition from then. "
                                "Keytruda Qlex, the version injected under the skin, has U.S. patent protection listed to 2043 and the same list price per dose.", src="merck10k"),
+        dict(date="2028", what="Keytruda is not among the 15 drugs CMS selected in January 2026 for Medicare price negotiation, with prices taking effect in 2028.", src="ipay2028"),
     ]
     out = dict(drug=dict(name="Keytruda", generic="pembrolizumab", maker="Merck", hcpcs=HCPCS, dose_mg=DOSE_MG,
                          dose_label="one 200 mg infusion, given every three weeks"),
                per_mg=dict(payment_limit=round(pl, 4), asp=round(asp, 4)),
                upstream=up, commercial=com, scenarios=sc, choice2027=choice, changes=changes,
+               inflation=inflation(),
                survey=dict(response_340b=0.286, note="28.6% of eligible 340B hospitals reported costs"),
                sources={k: dict(label=v[0], url=v[1]) for k, v in SRC.items()},
                as_of="December 2026")
