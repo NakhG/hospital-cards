@@ -11,16 +11,20 @@ set -euo pipefail
 BIN="$HC_DATA_DIR/.venv/Scripts"
 [ -d "$BIN" ] || BIN="$HC_DATA_DIR/.venv/bin"
 
-echo "1/3 metric definitions: validate and confirm the generated models are current"
+echo "1/4 metric definitions: validate and confirm the generated models are current"
 "$BIN/python" metrics/compile.py --check
 
-echo "2/3 dbt build: models and tests"
+echo "2/4 dbt build: models and tests"
 (cd dbt && "$BIN/dbt" build --profiles-dir .)
 
-echo "3/3 site data: one export script per domain"
+echo "3/4 site data: one export script per domain"
 for f in export/export_*.py; do
+  [ "$f" = export/export_architecture.py ] && continue
   echo "  $f"
   "$BIN/python" "$f"
 done
+
+echo "4/4 the build page: describes the build above from its own records, so it runs last"
+"$BIN/python" export/export_architecture.py
 
 echo "Done. Preview with: $BIN/python -m http.server 8765 --directory site"

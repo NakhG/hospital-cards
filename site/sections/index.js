@@ -20,6 +20,7 @@ import siteofcare from "./siteofcare.js";
 import bundles from "./bundles.js";
 import equipment from "./equipment.js";
 import spending from "./spending.js";
+import dollar from "./dollar.js";
 
 // Sections with nav: null have no header link; they are reached from another page.
 export default [
@@ -28,6 +29,7 @@ export default [
   systems,
   buyers,
   makers,
+  dollar,
   build,
   brief,
   memo,
