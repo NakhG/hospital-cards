@@ -51,6 +51,7 @@ WRITES = {
     "export/export_pricing_power.py": ["drugs/pricing_power"],
     "export/export_dollar.py": ["dollar/keytruda"],
     "export/export_ablation.py": ["dollar/ablation"],
+    "export/export_joint.py": ["dollar/joint"],
     "probes/drug_fragility_probe.py": ["drugs/fragility"],
     "probes/hpt_field_guide_probe.py": ["pricefiles"],
 }

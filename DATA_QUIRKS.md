@@ -108,3 +108,13 @@ Traps found in the public data. Each was found the hard way; check here before t
 - **Symptom:** a few posted drug rates sit far below the drug's ASP (under 1x) or far above it (over 10x) while the rest of the same payer's rates cluster near 1.5x to 3x.
 - **Mechanism:** price files mix rates per HCPCS billing unit (for J9271, 1 mg), per vial and per milliliter, often without saying which. A per-vial rate read as per-unit looks 100 times too high; a per-milliliter rate (25 mg) or a partial package reads too low.
 - **Detect:** express every rate as a multiple of ASP per billing unit. Keep a rate only when exactly one unit reading lands in a plausible band, then drop per-package rows under 1x and any row over 10x. Count one rate per system, payer and plan, since a system posts the same contract at every hospital, and report the median under each cleaning rule.
+
+## Provider-level inpatient file drops whole procedure lines
+- **Symptom:** national totals built from Medicare inpatient hospitals by provider and service fall well short of CMS's own DRG counts for some lines: about 55% for pacemakers and defibrillators and 59% for spinal fusion, against about 100% for TAVR.
+- **Mechanism:** cells under 11 discharges are suppressed, which removes low-volume hospitals for each DRG. A year that straddles a grouper change also splits cases across old and new DRG numbers. For example, DRG 402 shows 1.4k cases in the 2024 file against 17k in the FY2025 AOR file.
+- **Detect:** for every DRG set, compare the provider-file total with the AOR (or national by-DRG) case count. Use the provider file only for shares, never for national volume.
+
+## Inpatient "device" charges leave out catheters, balloons and wires
+- **Symptom:** the inpatient device cost for a stent admission (about $2.4k) is half the outpatient figure for the same procedure (about $5.0k).
+- **Mechanism:** the AOR device column counts implant revenue codes only, so balloons, guidewires and catheters are charged under medical supply. The outpatient device offset counts every device code on the claim.
+- **Detect:** add the supply charge column before comparing settings, and compare product-matched codes (pacemaker against pacemaker, not against a list that also holds defibrillators).

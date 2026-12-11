@@ -4,11 +4,13 @@
 // draws the middle of each range and the text gives both ends.
 import { el, getJSON, chart, css, isNarrow } from "../lib.js";
 import { renderAblation } from "./ablation.js";
+import { renderJoint } from "./joint.js";
 
 // Two stories share the route: #/dollar (one drug dose) and #/dollar/ablation (one device-heavy procedure).
 const switcher = (cur) => el("nav", { class: "fd-stories", "aria-label": "Stories" },
   el("a", { href: "#/dollar", "aria-current": cur === "drug" ? "page" : null }, "One Keytruda dose"),
-  el("a", { href: "#/dollar/ablation", "aria-current": cur === "ablation" ? "page" : null }, "One heart ablation"));
+  el("a", { href: "#/dollar/ablation", "aria-current": cur === "ablation" ? "page" : null }, "One heart ablation"),
+  el("a", { href: "#/dollar/joint", "aria-current": cur === "joint" ? "page" : null }, "One knee replacement"));
 
 const usd = (v) => `${v < 0 ? "−" : ""}$${Math.abs(Math.round(v)).toLocaleString()}`;
 const signed = (v) => `${v > 0 ? "+" : ""}${usd(v)}`;
@@ -123,6 +125,7 @@ export default {
   nav: "Follow the dollar",
   async render(app, params = []) {
     if (params[0] === "ablation") return renderAblation(app, switcher("ablation"));
+    if (params[0] === "joint") return renderJoint(app, switcher("joint"));
     const d = await getJSON("data/dollar/keytruda.json");
     const S = Object.fromEntries(d.scenarios.map((s) => [s.id, s]));
     const c = d.commercial, u = d.upstream, ch = d.choice2027;
