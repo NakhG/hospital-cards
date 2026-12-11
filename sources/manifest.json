@@ -415,6 +415,72 @@
     "sha256": "291749abb7dca4d20aa93e7a5f6c560c4052206a626b8755963a7891b0dc8af2",
     "url": "https://downloads.cms.gov/FILES/HCRIS/HOSP10FY2024.ZIP"
   },
+  "joint/asc_2027.zip": {
+    "bytes": 1019243,
+    "last_modified": "Wed, 18 Nov 2026 21:25:25 GMT",
+    "retrieved": "2026-12-10",
+    "sha256": "6d9ff6a5078b1f8c1ebaf62668fa15764926ab28445d2081a89193a09343f51c",
+    "url": "https://www.cms.gov/files/zip/2027-fr-addendum-aa-bb-dd1-dd2-ee-ff-updated-11-10-2026.zip"
+  },
+  "joint/ipps_t1_2027.zip": {
+    "bytes": 19779,
+    "last_modified": "Fri, 25 Sep 2026 17:41:24 GMT",
+    "retrieved": "2026-12-10",
+    "sha256": "70a89efeeea4f8430ed8e8a1c50d40c4fab3a839e6a2358763835688c448d12c",
+    "url": "https://www.cms.gov/files/zip/fy2027-ipps-fr-table-1a-1e.zip"
+  },
+  "joint/ipps_t5_2027.zip": {
+    "bytes": 147208,
+    "last_modified": "Mon, 28 Sep 2026 13:06:20 GMT",
+    "retrieved": "2026-12-10",
+    "sha256": "3b43654767907b1c3fa64b5ea685c5669e4623ceb2c4a1fa488af640d1dc06d4",
+    "url": "https://www.cms.gov/files/zip/fy2027-ipps-fr-table-5.zip"
+  },
+  "joint/ppas_2016": {
+    "retrieved": "2026-12-10",
+    "rows": 17774,
+    "url": "https://data.cms.gov/data-api/v1/dataset/7918e22a-fbfb-4a07-9f59-f8aab2b757d4/data?filter[HCPCS_Cd]=27447|27130"
+  },
+  "joint/ppas_2017": {
+    "retrieved": "2026-12-10",
+    "rows": 17993,
+    "url": "https://data.cms.gov/data-api/v1/dataset/85bf3c9c-2244-490d-ad7d-c34e4c28f8ea/data?filter[HCPCS_Cd]=27447|27130"
+  },
+  "joint/ppas_2018": {
+    "retrieved": "2026-12-10",
+    "rows": 18322,
+    "url": "https://data.cms.gov/data-api/v1/dataset/fb6d9fe8-38c1-4d24-83d4-0b7b291000b2/data?filter[HCPCS_Cd]=27447|27130"
+  },
+  "joint/ppas_2019": {
+    "retrieved": "2026-12-10",
+    "rows": 18940,
+    "url": "https://data.cms.gov/data-api/v1/dataset/867b8ac7-ccb7-4cc9-873d-b24340d89e32/data?filter[HCPCS_Cd]=27447|27130"
+  },
+  "joint/ppas_2020": {
+    "retrieved": "2026-12-10",
+    "rows": 17105,
+    "url": "https://data.cms.gov/data-api/v1/dataset/c957b49e-1323-49e7-8678-c09da387551d/data?filter[HCPCS_Cd]=27447|27130"
+  },
+  "joint/ppas_2021": {
+    "retrieved": "2026-12-10",
+    "rows": 18553,
+    "url": "https://data.cms.gov/data-api/v1/dataset/31dc2c47-f297-4948-bfb4-075e1bec3a02/data?filter[HCPCS_Cd]=27447|27130"
+  },
+  "joint/ppas_2022": {
+    "retrieved": "2026-12-10",
+    "rows": 19657,
+    "url": "https://data.cms.gov/data-api/v1/dataset/e650987d-01b7-4f09-b75e-b0b075afbf98/data?filter[HCPCS_Cd]=27447|27130"
+  },
+  "joint/ppas_2023": {
+    "retrieved": "2026-12-10",
+    "rows": 20217,
+    "url": "https://data.cms.gov/data-api/v1/dataset/0e9f2f2b-7bf9-451a-912c-e02e654dd725/data?filter[HCPCS_Cd]=27447|27130"
+  },
+  "joint/ppas_2024": {
+    "retrieved": "2026-12-10",
+    "rows": 20400,
+    "url": "https://data.cms.gov/data-api/v1/dataset/92396110-2aed-4d63-a6a2-5d6207d46a29/data?filter[HCPCS_Cd]=27447|27130"
+  },
   "ma_enrollment/2019-12": {
     "bytes": 491869,
     "last_modified": null,
@@ -1103,6 +1169,27 @@
     "retrieved": "2026-11-30",
     "sha256": "0e398c0f7599573090cec1a737312aa6a72acd77a9612281da0529c26458f95c",
     "url": "https://www.cms.gov/files/zip/2027-fr-opps-facility-specific-impacts.zip"
+  },
+  "opps_rule/addenda2024": {
+    "bytes": 5513230,
+    "last_modified": "Mon, 13 Nov 2023 13:42:36 GMT",
+    "retrieved": "2026-12-10",
+    "sha256": "82b6671f4b6734e5b32d294a236b5a201f2a9e04d8381f9140befa475564f6b0",
+    "url": "https://www.cms.gov/files/zip/2024-nfrm-opps-addenda.zip"
+  },
+  "opps_rule/addenda2025": {
+    "bytes": 5620073,
+    "last_modified": "Fri, 15 Nov 2024 21:03:56 GMT",
+    "retrieved": "2026-12-10",
+    "sha256": "640c396047cdbc82cad9244446958f671c52784c9274965663183102b9c89aef",
+    "url": "https://www.cms.gov/files/zip/2025-nfrm-opps-addenda.zip"
+  },
+  "opps_rule/addenda2026": {
+    "bytes": 6082426,
+    "last_modified": "Thu, 11 Dec 2025 21:52:57 GMT",
+    "retrieved": "2026-12-10",
+    "sha256": "602a0d556468ce036f1d2f0bce8872ec8610c526504893ba0fa0fb414212cff0",
+    "url": "https://www.cms.gov/files/zip/2026-nfrm-opps-addenda.zip"
   },
   "provider/hospital_chow.csv": {
     "bytes": 253613,
