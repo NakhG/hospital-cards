@@ -1,3 +1,4 @@
+"""SUPERSEDED (2026-12-12): the decision rule below ("a 340B Medicare dose earns about zero") was withdrawn in review; CMS survey puts average 340B cost at ASP-33.4%, so the average dose still earns about 5% of ASP. Per-drug cut dollars were dropped (falsifier triggered). Drug work shelved; see THESIS_LOG D1."""
 """Multi-drug table for Follow the dollar: the top Medicare Part B drugs that the 2027 340B payment cut reaches, with the
 columns that differ from drug to drug.
 
