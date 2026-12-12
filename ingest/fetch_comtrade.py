@@ -5,7 +5,7 @@ One call per HS6 code per month, cached to $HC_DATA_DIR/raw/comtrade/{hs}/{yyyym
 flagged as truncated. Months not yet published return count 0 and are not cached, so a rerun picks
 them up.
 
-Usage: python -I ingest/fetch_comtrade.py 901831 901832 [--start 2019-01]
+Usage: python -I ingest/fetch_comtrade.py 901831 901832 [--start 2019-01] [--end 2026-08]
 """
 import json
 import os
@@ -36,6 +36,8 @@ def get(hs, p):
             with urllib.request.urlopen(URL.format(p=p, hs=hs), timeout=60) as r:
                 body = json.loads(r.read())
         except urllib.error.HTTPError as e:
+            if e.code == 403:
+                sys.exit(f"Comtrade daily quota exceeded at {hs} {p}; rerun tomorrow (cache keeps what arrived)")
             if e.code == 429:
                 time.sleep(5 * (attempt + 1))
                 continue
@@ -53,14 +55,18 @@ def get(hs, p):
 
 def main():
     args = sys.argv[1:]
-    start = "2019-01"
+    start, end = "2019-01", "2026-08"
     if "--start" in args:
         i = args.index("--start")
         start = args[i + 1]
         del args[i:i + 2]
+    if "--end" in args:
+        i = args.index("--end")
+        end = args[i + 1]
+        del args[i:i + 2]
     for hs in args:
         got = 0
-        for p in months(start, "2026-12"):
+        for p in months(start, end):
             b = get(hs, p)
             if b is None:
                 continue

@@ -78,6 +78,8 @@ def main():
             "china_qty_share": cq / tq if tq else None, "china_value_share": cv / tv if tv else None,
             "china_uv": cv / cq if cq else None, "other_uv": ov / oq if oq else None,
             "by_partner": {names.get(r["partnerCode"], str(r["partnerCode"])): {"value": v(r), "qty": q(r), "uv": v(r) / q(r) if q(r) else None} for r in top},
+            "qty_coverage": sum(v(r) for r in parts if q(r)) / tv if tv else None,
+            "qty_coverage": sum(v(r) for r in parts if q(r)) / tv if tv else None,
             "est_share": sum(v(r) for r in parts if r.get("isAltQtyEstimated")) / tv if tv else None,
         }
     print(hs, "months", len(series), "| unit codes (code, estimated) by partner-row:", dict(units))
@@ -85,10 +87,12 @@ def main():
     for ym, s in series.items():
         tp = ", ".join(f"{k[:10]} {p['value']/1e6:.1f}" for k, p in list(s["by_partner"].items())[:4])
         f = lambda x, n=3: "   -  " if x is None else f"{x:.{n}f}"
-        print(ym, f"{s['total_value']/1e6:7.1f} {s['total_qty']/1e6:7.1f}  {f(s['china_qty_share'],2)}   {f(s['china_value_share'],2)}  {f(s['china_uv'])}  {f(s['other_uv'])}  {f(s['est_share'],2)}  {tp}")
+        print(ym, f"{s['total_value']/1e6:7.1f} {s['total_qty']/1e6:7.1f}  {f(s['china_qty_share'],2)}   {f(s['china_value_share'],2)}  {f(s['china_uv'])}  {f(s['other_uv'])}  {f(s['est_share'],2)} cov{f(s['qty_coverage'],2)}  {tp}")
 
     # anomaly view: partner-month unit values beyond 3x the product median
     uvs = [(ym, k, p["uv"]) for ym, s in series.items() for k, p in s["by_partner"].items() if p["uv"]]
+    if not uvs:
+        print("no partner rows with quantity"); return
     med = st.median(u for _, _, u in uvs)
     pct = sorted(u for _, _, u in uvs)
     print(f"\npartner-month $/unit median {med:.4f}; p1/p5/p25/p75/p95/p99:",
