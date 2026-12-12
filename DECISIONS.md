@@ -88,3 +88,9 @@ Pre-registered claim: drugs grew faster than any other named bucket. It failed: 
 - Not published: "worn equipment fleets stay worn." Hospitals with the most depreciated movable equipment bought about 16% less over the next three years, but within bands of their own past buying rate the gap nearly vanishes; wear mostly records past buying, and assets never written off inflate it. A dollar "catch-up gap" was dropped: it counts write-offs as spending.
 - Not published: a worn fleet as a closure warning. The crude risk was about 1.7x, but after margin and size it was 1.3-1.4x with ranges including no effect; low margin alone was about 3.6x.
 - Not tested: discarded drug by hospital. Public CMS files report discards by drug only.
+
+## Withdrawn after review, December 2026
+- **"$1.5B a year more device cost in Medicare outpatient rates, half of it ablation."** CMS's device dollar figure is the device share times the payment rate, so most of the rise was general rate updates. Holding the rate fixed, the share change alone is about $65M net. The ablation page leads with the device share instead.
+- **"The knee implant rises from 32% to 47% of Medicare's payment as joints move outpatient."** The inpatient side mixed hip fractures, revisions and teaching and low-income add-on payments. On a like-for-like base rate the shares are about the same (43%), and the page compares settings at 2027 national rates.
+- **"CMS's knee implant cost has been flat."** It dipped and recovered across rule years, and the dollar figure inherits payment-group drift. The page shows the implant share by rule year instead (47% to 43%).
+- **Supply ranking from the provider-level inpatient file.** Suppression removed 40 to 45% of spine and pacemaker cases. Volumes now come from CMS's own DRG counts (see DATA_QUIRKS.md).

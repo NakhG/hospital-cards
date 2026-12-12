@@ -118,3 +118,8 @@ Traps found in the public data. Each was found the hard way; check here before t
 - **Symptom:** the inpatient device cost for a stent admission (about $2.4k) is half the outpatient figure for the same procedure (about $5.0k).
 - **Mechanism:** the AOR device column counts implant revenue codes only, so balloons, guidewires and catheters are charged under medical supply. The outpatient device offset counts every device code on the claim.
 - **Detect:** add the supply charge column before comparing settings, and compare product-matched codes (pacemaker against pacemaker, not against a list that also holds defibrillators).
+
+## FDA adverse-event (MAUDE) report counts look like sales during a launch
+**Symptom:** quarterly report counts for a new device correlate 0.75 to 0.99 with the maker's revenue.
+**Mechanism:** both are rising ramps after launch; any two S-curves correlate. Counts by event date are also short in the latest two quarters because reports keep arriving, and a device's mix of injury and malfunction reports drifts as use spreads.
+**How to detect:** detrend or use the plateau only; compare a "lead" against the always-up base rate; count by date received for recent quarters; filter to the device's own product code (brand searches pick up mapping systems and sheaths).

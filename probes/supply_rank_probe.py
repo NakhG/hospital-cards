@@ -1,4 +1,10 @@
-"""Rank the high-cost supplies behind the most profitable service lines by Medicare device cost, growth, site of care,
+"""SUPERSEDED FIGURES (methods review, 2026-12-10): inpatient volume here comes from the provider-level file, which
+suppresses cells under 11 and splits DRGs across grouper versions (55-59% coverage for spine and pacemakers), so the
+printed totals understate those lines. Use AOR / national DRG counts for volume; this file is kept for the method.
+Reviewed ranking: hip/knee about $2.9B first; spine, outpatient ablation, TAVR, pacemakers/ICDs about $1.6-2.2B and
+not separable; stents last. See DECISIONS.md.
+
+Rank the high-cost supplies behind the most profitable service lines by Medicare device cost, growth, site of care,
 and how concentrated they are at the largest health systems.
 
     HC_DATA_DIR=<data folder> python -I probes/supply_rank_probe.py
