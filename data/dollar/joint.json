@@ -1,0 +1,201 @@
+{
+ "code": "27447",
+ "as_of": "December 2026",
+ "implant": 6162.85,
+ "settings": [
+  {
+   "key": "stay",
+   "label": "Hospital stay",
+   "payment": 14452.9,
+   "note": "MS-DRG 470, weight 1.956",
+   "implant": 6162.85,
+   "implant_share": 0.426,
+   "rest": 8290.05
+  },
+  {
+   "key": "outpatient",
+   "label": "Hospital outpatient",
+   "payment": 14405.92,
+   "note": "APC 5115",
+   "implant": 6162.85,
+   "implant_share": 0.428,
+   "rest": 8243.07
+  },
+  {
+   "key": "asc",
+   "label": "Surgery center",
+   "payment": 9753.23,
+   "note": "payment indicator J8",
+   "implant": 6087.9,
+   "implant_share": 0.624,
+   "rest": 3665.33
+  }
+ ],
+ "ipps": {
+  "weight": 1.956,
+  "standardized": 6848.98,
+  "capital": 540.03,
+  "payment": 14452.9
+ },
+ "share": [
+  {
+   "rule_year": 2023,
+   "claims_year": 2021,
+   "knee": {
+    "rate": 13048.08,
+    "pct": 0.4705,
+    "device": 6139.12
+   },
+   "hip": {
+    "rate": 13048.08,
+    "pct": 0.5052,
+    "device": 6591.89
+   }
+  },
+  {
+   "rule_year": 2024,
+   "claims_year": 2022,
+   "knee": {
+    "rate": 12552.87,
+    "pct": 0.4513,
+    "device": 5665.11
+   },
+   "hip": {
+    "rate": 12552.87,
+    "pct": 0.4882,
+    "device": 6128.31
+   }
+  },
+  {
+   "rule_year": 2025,
+   "claims_year": 2023,
+   "knee": {
+    "rate": 12866.82,
+    "pct": 0.4435,
+    "device": 5706.43
+   },
+   "hip": {
+    "rate": 12866.82,
+    "pct": 0.4794,
+    "device": 6168.35
+   }
+  },
+  {
+   "rule_year": 2026,
+   "claims_year": 2024,
+   "knee": {
+    "rate": 13116.76,
+    "pct": 0.4346,
+    "device": 5700.54
+   },
+   "hip": {
+    "rate": 13116.76,
+    "pct": 0.4725,
+    "device": 6197.67
+   }
+  },
+  {
+   "rule_year": 2027,
+   "claims_year": 2025,
+   "knee": {
+    "rate": 14405.92,
+    "pct": 0.4278,
+    "device": 6162.85
+   },
+   "hip": {
+    "rate": 14405.92,
+    "pct": 0.4665,
+    "device": 6720.36
+   }
+  }
+ ],
+ "volume": [
+  {
+   "year": 2016,
+   "knee": 286286,
+   "hip": 134810,
+   "knee_asc": 0,
+   "hip_asc": 0
+  },
+  {
+   "year": 2017,
+   "knee": 292942,
+   "hip": 139797,
+   "knee_asc": 0,
+   "hip_asc": 0
+  },
+  {
+   "year": 2018,
+   "knee": 293892,
+   "hip": 146925,
+   "knee_asc": 0,
+   "hip_asc": 0
+  },
+  {
+   "year": 2019,
+   "knee": 300662,
+   "hip": 154976,
+   "knee_asc": 0,
+   "hip_asc": 0
+  },
+  {
+   "year": 2020,
+   "knee": 231566,
+   "hip": 131529,
+   "knee_asc": 9469,
+   "hip_asc": 0
+  },
+  {
+   "year": 2021,
+   "knee": 256500,
+   "hip": 147499,
+   "knee_asc": 19303,
+   "hip_asc": 7787
+  },
+  {
+   "year": 2022,
+   "knee": 287313,
+   "hip": 158784,
+   "knee_asc": 27603,
+   "hip_asc": 12594
+  },
+  {
+   "year": 2023,
+   "knee": 304222,
+   "hip": 163086,
+   "knee_asc": 36975,
+   "hip_asc": 17250
+  },
+  {
+   "year": 2024,
+   "knee": 300344,
+   "hip": 166514,
+   "knee_asc": 47727,
+   "hip_asc": 22491
+  }
+ ],
+ "outpatient_2025": 286912,
+ "asc_share_2024": 0.15,
+ "sources": {
+  "addp": {
+   "label": "CMS, OPPS final rules, Addendum P (device offsets), 2023 to 2027",
+   "url": "https://www.cms.gov/files/zip/2026-nfrm-opps-addenda.zip"
+  },
+  "ipps": {
+   "label": "CMS, FY2027 IPPS final rule, Tables 1A-1E and 5",
+   "url": "https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2027-ipps-final-rule-home-page"
+  },
+  "asc": {
+   "label": "CMS, CY2027 ASC final rule, Addendum AA",
+   "url": "https://www.cms.gov/medicare/payment/prospective-payment-systems/ambulatory-surgical-center-asc/asc-regulations-and-notices/cms-1850-fc"
+  },
+  "ppas": {
+   "label": "CMS, Medicare Physician & Other Practitioners by Provider and Service, 2016 to 2024",
+   "url": "https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-provider-and-service"
+  },
+  "twotimes": {
+   "label": "CMS, CY2027 two-times file (CY2025 claims, January to September)",
+   "url": "https://www.cms.gov/files/document/cy-2027-opps-preliminary-ratesetting-data-two-times-file-january-september-2025-data.pdf"
+  }
+ }
+}

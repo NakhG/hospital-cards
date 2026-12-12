@@ -1,0 +1,244 @@
+{
+ "code": "93656",
+ "label": "Catheter ablation for atrial fibrillation, hospital outpatient",
+ "apc": "5213",
+ "series": {
+  "93656": [
+   {
+    "rule_year": 2023,
+    "claims_year": 2021,
+    "rate": 23481.29,
+    "device": 11144.22,
+    "pct": 0.4746,
+    "other": 12337.07
+   },
+   {
+    "rule_year": 2024,
+    "claims_year": 2022,
+    "rate": 22652.74,
+    "device": 11262.94,
+    "pct": 0.4972,
+    "other": 11389.8
+   },
+   {
+    "rule_year": 2025,
+    "claims_year": 2023,
+    "rate": 24532.3,
+    "device": 12423.16,
+    "pct": 0.5064,
+    "other": 12109.14
+   },
+   {
+    "rule_year": 2026,
+    "claims_year": 2024,
+    "rate": 26703.99,
+    "device": 14406.8,
+    "pct": 0.5395,
+    "other": 12297.19
+   },
+   {
+    "rule_year": 2027,
+    "claims_year": 2025,
+    "rate": 31251.63,
+    "device": 17966.56,
+    "pct": 0.5749,
+    "other": 13285.07
+   }
+  ],
+  "93653": [
+   {
+    "rule_year": 2023,
+    "claims_year": 2021,
+    "rate": 23481.29,
+    "device": 9218.75,
+    "pct": 0.3926,
+    "other": 14262.54
+   },
+   {
+    "rule_year": 2024,
+    "claims_year": 2022,
+    "rate": 22652.74,
+    "device": 9763.33,
+    "pct": 0.431,
+    "other": 12889.41
+   },
+   {
+    "rule_year": 2025,
+    "claims_year": 2023,
+    "rate": 24532.3,
+    "device": 10858.0,
+    "pct": 0.4426,
+    "other": 13674.3
+   },
+   {
+    "rule_year": 2026,
+    "claims_year": 2024,
+    "rate": 26703.99,
+    "device": 12198.38,
+    "pct": 0.4568,
+    "other": 14505.61
+   },
+   {
+    "rule_year": 2027,
+    "claims_year": 2025,
+    "rate": 31251.63,
+    "device": 14897.65,
+    "pct": 0.4767,
+    "other": 16353.98
+   }
+  ],
+  "93654": [
+   {
+    "rule_year": 2023,
+    "claims_year": 2021,
+    "rate": 23481.29,
+    "device": 10780.26,
+    "pct": 0.4591,
+    "other": 12701.03
+   },
+   {
+    "rule_year": 2024,
+    "claims_year": 2022,
+    "rate": 22652.74,
+    "device": 10447.44,
+    "pct": 0.4612,
+    "other": 12205.3
+   },
+   {
+    "rule_year": 2025,
+    "claims_year": 2023,
+    "rate": 24532.3,
+    "device": 11522.82,
+    "pct": 0.4697,
+    "other": 13009.48
+   },
+   {
+    "rule_year": 2026,
+    "claims_year": 2024,
+    "rate": 26703.99,
+    "device": 12740.47,
+    "pct": 0.4771,
+    "other": 13963.52
+   },
+   {
+    "rule_year": 2027,
+    "claims_year": 2025,
+    "rate": 31251.63,
+    "device": 15213.29,
+    "pct": 0.4868,
+    "other": 16038.34
+   }
+  ]
+ },
+ "peers": {
+  "93653": "Ablation of supraventricular tachycardia",
+  "93654": "Ablation of ventricular tachycardia"
+ },
+ "change": {
+  "rate": 7770,
+  "share_pts": 0.1003,
+  "from_rate": 3688,
+  "from_share": 3135
+ },
+ "mirror": {
+  "codes": 347,
+  "median_pts": 0.0033,
+  "p90_pts": 0.0915,
+  "focus_pts": 0.1003,
+  "percentile": 0.919
+ },
+ "lag": {
+  "cost_2025": 32429,
+  "paid_2025": 24532,
+  "ratio": 1.322,
+  "median_ratio": 1.105,
+  "percentile": 0.812,
+  "codes": 330,
+  "claims_2025": 93503,
+  "paid_2027": 31251.63
+ },
+ "patient": {
+  "copay_cap": 1736,
+  "medicare": 29515.63,
+  "note": "Copayments capped at inpatient deductible of $1,736.00."
+ },
+ "trend": [
+  {
+   "year": 2016,
+   "services": 55007,
+   "allowed": 843923799,
+   "hospitals": 1050
+  },
+  {
+   "year": 2017,
+   "services": 60044,
+   "allowed": 995139873,
+   "hospitals": 1069
+  },
+  {
+   "year": 2018,
+   "services": 66778,
+   "allowed": 1218612409,
+   "hospitals": 1077
+  },
+  {
+   "year": 2019,
+   "services": 74123,
+   "allowed": 1402272284,
+   "hospitals": 1087
+  },
+  {
+   "year": 2020,
+   "services": 66770,
+   "allowed": 1366189903,
+   "hospitals": 1087
+  },
+  {
+   "year": 2021,
+   "services": 80404,
+   "allowed": 1739636029,
+   "hospitals": 1106
+  },
+  {
+   "year": 2022,
+   "services": 87485,
+   "allowed": 1914943441,
+   "hospitals": 1093
+  },
+  {
+   "year": 2023,
+   "services": 96057,
+   "allowed": 2242767938,
+   "hospitals": 1102
+  },
+  {
+   "year": 2024,
+   "services": 112680,
+   "allowed": 2563581106,
+   "hospitals": 1110
+  }
+ ],
+ "sources": {
+  "addp": {
+   "label": "CMS, OPPS final rule Addendum P (device offsets), rule years 2023 to 2027",
+   "url": "https://www.cms.gov/files/zip/2026-nfrm-opps-addenda.zip"
+  },
+  "twotimes": {
+   "label": "CMS, CY2027 two-times file (CY2025 claims, January to September)",
+   "url": "https://www.cms.gov/files/document/cy-2027-opps-preliminary-ratesetting-data-two-times-file-january-september-2025-data.pdf"
+  },
+  "opps": {
+   "label": "CMS, Medicare outpatient hospitals by provider and service, 2016 to 2024",
+   "url": "https://data.cms.gov/provider-summary-by-type-of-service/medicare-outpatient-hospitals/medicare-outpatient-hospitals-by-provider-and-service"
+  },
+  "asc": {
+   "label": "ACC, highlights from the 2026 hospital outpatient final rule (ablation added to the ASC list)",
+   "url": "https://www.acc.org/latest-in-cardiology/articles/2025/12/04/11/10/highlights-from-the-2026-hospital-opps-final-rule"
+  },
+  "fda_pfa": {
+   "label": "ACC, FDA approves a pulsed field ablation system (January 2024)",
+   "url": "https://www.acc.org/latest-in-cardiology/articles/2024/01/31/17/59/fda-update-agency-approves-farapulse-pulsed-field-ablation-system"
+  }
+ },
+ "as_of": "December 2026"
+}

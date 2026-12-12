@@ -1,0 +1,1809 @@
+{
+ "generated": "2026-12-10",
+ "dbt_version": "1.12.6",
+ "counts": {
+  "models": 44,
+  "seeds": 13,
+  "tests": 101,
+  "exports": 14,
+  "by_layer": {
+   "Intermediate": 8,
+   "Marts": 13,
+   "Staging": 23,
+   "Seeds": 13
+  },
+  "tests_by_kind": {
+   "not_null": 55,
+   "unique": 33,
+   "custom check": 7,
+   "accepted_values": 6
+  }
+ },
+ "build": {
+  "at": "2026-12-10T20:26:37.762731Z",
+  "passed": 156,
+  "warned": 2,
+  "failed": 0,
+  "skipped": 0,
+  "warns": [
+   {
+    "test": "assert_worksheet_a_lines_sum_to_subtotal",
+    "message": "Got 270 results, configured to warn if > 0",
+    "meaning": "Filings whose cost lines do not add to the subtotal the hospital itself reported. Kept as filed and counted, not corrected."
+   },
+   {
+    "test": "assert_transplant_organs_balance",
+    "message": "Got 263 results, configured to warn if > 0",
+    "meaning": "Transplant worksheets whose organ counts do not balance. Those hospital-years are left out of per-organ costs."
+   }
+  ],
+  "failures": [],
+  "tests": {
+   "passed": 99,
+   "warned": 2,
+   "failed": 0,
+   "skipped": 0
+  }
+ },
+ "ossie": [
+  {
+   "file": "metrics/devices.ossie.yaml",
+   "name": "device_makers",
+   "metrics": 5,
+   "datasets": 1,
+   "dbt_model": "maker_metrics",
+   "in_build": true
+  },
+  {
+   "file": "metrics/hospital_cards.ossie.yaml",
+   "name": "hospital_cards",
+   "metrics": 14,
+   "datasets": 1,
+   "dbt_model": "hospital_card_metrics",
+   "in_build": true
+  },
+  {
+   "file": "metrics/transplant.ossie.yaml",
+   "name": "transplant_programs",
+   "metrics": 6,
+   "datasets": 1,
+   "dbt_model": "transplant_program_metrics",
+   "in_build": true
+  }
+ ],
+ "sources": {
+  "registry_entries": 35,
+  "by_status": {
+   "verified": 12,
+   "located": 18,
+   "unverified": 1,
+   "loaded": 4
+  },
+  "files_logged": 156,
+  "bytes": 3955586528,
+  "with_hash": 156,
+  "raw_folders_used": 16,
+  "raw_unlogged": [
+   "drugs",
+   "hpt",
+   "impact",
+   "ipps_aor"
+  ],
+  "files_in_used_folders": 69,
+  "bytes_in_used_folders": 3515051616
+ },
+ "coverage": {
+  "tables": 57,
+  "tested": 38,
+  "on_graph": 48,
+  "on_graph_tested": 30,
+  "untested_on_graph": [
+   "county_aliases",
+   "fct_opo_cost_year",
+   "hospital_county_overrides",
+   "int_hcris_fields",
+   "int_program_mix",
+   "medicaid_cut_by_state",
+   "opo_cost_crosswalk",
+   "pharmacy_parents",
+   "pos_termination_codes",
+   "squeeze_assumptions",
+   "stg_340b_contract_pharmacy",
+   "stg_340b_spell",
+   "stg_ahrq_hospital",
+   "stg_device_pma",
+   "stg_hcris_alpha",
+   "stg_hospital_chow",
+   "stg_open_payments_entity",
+   "us_states"
+  ]
+ },
+ "example": {
+  "metric": "supply_share",
+  "yaml": "- name: supply_share\n  expression: {sql: \"SUM(supply_cost) / NULLIF(SUM(operating_expense), 0)\"}\n  description: Supplies and implants as a share of operating expense.\n  datatype: Float\n  custom_extensions:\n    - vendor_name: HC_CARDS\n      data: '{\"label\":\"Supplies and implants\",\"unit\":\"percent\",\"group\":\"Supplies\",\"lo\":0,\"hi\":0.6,\"caveat\":\"Direct cost as a share of operating expense. Moves with service mix: surgical and orthopedic work raises it. Not adjusted for case mix.\",\"basis\":\"of operating expense\",\"short\":\"Supplies\"}'",
+  "sql": [
+   "CASE WHEN COALESCE(central_supply_cost, med_supplies_cost, implant_cost) IS NULL THEN NULL ELSE COALESCE(central_supply_cost, 0) + COALESCE(med_supplies_cost, 0) + COALESCE(implant_cost, 0) END as supply_cost,",
+   "SUM(supply_cost) / NULLIF(SUM(operating_expense), 0) as supply_share,",
+   "coalesce(supply_share < 0 or supply_share > 0.6, false) as supply_share_implausible,"
+  ],
+  "tests": [
+   "not_null on hospital_year_id",
+   "unique on hospital_year_id"
+  ],
+  "upstream": [
+   "fct_hospital_year",
+   "hcris_cells",
+   "int_hcris_fields",
+   "int_hcris_home_office",
+   "int_hcris_report_fields",
+   "stg_cost_report_summary",
+   "stg_hcris_alpha",
+   "stg_hcris_nmrc",
+   "stg_hcris_rpt"
+  ],
+  "site": {
+   "label": "Supplies and implants",
+   "basis": "of operating expense",
+   "caveat": "Direct cost as a share of operating expense. Moves with service mix: surgical and orthopedic work raises it. Not adjusted for case mix."
+  }
+ },
+ "exports": [
+  {
+   "script": "export/export_hospitals.py",
+   "in_build": true,
+   "models": 7,
+   "raw_direct": [],
+   "outputs": [
+    "index",
+    "insights",
+    "meta",
+    "metrics",
+    "peers",
+    "state"
+   ],
+   "runs": [],
+   "imports": [
+    "benchmark"
+   ]
+  },
+  {
+   "script": "export/export_benchmark.py",
+   "in_build": true,
+   "models": 7,
+   "raw_direct": [
+    "drg",
+    "opps"
+   ],
+   "outputs": [
+    "benchmark"
+   ],
+   "runs": [],
+   "imports": []
+  },
+  {
+   "script": "export/export_squeeze.py",
+   "in_build": true,
+   "models": 13,
+   "raw_direct": [],
+   "outputs": [
+    "squeeze/hospitals",
+    "squeeze/services",
+    "squeeze/summary",
+    "squeeze/systems"
+   ],
+   "runs": [],
+   "imports": [
+    "benchmark"
+   ]
+  },
+  {
+   "script": "export/export_transplant.py",
+   "in_build": true,
+   "models": 6,
+   "raw_direct": [],
+   "outputs": [
+    "transplant/by_ccn",
+    "transplant/insights",
+    "transplant/passed_on",
+    "transplant/programs"
+   ],
+   "runs": [],
+   "imports": []
+  },
+  {
+   "script": "export/export_devices.py",
+   "in_build": true,
+   "models": 10,
+   "raw_direct": [],
+   "outputs": [
+    "devices/insights",
+    "devices/makers"
+   ],
+   "runs": [],
+   "imports": []
+  },
+  {
+   "script": "export/export_buyers.py",
+   "in_build": true,
+   "models": 2,
+   "raw_direct": [],
+   "outputs": [
+    "buyers/sales",
+    "buyers/summary"
+   ],
+   "runs": [],
+   "imports": []
+  },
+  {
+   "script": "export/export_implants.py",
+   "in_build": true,
+   "models": 6,
+   "raw_direct": [
+    "drg",
+    "ipps_aor"
+   ],
+   "outputs": [
+    "implants"
+   ],
+   "runs": [
+    "implant_weights_probe.py"
+   ],
+   "imports": []
+  },
+  {
+   "script": "export/export_spending_mix.py",
+   "in_build": true,
+   "models": 3,
+   "raw_direct": [],
+   "outputs": [
+    "inputs/spending_mix"
+   ],
+   "runs": [
+    "spending_mix_probe.py"
+   ],
+   "imports": []
+  },
+  {
+   "script": "export/export_site_of_care.py",
+   "in_build": true,
+   "models": 3,
+   "raw_direct": [
+    "drg",
+    "impact",
+    "ipps_aor",
+    "opps",
+    "opps_rule"
+   ],
+   "outputs": [
+    "inputs/site_of_care"
+   ],
+   "runs": [
+    "site_of_care_probe.py"
+   ],
+   "imports": []
+  },
+  {
+   "script": "export/export_bundle_implants.py",
+   "in_build": true,
+   "models": 3,
+   "raw_direct": [],
+   "outputs": [
+    "inputs/bundle_implants"
+   ],
+   "runs": [
+    "bundle_implant_probe.py"
+   ],
+   "imports": []
+  },
+  {
+   "script": "export/export_equipment.py",
+   "in_build": true,
+   "models": 2,
+   "raw_direct": [],
+   "outputs": [
+    "inputs/equipment"
+   ],
+   "runs": [
+    "equipment_probe.py"
+   ],
+   "imports": []
+  },
+  {
+   "script": "export/export_pricing_power.py",
+   "in_build": true,
+   "models": 0,
+   "raw_direct": [
+    "drugs"
+   ],
+   "outputs": [
+    "drugs/pricing_power"
+   ],
+   "runs": [
+    "generic_pricing_power_review_probe.py",
+    "generic_pricing_power_probe.py"
+   ],
+   "imports": [
+    "drug_fragility_probe"
+   ]
+  },
+  {
+   "script": "export/export_dollar.py",
+   "in_build": true,
+   "models": 0,
+   "raw_direct": [
+    "drugs",
+    "hpt"
+   ],
+   "outputs": [
+    "dollar/keytruda"
+   ],
+   "runs": [],
+   "imports": []
+  },
+  {
+   "script": "export/export_ablation.py",
+   "in_build": true,
+   "models": 0,
+   "raw_direct": [
+    "opps",
+    "opps_rule"
+   ],
+   "outputs": [
+    "dollar/ablation"
+   ],
+   "runs": [],
+   "imports": []
+  },
+  {
+   "script": "probes/drug_fragility_probe.py",
+   "in_build": false,
+   "models": 0,
+   "raw_direct": [
+    "drugs"
+   ],
+   "outputs": [
+    "drugs/fragility"
+   ],
+   "runs": [],
+   "imports": []
+  },
+  {
+   "script": "probes/hpt_field_guide_probe.py",
+   "in_build": false,
+   "models": 2,
+   "raw_direct": [
+    "drg",
+    "hpt"
+   ],
+   "outputs": [
+    "pricefiles"
+   ],
+   "runs": [],
+   "imports": [
+    "hpt_match"
+   ]
+  }
+ ],
+ "quirks": [
+  "Medicare cost reports (HCRIS 2552-10)",
+  "Medicare discharges and services",
+  "Transplant (Worksheet D-4)",
+  "FDA devices",
+  "AHRQ, home office and ownership",
+  "Hospital price transparency files (CMS standard charges, v2)",
+  "Outpatient payment files (OPPS)",
+  "Drug makers, shortages and Part B prices",
+  "CMS parent organization labels lag deals",
+  "Company \"Medicare\" lines that are not Medicare Advantage",
+  "CMS monthly files switch text encoding",
+  "Price-file item lists are catalogs, not usage",
+  "Drug rates posted per vial or per milliliter, read as per billing unit"
+ ],
+ "headlines": [
+  {
+   "label": "Surgery leaving the inpatient admission: implants, supplies and drugs that move with it",
+   "node": "site: inputs/site_of_care",
+   "path": [
+    "fct_hospital_year",
+    "hcris_cells",
+    "int_hcris_fields",
+    "int_hcris_home_office",
+    "int_hcris_report_fields",
+    "raw/cost_report_summary",
+    "raw/drg",
+    "raw/hcris",
+    "raw/impact",
+    "raw/ipps_aor",
+    "raw/opps",
+    "raw/opps_rule",
+    "site: inputs/site_of_care",
+    "site_of_care (runs a probe)",
+    "stg_cost_report_summary",
+    "stg_hcris_alpha",
+    "stg_hcris_nmrc",
+    "stg_hcris_rpt"
+   ],
+   "models": 9,
+   "raw": [
+    "raw/cost_report_summary",
+    "raw/drg",
+    "raw/hcris",
+    "raw/impact",
+    "raw/ipps_aor",
+    "raw/opps",
+    "raw/opps_rule"
+   ]
+  },
+  {
+   "label": "Hospital cards: margins, payer mix, labor, supply and drug costs for every hospital",
+   "node": "site: state",
+   "path": [
+    "dim_hospital_exit",
+    "fct_hospital_year",
+    "fct_supply_spend",
+    "fct_transplant_program_year",
+    "hcris_cells",
+    "hospital_card_metrics",
+    "hospitals",
+    "int_case_mix",
+    "int_hcris_fields",
+    "int_hcris_home_office",
+    "int_hcris_report_fields",
+    "int_program_mix",
+    "pos_termination_codes",
+    "raw/340b",
+    "raw/cost_report_summary",
+    "raw/drg",
+    "raw/hcris",
+    "raw/provider",
+    "site: state",
+    "stg_340b_spell",
+    "stg_cost_report_summary",
+    "stg_hcris_alpha",
+    "stg_hcris_nmrc",
+    "stg_hcris_rpt",
+    "stg_hospital_chow",
+    "stg_pos_hospital"
+   ],
+   "models": 19,
+   "raw": [
+    "raw/340b",
+    "raw/cost_report_summary",
+    "raw/drg",
+    "raw/hcris",
+    "raw/provider"
+   ]
+  },
+  {
+   "label": "Margin stress test: the 2027 340B drug payment cut, hospital by hospital",
+   "node": "site: squeeze/hospitals",
+   "path": [
+    "benchmark",
+    "fct_hospital_squeeze",
+    "fct_hospital_year",
+    "fct_supply_spend",
+    "fct_transplant_program_year",
+    "hcris_cells",
+    "int_case_mix",
+    "int_hcris_fields",
+    "int_hcris_home_office",
+    "int_hcris_report_fields",
+    "int_program_mix",
+    "medicaid_cut_by_state",
+    "pharmacy_parents",
+    "raw/340b",
+    "raw/ahrq",
+    "raw/cost_report_summary",
+    "raw/drg",
+    "raw/hcris",
+    "raw/opps",
+    "raw/opps_impact",
+    "raw/provider",
+    "site: benchmark",
+    "site: squeeze/hospitals",
+    "squeeze",
+    "squeeze_assumptions",
+    "stg_340b_contract_pharmacy",
+    "stg_340b_hospital",
+    "stg_340b_spell",
+    "stg_ahrq_hospital",
+    "stg_cost_report_summary",
+    "stg_hcris_alpha",
+    "stg_hcris_nmrc",
+    "stg_hcris_rpt",
+    "stg_opps_impact_2027"
+   ],
+   "models": 22,
+   "raw": [
+    "raw/340b",
+    "raw/ahrq",
+    "raw/cost_report_summary",
+    "raw/drg",
+    "raw/hcris",
+    "raw/opps",
+    "raw/opps_impact",
+    "raw/provider"
+   ]
+  },
+  {
+   "label": "Device maker recall rates against products on the market",
+   "node": "site: devices/makers",
+   "path": [
+    "devices",
+    "fct_maker_recall_event",
+    "fct_maker_year",
+    "int_device_firm_parent",
+    "int_maker_panel_year",
+    "maker_metrics",
+    "manufacturer_parents",
+    "raw/devices",
+    "site: devices/makers",
+    "stg_device_510k",
+    "stg_device_classification",
+    "stg_device_enforcement",
+    "stg_device_pma",
+    "stg_device_recall",
+    "stg_open_payments_entity",
+    "stg_open_payments_entity_year"
+   ],
+   "models": 13,
+   "raw": [
+    "raw/devices"
+   ]
+  },
+  {
+   "label": "Transplant programs: organ acquisition cost per transplant",
+   "node": "site: transplant/programs",
+   "path": [
+    "county_aliases",
+    "dim_transplant_hospital_opo",
+    "fct_hospital_year",
+    "fct_opo_cost_year",
+    "fct_transplant_program_year",
+    "hcris_cells",
+    "hospital_county_overrides",
+    "int_hcris_fields",
+    "int_hcris_home_office",
+    "int_hcris_report_fields",
+    "opo_cost_crosswalk",
+    "raw/cost_report_summary",
+    "raw/hcris",
+    "raw/opo",
+    "raw/opo_cost",
+    "site: transplant/programs",
+    "stg_cost_report_summary",
+    "stg_hcris_alpha",
+    "stg_hcris_nmrc",
+    "stg_hcris_rpt",
+    "stg_opo",
+    "transplant",
+    "transplant_program_metrics",
+    "us_states"
+   ],
+   "models": 18,
+   "raw": [
+    "raw/cost_report_summary",
+    "raw/hcris",
+    "raw/opo",
+    "raw/opo_cost"
+   ]
+  },
+  {
+   "label": "Follow the dollar: one dose of Keytruda",
+   "node": "site: dollar/keytruda",
+   "path": [
+    "dollar",
+    "raw/drugs",
+    "raw/hpt",
+    "site: dollar/keytruda"
+   ],
+   "models": 0,
+   "raw": [
+    "raw/drugs",
+    "raw/hpt"
+   ]
+  }
+ ],
+ "graph": {
+  "nodes": [
+   {
+    "id": "ablation",
+    "layer": "Export"
+   },
+   {
+    "id": "benchmark",
+    "layer": "Export"
+   },
+   {
+    "id": "bundle_implants (runs a probe)",
+    "layer": "Export"
+   },
+   {
+    "id": "buyers",
+    "layer": "Export"
+   },
+   {
+    "id": "county_aliases",
+    "layer": "Seeds"
+   },
+   {
+    "id": "devices",
+    "layer": "Export"
+   },
+   {
+    "id": "dim_hospital_exit",
+    "layer": "Marts"
+   },
+   {
+    "id": "dim_transplant_hospital_opo",
+    "layer": "Marts"
+   },
+   {
+    "id": "dollar",
+    "layer": "Export"
+   },
+   {
+    "id": "drug_fragility (probe)",
+    "layer": "Export"
+   },
+   {
+    "id": "equipment (runs a probe)",
+    "layer": "Export"
+   },
+   {
+    "id": "fct_hospital_squeeze",
+    "layer": "Marts"
+   },
+   {
+    "id": "fct_hospital_year",
+    "layer": "Marts"
+   },
+   {
+    "id": "fct_maker_recall_event",
+    "layer": "Marts"
+   },
+   {
+    "id": "fct_maker_year",
+    "layer": "Marts"
+   },
+   {
+    "id": "fct_opo_cost_year",
+    "layer": "Marts"
+   },
+   {
+    "id": "fct_supply_spend",
+    "layer": "Marts"
+   },
+   {
+    "id": "fct_transplant_program_year",
+    "layer": "Marts"
+   },
+   {
+    "id": "hcris_cells",
+    "layer": "Seeds"
+   },
+   {
+    "id": "hospital_card_metrics",
+    "layer": "Marts"
+   },
+   {
+    "id": "hospital_county_overrides",
+    "layer": "Seeds"
+   },
+   {
+    "id": "hospitals",
+    "layer": "Export"
+   },
+   {
+    "id": "hpt_field_guide (probe)",
+    "layer": "Export"
+   },
+   {
+    "id": "implants (runs a probe)",
+    "layer": "Export"
+   },
+   {
+    "id": "int_case_mix",
+    "layer": "Intermediate"
+   },
+   {
+    "id": "int_device_firm_parent",
+    "layer": "Intermediate"
+   },
+   {
+    "id": "int_hcris_fields",
+    "layer": "Intermediate"
+   },
+   {
+    "id": "int_hcris_home_office",
+    "layer": "Intermediate"
+   },
+   {
+    "id": "int_hcris_report_fields",
+    "layer": "Intermediate"
+   },
+   {
+    "id": "int_maker_panel_year",
+    "layer": "Intermediate"
+   },
+   {
+    "id": "int_program_mix",
+    "layer": "Intermediate"
+   },
+   {
+    "id": "maker_metrics",
+    "layer": "Marts"
+   },
+   {
+    "id": "manufacturer_parents",
+    "layer": "Seeds"
+   },
+   {
+    "id": "medicaid_cut_by_state",
+    "layer": "Seeds"
+   },
+   {
+    "id": "opo_cost_crosswalk",
+    "layer": "Seeds"
+   },
+   {
+    "id": "pharmacy_parents",
+    "layer": "Seeds"
+   },
+   {
+    "id": "pos_termination_codes",
+    "layer": "Seeds"
+   },
+   {
+    "id": "pricing_power (runs a probe)",
+    "layer": "Export"
+   },
+   {
+    "id": "raw/340b",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/ahrq",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/cost_report_summary",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/devices",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/drg",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/drugs",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/hcris",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/hpt",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/impact",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/ipps_aor",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/opo",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/opo_cost",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/opps",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/opps_impact",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/opps_rule",
+    "layer": "Raw files"
+   },
+   {
+    "id": "raw/provider",
+    "layer": "Raw files"
+   },
+   {
+    "id": "site: benchmark",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: buyers/sales",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: buyers/summary",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: devices/insights",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: devices/makers",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: dollar/ablation",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: dollar/keytruda",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: drugs/fragility",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: drugs/pricing_power",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: implants",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: index",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: inputs/bundle_implants",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: inputs/equipment",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: inputs/site_of_care",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: inputs/spending_mix",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: insights",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: meta",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: metrics",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: peers",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: pricefiles",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: squeeze/hospitals",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: squeeze/services",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: squeeze/summary",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: squeeze/systems",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: state",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: transplant/by_ccn",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: transplant/insights",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: transplant/passed_on",
+    "layer": "Site data"
+   },
+   {
+    "id": "site: transplant/programs",
+    "layer": "Site data"
+   },
+   {
+    "id": "site_of_care (runs a probe)",
+    "layer": "Export"
+   },
+   {
+    "id": "spending_mix (runs a probe)",
+    "layer": "Export"
+   },
+   {
+    "id": "squeeze",
+    "layer": "Export"
+   },
+   {
+    "id": "squeeze_assumptions",
+    "layer": "Seeds"
+   },
+   {
+    "id": "stg_340b_contract_pharmacy",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_340b_hospital",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_340b_spell",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_ahrq_hospital",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_cost_report_summary",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_device_510k",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_device_classification",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_device_enforcement",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_device_pma",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_device_recall",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_hcris_alpha",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_hcris_nmrc",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_hcris_rpt",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_hospital_chow",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_open_payments_entity",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_open_payments_entity_year",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_opo",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_opps_impact_2027",
+    "layer": "Staging"
+   },
+   {
+    "id": "stg_pos_hospital",
+    "layer": "Staging"
+   },
+   {
+    "id": "transplant",
+    "layer": "Export"
+   },
+   {
+    "id": "transplant_program_metrics",
+    "layer": "Marts"
+   },
+   {
+    "id": "us_states",
+    "layer": "Seeds"
+   }
+  ],
+  "edges": [
+   [
+    "ablation",
+    "site: dollar/ablation"
+   ],
+   [
+    "benchmark",
+    "site: benchmark"
+   ],
+   [
+    "bundle_implants (runs a probe)",
+    "site: inputs/bundle_implants"
+   ],
+   [
+    "buyers",
+    "site: buyers/sales"
+   ],
+   [
+    "buyers",
+    "site: buyers/summary"
+   ],
+   [
+    "county_aliases",
+    "dim_transplant_hospital_opo"
+   ],
+   [
+    "devices",
+    "site: devices/insights"
+   ],
+   [
+    "devices",
+    "site: devices/makers"
+   ],
+   [
+    "dim_hospital_exit",
+    "hospitals"
+   ],
+   [
+    "dim_transplant_hospital_opo",
+    "transplant"
+   ],
+   [
+    "dollar",
+    "site: dollar/keytruda"
+   ],
+   [
+    "drug_fragility (probe)",
+    "site: drugs/fragility"
+   ],
+   [
+    "equipment (runs a probe)",
+    "site: inputs/equipment"
+   ],
+   [
+    "fct_hospital_squeeze",
+    "benchmark"
+   ],
+   [
+    "fct_hospital_squeeze",
+    "hpt_field_guide (probe)"
+   ],
+   [
+    "fct_hospital_squeeze",
+    "implants (runs a probe)"
+   ],
+   [
+    "fct_hospital_squeeze",
+    "squeeze"
+   ],
+   [
+    "fct_hospital_year",
+    "benchmark"
+   ],
+   [
+    "fct_hospital_year",
+    "bundle_implants (runs a probe)"
+   ],
+   [
+    "fct_hospital_year",
+    "buyers"
+   ],
+   [
+    "fct_hospital_year",
+    "dim_hospital_exit"
+   ],
+   [
+    "fct_hospital_year",
+    "dim_transplant_hospital_opo"
+   ],
+   [
+    "fct_hospital_year",
+    "equipment (runs a probe)"
+   ],
+   [
+    "fct_hospital_year",
+    "fct_hospital_squeeze"
+   ],
+   [
+    "fct_hospital_year",
+    "fct_supply_spend"
+   ],
+   [
+    "fct_hospital_year",
+    "fct_transplant_program_year"
+   ],
+   [
+    "fct_hospital_year",
+    "hospital_card_metrics"
+   ],
+   [
+    "fct_hospital_year",
+    "hospitals"
+   ],
+   [
+    "fct_hospital_year",
+    "implants (runs a probe)"
+   ],
+   [
+    "fct_hospital_year",
+    "int_program_mix"
+   ],
+   [
+    "fct_hospital_year",
+    "site_of_care (runs a probe)"
+   ],
+   [
+    "fct_hospital_year",
+    "spending_mix (runs a probe)"
+   ],
+   [
+    "fct_hospital_year",
+    "squeeze"
+   ],
+   [
+    "fct_hospital_year",
+    "transplant"
+   ],
+   [
+    "fct_maker_recall_event",
+    "devices"
+   ],
+   [
+    "fct_maker_recall_event",
+    "fct_maker_year"
+   ],
+   [
+    "fct_maker_recall_event",
+    "int_maker_panel_year"
+   ],
+   [
+    "fct_maker_year",
+    "devices"
+   ],
+   [
+    "fct_maker_year",
+    "maker_metrics"
+   ],
+   [
+    "fct_opo_cost_year",
+    "transplant"
+   ],
+   [
+    "fct_supply_spend",
+    "benchmark"
+   ],
+   [
+    "fct_supply_spend",
+    "fct_hospital_squeeze"
+   ],
+   [
+    "fct_supply_spend",
+    "hospitals"
+   ],
+   [
+    "fct_supply_spend",
+    "implants (runs a probe)"
+   ],
+   [
+    "fct_supply_spend",
+    "spending_mix (runs a probe)"
+   ],
+   [
+    "fct_supply_spend",
+    "squeeze"
+   ],
+   [
+    "fct_transplant_program_year",
+    "dim_transplant_hospital_opo"
+   ],
+   [
+    "fct_transplant_program_year",
+    "hospitals"
+   ],
+   [
+    "fct_transplant_program_year",
+    "int_program_mix"
+   ],
+   [
+    "fct_transplant_program_year",
+    "squeeze"
+   ],
+   [
+    "fct_transplant_program_year",
+    "transplant"
+   ],
+   [
+    "fct_transplant_program_year",
+    "transplant_program_metrics"
+   ],
+   [
+    "hcris_cells",
+    "int_hcris_fields"
+   ],
+   [
+    "hospital_card_metrics",
+    "hospitals"
+   ],
+   [
+    "hospital_county_overrides",
+    "dim_transplant_hospital_opo"
+   ],
+   [
+    "hospitals",
+    "site: index"
+   ],
+   [
+    "hospitals",
+    "site: insights"
+   ],
+   [
+    "hospitals",
+    "site: meta"
+   ],
+   [
+    "hospitals",
+    "site: metrics"
+   ],
+   [
+    "hospitals",
+    "site: peers"
+   ],
+   [
+    "hospitals",
+    "site: state"
+   ],
+   [
+    "hpt_field_guide (probe)",
+    "site: pricefiles"
+   ],
+   [
+    "implants (runs a probe)",
+    "site: implants"
+   ],
+   [
+    "int_case_mix",
+    "fct_supply_spend"
+   ],
+   [
+    "int_device_firm_parent",
+    "devices"
+   ],
+   [
+    "int_device_firm_parent",
+    "fct_maker_recall_event"
+   ],
+   [
+    "int_device_firm_parent",
+    "fct_maker_year"
+   ],
+   [
+    "int_device_firm_parent",
+    "int_maker_panel_year"
+   ],
+   [
+    "int_hcris_fields",
+    "int_hcris_report_fields"
+   ],
+   [
+    "int_hcris_home_office",
+    "int_hcris_report_fields"
+   ],
+   [
+    "int_hcris_report_fields",
+    "fct_hospital_year"
+   ],
+   [
+    "int_maker_panel_year",
+    "devices"
+   ],
+   [
+    "int_maker_panel_year",
+    "fct_maker_year"
+   ],
+   [
+    "int_program_mix",
+    "benchmark"
+   ],
+   [
+    "int_program_mix",
+    "hospitals"
+   ],
+   [
+    "int_program_mix",
+    "squeeze"
+   ],
+   [
+    "maker_metrics",
+    "devices"
+   ],
+   [
+    "manufacturer_parents",
+    "devices"
+   ],
+   [
+    "manufacturer_parents",
+    "int_device_firm_parent"
+   ],
+   [
+    "medicaid_cut_by_state",
+    "squeeze"
+   ],
+   [
+    "opo_cost_crosswalk",
+    "fct_opo_cost_year"
+   ],
+   [
+    "pharmacy_parents",
+    "stg_340b_contract_pharmacy"
+   ],
+   [
+    "pos_termination_codes",
+    "dim_hospital_exit"
+   ],
+   [
+    "pricing_power (runs a probe)",
+    "site: drugs/pricing_power"
+   ],
+   [
+    "raw/340b",
+    "stg_340b_contract_pharmacy"
+   ],
+   [
+    "raw/340b",
+    "stg_340b_hospital"
+   ],
+   [
+    "raw/340b",
+    "stg_340b_spell"
+   ],
+   [
+    "raw/ahrq",
+    "stg_ahrq_hospital"
+   ],
+   [
+    "raw/cost_report_summary",
+    "stg_cost_report_summary"
+   ],
+   [
+    "raw/devices",
+    "stg_device_510k"
+   ],
+   [
+    "raw/devices",
+    "stg_device_classification"
+   ],
+   [
+    "raw/devices",
+    "stg_device_enforcement"
+   ],
+   [
+    "raw/devices",
+    "stg_device_pma"
+   ],
+   [
+    "raw/devices",
+    "stg_device_recall"
+   ],
+   [
+    "raw/devices",
+    "stg_open_payments_entity"
+   ],
+   [
+    "raw/devices",
+    "stg_open_payments_entity_year"
+   ],
+   [
+    "raw/drg",
+    "benchmark"
+   ],
+   [
+    "raw/drg",
+    "hpt_field_guide (probe)"
+   ],
+   [
+    "raw/drg",
+    "implants (runs a probe)"
+   ],
+   [
+    "raw/drg",
+    "int_case_mix"
+   ],
+   [
+    "raw/drg",
+    "int_program_mix"
+   ],
+   [
+    "raw/drg",
+    "site_of_care (runs a probe)"
+   ],
+   [
+    "raw/drugs",
+    "dollar"
+   ],
+   [
+    "raw/drugs",
+    "drug_fragility (probe)"
+   ],
+   [
+    "raw/drugs",
+    "pricing_power (runs a probe)"
+   ],
+   [
+    "raw/hcris",
+    "stg_hcris_alpha"
+   ],
+   [
+    "raw/hcris",
+    "stg_hcris_nmrc"
+   ],
+   [
+    "raw/hcris",
+    "stg_hcris_rpt"
+   ],
+   [
+    "raw/hpt",
+    "dollar"
+   ],
+   [
+    "raw/hpt",
+    "hpt_field_guide (probe)"
+   ],
+   [
+    "raw/impact",
+    "site_of_care (runs a probe)"
+   ],
+   [
+    "raw/ipps_aor",
+    "implants (runs a probe)"
+   ],
+   [
+    "raw/ipps_aor",
+    "site_of_care (runs a probe)"
+   ],
+   [
+    "raw/opo",
+    "dim_transplant_hospital_opo"
+   ],
+   [
+    "raw/opo",
+    "stg_opo"
+   ],
+   [
+    "raw/opo_cost",
+    "fct_opo_cost_year"
+   ],
+   [
+    "raw/opps",
+    "ablation"
+   ],
+   [
+    "raw/opps",
+    "benchmark"
+   ],
+   [
+    "raw/opps",
+    "site_of_care (runs a probe)"
+   ],
+   [
+    "raw/opps_impact",
+    "stg_opps_impact_2027"
+   ],
+   [
+    "raw/opps_rule",
+    "ablation"
+   ],
+   [
+    "raw/opps_rule",
+    "site_of_care (runs a probe)"
+   ],
+   [
+    "raw/provider",
+    "int_program_mix"
+   ],
+   [
+    "raw/provider",
+    "stg_hospital_chow"
+   ],
+   [
+    "raw/provider",
+    "stg_pos_hospital"
+   ],
+   [
+    "site: benchmark",
+    "squeeze"
+   ],
+   [
+    "site_of_care (runs a probe)",
+    "site: inputs/site_of_care"
+   ],
+   [
+    "spending_mix (runs a probe)",
+    "site: inputs/spending_mix"
+   ],
+   [
+    "squeeze",
+    "site: squeeze/hospitals"
+   ],
+   [
+    "squeeze",
+    "site: squeeze/services"
+   ],
+   [
+    "squeeze",
+    "site: squeeze/summary"
+   ],
+   [
+    "squeeze",
+    "site: squeeze/systems"
+   ],
+   [
+    "squeeze_assumptions",
+    "squeeze"
+   ],
+   [
+    "stg_340b_contract_pharmacy",
+    "fct_hospital_squeeze"
+   ],
+   [
+    "stg_340b_contract_pharmacy",
+    "squeeze"
+   ],
+   [
+    "stg_340b_hospital",
+    "fct_hospital_squeeze"
+   ],
+   [
+    "stg_340b_hospital",
+    "spending_mix (runs a probe)"
+   ],
+   [
+    "stg_340b_spell",
+    "hospitals"
+   ],
+   [
+    "stg_340b_spell",
+    "squeeze"
+   ],
+   [
+    "stg_ahrq_hospital",
+    "benchmark"
+   ],
+   [
+    "stg_ahrq_hospital",
+    "hpt_field_guide (probe)"
+   ],
+   [
+    "stg_ahrq_hospital",
+    "implants (runs a probe)"
+   ],
+   [
+    "stg_ahrq_hospital",
+    "squeeze"
+   ],
+   [
+    "stg_cost_report_summary",
+    "fct_hospital_year"
+   ],
+   [
+    "stg_device_510k",
+    "devices"
+   ],
+   [
+    "stg_device_510k",
+    "int_device_firm_parent"
+   ],
+   [
+    "stg_device_510k",
+    "int_maker_panel_year"
+   ],
+   [
+    "stg_device_classification",
+    "fct_maker_recall_event"
+   ],
+   [
+    "stg_device_classification",
+    "int_maker_panel_year"
+   ],
+   [
+    "stg_device_enforcement",
+    "fct_maker_recall_event"
+   ],
+   [
+    "stg_device_pma",
+    "int_device_firm_parent"
+   ],
+   [
+    "stg_device_pma",
+    "int_maker_panel_year"
+   ],
+   [
+    "stg_device_recall",
+    "devices"
+   ],
+   [
+    "stg_device_recall",
+    "fct_maker_recall_event"
+   ],
+   [
+    "stg_device_recall",
+    "int_device_firm_parent"
+   ],
+   [
+    "stg_hcris_alpha",
+    "int_hcris_home_office"
+   ],
+   [
+    "stg_hcris_nmrc",
+    "benchmark"
+   ],
+   [
+    "stg_hcris_nmrc",
+    "bundle_implants (runs a probe)"
+   ],
+   [
+    "stg_hcris_nmrc",
+    "fct_transplant_program_year"
+   ],
+   [
+    "stg_hcris_nmrc",
+    "implants (runs a probe)"
+   ],
+   [
+    "stg_hcris_nmrc",
+    "int_hcris_fields"
+   ],
+   [
+    "stg_hcris_nmrc",
+    "int_program_mix"
+   ],
+   [
+    "stg_hcris_nmrc",
+    "site_of_care (runs a probe)"
+   ],
+   [
+    "stg_hcris_nmrc",
+    "squeeze"
+   ],
+   [
+    "stg_hcris_rpt",
+    "benchmark"
+   ],
+   [
+    "stg_hcris_rpt",
+    "bundle_implants (runs a probe)"
+   ],
+   [
+    "stg_hcris_rpt",
+    "fct_transplant_program_year"
+   ],
+   [
+    "stg_hcris_rpt",
+    "implants (runs a probe)"
+   ],
+   [
+    "stg_hcris_rpt",
+    "int_hcris_report_fields"
+   ],
+   [
+    "stg_hcris_rpt",
+    "int_program_mix"
+   ],
+   [
+    "stg_hcris_rpt",
+    "site_of_care (runs a probe)"
+   ],
+   [
+    "stg_hcris_rpt",
+    "squeeze"
+   ],
+   [
+    "stg_hospital_chow",
+    "buyers"
+   ],
+   [
+    "stg_hospital_chow",
+    "dim_hospital_exit"
+   ],
+   [
+    "stg_hospital_chow",
+    "equipment (runs a probe)"
+   ],
+   [
+    "stg_open_payments_entity",
+    "devices"
+   ],
+   [
+    "stg_open_payments_entity",
+    "fct_maker_year"
+   ],
+   [
+    "stg_open_payments_entity",
+    "int_device_firm_parent"
+   ],
+   [
+    "stg_open_payments_entity_year",
+    "devices"
+   ],
+   [
+    "stg_open_payments_entity_year",
+    "fct_maker_year"
+   ],
+   [
+    "stg_opo",
+    "dim_transplant_hospital_opo"
+   ],
+   [
+    "stg_opo",
+    "transplant"
+   ],
+   [
+    "stg_opps_impact_2027",
+    "squeeze"
+   ],
+   [
+    "stg_pos_hospital",
+    "dim_hospital_exit"
+   ],
+   [
+    "transplant",
+    "site: transplant/by_ccn"
+   ],
+   [
+    "transplant",
+    "site: transplant/insights"
+   ],
+   [
+    "transplant",
+    "site: transplant/passed_on"
+   ],
+   [
+    "transplant",
+    "site: transplant/programs"
+   ],
+   [
+    "transplant_program_metrics",
+    "transplant"
+   ],
+   [
+    "us_states",
+    "dim_transplant_hospital_opo"
+   ]
+  ]
+ }
+}

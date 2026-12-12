@@ -1,0 +1,422 @@
+{
+ "drug": {
+  "name": "Keytruda",
+  "generic": "pembrolizumab",
+  "maker": "Merck",
+  "hcpcs": "J9271",
+  "dose_mg": 200,
+  "dose_label": "one 200 mg infusion, given every three weeks"
+ },
+ "per_mg": {
+  "payment_limit": 62.253,
+  "asp": 58.7292
+ },
+ "upstream": {
+  "wac": {
+   "value": 12517.44,
+   "tier": "measured",
+   "src": "wac"
+  },
+  "asp": {
+   "value": 11745.85,
+   "tier": "measured",
+   "src": "asp"
+  },
+  "payment_limit": {
+   "value": 12450.6,
+   "tier": "measured",
+   "src": "asp6"
+  },
+  "rate340_2027": {
+   "value": 8457.01,
+   "tier": "measured",
+   "src": "rule2027"
+  },
+  "cost_non": {
+   "low": 11745.85,
+   "high": 12517.44,
+   "tier": "estimate",
+   "src": "asp"
+  },
+  "cost340": {
+   "low": 9032.56,
+   "high": 9625.91,
+   "tier": "estimate",
+   "src": "ceiling"
+  },
+  "survey340": {
+   "value": 7822.74,
+   "tier": "estimate",
+   "src": "survey"
+  },
+  "discounts": {
+   "value": 771.59,
+   "tier": "measured",
+   "src": "asp"
+  }
+ },
+ "commercial": {
+  "contracts": 265,
+  "hospitals": 80,
+  "systems": 2,
+  "rows": 928,
+  "dropped": 26,
+  "p25": 1.335,
+  "p50": 1.819,
+  "p75": 2.548,
+  "sensitivity": {
+   "one rate per system, payer and plan (used)": 1.819,
+   "one rate per system and payer": 1.987,
+   "every hospital's copy counted": 1.931,
+   "no cleaning beyond the unit rule": 1.771,
+   "rates posted per billing unit only": 1.712,
+   "first system only": 1.744,
+   "second system only": 1.961
+  },
+  "median_range": [
+   1.712,
+   1.987
+  ],
+  "ma_check": 1.129,
+  "ma_contracts": 153
+ },
+ "scenarios": [
+  {
+   "id": "medicare",
+   "label": "Medicare, hospital outside 340B",
+   "year": 2026,
+   "allowed": 12450.6,
+   "allowed_range": null,
+   "inflow": [
+    {
+     "id": "medicare",
+     "label": "Medicare",
+     "value": 9761.27,
+     "tier": "measured",
+     "src": "seq"
+    },
+    {
+     "id": "patient",
+     "label": "Patient or supplemental plan (20%)",
+     "value": 2490.12,
+     "tier": "measured",
+     "src": "coins"
+    }
+   ],
+   "received": 12251.39,
+   "withheld": 199.21,
+   "buy": {
+    "low": 11745.85,
+    "high": 12517.44,
+    "tier": "estimate",
+    "note": "Not public. From ASP, the average that buyers outside 340B pay after discounts and rebates, to the list price. A single hospital's price depends on its GPO and wholesaler terms.",
+    "via": "wholesaler"
+   },
+   "margin": {
+    "low": -266.05,
+    "high": 505.54,
+    "tier": "estimate"
+   },
+   "note": null
+  },
+  {
+   "id": "commercial",
+   "label": "Commercial, hospital outside 340B",
+   "year": 2026,
+   "allowed": 21365.7,
+   "allowed_range": [
+    15680.71,
+    29928.42
+   ],
+   "inflow": [
+    {
+     "id": "insurer",
+     "label": "Insurer and patient (posted rate)",
+     "value": 21365.7,
+     "tier": "measured",
+     "src": "hpt"
+    }
+   ],
+   "received": 21365.7,
+   "withheld": 0,
+   "buy": {
+    "low": 11745.85,
+    "high": 12517.44,
+    "tier": "estimate",
+    "note": "Not public. From ASP, the average that buyers outside 340B pay after discounts and rebates, to the list price. A single hospital's price depends on its GPO and wholesaler terms.",
+    "via": "wholesaler"
+   },
+   "margin": {
+    "low": 8848.26,
+    "high": 9619.85,
+    "tier": "estimate"
+   },
+   "note": null
+  },
+  {
+   "id": "medicare340",
+   "label": "Medicare, 340B hospital, 2026",
+   "year": 2026,
+   "allowed": 12450.6,
+   "allowed_range": null,
+   "inflow": [
+    {
+     "id": "medicare",
+     "label": "Medicare",
+     "value": 9761.27,
+     "tier": "measured",
+     "src": "seq"
+    },
+    {
+     "id": "patient",
+     "label": "Patient or supplemental plan (20%)",
+     "value": 2490.12,
+     "tier": "measured",
+     "src": "coins"
+    }
+   ],
+   "received": 12251.39,
+   "withheld": 199.21,
+   "buy": {
+    "low": 9032.56,
+    "high": 9625.91,
+    "tier": "estimate",
+    "note": "Not public. Assumed: about the legal ceiling price, with no deeper discount for Keytruda. The ceiling is at least 23.1% below the maker's average manufacturer price (AMP), taken to lie between ASP and list. Lower if Keytruda's price rose faster than inflation.",
+    "via": "340B"
+   },
+   "margin": {
+    "low": 2625.48,
+    "high": 3218.83,
+    "tier": "estimate"
+   },
+   "note": null
+  },
+  {
+   "id": "medicare340_2027",
+   "label": "Medicare, 340B hospital, 2027, bought through 340B",
+   "year": 2027,
+   "allowed": 8457.01,
+   "allowed_range": null,
+   "inflow": [
+    {
+     "id": "medicare",
+     "label": "Medicare",
+     "value": 6630.3,
+     "tier": "measured",
+     "src": "seq"
+    },
+    {
+     "id": "patient",
+     "label": "Patient or supplemental plan (20%)",
+     "value": 1691.4,
+     "tier": "measured",
+     "src": "coins"
+    }
+   ],
+   "received": 8321.7,
+   "withheld": 135.31,
+   "buy": {
+    "low": 9032.56,
+    "high": 9625.91,
+    "tier": "estimate",
+    "note": "Not public. Assumed: about the legal ceiling price, with no deeper discount for Keytruda. The ceiling is at least 23.1% below the maker's average manufacturer price (AMP), taken to lie between ASP and list. Lower if Keytruda's price rose faster than inflation.",
+    "via": "340B"
+   },
+   "margin": {
+    "low": -1304.21,
+    "high": -710.86,
+    "tier": "estimate"
+   },
+   "note": "From January 2027 Medicare pays ASP minus 28% for drugs a hospital bought through 340B. CMS raises payment for other outpatient services by the same total amount, spread across all hospitals."
+  },
+  {
+   "id": "medicare340_2027_out",
+   "label": "Medicare, 340B hospital, 2027, bought outside 340B",
+   "year": 2027,
+   "allowed": 12450.6,
+   "allowed_range": null,
+   "inflow": [
+    {
+     "id": "medicare",
+     "label": "Medicare",
+     "value": 9761.27,
+     "tier": "measured",
+     "src": "seq"
+    },
+    {
+     "id": "patient",
+     "label": "Patient or supplemental plan (20%)",
+     "value": 2490.12,
+     "tier": "measured",
+     "src": "coins"
+    }
+   ],
+   "received": 12251.39,
+   "withheld": 199.21,
+   "buy": {
+    "low": 12267.09,
+    "high": 12517.44,
+    "tier": "estimate",
+    "note": "Not public. The 340B law bars disproportionate share, children's and free-standing cancer hospitals from buying these drugs through a group purchasing organization (GPO), so doses they buy outside 340B come at about list price, or up to about 2% less with prompt-payment terms (assumed).",
+    "via": "wholesaler"
+   },
+   "margin": {
+    "low": -266.05,
+    "high": -15.7,
+    "tier": "estimate"
+   },
+   "note": "The final rule pays drugs bought outside 340B at ASP plus 6%, for 340B and other hospitals alike. The claim carries a new ND modifier instead of the JG modifier that marks a 340B dose."
+  },
+  {
+   "id": "commercial340",
+   "label": "Commercial, 340B hospital",
+   "year": 2026,
+   "allowed": 21365.7,
+   "allowed_range": [
+    15680.71,
+    29928.42
+   ],
+   "inflow": [
+    {
+     "id": "insurer",
+     "label": "Insurer and patient (posted rate)",
+     "value": 21365.7,
+     "tier": "measured",
+     "src": "hpt"
+    }
+   ],
+   "received": 21365.7,
+   "withheld": 0,
+   "buy": {
+    "low": 9032.56,
+    "high": 9625.91,
+    "tier": "estimate",
+    "note": "Not public. Assumed: about the legal ceiling price, with no deeper discount for Keytruda. The ceiling is at least 23.1% below the maker's average manufacturer price (AMP), taken to lie between ASP and list. Lower if Keytruda's price rose faster than inflation.",
+    "via": "340B"
+   },
+   "margin": {
+    "low": 11739.79,
+    "high": 12333.14,
+    "tier": "estimate"
+   },
+   "note": "Commercial rates are set in each insurer's contract. Some insurers pay less for claims marked as 340B; this assumes the same posted rate."
+  }
+ ],
+ "choice2027": {
+  "y2026": {
+   "low": 2625.48,
+   "high": 3218.83,
+   "tier": "estimate"
+  },
+  "through": {
+   "low": -1304.21,
+   "high": -710.86,
+   "tier": "estimate"
+  },
+  "outside": {
+   "low": -266.05,
+   "high": -15.7,
+   "tier": "estimate"
+  },
+  "stay_loss": 3929.69,
+  "lost": [
+   2641.18,
+   3484.88
+  ],
+  "breakeven": [
+   8337.4,
+   8587.75
+  ],
+  "advantage": [
+   444.81,
+   1288.51
+  ]
+ },
+ "changes": [
+  {
+   "date": "2027",
+   "what": "Medicare pays ASP minus 28% for drugs a hospital bought through 340B, down from ASP plus 6%, and ASP plus 6% for drugs bought outside it. Rural sole community hospitals, children's hospitals and cancer hospitals paid outside the usual outpatient system are exempt. Payment for other outpatient services rises an estimated 7.5% to keep total spending level.",
+   "src": "fr2027"
+  },
+  {
+   "date": "2028",
+   "what": "Merck's annual report lists 2028 for Keytruda's key U.S. patent and expects biosimilar competition from then. Keytruda Qlex, the version injected under the skin, has U.S. patent protection listed to 2043 and the same list price per dose.",
+   "src": "merck10k"
+  },
+  {
+   "date": "2028",
+   "what": "Keytruda is not among the 15 drugs CMS selected in January 2026 for Medicare price negotiation, with prices taking effect in 2028.",
+   "src": "ipay2028"
+  }
+ ],
+ "inflation": {
+  "asp_growth": 0.239,
+  "cpi_growth": 0.302,
+  "since": "2019",
+  "to": "2026",
+  "src": "cpi"
+ },
+ "survey": {
+  "response_340b": 0.286,
+  "note": "28.6% of eligible 340B hospitals reported costs"
+ },
+ "sources": {
+  "wac": {
+   "label": "Merck, Keytruda cost information (list price, current as of September 2026)",
+   "url": "https://www.keytruda.com/financial-support/"
+  },
+  "qlex": {
+   "label": "Merck, Keytruda Qlex cost information",
+   "url": "https://www.keytruda.com/qlex/cost/"
+  },
+  "asp": {
+   "label": "CMS, Medicare Part B drug payment limit files (October 2026)",
+   "url": "https://www.cms.gov/medicare/payment/part-b-drugs/asp-pricing-files"
+  },
+  "asp6": {
+   "label": "CMS, average sales price: Part B payment limit is ASP plus 6%",
+   "url": "https://www.cms.gov/medicare/payment/fee-for-service-providers/part-b-drugs/average-drug-sales-price"
+  },
+  "coins": {
+   "label": "Medicare.gov, Part B costs: usually 20% coinsurance after the deductible",
+   "url": "https://www.medicare.gov/basics/costs/medicare-costs"
+  },
+  "seq": {
+   "label": "American College of Physicians, how the 2% sequestration cut applies (Medicare's share only)",
+   "url": "https://www.acponline.org/running_practice/payment_coding/medicare/sequestration_rules_medicare.htm"
+  },
+  "rule2027": {
+   "label": "CMS, CY2027 outpatient payment final rule fact sheet (November 4, 2026)",
+   "url": "https://www.cms.gov/newsroom/fact-sheets/calendar-year-2027-hospital-outpatient-prospective-payment-system-opps-ambulatory-surgical-center-0"
+  },
+  "survey": {
+   "label": "CMS, outpatient drug acquisition cost survey, technical report (Table 7)",
+   "url": "https://www.cms.gov/files/document/opps-drug-acquisition-cost-survey-technical-report.pdf"
+  },
+  "ceiling": {
+   "label": "42 U.S.C. 256b (340B ceiling price) and 1396r-8(c) (Medicaid rebate of at least 23.1% of AMP)",
+   "url": "https://www.law.cornell.edu/uscode/text/42/256b"
+  },
+  "fr2027": {
+   "label": "CY2027 outpatient payment final rule, Federal Register 91 FR 70284 (November 6, 2026)",
+   "url": "https://www.federalregister.gov/d/2026-22739"
+  },
+  "ipay2028": {
+   "label": "CMS, drugs selected for Medicare price negotiation, initial price applicability year 2028",
+   "url": "https://www.cms.gov/files/document/factsheet-medicare-negotiation-selected-drug-list-ipay-2028.pdf"
+  },
+  "cpi": {
+   "label": "BLS, consumer price index for all urban consumers (CUUR0000SA0)",
+   "url": "https://data.bls.gov/timeseries/CUUR0000SA0"
+  },
+  "merck10k": {
+   "label": "Merck, 2025 annual report (Form 10-K): patent table and biosimilar risk",
+   "url": "https://www.merck.com/wp-content/uploads/sites/124/2026/02/MRK-12.31.2025-10K-FINAL.pdf"
+  },
+  "hpt": {
+   "label": "Hospital price files posted under the federal price transparency rule (two large nonprofit systems)",
+   "url": null
+  }
+ },
+ "as_of": "December 2026"
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hospital Supply Spending</title>
+  <meta name="description" content="What US hospitals spend on supplies, drugs and equipment against comparable hospitals, built from public Medicare cost reports: where the gaps are, how margins hold up as costs rise and Medicaid is cut, and what follows hospital sales, device recalls and organ procurement.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site">
+    <a class="brand" href="#/">Hospital Supply Spending</a>
+    <nav id="nav" class="nav" aria-label="Sections"></nav>
+    <div class="search">
+      <label for="q" class="sr">Find a hospital</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Find a hospital by name, city or state">
+      <ul id="results" class="results" hidden></ul>
+    </div>
+  </header>
+
+  <main id="app" aria-live="polite"></main>
+
+  <aside id="drawer" class="drawer" hidden aria-label="How this number is made">
+    <button class="close" id="drawer-close" aria-label="Close">Close</button>
+    <div id="drawer-body"></div>
+  </aside>
+
+  <footer class="site" id="footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@6.0.0/dist/echarts.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

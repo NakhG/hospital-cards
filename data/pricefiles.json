@@ -1,0 +1,223 @@
+{
+ "files": 119,
+ "classes": [
+  "national or Blue carrier",
+  "rented network",
+  "other regional plan",
+  "Medicaid, Medicare Advantage, medical-group or prison plan"
+ ],
+ "grid": {
+  "commonspirit": {
+   "every row": {
+    "rows": 335,
+    "hospitals": 34,
+    "row_median": 1.272,
+    "p25": 0.559,
+    "p75": 2.079,
+    "hospital_median": 1.239,
+    "est_share": 0.624
+   },
+   "filtered": {
+    "rows": 157,
+    "hospitals": 27,
+    "row_median": 1.665,
+    "p25": 0.326,
+    "p75": 2.504,
+    "hospital_median": 0.652,
+    "est_share": 0.567
+   },
+   "national or Blue carrier": {
+    "rows": 83,
+    "hospitals": 16,
+    "row_median": 2.462,
+    "p25": 1.883,
+    "p75": 2.878,
+    "hospital_median": 2.209,
+    "est_share": 0.602
+   },
+   "rented network": {
+    "rows": 2,
+    "hospitals": 2,
+    "row_median": 1.836,
+    "p25": 1.636,
+    "p75": 2.036,
+    "hospital_median": 1.836,
+    "est_share": 0.5
+   },
+   "other regional plan": {
+    "rows": 34,
+    "hospitals": 17,
+    "row_median": 0.573,
+    "p25": 0.243,
+    "p75": 2.083,
+    "hospital_median": 0.445,
+    "est_share": 0.559
+   },
+   "Medicaid, Medicare Advantage, medical-group or prison plan": {
+    "rows": 38,
+    "hospitals": 14,
+    "row_median": 0.276,
+    "p25": 0.197,
+    "p75": 0.358,
+    "hospital_median": 0.215,
+    "est_share": 0.5
+   }
+  },
+  "providence": {
+   "every row": {
+    "rows": 182,
+    "hospitals": 26,
+    "row_median": 2.375,
+    "p25": 1.904,
+    "p75": 2.999,
+    "hospital_median": 2.538,
+    "est_share": 0.412
+   },
+   "filtered": {
+    "rows": 182,
+    "hospitals": 26,
+    "row_median": 2.375,
+    "p25": 1.904,
+    "p75": 2.999,
+    "hospital_median": 2.538,
+    "est_share": 0.412
+   },
+   "national or Blue carrier": {
+    "rows": 113,
+    "hospitals": 25,
+    "row_median": 2.458,
+    "p25": 2.019,
+    "p75": 2.989,
+    "hospital_median": 2.432,
+    "est_share": 0.416
+   },
+   "rented network": {
+    "rows": 8,
+    "hospitals": 4,
+    "row_median": 4.228,
+    "p25": 1.797,
+    "p75": 6.767,
+    "hospital_median": 4.289,
+    "est_share": 0.25
+   },
+   "other regional plan": {
+    "rows": 61,
+    "hospitals": 22,
+    "row_median": 2.054,
+    "p25": 1.689,
+    "p75": 2.916,
+    "hospital_median": 1.983,
+    "est_share": 0.426
+   },
+   "Medicaid, Medicare Advantage, medical-group or prison plan": {
+    "rows": 0
+   }
+  }
+ },
+ "pool": {
+  "every row": {
+   "rows": 517,
+   "hospitals": 60,
+   "row_median": 1.677,
+   "p25": 0.992,
+   "p75": 2.511,
+   "hospital_median": 1.833,
+   "est_share": 0.549
+  },
+  "filtered": {
+   "rows": 339,
+   "hospitals": 53,
+   "row_median": 2.171,
+   "p25": 1.245,
+   "p75": 2.778,
+   "hospital_median": 1.934,
+   "est_share": 0.484
+  },
+  "national or Blue carrier": {
+   "rows": 196,
+   "hospitals": 41,
+   "row_median": 2.462,
+   "p25": 1.989,
+   "p75": 2.955,
+   "hospital_median": 2.353,
+   "est_share": 0.495
+  },
+  "rented network": {
+   "rows": 10,
+   "hospitals": 6,
+   "row_median": 2.055,
+   "p25": 1.786,
+   "p75": 6.706,
+   "hospital_median": 3.956,
+   "est_share": 0.3
+  },
+  "other regional plan": {
+   "rows": 95,
+   "hospitals": 39,
+   "row_median": 1.992,
+   "p25": 1.003,
+   "p75": 2.437,
+   "hospital_median": 1.759,
+   "est_share": 0.474
+  },
+  "Medicaid, Medicare Advantage, medical-group or prison plan": {
+   "rows": 38,
+   "hospitals": 14,
+   "row_median": 0.276,
+   "p25": 0.197,
+   "p75": 0.358,
+   "hospital_median": 0.215,
+   "est_share": 0.5
+  }
+ },
+ "ma_sys": {
+  "commonspirit": {
+   "rows": 339,
+   "hospitals": 34,
+   "row_median": 0.206,
+   "p25": 0.157,
+   "p75": 0.297,
+   "hospital_median": 0.205,
+   "est_share": 0.581
+  },
+  "providence": {
+   "rows": 336,
+   "hospitals": 26,
+   "row_median": 1.031,
+   "p25": 1.0,
+   "p75": 1.067,
+   "hospital_median": 1.031,
+   "est_share": 0.366
+  }
+ },
+ "placeholder_share": {
+  "commonspirit": 0.30816722526018697,
+  "providence": 0.0
+ },
+ "placeholder_vs_inuse": 1.3,
+ "placeholder_pairs": 4,
+ "perdiem_share": 0.122,
+ "shared_all": 0.296,
+ "shared_commercial": 0.023,
+ "locations": 119,
+ "naive_matched": 102,
+ "naive_outside": 30,
+ "product_pairs": 54,
+ "product_spread": 1.29,
+ "product_p75": 1.39,
+ "placeholder_same_file": 1.8,
+ "nat_placeholder": {
+  "rows": 106,
+  "hospitals": 25,
+  "row_median": 1.26,
+  "p25": 1.032,
+  "p75": 1.59,
+  "hospital_median": 1.237,
+  "est_share": 0.585
+ },
+ "nat_any_cs": 34,
+ "low_cs": 59,
+ "low_cs_ma": 30,
+ "cs_rows": 335,
+ "cs_placeholders": 141
+}

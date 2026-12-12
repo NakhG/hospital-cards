@@ -1,0 +1,1 @@
+{"before_margin_median_sold":-0.075,"expected_rate":0.008,"margin_median_unsold":-0.038,"matched_sales":128,"median_gap_years":3,"observed":140,"public_takeovers":13,"rate":0.021,"rate_ci":[0.007,0.061],"sales":244,"signal_counts":{"bills":1,"cash":0,"margin":3,"revenue":2},"unobserved":91,"warning":3,"window":["2019-01-01","2024-06-30"]}
