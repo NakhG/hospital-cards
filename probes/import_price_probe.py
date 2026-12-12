@@ -79,7 +79,6 @@ def main():
             "china_uv": cv / cq if cq else None, "other_uv": ov / oq if oq else None,
             "by_partner": {names.get(r["partnerCode"], str(r["partnerCode"])): {"value": v(r), "qty": q(r), "uv": v(r) / q(r) if q(r) else None} for r in top},
             "qty_coverage": sum(v(r) for r in parts if q(r)) / tv if tv else None,
-            "qty_coverage": sum(v(r) for r in parts if q(r)) / tv if tv else None,
             "est_share": sum(v(r) for r in parts if r.get("isAltQtyEstimated")) / tv if tv else None,
         }
     print(hs, "months", len(series), "| unit codes (code, estimated) by partner-row:", dict(units))
