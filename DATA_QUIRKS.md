@@ -123,3 +123,8 @@ Traps found in the public data. Each was found the hard way; check here before t
 **Symptom:** quarterly report counts for a new device correlate 0.75 to 0.99 with the maker's revenue.
 **Mechanism:** both are rising ramps after launch; any two S-curves correlate. Counts by event date are also short in the latest two quarters because reports keep arriving, and a device's mix of injury and malfunction reports drifts as use spreads.
 **How to detect:** detrend or use the plateau only; compare a "lead" against the always-up base rate; count by date received for recent quarters; filter to the device's own product code (brand searches pick up mapping systems and sheaths).
+
+## Import customs value excludes the tariff, and one HS code holds very different products
+- **Symptom:** after a 100% tariff, the unit value of Chinese syringes in US import data falls instead of doubling; "all other countries" syringes cost ten times China's.
+- **Mechanism:** customs value is what the exporter is paid, before US duty, so it shows absorption by the seller, not the price the buyer pays. HS 9018.31 pools $0.05 disposable syringes with $0.70 to $4 prefilled and specialty syringes (Mexico, Italy, Switzerland, Israel), so a shift in which country ships changes the average with no price change. Comtrade also leaves quantity blank (unit code -1) for some partner-years (China 2019, every partner in 2022 for 9018.31).
+- **Detect:** compute unit value per partner, never pooled; compare partners only within a price band; add duty by arithmetic (value x (1 + rate)) and label it; print the unit code per partner-month and drop months with no quantity.
