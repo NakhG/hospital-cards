@@ -107,7 +107,7 @@ async function renderHome() {
     getJSON("data/buyers/summary.json"), getJSON("data/buyers/sales.json"),
     getJSON("data/transplant/insights.json").catch(() => null), getJSON("data/devices/insights.json").catch(() => null), getJSON("data/benchmark.json"),
     opt("data/inputs/site_of_care.json"), opt("data/inputs/bundle_implants.json"), opt("data/inputs/equipment.json"), opt("data/implants.json"), opt("data/drugs/pricing_power.json"), opt("data/inputs/spending_mix.json")]);
-  const [AB, JT, KT, ARC] = await Promise.all(["data/dollar/ablation.json", "data/dollar/joint.json", "data/dollar/keytruda.json", "data/architecture.json"].map(opt));
+  const [AB, JT, ARC] = await Promise.all(["data/dollar/ablation.json", "data/dollar/joint.json", "data/architecture.json"].map(opt));
   const BM = bench.summary;
   if (token !== homeToken || location.hash.split("/")[1]) return;
   const { summary } = sq;
@@ -164,12 +164,17 @@ async function renderHome() {
   // The findings, one line each, newest policy first. Numbers come from each memo's own data file.
   const bn = (v) => money(v, v >= 1e9 ? 1 : 0), pr = (v) => `${Math.round(Math.abs(v) * 100)}%`;
   const found = [];
+  let socStory = null;
   if (SOC) {
     const F = SOC.families, w = (y) => F.filter((f) => f.wave === y).reduce((a, f) => a + f.implant_total + f.supply_total + f.drug_total, 0);
     const tv = F.find((f) => f.family === "Catheter heart valve replacement and repair");
     // Against a control: traditional Medicare inpatient counts fell for every kind of case as patients moved to Medicare Advantage.
     const P = SOC.precedent || {}, hk = P["Hip and knee replacement"], io = P["Surgery still inpatient-only"];
     const hkFall = hk && io && hk["2017"] && io["2017"] && hk["2024"] && io["2024"] ? [hk["2024"] / hk["2017"] - 1, io["2024"] / io["2017"] - 1] : null;
+    if (hkFall) socStory = ["#/site-of-care", "Surgery leaving the hospital · implant makers and surgery centers",
+      "When Medicare lets surgery leave the hospital admission, inpatient cases fall fast and the implant dollars follow",
+      `After hip and knee replacement got that permission, traditional Medicare's inpatient hip and knee cases fell ${pr(hkFall[0])} from 2017 to 2024, against ${pr(hkFall[1])} for surgery that stayed inpatient-only. The heart and brain surgery expected next carries ${bn(w(2028))} a year of implants, supplies and drugs${tv ? `, ${bn(tv.implant_total)} of it in catheter heart valves and valve repair clips` : ""}.`,
+      "Follow the surgery →"];
     found.push(["#/site-of-care", "Surgery leaving the hospital admission", `Inpatient stays for the surgery Medicare also pays as outpatient from 2027 use ${bn(w(2027))} a year of implants, supplies and drugs, mostly in complex stays that will stay inpatient; the heart and brain surgery expected next uses ${bn(w(2028))}${tv ? `, ${bn(tv.implant_total)} of it in catheter heart valves and valve repair clips` : ""}.${hkFall ? ` After hip and knee replacement got the same permission, traditional Medicare's inpatient hip and knee cases fell ${pr(hkFall[0])} from 2017 to 2024, against ${pr(hkFall[1])} for surgery that stayed inpatient-only.` : ""}`]);
   }
   if (BUN) {
@@ -185,6 +190,8 @@ async function renderHome() {
   if (IMP) found.push(["#/implants", "Implant cost inside health systems", `Up to ${money(IMP.summary.above_system_best, 0)} a year of traditional Medicare implant cost sits above what the lowest-cost quarter of hospitals in the same system already reach, and the same hospitals sit high year after year.`]);
   found.push(["#/systems", "Multi-state nonprofit systems", "Hospitals in nonprofit systems spanning five or more states report about 9% lower operating cost per adjusted discharge than similar hospitals in single-state nonprofit systems, and about 13% lower clinical cost other than salaries. Linked with lower cost; scale may not be the cause."]);
   found.push(["#/inputs", "Supplies, drugs and services", `${BM.supply_flags} hospitals were in the costliest quarter on supplies for the patients and services they have, in both 2023 and 2024. Hospitals that contracted out housekeeping saw its cost rise about 4% more than peers did.`]);
+  const ORDER = ["#/implants", "#/site-of-care", "#/bundles", "#/inputs", "#/systems", "#/makers", "#/equipment", "#/spending"];
+  found.sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
   const findingRow = ([href, page, text]) => el("a", { class: "finding homerow", href }, el("p", { class: "eyebrow" }, page), el("p", {}, text));
   // Follow the dollar: each card leads with the takeaway, with its number in context.
   const usd = (v) => "$" + Math.round(v).toLocaleString("en-US");
@@ -205,15 +212,16 @@ async function renderHome() {
       `CMS counts ${r100(asc.implant)} of the ${r100(asc.payment)} surgery-center payment as implant cost, leaving ${r100(asc.rest)} for staff, room and everything else, against ${r100(op.rest)} at a hospital outpatient department. As knee replacements move to surgery centers, implant price decides whether the program pays.`,
       "Follow the knee dollar →"));
   }
-  if (KT) stories.push(story("#/dollar", "Keytruda, a cancer immunotherapy · 340B hospitals",
-    "In 2027, a 340B hospital likely starts losing money on each Medicare dose of Keytruda",
-    `Keytruda treats lung cancer, melanoma and more than a dozen other cancers, and Medicare's outpatient program spends more on it than on any other drug. The 2027 rule pays a 340B hospital about ${r100(KT.choice2027.stay_loss)} less per dose, so it takes the cut or buys Medicare's doses outside 340B. The patient's share barely moves.`,
-    "Follow the Keytruda dollar →"));
+  if (socStory) stories.push(story(...socStory));
   const cred = ARC ? el("p", { class: "muted small cred" }, `Built from ${ARC.sources.files_in_used_folders} federal data files through ${ARC.counts.models} dbt models. ${ARC.build.tests.passed} of ${ARC.counts.tests} data tests pass and ${ARC.build.tests.warned} raise warnings; rebuilt ${ARC.generated}. `, el("a", { href: "#/build" }, "How it's built →")) : null;
   $("#app").replaceChildren(
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Public Medicare data · for hospital supply leaders, device investors and data teams"),
-      el("h1", {}, "Where hospital money for implants, supplies and equipment goes, one procedure at a time")),
+      el("h1", {}, "Where hospital money for implants, supplies and equipment goes, one procedure at a time"),
+      el("p", { class: "byline" }, "Built by ", el("a", { href: "https://nakhg.github.io/", target: "_blank", rel: "noopener" }, "George Nakhleh"),
+        " from public federal data. ", el("a", { href: "#/build" }, "How it's built"), " · ",
+        el("a", { href: "https://github.com/NakhG/hospital-cards", target: "_blank", rel: "noopener" }, "Code on GitHub"), " · ",
+        el("a", { href: "https://nakhg.github.io/supply-chain-game/", target: "_blank", rel: "noopener" }, "Play the supply chain game"))),
     stories.length ? el("h2", {}, "Follow the dollar") : null,
     stories.length ? el("div", { class: "story-cards" }, ...stories) : null,
     cred,
@@ -349,8 +357,10 @@ function squeezePanel(r, summary) {
     if (!r.sys) return "Standalone in the cost report (no home office).";
     if (r.gs == null) return `${orgName(r.sys_name || "Its system")} has fewer than five benchmarked hospitals, too few for an internal benchmark.`;
     if (!r.sister) return [`This hospital is the internal benchmark for `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)), ": the one nearest the system's leanest quarter against peers."];
-    const q25 = view.sqSys ? ` (${signedPct(view.sqSys.q25)} against peers)` : "";
-    return [`Bringing it to the level of the leanest quarter of `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)), `${q25} would take it down ${signedPct(-(r.gap_pct - (view.sqSys ? view.sqSys.q25 : r.gap_pct)))} on the supply and drug lines, with ${money(r.gs)} a year as an upper bound. `,
+    const lean = view.sqSys ? `, against ${signedPct(view.sqSys.q25)} for the leanest quarter of its system's hospitals` : "";
+    const drugLed = r.dg > 0 && r.dg > 2 * Math.max(r.sg || 0, 0);
+    return [`On supplies and drugs combined it sits ${signedPct(r.gap_pct)} against comparable hospitals${lean}. Matching that leaner group inside `, el("a", { href: `#/systems/${r.sys}` }, orgName(r.sys_name)), ` is worth up to ${money(r.gs)} a year, an upper bound. `,
+      drugLed ? "Most of the gap is drugs, which at a transplant or cancer center usually reflects the patients it treats more than what it pays. " : "",
       `The sister hospital nearest that position is `, el("a", { href: `#/${r.sister.ccn}` }, titleCase(r.sister.name)), ` (${signedPct(r.sister.gap_pct)} against its peers).`];
   }
   paint();
@@ -778,10 +788,11 @@ function route() {
   if (section) {
     view.ccn = null; window.scrollTo({ top: 0 });
     const hash = location.hash;
+    $("#app").replaceChildren(el("p", { class: "muted loading" }, "Loading…"));
     Promise.resolve(section.render($("#app"), rest)).then(() => { if (location.hash === hash) decorate($("#app"), hash); });
     return;
   }
-  if (first) renderCard(first, rest[0]); else { view.ccn = null; renderHome(); }
+  if (first) { const hash = location.hash; Promise.resolve(renderCard(first, rest[0])).then(() => { if (location.hash === hash) decorate($("#app"), hash); }); } else { view.ccn = null; renderHome(); }
 }
 
 function renderNav() {

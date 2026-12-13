@@ -6,9 +6,9 @@ export const GROUPS = [
   { label: "Follow the dollar", pages: [
     ["dollar/ablation", "Heart ablation", "Device costs outran Medicare's rate"],
     ["dollar/joint", "Knee replacement", "The implant against what a surgery center is paid"],
-    ["dollar", "Keytruda and 340B", "What changes for 340B hospitals in 2027"],
     ["site-of-care", "Surgery leaving the hospital", "What moves when Medicare lets surgery go outpatient"],
     ["bundles", "Implants in Medicare bundles", "Implant dollars inside episodes with a target price"],
+    ["dollar", "Keytruda and 340B", "What changes for 340B hospitals in 2027"],
   ]},
   { label: "Supplies and suppliers", pages: [
     ["inputs", "Supplies and services", "Hospitals that spend most for the patients they treat"],
@@ -66,14 +66,44 @@ export function renderNav(nav) {
   mark();
 }
 
+// Chips that jump to each section of a long page. The URL hash is the route, so these scroll rather than link.
+function onThisPage(app) {
+  const hs = [...app.querySelectorAll("h2")].filter((h) => h.textContent.trim() && !h.closest(".pagenav"));
+  if (hs.length < 4) return null;
+  return el("nav", { class: "otp", "aria-label": "On this page" }, el("span", { class: "muted small" }, "On this page:"),
+    ...hs.map((h) => el("button", { type: "button", onclick: () => h.scrollIntoView({ behavior: "smooth", block: "start" }) },
+      h.textContent.trim().split(/[:.,]/)[0].slice(0, 48))));
+}
+
+// Pages outside the topics (hospital cards, briefs) still get a way onward.
+function fallback(app) {
+  app.append(el("nav", { class: "pagenav", "aria-label": "Where next" },
+    el("p", { class: "eyebrow" }, "Where next"),
+    el("div", { class: "pn-all" },
+      el("a", { href: "#/screen" }, "Every hospital, ranked"),
+      el("a", { href: "#/hospitals" }, "The stress test"),
+      el("a", { href: "#/systems" }, "Health systems"),
+      el("a", { href: "#/" }, "Home"))));
+}
+
 // Top line and bottom links for a page.
 export function decorate(app, hash) {
+  if (app.querySelector(".crumbs, .pagenav")) return;
   const hit = locate(hash);
-  if (!hit || app.querySelector(".crumbs")) return;
+  if (!hit) { fallback(app); return; }
   const { group, page, i } = hit;
   const pages = group.pages;
   app.prepend(el("p", { class: "crumbs" }, el("span", {}, group.label), " › ", el("span", {}, page[1])));
-  const prev = pages[i - 1], next = pages[i + 1];
+  const otp = onThisPage(app);
+  if (otp) {
+    // Right after the headline and the short paragraphs that introduce it.
+    let after = app.querySelector("h1");
+    while (after && after.nextElementSibling && after.nextElementSibling.matches("p.deck, p.use, p.lede, p.byline")) after = after.nextElementSibling;
+    (after || app.querySelector(".crumbs")).after(otp);
+  }
+  const gi = GROUPS.indexOf(group), nextGroup = GROUPS[gi + 1];
+  const prev = pages[i - 1];
+  const next = pages[i + 1] || (nextGroup && [...nextGroup.pages[0].slice(0, 1), `Next topic: ${nextGroup.label}`]);
   const link = (p, dir) => el("a", { class: `pn ${dir}`, href: href(p[0]), ...ext(p[0]) },
     el("span", { class: "muted small" }, dir === "prev" ? "← Previous" : "Next →"), el("strong", {}, p[1]));
   app.append(el("nav", { class: "pagenav", "aria-label": `More in ${group.label}` },

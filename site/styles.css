@@ -749,3 +749,18 @@ a.story-card:hover, a.story-card:focus-visible { border-color: var(--accent); tr
   .pn-row { grid-template-columns: 1fr; }
   .pn.next { text-align: left; }
 }
+
+/* ---- reading aids: on-this-page chips, headline size, phone header ---- */
+.otp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; }
+.otp button { font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted); cursor: pointer; }
+.otp button:hover { color: var(--accent); border-color: var(--accent); }
+h2 { scroll-margin-top: 80px; }
+h1 { text-wrap: balance; }
+.loading { padding: 40px 0; }
+@media (max-width: 640px) {
+  header.site { position: static; }
+  .nav { order: 2; }
+  .search { order: 3; }
+  h1, .memo h1, .intro h1 { font-size: 25px; line-height: 1.2; }
+  h2 { font-size: 19px; scroll-margin-top: 12px; }
+}

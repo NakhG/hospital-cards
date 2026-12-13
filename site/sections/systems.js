@@ -86,7 +86,7 @@ function renderLanding(app, sq) {
   app.replaceChildren(
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Health systems"),
-      el("h1", {}, "Hospitals in the same health system are only a little more alike in supply and drug cost than hospitals grouped at random"),
+      el("h1", {}, "Shared contracts do not make a system's hospitals spend alike: sister hospitals sit nearly as far apart on supply and drug cost as hospitals grouped at random, which leaves gaps a system can close from the inside"),
       el("p", { class: "use" }, el("strong", {}, "Use this to "), "see how far a system's hospitals line up on supply and drug cost, and which of them to ask about first."),
       el("p", { class: "deck" }, "Systems share contracts and purchasing, which mainly sets prices. Cost per case also depends on how much is used, which patients are treated and how each hospital books its costs. ",
         "To see how far a system's hospitals line up, each hospital is compared with the 25 hospitals most like it in size, teaching and patients. A hospital at +20% spends a fifth more on supplies and drugs than those look-alikes; one at \u221220% spends a fifth less.")),
