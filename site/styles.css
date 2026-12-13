@@ -714,3 +714,4 @@ a.story-card:hover, a.story-card:focus-visible { border-color: var(--accent); tr
 .story-card p { font-size: 14px; line-height: 1.5; margin: 0 0 10px; color: var(--muted); }
 .story-card .more { margin-top: auto; font-size: 13px; color: var(--accent); }
 .cred { margin: -6px 0 22px; }
+.byline { font-size: 14px; color: var(--muted); margin-top: 8px; }
