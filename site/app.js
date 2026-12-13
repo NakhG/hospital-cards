@@ -185,27 +185,36 @@ async function renderHome() {
   found.push(["#/systems", "Multi-state nonprofit systems", "Hospitals in nonprofit systems spanning five or more states report about 9% lower operating cost per adjusted discharge than similar hospitals in single-state nonprofit systems, and about 13% lower clinical cost other than salaries. Linked with lower cost; scale may not be the cause."]);
   found.push(["#/inputs", "Supplies, drugs and services", `${BM.supply_flags} hospitals were in the costliest quarter on supplies for the patients and services they have, in both 2023 and 2024. Hospitals that contracted out housekeeping saw its cost rise about 4% more than peers did.`]);
   const findingRow = ([href, page, text]) => el("a", { class: "finding homerow", href }, el("p", { class: "eyebrow" }, page), el("p", {}, text));
-  // Follow the dollar: one number per story, each a link.
+  // Follow the dollar: each card leads with the takeaway, with its number in context.
   const usd = (v) => "$" + Math.round(v).toLocaleString("en-US");
   const r100 = (v) => usd(Math.round(v / 100) * 100);
-  const story = (href, big, line, more) => el("a", { class: "ab-tile story", href }, el("strong", {}, big), el("span", {}, line), el("em", {}, more));
+  const story = (href, eyebrow, head, body, more) => el("a", { class: "story-card", href }, el("p", { class: "eyebrow" }, eyebrow), el("h3", {}, head), el("p", {}, body), el("span", { class: "more" }, more));
   const stories = [];
   if (AB) {
     const s = AB.series[AB.code], prev = s[s.length - 2], last = s[s.length - 1];
-    stories.push(story("#/dollar/ablation", r100(AB.lag.cost_2025 - AB.lag.paid_2025), "more than Medicare's 2025 rate per case in the heart ablation payment group, by CMS's own cost estimate (a typical group ran 10% over; this one 22%)", `Medicare's 2027 rate jumps ${pct((last.rate - prev.rate) / prev.rate, 0)} to catch up →`));
+    stories.push(story("#/dollar/ablation", "Heart ablation · hospitals and device makers",
+      "Ablation devices got costlier faster than Medicare's rate could follow, and hospitals carried the gap",
+      `By CMS's own estimate, a case in the ablation payment group cost hospitals ${r100(AB.lag.cost_2025 - AB.lag.paid_2025)} more than Medicare's 2025 rate as pulsed field catheters spread: ${pct(AB.lag.ratio - 1, 0)} over, against ${pct(AB.lag.median_ratio - 1, 0)} for a typical group. Medicare sets rates from costs two years old, so its 2027 rate rises ${pct((last.rate - prev.rate) / prev.rate, 0)} to catch up.`,
+      "Follow the ablation dollar →"));
   }
   if (JT) {
     const op = JT.settings[1], asc = JT.settings[2];
-    stories.push(story("#/dollar/joint", r100(asc.rest), `left of Medicare's knee replacement payment to a surgery center after the part CMS counts as implant cost, against ${r100(op.rest)} at a hospital outpatient department`, "Why implant prices decide surgery-center joint programs →"));
+    stories.push(story("#/dollar/joint", "Knee replacement · surgery centers and implant makers",
+      "At a surgery center, the implant takes most of what Medicare pays for a knee",
+      `CMS counts ${r100(asc.implant)} of the ${r100(asc.payment)} surgery-center payment as implant cost, leaving ${r100(asc.rest)} for staff, room and everything else, against ${r100(op.rest)} at a hospital outpatient department. As knee replacements move to surgery centers, implant price decides whether the program pays.`,
+      "Follow the knee dollar →"));
   }
-  if (KT) stories.push(story("#/dollar", r100(KT.choice2027.stay_loss), "less paid per traditional Medicare dose of Keytruda, the cancer immunotherapy, to a 340B hospital that changes nothing in 2027", "What the hospital, Merck and the patient do next →"));
+  if (KT) stories.push(story("#/dollar", "Keytruda, a cancer immunotherapy · 340B hospitals",
+    "In 2027, a 340B hospital likely starts losing money on each Medicare dose of Keytruda",
+    `Keytruda treats lung cancer, melanoma and more than a dozen other cancers, and Medicare's outpatient program spends more on it than on any other drug. The 2027 rule pays a 340B hospital about ${r100(KT.choice2027.stay_loss)} less per dose, so it takes the cut or buys Medicare's doses outside 340B. The patient's share barely moves.`,
+    "Follow the Keytruda dollar →"));
   const cred = ARC ? el("p", { class: "muted small cred" }, `Built from ${ARC.sources.files_in_used_folders} federal data files through ${ARC.counts.models} dbt models. ${ARC.build.tests.passed} of ${ARC.counts.tests} data tests pass and ${ARC.build.tests.warned} raise warnings; rebuilt ${ARC.generated}. `, el("a", { href: "#/build" }, "How it's built →")) : null;
   $("#app").replaceChildren(
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Public Medicare data · for hospital supply leaders, device investors and data teams"),
       el("h1", {}, "Where hospital money for implants, supplies and equipment goes, one procedure at a time")),
     stories.length ? el("h2", {}, "Follow the dollar") : null,
-    stories.length ? el("div", { class: "ab-tiles stories" }, ...stories) : null,
+    stories.length ? el("div", { class: "story-cards" }, ...stories) : null,
     cred,
     el("h2", {}, "Findings"),
     el("div", { class: "findings home" }, ...found.map(findingRow)),
