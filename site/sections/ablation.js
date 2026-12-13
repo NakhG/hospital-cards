@@ -33,7 +33,7 @@ function lagChart(node, L) {
   const c = chart(node), narrow = isNarrow(node);
   const rows = [
     { name: "Medicare's rate, 2025", v: L.paid_2025, color: css("--accent") },
-    { name: "Hospitals' cost, 2025 claims", v: L.cost_2025, color: css("--twin") },
+    { name: "Ablation group's cost, 2025 claims", v: L.cost_2025, color: css("--twin") },
     { name: "Medicare's rate, 2027", v: L.paid_2027, color: css("--accent") },
   ];
   c.setOption({
@@ -58,23 +58,23 @@ export async function renderAblation(app, switcher) {
     switcher,
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, `Follow the dollar · ${d.as_of}`),
-      el("h1", {}, `One heart ablation: devices went from ${pct(f0.pct)} to ${pct(f1.pct)} of Medicare's rate, and in 2025 hospitals' cost ran ${pct(L.ratio - 1)} above what Medicare paid`),
+      el("h1", {}, `One heart ablation: devices went from ${pct(f0.pct)} to ${pct(f1.pct)} of Medicare's rate, and in 2025 hospitals' cost ran ${pct(L.ratio - 1)} above Medicare's rate`),
       el("p", { class: "deck" }, `Catheter ablation treats atrial fibrillation, the most common irregular heartbeat, by scarring the heart tissue that sets it off. Medicare pays a hospital one bundled rate for an outpatient ablation, ${usd(f1.rate)} in 2027. CMS also publishes how much of each rate it counts as device cost. For this procedure that share rose ${pts(ch.share_pts)} in four years; for the typical device-heavy procedure it barely moved.`),
       el("p", { class: "use" }, el("strong", {}, "Use this to "), "see where a fast-growing procedure's money goes, and why an ablation program's margin has run on its device contracts while Medicare's rate catches up.")),
     el("div", { class: "ab-tiles" },
       el("div", { class: "ab-tile" }, el("strong", {}, `+${pts(ch.share_pts)}`), el("span", {}, "device share of the rate, 2023 to 2027 rule"), el("em", {}, `typical device-heavy procedure: +${pts(mi.median_pts)}`)),
-      el("div", { class: "ab-tile" }, el("strong", {}, `+${pct(L.ratio - 1)}`), el("span", {}, "hospitals' 2025 cost above Medicare's 2025 rate"), el("em", {}, `typical procedure: +${pct(L.median_ratio - 1)}`)),
-      el("div", { class: "ab-tile" }, el("strong", {}, `${(t1.services / t0.services).toFixed(1)}x`), el("span", {}, `outpatient ablations for traditional Medicare, ${t0.year} to ${t1.year}`), el("em", {}, `${M(t0.allowed)} to ${B(t1.allowed)} a year`))),
+      el("div", { class: "ab-tile" }, el("strong", {}, `+${pct(L.ratio - 1)}`), el("span", {}, "ablation payment group's 2025 cost above its 2025 rate"), el("em", {}, `typical payment group: +${pct(L.median_ratio - 1)}`)),
+      el("div", { class: "ab-tile" }, el("strong", {}, `${(t1.services / t0.services).toFixed(1)}x`), el("span", {}, `outpatient heart ablations of all types, traditional Medicare, ${t0.year} to ${t1.year}`), el("em", {}, `${M(t0.allowed)} to ${B(t1.allowed)} a year, not adjusted for inflation`))),
     el("h2", {}, "Medicare's rate for one ablation, and CMS's device share of it"),
     el("p", { class: "muted small" }, "CMS sets each year's rate from hospitals' claims two years earlier, so the 2027 rule reflects 2025. The device share comes from the device costs hospitals report on those claims; the bar splits the rate by that share."),
     split,
-    el("p", {}, `Between the 2023 and 2027 rules the rate rose ${usd(ch.rate)}. About ${usd(ch.from_rate)} of that is CMS's general rate updates applied to the old device share; the other ${usd(ch.from_share)} is the share itself moving from ${pct(f0.pct)} to ${pct(f1.pct)}. Across ${mi.codes} device-heavy outpatient procedures that stayed in the same payment group, the median share moved ${pts(mi.median_pts)}; ablation's ${pts(mi.focus_pts)} is above ${pct(mi.percentile)} of them.`),
+    el("p", {}, `Between the 2023 and 2027 rules the rate rose ${usd(ch.rate)} and CMS's device portion rose ${usd(ch.device)}. About ${usd(ch.from_rate)} of that came from the higher rate at the old share, and ${usd(ch.from_share)} from the share rising from ${pct(f0.pct)} to ${pct(f1.pct)}. Across ${mi.codes} device-heavy outpatient procedures that stayed in the same payment group, the median share moved ${pts(mi.median_pts)}; ablation's ${pts(mi.focus_pts)} is above 9 in 10 of them.`),
     el("h2", {}, "The two years in between"),
-    el("p", {}, `Because the rate follows cost with a two-year lag, a fast rise in device cost lands on the hospital first. CMS's own estimate from 2025 claims put the cost of an atrial fibrillation ablation at ${usd(L.cost_2025)}; Medicare paid ${usd(L.paid_2025)} that year. Hospitals' costs run above Medicare's outpatient rates for most procedures, by a median ${pct(L.median_ratio - 1)} across ${L.codes} common ones, but ablation's ${pct(L.ratio - 1)} gap is above ${pct(L.percentile)} of them. The 2027 rate, ${usd(L.paid_2027)}, closes most of it.`),
+    el("p", {}, `Because the rate follows cost with a two-year lag, a fast rise in device cost lands on the hospital first. Medicare sets one rate for the whole ablation payment group. CMS's own estimate from 2025 claims put the group's cost at ${usd(L.cost_2025)}, against a 2025 rate of ${usd(L.paid_2025)}. Hospitals' costs run above Medicare's outpatient rates for most payment groups, by a median ${pct(L.median_ratio - 1)} across ${L.groups} common ones, but the ablation group's ${pct(L.ratio - 1)} gap is above ${pct(L.percentile)} of them. Atrial fibrillation cases, the costliest in the group, averaged ${usd(L.focus_cost_2025)}. The 2027 rate, ${usd(L.paid_2027)}, is ${pct(L.cover_2027)} above the group's 2025 cost.`),
     lag,
-    el("p", { class: "muted small" }, "Cost is CMS's geometric mean from hospitals' 2025 claims, January to September, converted from charges with each hospital's cost-to-charge ratio. It includes overhead, so it is not cash spent on the case."),
+    el("p", { class: "muted small" }, "Cost is CMS's geometric mean from hospitals' 2025 claims, January to September, converted from charges with each hospital's cost-to-charge ratio. It includes overhead, so it is not cash spent on the case. The rate includes the patient's copayment."),
     el("h2", {}, "Why device cost rose"),
-    el("p", {}, `Volume was already climbing before the device share did. The share's biggest steps came in the 2026 and 2027 rules, built on 2024 and 2025 claims, the first two years of pulsed field ablation in the U.S.; the first systems were approved in December 2023 and January 2024 (`, link("fda_pfa", "ACC"), `). That timing fits, but the claims do not say which catheter a case used. More mapping and imaging catheters per case, sicker patients and changes in how hospitals charge for devices would also raise the share. Treat pulsed field ablation as the likely cause, not a measured one.`),
+    el("p", {}, `Volume was already climbing before the device share did. The share's biggest steps came in the 2026 and 2027 rules, built on 2024 and 2025 claims, the first two years of pulsed field ablation in the U.S.; a pulsed field system was approved in January 2024 (`, link("fda_pfa", "ACC"), `). That timing fits, but the claims do not say which catheter a case used. More mapping and imaging catheters per case, sicker patients and changes in how hospitals charge for devices would also raise the share. Ablation for another rhythm, supraventricular tachycardia, where pulsed field catheters are not used, rose ${pts(d.peer_pts["93653"])} over the same rules, so most of the rise is shared across ablation. Pulsed field ablation may explain part of the rest; the claims cannot confirm it.`),
     el("h2", {}, "Who pays whom for one ablation in 2027"),
     el("ul", { class: "fd-out" },
       el("li", {}, `Medicare pays the hospital ${usd(f1.rate)}. The patient's copayment is capped at the inpatient deductible, ${usd(P.copay_cap)}; Medicare pays the other ${usd(P.medicare)}, less the 2% sequestration cut on its share.`),
@@ -94,7 +94,7 @@ export async function renderAblation(app, switcher) {
     el("details", { class: "panel fd-sources" }, el("summary", {}, "Where each number comes from"),
       el("ul", {},
         el("li", {}, "Rates and device shares: CMS's outpatient final rules, Addendum P (device offsets) for 2023 to 2027 (", link("addp", "CMS"), "), CPT 93656. The patient's copayment: the 2027 rule's Addendum B."),
-        el("li", {}, "Cost in 2025 claims: CMS's preliminary two-times file for the 2027 rule (", link("twotimes", "CMS"), "), compared with the 2025 rule's payment rates for every comprehensive outpatient procedure with at least 1,000 claims."),
+        el("li", {}, "Cost in 2025 claims: CMS's preliminary two-times file for the 2027 rule (", link("twotimes", "CMS"), "), payment-group costs compared with the 2025 rule's payment rates for every comprehensive outpatient payment group with at least 1,000 claims."),
         el("li", {}, "Volume and spending: Medicare outpatient hospitals by provider and service, payment group 5213, allowed amounts including the patient's share (", link("opps", "CMS"), ")."))));
   splitChart(split, s);
   lagChart(lag, L);

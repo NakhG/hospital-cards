@@ -52,7 +52,7 @@ ADDB_2025 = RULE / "f2025" / "2025 NFRM Addendum B.11122024.txt"
 ADDB_2027 = RULE / "f2027" / "2027-fr-opps-addenda-updated-11-10-2026" / "2027 FR Addendum B.11.10.26.xlsx"
 SRC = {
     "addp": ("CMS, OPPS final rule Addendum P (device offsets), rule years 2023 to 2027",
-             "https://www.cms.gov/files/zip/2026-nfrm-opps-addenda.zip"),
+             "https://www.cms.gov/medicare/payment/prospective-payment-systems/hospital-outpatient/regulations-notices"),
     "twotimes": ("CMS, CY2027 two-times file (CY2025 claims, January to September)",
                  "https://www.cms.gov/files/document/cy-2027-opps-preliminary-ratesetting-data-two-times-file-january-september-2025-data.pdf"),
     "opps": ("CMS, Medicare outpatient hospitals by provider and service, 2016 to 2024",
@@ -111,12 +111,31 @@ def twotimes():
     return out
 
 
+def apc_twotimes():
+    """{apc: (payment-group geometric mean cost, claim count)} from the APC header and TOTALS lines of the two-times file."""
+    out, cur, cost = {}, None, None
+    for line in open(TWOTIMES, encoding="utf-8"):
+        m = re.match(r"\s+APC (\d{4})\S*\s+-", line)
+        if m:
+            cur, cost = m.group(1), None
+            continue
+        m = re.match(r"\s*GMEAN\s+COST \(TOTAL\) =\s*\$([\d,.]+)", line)
+        if m and cur:
+            cost = num(m.group(1))
+            continue
+        m = re.search(r"TOTALS:\s+(\d+)\s+(\d+)", line)
+        if m and cur and cost:
+            out[cur] = (cost, int(m.group(2)))
+            cur = None
+    return out
+
+
 def rates_2025():
     """{hcpcs: (status indicator, payment rate)} from the 2025 final rule's Addendum B."""
     out = {}
     for c in csv.reader(open(ADDB_2025, encoding="latin-1"), delimiter="\t"):
         if len(c) > 7 and re.fullmatch(r"[0-9A-Z]{5}", c[0]) and num(c[6]):
-            out[c[0]] = (c[3].strip(), num(c[6]))
+            out[c[0]] = (c[3].strip(), num(c[6]), c[4].strip())
     return out
 
 
@@ -136,6 +155,7 @@ def main():
                              device=round(off[y][code]["dev"], 2), pct=round(off[y][code]["pct"], 4),
                              other=round(off[y][code]["rate"] - off[y][code]["dev"], 2)) for y in years]
     f0, f1 = series[FOCUS][0], series[FOCUS][-1]
+    peer_pts = {k: round(series[k][-1]["pct"] - series[k][0]["pct"], 4) for k in PEERS}
 
     # Mirror: change in device share, in points, across device-intensive codes that kept their payment group.
     a, b = off[years[0]], off[years[-1]]
@@ -145,8 +165,11 @@ def main():
 
     # Lag: what hospitals' 2025 claims say an ablation cost, against what Medicare paid in 2025, beside every other
     # comprehensive outpatient procedure with at least 1,000 claims.
-    tt, r25 = twotimes(), rates_2025()
-    ratio = {k: tt[k][0] / r25[k][1] for k in tt.keys() & r25.keys() if r25[k][0] == "J1" and tt[k][1] >= 1000 and tt[k][0] > 0}
+    # The rate is set per payment group (APC), so the like-for-like gap is the group's cost against the group's rate;
+    # a single code's cost against the group rate also carries the code's place inside the group.
+    tt, r25, at = twotimes(), rates_2025(), apc_twotimes()
+    apc_rate = {v[2]: v[1] for v in r25.values() if v[0] == "J1" and v[2]}
+    ratio = {k: at[k][0] / apc_rate[k] for k in at.keys() & apc_rate.keys() if at[k][1] >= 1000 and at[k][0] > 0}
     rv = np.array(list(ratio.values()))
     cp = copay_2027(FOCUS)
 
@@ -158,15 +181,18 @@ def main():
 
     out = dict(
         code=FOCUS, label="Catheter ablation for atrial fibrillation, hospital outpatient", apc=APC,
-        series=series, peers=PEERS,
+        series=series, peers=PEERS, peer_pts=peer_pts,
         change=dict(rate=round(f1["rate"] - f0["rate"]), share_pts=round(focus_pts, 4),
                     # the rise split: the old share applied to the higher rate, and the share shift at the new rate
+                    device=round(f1["device"] - f0["device"]),
                     from_rate=round(f0["pct"] * (f1["rate"] - f0["rate"])), from_share=round((f1["pct"] - f0["pct"]) * f1["rate"])),
         mirror=dict(codes=len(both), median_pts=round(float(np.median(pts)), 4), p90_pts=round(float(np.percentile(pts, 90)), 4),
                     focus_pts=round(focus_pts, 4), percentile=round(float((pts < focus_pts).mean()), 3)),
-        lag=dict(cost_2025=round(tt[FOCUS][0]), paid_2025=round(r25[FOCUS][1]), ratio=round(ratio[FOCUS], 3),
-                 median_ratio=round(float(np.median(rv)), 3), percentile=round(float((rv < ratio[FOCUS]).mean()), 3), codes=len(rv),
-                 claims_2025=round(tt[FOCUS][1] * 4 / 3), paid_2027=round(cp["rate"], 2)),
+        lag=dict(cost_2025=round(at[APC][0]), paid_2025=round(apc_rate[APC]), ratio=round(ratio[APC], 3),
+                 median_ratio=round(float(np.median(rv)), 3), percentile=round(float((rv < ratio[APC]).mean()), 3), groups=len(rv),
+                 focus_cost_2025=round(tt[FOCUS][0]), focus_share=round(tt[FOCUS][1] / at[APC][1], 3),
+                 claims_2025=round(tt[FOCUS][1] * 4 / 3), paid_2027=round(cp["rate"], 2),
+                 cover_2027=round(cp["rate"] / at[APC][0] - 1, 3)),
         patient=dict(copay_cap=cp["copay"], medicare=round(cp["rate"] - cp["copay"], 2), note=cp["note"]),
         trend=trend,
         sources={k: dict(label=v[0], url=v[1]) for k, v in SRC.items()},

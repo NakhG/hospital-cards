@@ -165,7 +165,10 @@ async function renderHome() {
   if (SOC) {
     const F = SOC.families, w = (y) => F.filter((f) => f.wave === y).reduce((a, f) => a + f.implant_total + f.supply_total + f.drug_total, 0);
     const tv = F.find((f) => f.family === "Catheter heart valve replacement and repair");
-    found.push(["#/site-of-care", "Surgery leaving the hospital admission", `${bn(w(2027))} a year of implants, supplies and drugs ride with the surgery Medicare lets out of the inpatient admission in 2027, and ${bn(w(2028))} with the heart and brain surgery expected next${tv ? `, ${bn(tv.implant_total)} of it in catheter heart valves` : ""}. When hip and knee replacement got the same permission, inpatient cases fell 80%.`]);
+    // Against a control: traditional Medicare inpatient counts fell for every kind of case as patients moved to Medicare Advantage.
+    const P = SOC.precedent || {}, hk = P["Hip and knee replacement"], io = P["Surgery still inpatient-only"];
+    const hkFall = hk && io && hk["2017"] && io["2017"] && hk["2024"] && io["2024"] ? [hk["2024"] / hk["2017"] - 1, io["2024"] / io["2017"] - 1] : null;
+    found.push(["#/site-of-care", "Surgery leaving the hospital admission", `${bn(w(2027))} a year of implants, supplies and drugs ride with the surgery Medicare lets out of the inpatient admission in 2027, and ${bn(w(2028))} with the heart and brain surgery expected next${tv ? `, ${bn(tv.implant_total)} of it in catheter heart valves` : ""}.${hkFall ? ` After hip and knee replacement got the same permission, traditional Medicare's inpatient hip and knee cases fell ${pr(hkFall[0])} from 2017 to 2024, against ${pr(hkFall[1])} for surgery that stayed inpatient-only.` : ""}`]);
   }
   if (BUN) {
     const T = BUN.totals, sp = BUN.episodes.filter((e) => e.episode === "Spinal fusion").reduce((a, e) => a + e.status.none, 0);

@@ -38,7 +38,7 @@ OUT = ROOT / "site" / "data" / "dollar" / "joint.json"
 CODE, HIP, DRG = "27447", "27130", "470"
 ASSISTS = {"Physician Assistant", "Nurse Practitioner", "Certified Clinical Nurse Specialist", "Ambulatory Surgical Center"}
 SRC = {
-    "addp": ("CMS, OPPS final rules, Addendum P (device offsets), 2023 to 2027", "https://www.cms.gov/files/zip/2026-nfrm-opps-addenda.zip"),
+    "addp": ("CMS, OPPS final rules, Addendum P (device offsets), 2023 to 2027", "https://www.cms.gov/medicare/payment/prospective-payment-systems/hospital-outpatient/regulations-notices"),
     "ipps": ("CMS, FY2027 IPPS final rule, Tables 1A-1E and 5", "https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2027-ipps-final-rule-home-page"),
     "asc": ("CMS, CY2027 ASC final rule, Addendum AA", "https://www.cms.gov/medicare/payment/prospective-payment-systems/ambulatory-surgical-center-asc/asc-regulations-and-notices/cms-1850-fc"),
     "ppas": ("CMS, Medicare Physician & Other Practitioners by Provider and Service, 2016 to 2024",

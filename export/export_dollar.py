@@ -9,7 +9,7 @@ Writes site/data/dollar/keytruda.json. Every amount carries a tier:
   not_public  exists but no public source gives it (distributor and GPO fees, one hospital's contract price)
 
 What a hospital pays for Keytruda is not public, so cost is always a range:
-  outside 340B  from ASP plus 2.7% (CMS's 2026 survey: what hospitals outside 340B paid on average, all drugs)
+  outside 340B  from ASP (CMS's 2026 survey average of ASP plus 2.7% across all drugs is cited, not used)
                 to the list price (a sole-source brand has little room for group discounts)
   340B          the legal ceiling price, AMP minus the Medicaid rebate, which is at least 23.1% of AMP for a brand
                 drug. AMP (average manufacturer price) is not public; it is taken to lie between ASP and list. If list
