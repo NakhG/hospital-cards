@@ -233,6 +233,7 @@ async function renderHome() {
     el("h2", {}, "Tools and method"),
     el("div", { class: "findings home" },
       row("#/hospitals", "Hospitals", `One year of a Medicaid cut, supply and drug prices rising faster than revenue, and Medicare's 2027 outpatient rule would push ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals now above zero on total margin below it, ${H.thin_cash} of them with under 90 days of cash. The Medicaid cut does most of it. The chart: how the count grows as prices rise from 0% to 20%.`, miniCurve, "Which hospitals would a Medicaid cut push into losses?"),
+      row("#/playbook", "Playbook", "The yearly routine for getting money back from suppliers, group purchasing organizations and distributors, and for narrowing the implant choices that cost the most, with links to the data pages that support it.", null, "What should a supply chain team do every year?"),
       row("#/build", "How it's built", `One pipeline from ${ARC ? ARC.sources.files_in_used_folders : "the"} federal data files to every number here, with a probe behind each claim, and a design for running the same architecture on a health system's own supply chain data.`, null, "Can the numbers be trusted?")),
     el("p", { class: "muted small" }, "Dollar figures built from claims cover traditional (fee-for-service) Medicare patients, so the market behind each one is larger. Cost-report figures cover every patient, as hospitals filed them. Gaps mark places to look."));
   requestAnimationFrame(() => minis.forEach(([box, draw]) => draw(box)));
