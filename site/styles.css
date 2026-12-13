@@ -715,3 +715,32 @@ a.story-card:hover, a.story-card:focus-visible { border-color: var(--accent); tr
 .story-card .more { margin-top: auto; font-size: 13px; color: var(--accent); }
 .cred { margin: -6px 0 22px; }
 .byline { font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+/* The supply chain game */
+.g-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+.g-role { display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: border-color .15s, transform .15s; }
+.g-role:hover, .g-role:focus-visible { border-color: var(--accent); transform: translateY(-1px); }
+.g-role h3 { font: 700 19px/1.3 var(--display); margin: 0 0 6px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.g-role p { font-size: 14px; line-height: 1.5; margin: 0 0 8px; color: var(--muted); }
+.g-role .more { margin-top: auto; font-size: 13px; color: var(--accent); }
+.g-goal { font-size: 15px; }
+.g-meters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.g-meter { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; display: flex; gap: 6px; align-items: baseline; }
+.g-meter strong { font: 700 16px var(--display); }
+.g-meter strong.up { color: #1a7f4b; } .g-meter strong.down { color: #b42318; }
+.g-sit h2 { margin-top: 4px; }
+.g-opts { display: grid; gap: 8px; margin-top: 12px; }
+.g-opt { text-align: left; font: inherit; font-size: 15px; line-height: 1.45; color: var(--ink); background: var(--bg, #fff); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+.g-opt:hover:not(:disabled) { border-color: var(--accent); }
+.g-opt:disabled { cursor: default; opacity: .6; }
+.g-opt.chosen { opacity: 1; border-color: var(--ink); border-width: 2px; }
+.g-opt.best { opacity: 1; border-color: #1a7f4b; border-width: 2px; }
+.g-result { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #fff7ed; }
+.g-result.good { background: #ecfdf3; }
+.g-result p { margin: 0 0 8px; font-size: 15px; }
+.g-next { font: inherit; font-size: 14px; color: #fff; background: var(--accent); border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+.g-next.alt { background: var(--ink); }
+.g-again { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.g-years { display: flex; gap: 8px; margin: 10px 0 4px; }
+.g-year { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; }
+.g-year.on { background: var(--ink); border-color: var(--ink); color: #fff; }

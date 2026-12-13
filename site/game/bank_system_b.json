@@ -1,0 +1,1604 @@
+[
+ {
+  "id": "system-H6-01",
+  "role": "system",
+  "play": "H6",
+  "title": "Six knee surgeons, six price points",
+  "situation": "Your six joint surgeons all use knee implants from the same two makers, but their implant cost per case (what the hospital pays for the implants in one surgery) runs from $3,800 to $6,900. Outcomes and length of stay look the same across the group. Closing half the gap would save about $310,000 a year.",
+  "options": [
+   {
+    "text": "Email every surgeon a ranked list with each colleague's name and cost, copied to the chief medical officer.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Public ranking makes the costly surgeons defensive and the conversation turns to fairness of the data. Some savings come, but you spend goodwill you will need for the next category."
+   },
+   {
+    "text": "Wait for your GPO (group purchasing organization, which negotiates contracts for many hospitals) to bring a better national price next year.",
+    "margin": 0,
+    "trust": 0,
+    "why": "The national price may improve a little, but the gap comes from choices inside your own hospital. Nothing changes until surgeons see their own numbers."
+   },
+   {
+    "text": "Tell both makers to cut prices 15% or lose the account, without involving the surgeons.",
+    "margin": 1,
+    "trust": -2,
+    "why": "The makers' sales reps go straight to the surgeons, who learn about the threat secondhand. You may win a few points, but the surgeons now see supply chain as working around them."
+   },
+   {
+    "text": "Show each surgeon their own cost per case and outcomes privately, next to the unnamed peer range.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Surgeons respond to their own numbers next to outcomes they trust. Private, data-led conversations usually move the high-cost surgeons toward the middle without a fight, and they become allies in the committee."
+   }
+  ]
+ },
+ {
+  "id": "system-H6-02",
+  "role": "system",
+  "play": "H6",
+  "title": "A price cap meets a loyal surgeon",
+  "situation": "Your value analysis committee (surgeons, nurses and finance who review product choices) set a price cap of $4,200 for any brand's hip implant set. One maker charges $5,600 and its rep (a device company's sales representative) says its top surgeon user will move cases to a rival hospital if the cap is enforced. That surgeon does 180 hips a year.",
+  "options": [
+   {
+    "text": "Hold the $4,200 cap and invite the surgeon into talks with the maker about keeping his volume.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Most makers meet a cap rather than lose 180 cases to a competitor on contract. Bringing the surgeon in turns the threat into a joint negotiation, and the cap holds."
+   },
+   {
+    "text": "Grant that surgeon a permanent exception so the cases stay.",
+    "margin": -1,
+    "trust": 1,
+    "why": "The surgeon is pleased, but every other surgeon learns the cap bends for whoever threatens loudest. Within a year the cap is meaningless."
+   },
+   {
+    "text": "Keep the cap quietly by short-paying the maker's invoices down to $4,200 each month without telling the maker or the surgeon.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Short-paying without agreement breaks the contract and puts the maker's rep in the surgeon's ear with a grievance. You save money for a quarter and lose the relationship."
+   },
+   {
+    "text": "Raise the cap to $5,600 for everyone to avoid the conflict.",
+    "margin": -2,
+    "trust": 1,
+    "why": "Raising the cap rewards the most expensive maker and invites the others to raise their prices to match. Peace now costs every hip case."
+   }
+  ]
+ },
+ {
+  "id": "system-H6-03",
+  "role": "system",
+  "play": "H6",
+  "title": "Narrowing spine screw vendors",
+  "situation": "Your spine surgeons use pedicle screws (screws anchored in the vertebrae to hold a fusion rod) from four makers, and the committee's review finds they perform alike for routine fusions. Moving to two vendors would save about $520,000 a year. One senior surgeon uses a third maker's system for complex scoliosis cases that the other two do not match.",
+  "options": [
+   {
+    "text": "Move every spine fusion to a single vendor for the deepest possible discount and allow no exceptions for any case.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Forcing the deformity surgeon onto a system that does not fit complex cases puts patients at risk and starts a fight you lose. The extra discount over two vendors is small."
+   },
+   {
+    "text": "Keep all four vendors to avoid disrupting anyone.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Nobody is upset, but you leave half a million dollars on the table where the evidence says the devices perform alike."
+   },
+   {
+    "text": "Narrow routine fusions to two vendors, with a written exceptions route for complex deformity cases.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Narrowing where devices perform alike captures most of the saving, and a written exceptions route keeps the senior surgeon's complex cases safe. Quarterly review stops the exception from growing."
+   },
+   {
+    "text": "Move to two vendors and let the senior surgeon call the CFO directly when he wants the third system.",
+    "margin": 2,
+    "trust": 0,
+    "why": "You capture the full saving and the senior surgeon keeps his complex-case system. But an informal phone route has no record and no clinical review, so exceptions creep and the other surgeons notice."
+   }
+  ]
+ },
+ {
+  "id": "system-H6-04",
+  "role": "system",
+  "play": "H6",
+  "title": "Stent deal before the committee meets",
+  "situation": "A coronary stent maker offers a sole-source deal (all your stents from one maker) worth about $400,000 a year in savings, but the price expires in three weeks. Your interventional cardiologists, who choose stents case by case, have not seen it, and the value analysis committee (surgeons, nurses and finance staff who review products) next meets in five weeks.",
+  "options": [
+   {
+    "text": "Sign now and tell the cardiologists afterward.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The cardiologists learn their main tool changed without them. They resist, file exceptions and the compliance you priced into the deal never arrives."
+   },
+   {
+    "text": "Decline the offer because the timing does not fit your process.",
+    "margin": -1,
+    "trust": 0,
+    "why": "Process protects you only if you use it. Turning down a large saving without asking for time wastes the opportunity."
+   },
+   {
+    "text": "Sign now with a 90-day exit clause, then put the signed deal on the agenda for the committee's next regular meeting.",
+    "margin": 2,
+    "trust": 0,
+    "why": "You lock in the full saving before the price expires, and the exit clause limits the damage. But the cardiologists still see a decision made around them, and the committee is reviewing a done deal."
+   },
+   {
+    "text": "Call a special committee session led by the cardiologists and ask the maker to hold its price.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Makers almost always extend a deadline for a buyer that is genuinely reviewing. A decision the cardiologists made themselves sticks, and the volume commitment becomes real."
+   }
+  ]
+ },
+ {
+  "id": "system-H6-05",
+  "role": "system",
+  "play": "H6",
+  "title": "The exceptions route gets crowded",
+  "situation": "Your written exceptions route lets a surgeon use an off-contract implant when there is a clinical reason. One high-volume hip surgeon filed 22 exceptions last quarter, about 40% of his cases, each for the same $1,300 more expensive hip stem. His reasons on the forms are brief.",
+  "options": [
+   {
+    "text": "Take his exception data to the committee, hear his reasons, and review anyone above 10%.",
+    "margin": 1,
+    "trust": 2,
+    "why": "He gets a fair hearing among peers, and either his reasons hold up and become criteria or he moves back to contract. The 10% rule applies to everyone, so it does not feel personal."
+   },
+   {
+    "text": "Approve them all, since he brings so much volume.",
+    "margin": -1,
+    "trust": 0,
+    "why": "Waving through 40% of his cases turns the exception into his default and tells the committee its rules are optional for big producers."
+   },
+   {
+    "text": "Revoke his right to file exceptions for the rest of the year and tell the department chair why in writing.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Cutting off the route punishes him without hearing him, and other surgeons wonder whether their own exceptions are next. He may take cases elsewhere."
+   },
+   {
+    "text": "Ask the stem's maker to cut its price to the contract level so his exceptions cost nothing extra.",
+    "margin": 1,
+    "trust": 1,
+    "why": "If the maker agrees, the cost gap closes, but the committee still has not judged whether the stem is better, and other makers will ask for the same deal."
+   }
+  ]
+ },
+ {
+  "id": "system-H6-06",
+  "role": "system",
+  "play": "H6",
+  "title": "Rechargeable stimulators cost more",
+  "situation": "Your pain physicians implant spinal cord stimulators (a device that sends mild electrical pulses to the spine to block chronic pain) from three makers, priced from $18,000 to $26,000. The priciest one is rechargeable, so its battery lasts longer and may avoid a replacement surgery for younger patients. You do 140 implants a year.",
+  "options": [
+   {
+    "text": "Cap every stimulator at $19,000 regardless of battery type.",
+    "margin": 2,
+    "trust": -1,
+    "why": "The rechargeable maker may walk away, and younger patients lose the option that could spare them a second surgery. The physicians see the cap as ignoring a real clinical difference."
+   },
+   {
+    "text": "Buy only from the cheapest maker.",
+    "margin": 2,
+    "trust": -2,
+    "why": "One cheap system for every patient ignores real differences in battery life and patient needs. The physicians fight it and some patients get the wrong device."
+   },
+   {
+    "text": "Let each physician choose any of the three devices at whatever price the maker's sales rep quotes for that case.",
+    "margin": -2,
+    "trust": 1,
+    "why": "The physicians are happy, but without a cap prices drift upward and rechargeable devices go to patients who would do fine without them."
+   },
+   {
+    "text": "Set two caps, standard and rechargeable, with physicians writing who qualifies for the costly one.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Tiered caps pay for a real clinical difference only where it matters. Criteria the physicians wrote keep the costly tier for younger, high-use patients and hold price everywhere else."
+   }
+  ]
+ },
+ {
+  "id": "system-H6-07",
+  "role": "system",
+  "play": "H6",
+  "title": "Surgeon-owned implant distributor",
+  "situation": "A spine surgeon asks you to buy pedicle screws (screws anchored in the vertebrae to hold a fusion rod) through a new distributor he and two colleagues partly own. It quotes 10% below what you pay now, about $120,000 a year. Federal regulators have warned that distributors owned by the surgeons who choose the implants carry high legal risk, because the surgeons profit from their own orders.",
+  "options": [
+   {
+    "text": "Sign with the distributor for the 10%, since the price is lower and the surgeon has been open about owning part of it.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Being open does not fix the problem: the surgeons earn more the more they implant. Hospitals that bought this way have faced federal investigations, and the saving is small against that."
+   },
+   {
+    "text": "Have the surgeon disclose his stake on the committee's conflict form and sit out the vote, then let the committee decide.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Disclosure and recusal suit a consulting fee, but here the surgeon profits on every screw he picks. Sitting out a vote does not change that, and counsel will flag it."
+   },
+   {
+    "text": "Decline the arrangement, and use the 10% quote as a target with your current screw makers.",
+    "margin": 1,
+    "trust": 2,
+    "why": "The quote tells you there is room on price. Using it as a benchmark in your next negotiation gets you a saving without the ownership conflict."
+   },
+   {
+    "text": "Refuse, and report the surgeon to the medical staff office.",
+    "margin": -1,
+    "trust": 0,
+    "why": "Asking is not misconduct, and treating it as such hardens the surgeon against the committee. You also waste the price signal in his quote."
+   }
+  ]
+ },
+ {
+  "id": "system-H6-08",
+  "role": "system",
+  "play": "H6",
+  "title": "Sharing implant savings with surgeons",
+  "situation": "Finance proposes paying employed orthopedic surgeons half of whatever they save by choosing cheaper implants. A gainsharing program (sharing cost savings with physicians) can be legal, but federal rules on paying physicians tied to their choices require careful structure. Projected savings are $700,000 a year.",
+  "options": [
+   {
+    "text": "Pay each surgeon a per-case bonus for every cheaper implant they choose, with no quality checks.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Payments tied case by case to device choice with no quality floor invite exactly the legal scrutiny gainsharing rules exist to prevent. Counsel will shut it down and patients may be harmed meanwhile."
+   },
+   {
+    "text": "Skip incentives and rely on cost data alone.",
+    "margin": 0,
+    "trust": 0,
+    "why": "Cost data moves some surgeons, but you lose a well-tested lever that rewards the department for helping."
+   },
+   {
+    "text": "Build it with counsel: quality floors, agreed items, and payments to the department pool.",
+    "margin": 1,
+    "trust": 2,
+    "why": "A structured program with quality guardrails and pooled payments aligns surgeons with savings while staying on safe legal ground. It is slower to launch but lasts."
+   },
+   {
+    "text": "Spend the savings on equipment the orthopedic department wants, instead of paying surgeons.",
+    "margin": 1,
+    "trust": 1,
+    "why": "Legally simpler, and surgeons like new equipment, but it motivates less and still needs care so it is not tied to individual implant choices."
+   }
+  ]
+ },
+ {
+  "id": "system-H6-09",
+  "role": "system",
+  "play": "H6",
+  "title": "Trauma plates and night coverage",
+  "situation": "Your trauma surgeons use plates and screws from five makers, held as consignment (stock the maker owns until it is used). Moving to two would save about $260,000 a year. The cheapest two makers have weak coverage from their reps (the makers' salespeople who support cases) after hours, and many trauma cases happen at night.",
+  "options": [
+   {
+    "text": "Choose two makers on price and after-hours support, with on-site sets written into the contract.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Weighing service alongside price keeps night cases safe and still captures most of the saving. Written terms make the support enforceable."
+   },
+   {
+    "text": "Keep all five makers so nothing is ever missing.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Five consigned systems crowd the core and dilute volume, so no maker gives you its best price."
+   },
+   {
+    "text": "Pick the two cheapest makers on price alone and let their reps work out night coverage among themselves.",
+    "margin": 2,
+    "trust": -1,
+    "why": "Night cases are where trauma needs the right sets on hand. Weak coverage means delays or missing pieces, and the surgeons will blame supply chain for every one."
+   },
+   {
+    "text": "Go to one maker for the biggest discount.",
+    "margin": 2,
+    "trust": -2,
+    "why": "One trauma maker leaves no backup when sets are out or a product is recalled, and the surgeons lose all choice in cases that cannot wait."
+   }
+  ]
+ },
+ {
+  "id": "system-H7-01",
+  "role": "system",
+  "play": "H7",
+  "title": "Expandable cage next Tuesday",
+  "situation": "A spine surgeon wants to use a new expandable interbody cage (a spacer placed between vertebrae that opens up once inside) next Tuesday. It costs $7,500, against $2,800 for the static cage on contract. The rep (the maker's salesperson) offers either to bring it Tuesday and bill afterward, or to supply the first three free as an evaluation.",
+  "options": [
+   {
+    "text": "Take the rep's offer of three free cages, since an evaluation costs the hospital nothing.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Free devices bypass your review and create a sense of obligation toward the maker. When the free supply ends, you pay full price with no evidence reviewed."
+   },
+   {
+    "text": "Let the rep bring it Tuesday and bill afterward, and work out the price once you see the invoice.",
+    "margin": -2,
+    "trust": 0,
+    "why": "Once a device is in a patient, you have lost your leverage on price, and the trial quietly becomes standard practice."
+   },
+   {
+    "text": "Send it through value analysis (the committee review of new products): evidence review, set trial cases, and a price agreed before the first.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Agreeing the price before any case keeps you from paying list for a trial that becomes routine. The surgeon still gets a fair path to the device, usually within weeks."
+   },
+   {
+    "text": "Reject the device outright because the static cages on contract work well enough for nearly every patient.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Refusing without review tells the surgeon the committee is a wall. He looks for another hospital that will let him try it."
+   }
+  ]
+ },
+ {
+  "id": "system-H7-02",
+  "role": "system",
+  "play": "H7",
+  "title": "New model, old one discontinued",
+  "situation": "The maker of your contracted left atrial appendage closure device (a plug placed in the heart to prevent strokes in patients with irregular heartbeat) will stop shipping the current model in 60 days. The next-generation version lists 12% higher. Your cardiologists do 90 of these a year.",
+  "options": [
+   {
+    "text": "Buy six months of the old model before it ends and decide later.",
+    "margin": 1,
+    "trust": -1,
+    "why": "A large last-time buy ties up cash and pushes the hard decision down the road, and cardiologists feel boxed in to an old model."
+   },
+   {
+    "text": "Put the new model through the full six-month review with trial cases, the same as any device new to the system.",
+    "margin": 0,
+    "trust": -1,
+    "why": "The old model runs out before you finish, so patients wait or cardiologists use the new one with no agreed price."
+   },
+   {
+    "text": "Accept the new model at the maker's higher price to avoid a gap.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Patients are covered, but you gave away 12% without asking. Makers learn that model changes are an easy way to raise price."
+   },
+   {
+    "text": "Run a fast review and approve the new model only at the current contract price.",
+    "margin": 1,
+    "trust": 2,
+    "why": "A replacement model is the classic moment a maker slips in a price increase. A fast review keeps patients covered, and tying approval to the old price usually holds it."
+   }
+  ]
+ },
+ {
+  "id": "system-H7-03",
+  "role": "system",
+  "play": "H7",
+  "title": "A dressing with one small study",
+  "situation": "A maker pitches an antimicrobial wound dressing at $85, against $12 for your current one, backed by one study of 40 patients that the maker paid for. A respected surgeon champions it for all surgical wounds. Used system-wide, it would add about $900,000 a year.",
+  "options": [
+   {
+    "text": "Approve it for every surgical wound system-wide on the strength of the maker's study and the surgeon's support.",
+    "margin": -2,
+    "trust": 0,
+    "why": "One small maker-funded study is thin evidence for a system-wide switch. You pay seven times more per dressing without knowing if infections fall."
+   },
+   {
+    "text": "Trial it on high-risk patients in two units, track infections, and agree the adoption price now.",
+    "margin": 1,
+    "trust": 2,
+    "why": "A targeted trial tests the claim where it matters most, and an agreed price means a good result does not become an open checkbook. The champion gets a real hearing."
+   },
+   {
+    "text": "Turn it down flat because the evidence is weak.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Saying no without testing tells the champion his concern does not count, and you may miss a product that helps high-risk patients."
+   },
+   {
+    "text": "Approve it now for the champion's high-risk patients and track infections, at the maker's $85 price.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The champion gets a fair hearing and you will learn something, but approving before agreeing a price means a good result locks in $85 a dressing."
+   }
+  ]
+ },
+ {
+  "id": "system-H7-04",
+  "role": "system",
+  "play": "H7",
+  "title": "The invoice came before approval",
+  "situation": "A pain physician implanted a new closed-loop spinal cord stimulator (one that adjusts its pulses automatically) before any committee review. The maker's invoice is $38,000, against $24,000 for the contracted stimulator. The physician says the patient needed it.",
+  "options": [
+   {
+    "text": "Pay the contract stimulator price plus a negotiated premium, and put the rule for next time in writing.",
+    "margin": 1,
+    "trust": 1,
+    "why": "You treat the maker fairly for this case while setting a clear rule for the next. The physician can still bring the device to the committee for review."
+   },
+   {
+    "text": "Refuse to pay any of the invoice, since the device never went through review and nobody approved its price.",
+    "margin": 1,
+    "trust": -2,
+    "why": "The maker supplied a device that is now in a patient. Refusing all payment sours the relationship and may break your supply agreement."
+   },
+   {
+    "text": "Pay the invoice in full; the case is done.",
+    "margin": -2,
+    "trust": 1,
+    "why": "Paying list in full teaches the maker and the physician that implanting first is the fastest way past review."
+   },
+   {
+    "text": "Pay in full and send the physician a warning letter.",
+    "margin": -2,
+    "trust": 0,
+    "why": "The warning without any price action tells the maker nothing changed, and the physician resents being singled out."
+   }
+  ]
+ },
+ {
+  "id": "system-H7-05",
+  "role": "system",
+  "play": "H7",
+  "title": "Surgery center bought without review",
+  "situation": "Your system owns three surgery centers that buy on their own. You find one has used a new $2,400 bone graft substitute (a material that helps bone heal) in 60 cases this year without any review. Your hospitals use a $900 product for the same cases.",
+  "options": [
+   {
+    "text": "Let the surgery centers keep buying on their own since they are small.",
+    "margin": -1,
+    "trust": 0,
+    "why": "Small sites still add up. Without review, new products enter through the side door and system pricing never reaches them."
+   },
+   {
+    "text": "Ban the product immediately at all three centers, including for cases already on next week's schedule.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Surgeons learn the day before surgery that their plan changed. The center's leaders feel ambushed and the review loses goodwill from the start."
+   },
+   {
+    "text": "Add the centers to the system committee on a short review track and ask the maker for a system price.",
+    "margin": 1,
+    "trust": 2,
+    "why": "A light review track fits small centers, and keeping scheduled cases avoids disrupting patients. The maker now sees system volume, which helps the price."
+   },
+   {
+    "text": "Ask the graft maker to give the centers the hospitals' price, and leave the review for later.",
+    "margin": 1,
+    "trust": 1,
+    "why": "The price gap shrinks, but the product never gets the evidence review, and the next new product comes in the same side door."
+   }
+  ]
+ },
+ {
+  "id": "system-H7-06",
+  "role": "system",
+  "play": "H7",
+  "title": "Who designs the stapler trial",
+  "situation": "A maker offers a trial of its new powered surgical stapler (one that fires by motor rather than hand squeeze) in your general surgery rooms. Its rep (the maker's salesperson) proposes picking the surgeons, setting the success measures and supplying 50 free staplers, in exchange for a two-year contract if surgeons like it.",
+  "options": [
+   {
+    "text": "Accept the trial as the maker offered it, since 50 free staplers cost you nothing and surgeons want to try them.",
+    "margin": 1,
+    "trust": -1,
+    "why": "A trial the maker designs tends to prove the maker's point, and the contract commitment locks you in before you know the price is right."
+   },
+   {
+    "text": "Let the rep run the trial but refuse the contract commitment.",
+    "margin": 1,
+    "trust": 1,
+    "why": "Surgeons get to try the stapler, the free units cost nothing and you avoid the lock-in. The results still come from a trial the maker designed, so the committee may not trust them."
+   },
+   {
+    "text": "Decline the trial and keep your current manual staplers.",
+    "margin": 0,
+    "trust": -1,
+    "why": "Surgeons who want to try the new device see the committee as a barrier, and you never learn whether it works better."
+   },
+   {
+    "text": "Run the trial on your terms: committee picks surgeons and measures, and the price is agreed first.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Measures set before the trial keep it honest, and an agreed price means success does not hand the maker leverage. Surgeons trust a result their peers designed."
+   }
+  ]
+ },
+ {
+  "id": "system-H7-07",
+  "role": "system",
+  "play": "H7",
+  "title": "Breaking up calcium in arteries",
+  "situation": "Your cardiologists ask to add an intravascular lithotripsy catheter (it uses sound waves to crack hard calcium inside an artery before a stent) at $3,200 each. The published evidence is solid for heavily calcified arteries and thin for others. They estimate 150 uses a year.",
+  "options": [
+   {
+    "text": "Approve it for any case the cardiologist chooses.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Without criteria, use spreads to arteries that do fine with a balloon, and the yearly cost doubles."
+   },
+   {
+    "text": "Approve it for heavily calcified arteries only, at an agreed price, with a usage review in six months.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Criteria match the device to the patients the evidence supports, and the review catches drift into easier cases. Cardiologists get a tool they need without an open-ended cost."
+   },
+   {
+    "text": "Wait a year for more published studies before the committee considers adding it for any patient at all.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Patients with heavily calcified arteries would benefit now, and your cardiologists send them to a hospital that has the device."
+   },
+   {
+    "text": "Approve it for heavily calcified arteries now, at the maker's list price, and revisit price next year.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The criteria are right, but approving before agreeing a price gives away your leverage for a year of cases."
+   }
+  ]
+ },
+ {
+  "id": "system-H7-08",
+  "role": "system",
+  "play": "H7",
+  "title": "Champion with a consulting contract",
+  "situation": "A spine surgeon submits a new cervical disc replacement (an artificial disc for the neck) for committee review and asks to lead the evaluation. You learn he has a paid consulting agreement with the maker. Committee rules require disclosure but do not bar presenting.",
+  "options": [
+   {
+    "text": "Have him disclose the contract, present the device, and sit out the vote.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Disclosure and recusal keep his expertise in the room and the decision clean. It is the standard most committees use."
+   },
+   {
+    "text": "Reject the device because of the conflict, and tell the maker to resubmit through a surgeon with no ties.",
+    "margin": 1,
+    "trust": -1,
+    "why": "The device may be good. Punishing the product for the surgeon's contract tells other surgeons to hide their ties next time."
+   },
+   {
+    "text": "Let him lead the review as he asked, since he knows the device best.",
+    "margin": 0,
+    "trust": -2,
+    "why": "A paid consultant leading the review taints the result either way, and other surgeons will doubt every future decision."
+   }
+  ]
+ },
+ {
+  "id": "system-H8-01",
+  "role": "system",
+  "play": "H8",
+  "title": "Rep badge expired before a case",
+  "situation": "A spine rep (the maker's salesperson) arrives for a 7:30 case but his vendor credential (the system's check on training, vaccinations and background for anyone entering the operating room) lapsed yesterday over a missing flu shot record. Your policy allows a one-day supervised pass, and the vendor agreement his company signed sets a $500 fee for lapsed credentials. The surgeon wants him in the room to help with instruments.",
+  "options": [
+   {
+    "text": "Let him in without logging it, since it is only paperwork.",
+    "margin": 0,
+    "trust": -2,
+    "why": "Unlogged exceptions are how credentialing stops meaning anything. If something goes wrong, there is no record and the hospital carries the blame."
+   },
+   {
+    "text": "Issue the policy's supervised one-day pass, log it, and tell his manager access stops tomorrow.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Using the written exception keeps the case on time and the rule intact. The rep fixes his record quickly because the consequence is clear."
+   },
+   {
+    "text": "Turn him away and invoice his company the $500 lapsed-credential fee.",
+    "margin": 1,
+    "trust": -1,
+    "why": "The fee is collectable, but the case starts late or without the help the surgeon asked for. Your own policy offered a supervised pass for exactly this."
+   },
+   {
+    "text": "Cancel the case until the rep is fully credentialed, even though the patient is already prepped and waiting.",
+    "margin": -1,
+    "trust": -1,
+    "why": "The patient is prepped and waiting. Canceling over a fixable record that your own policy covers hurts the patient and angers the surgeon."
+   }
+  ]
+ },
+ {
+  "id": "system-H8-02",
+  "role": "system",
+  "play": "H8",
+  "title": "Hip invoice over the cap",
+  "situation": "A bill-only invoice (one a maker's sales rep sends after bringing an implant to the operating room) for a hip case comes in at $9,800. Your contract caps the hip construct at $6,200. The rep added a premium ceramic head and cement plugs at list price.",
+  "options": [
+   {
+    "text": "Pay contract price per item, dispute the overage line by line and check the surgeon's order.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Line-by-line disputes with the contract attached usually resolve fast in your favor. Checking the surgeon's order tells you whether the add-on was a clinical choice or a rep habit."
+   },
+   {
+    "text": "Short-pay the invoice down to the $6,200 cap and send the payment without any note or explanation.",
+    "margin": 2,
+    "trust": -1,
+    "why": "You land the right number, but the maker's accounts team sees an unexplained short-payment, puts your account on hold and the rep tells the surgeon there is a problem."
+   },
+   {
+    "text": "Pay it in full to keep the rep happy.",
+    "margin": -2,
+    "trust": 1,
+    "why": "Paying above the cap tells every rep the cap is a suggestion. The add-ons will appear on every invoice."
+   }
+  ]
+ },
+ {
+  "id": "system-H8-03",
+  "role": "system",
+  "play": "H8",
+  "title": "A device that is not on contract",
+  "situation": "Mid-morning, a rep (the maker's salesperson) brings an off-contract cervical disc (one your system has no agreement for and the committee has not reviewed) into the room and the surgeon wants to use it. The contracted disc the case was planned around is on the shelf. Your policy bans off-contract devices in the room.",
+  "options": [
+   {
+    "text": "Use the off-contract disc since the surgeon prefers it.",
+    "margin": -1,
+    "trust": -2,
+    "why": "The device has no review, no agreed price and no check that it suits this patient. This is the situation the policy exists for."
+   },
+   {
+    "text": "Use the off-contract disc the surgeon wants, then refuse to pay the maker's invoice when it arrives later.",
+    "margin": 1,
+    "trust": -2,
+    "why": "The policy breach remains, and refusing to pay for a device now in a patient turns it into a fight with the maker."
+   },
+   {
+    "text": "Use the contracted disc and send the surgeon's request for the new one to the committee.",
+    "margin": 1,
+    "trust": 1,
+    "why": "The patient gets the planned device, the rule holds, and the surgeon has a real path to the new disc. Writing it up also flags the rep to his manager."
+   },
+   {
+    "text": "Ask the surgeon to postpone the case until the new disc is reviewed.",
+    "margin": 0,
+    "trust": -1,
+    "why": "The contracted disc is ready and suits the case. Postponing delays the patient for a device nobody has reviewed."
+   }
+  ]
+ },
+ {
+  "id": "system-H8-04",
+  "role": "system",
+  "play": "H8",
+  "title": "Missing consigned spine stock",
+  "situation": "The annual count of consigned spine implants (owned by the maker until used) finds $340,000 of items missing or expired. The maker bills you for all of it under the contract's loss clause. Some of the missing items were probably implanted without being recorded.",
+  "options": [
+   {
+    "text": "Pay the full bill to keep peace with the maker.",
+    "margin": -2,
+    "trust": 1,
+    "why": "You pay for losses you never checked and learn nothing about why stock goes missing. Next year's count looks the same."
+   },
+   {
+    "text": "Refuse to pay anything at all, on the grounds that the maker owns consigned stock until it is implanted.",
+    "margin": 2,
+    "trust": -1,
+    "why": "The contract's loss clause says otherwise, and some of the items went into your patients. The maker escalates and may pull its consigned stock."
+   },
+   {
+    "text": "Match missing items to case records, pay your share, dispute the rest, and start scanning at use.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Reconciling pays the maker fairly for what you used, and items found in patient records get billed properly. Scanning at use fixes the leak."
+   }
+  ]
+ },
+ {
+  "id": "system-H8-05",
+  "role": "system",
+  "play": "H8",
+  "title": "Recall and no serial numbers",
+  "situation": "A maker recalls a batch of pacemaker leads (the wires connecting a pacemaker to the heart). Your records show 30 leads from that maker implanted in the window, but nurses typed 'lead' without lot or serial numbers, so you cannot tell which patients got affected ones.",
+  "options": [
+   {
+    "text": "Call in every patient with any pacemaker lead from any maker for a check, whether or not the lead was recalled.",
+    "margin": -2,
+    "trust": 1,
+    "why": "Hundreds of anxious patients and clinic hours for leads that are not recalled. Careful matching gets the same safety for far less."
+   },
+   {
+    "text": "Contact only patients you can confirm, and say nothing to the rest.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Patients with affected leads go unwarned. If one is harmed, the missing records and the silence both come out."
+   },
+   {
+    "text": "Wait for the maker to notify patients directly.",
+    "margin": 1,
+    "trust": -1,
+    "why": "The maker may not have current contact details, and your cardiologists hear about it from their patients. It looks like you were not watching."
+   },
+   {
+    "text": "Cross-check with the maker's implant records, contact every possible patient, and scan lots from now on.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Pacemaker leads are tracked devices under federal rules, so the maker holds a record of which patient got which lead. Patients hear from you first, and scanning prevents the next blind spot."
+   }
+  ]
+ },
+ {
+  "id": "system-H8-06",
+  "role": "system",
+  "play": "H8",
+  "title": "Bone graft use rising with one rep",
+  "situation": "Use of a $1,900 bone graft product has risen 30% in cases covered by one biologics rep (the maker's salesperson), while other reps' cases are flat. Nurses say the rep often asks surgeons mid-case whether they want 'a little graft'. It adds about $150,000 a year.",
+  "options": [
+   {
+    "text": "Ban the rep from all of your hospitals permanently and tell the maker to send someone else to cover the cases.",
+    "margin": 1,
+    "trust": -1,
+    "why": "You cut the use, but without talking to surgeons or the maker you look heavy-handed, and the surgeons may defend the rep."
+   },
+   {
+    "text": "Share the data with surgeons and the rep's manager, and require a surgeon order before graft is opened.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Surgeons see the pattern themselves, the manager reins in the rep, and an order before opening removes the mid-case nudge. Use returns to clinical need."
+   },
+   {
+    "text": "Do nothing, since surgeons make the final call.",
+    "margin": -1,
+    "trust": 0,
+    "why": "The surgeons make the call, but the prompt mid-case is shaping it. Use keeps rising on cases that may not need it."
+   },
+   {
+    "text": "Require a surgeon order before graft is opened, without sharing the data with surgeons or the rep's manager.",
+    "margin": 1,
+    "trust": 1,
+    "why": "The order step removes the nudge, but surgeons who never see the pattern may feel second-guessed, and the rep keeps the same habit at other hospitals."
+   }
+  ]
+ },
+ {
+  "id": "system-H8-07",
+  "role": "system",
+  "play": "H8",
+  "title": "Late bill-only invoices",
+  "situation": "Reps send bill-only invoices an average of 60 days after surgery, often without a purchase order (your formal approval to buy). Accounts payable pays most of them without matching them to the case. You suspect pricing errors on about 8% of the $12 million in yearly bill-only spend.",
+  "options": [
+   {
+    "text": "Require a nurse-signed implant log per case, a purchase order within 48 hours, and hold mismatched invoices.",
+    "margin": 2,
+    "trust": 1,
+    "why": "A signed log at the time of surgery gives you a record to price against, and a hold queue stops errors before payment. Makers adapt because the rules are clear and the same for all."
+   },
+   {
+    "text": "Refuse to pay any bill-only invoice that arrives more than 30 days after surgery, starting with this month's batch.",
+    "margin": 2,
+    "trust": -1,
+    "why": "You save money short term, but makers treat refusal of legitimate devices as a breach. Reps start pressuring surgeons and supply gets slow."
+   },
+   {
+    "text": "Keep paying as now and audit a sample once a year.",
+    "margin": 0,
+    "trust": 0,
+    "why": "A yearly audit finds errors after the money is gone, and recovering it is slower and harder."
+   },
+   {
+    "text": "Hire a contingency firm to audit last year's bill-only invoices, and keep paying new ones as now.",
+    "margin": 2,
+    "trust": 0,
+    "why": "With about $960,000 of likely errors in a year of spend, the firm recovers real money. It keeps a share as its fee, though, and this year's errors keep flowing through unchecked."
+   }
+  ]
+ },
+ {
+  "id": "system-H8-08",
+  "role": "system",
+  "play": "H8",
+  "title": "Reps doing staff work",
+  "situation": "At your orthopedic surgery center, implant reps (makers' salespeople) have been opening sterile implants, counting trays and running the instrument sets, work your own staff would normally do. It saves the center about $90,000 a year in staff time. Free services from a supplier can count as payment to win your business under federal law.",
+  "options": [
+   {
+    "text": "Keep the arrangement as it is, since it saves the center $90,000 a year and the reps are happy to help.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Free labor from a seller is a classic risk under the federal anti-kickback rules, and reps handling sterile items blurs who answers for patient safety."
+   },
+   {
+    "text": "Ban reps from the center entirely.",
+    "margin": 0,
+    "trust": -1,
+    "why": "Reps give real technical help with complex implants. Banning them hurts surgeons without fixing the staffing gap."
+   },
+   {
+    "text": "Ask the maker to put rep staffing into the contract as a paid service.",
+    "margin": -1,
+    "trust": 0,
+    "why": "Paying for it reduces the legal risk, but you still have reps in a staff role and now pay roughly what a coordinator would cost."
+   },
+   {
+    "text": "Limit reps to technical advice and train a shared implant coordinator to do the staff work.",
+    "margin": -1,
+    "trust": 2,
+    "why": "The coordinator costs money, but you remove the legal risk and put sterile handling back with staff who answer to you. Reps keep the role they should have."
+   }
+  ]
+ },
+ {
+  "id": "system-H8-09",
+  "role": "system",
+  "play": "H8",
+  "title": "Buy the consigned knee stock",
+  "situation": "Your knee implant maker offers to convert its $600,000 of consigned stock (owned by the maker until used) in your hospitals to stock you own, at 8% off. You would then carry the cost and risk of slow-moving sizes. About 70% of the value is in sizes you use every week.",
+  "options": [
+   {
+    "text": "Accept for all of it, then send slow sizes back later as damaged packaging.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Returning good stock as damaged is a false claim to the maker. It ends badly when they inspect it."
+   },
+   {
+    "text": "Buy all of it for the full discount.",
+    "margin": 1,
+    "trust": 1,
+    "why": "The maker is pleased and the discount is real, but slow sizes sit on your shelf, expire and eat into the saving."
+   },
+   {
+    "text": "Buy the fast-moving sizes and leave the slow ones on consignment.",
+    "margin": 2,
+    "trust": 1,
+    "why": "You take the discount where stock turns fast and leave the risk of rare sizes with the maker. Most makers accept a split like this."
+   },
+   {
+    "text": "Decline and keep everything consigned.",
+    "margin": 0,
+    "trust": 0,
+    "why": "No risk, but you pass up a discount on stock you are certain to use."
+   }
+  ]
+ },
+ {
+  "id": "system-H9-01",
+  "role": "system",
+  "play": "H9",
+  "title": "Fourteen items, five unused",
+  "situation": "Preference cards (each surgeon's list of supplies opened for a procedure) for gallbladder removal list 14 items. Five of them go unused in about 70% of cases and are thrown away once opened. Across 2,000 cases a year, that is about $160,000 of waste.",
+  "options": [
+   {
+    "text": "Move the five items to a hold list (in the room, opened only on request), card by card with each surgeon.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Hold lists keep items close for the rare case that needs them while stopping routine waste. Surgeons agree because nothing is taken away."
+   },
+   {
+    "text": "Email the surgeons the proposed card changes and ask them all to sign off as a group by the end of the month.",
+    "margin": 1,
+    "trust": 0,
+    "why": "Some reply, most ignore it, and the ones who did not read it get surprised in the room."
+   },
+   {
+    "text": "Delete the five items from every card without asking the surgeons.",
+    "margin": 2,
+    "trust": -1,
+    "why": "When a surgeon needs one mid-case and it is gone, the team scrambles and the surgeon loses faith in the cards."
+   },
+   {
+    "text": "Leave the cards alone; surgeons are busy.",
+    "margin": 0,
+    "trust": 0,
+    "why": "Nothing breaks, but you keep throwing away $160,000 a year."
+   }
+  ]
+ },
+ {
+  "id": "system-H9-02",
+  "role": "system",
+  "play": "H9",
+  "title": "Wrong-size implants opened",
+  "situation": "In knee replacements, a wrong-size implant is opened and then discarded about once every 40 cases, at roughly $1,400 each. That adds up to $70,000 a year. The cause is usually a size opened before the surgeon confirms it.",
+  "options": [
+   {
+    "text": "Ask the rep (the maker's salesperson) to quietly leave the wasted implants off the maker's invoices from now on, as a favor to the team.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Free implants from a maker are a hidden concession that can count as an improper payment, and it hides the waste you need to fix."
+   },
+   {
+    "text": "Charge the surgeon's department for each wasted implant.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Surgeons feel blamed for a team process, and the fix moves no faster."
+   },
+   {
+    "text": "Add a size check before opening, track waste by room, and ask the maker for its written waste credit.",
+    "margin": 2,
+    "trust": 1,
+    "why": "A short check before opening prevents most of the waste, tracking shows where it persists, and a written waste credit is a clean way to share the cost."
+   },
+   {
+    "text": "Ask surgeons to confirm the size aloud before anything is opened, with no tracking or maker credit.",
+    "margin": 1,
+    "trust": 1,
+    "why": "The check prevents most of the waste, but without tracking you cannot see where it persists, and the maker shares none of the cost."
+   }
+  ]
+ },
+ {
+  "id": "system-H9-03",
+  "role": "system",
+  "play": "H9",
+  "title": "Eleven kinds of exam gloves",
+  "situation": "Your system buys 11 different exam gloves across its hospitals and surgery centers. Standardizing to three would save about $240,000 a year through volume pricing. Staff need a range of sizes, some have sensitive skin, and oncology units need gloves rated for handling chemotherapy drugs.",
+  "options": [
+   {
+    "text": "Have nurses trial a short list and pick three gloves covering fit, skin and chemotherapy use.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Nurses choose what they will wear, so compliance is high. Three gloves still give strong volume pricing."
+   },
+   {
+    "text": "Pick the single cheapest glove on the market and stock it at every hospital and surgery center.",
+    "margin": 2,
+    "trust": -1,
+    "why": "Staff with sensitive skin or poor-fitting gloves push back, oncology units cannot use a glove not rated for chemotherapy, and tears in cheap gloves cost you in safety and complaints."
+   },
+   {
+    "text": "Keep all 11 gloves on contract, since staff at each site are used to the ones they have now.",
+    "margin": 0,
+    "trust": 0,
+    "why": "No disruption, but you pay more for the same basic product forever."
+   }
+  ]
+ },
+ {
+  "id": "system-H9-04",
+  "role": "system",
+  "play": "H9",
+  "title": "Custom packs full of extras",
+  "situation": "Your custom procedure packs (pre-assembled sterile kits of disposables for a given surgery) for hip replacement contain 32 items. Usage data shows eight of them are used in fewer than 20% of cases. The pack maker charges a $2,000 fee to rebuild a pack.",
+  "options": [
+   {
+    "text": "Drop packs entirely and pick items one by one.",
+    "margin": -1,
+    "trust": -1,
+    "why": "Packs save nurses time setting up. Without them, setup slows and picking errors rise."
+   },
+   {
+    "text": "Rebuild the pack with the surgeons, moving the eight rare items to the shelf, and pay the fee.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The rebuild fee is small against the waste from 1,500 packs a year. Surgeons who helped design it trust that the pack still has what they need."
+   },
+   {
+    "text": "Tell the pack maker to remove the items for free and waive its fee, or you will move the business elsewhere.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Threatening over a $2,000 fee strains a supplier you depend on every day, and it may just raise the pack price."
+   },
+   {
+    "text": "Leave the pack as is.",
+    "margin": 0,
+    "trust": 0,
+    "why": "Nothing changes and the waste continues on every case."
+   }
+  ]
+ },
+ {
+  "id": "system-H9-05",
+  "role": "system",
+  "play": "H9",
+  "title": "Cath lab opens everything early",
+  "situation": "In your cardiac cath lab (the room where heart arteries are imaged and opened with balloons and stents), staff open guidewires and balloons at the start of each case in case they are needed. About a third go unused, costing about $210,000 a year. Cardiologists say opening early saves seconds in emergencies.",
+  "options": [
+   {
+    "text": "Tell staff they will be written up each time an item they opened at the start of a case goes unused.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Staff will hold items back even when a cardiologist needs one fast, which is a safety risk. Morale drops."
+   },
+   {
+    "text": "Leave it alone since emergencies matter more than money.",
+    "margin": 0,
+    "trust": 1,
+    "why": "Safety is protected, but most of the waste is in planned cases where seconds do not matter."
+   },
+   {
+    "text": "Agree an emergency list to open up front and keep the rest unopened within reach.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The cardiologists keep speed where it matters and the routine waste stops. Monthly numbers keep everyone honest."
+   }
+  ]
+ },
+ {
+  "id": "system-H9-06",
+  "role": "system",
+  "play": "H9",
+  "title": "Reprocessing bins left half empty",
+  "situation": "Your contract with an FDA-cleared reprocessor (a company that cleans, tests and resterilizes certain single-use devices for reuse) covers items like compression sleeves, pulse oximeter sensors and some energy devices. Reprocessed items cost about half of new. Audits show staff put only 40% of eligible items in the collection bins, and the rest go in the trash, about $250,000 a year in missed savings.",
+  "options": [
+   {
+    "text": "Put collection bins where the items are used, and report collection rates by unit every month.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Most missed items are a matter of the bin being in the wrong place. Monthly numbers by unit show managers where the habit has not formed."
+   },
+   {
+    "text": "Let the reprocessor fund a cash bonus for unit managers based on how many devices their units collect.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Payments from a supplier to your staff tied to volume look like an improper inducement, and they reward collecting over clinical judgment."
+   },
+   {
+    "text": "Leave collection to staff habit.",
+    "margin": 0,
+    "trust": 0,
+    "why": "Nothing breaks, but you keep throwing away about $250,000 a year of savings you already contracted for."
+   },
+   {
+    "text": "Have the reprocessor's own staff collect items from the operating rooms after each case.",
+    "margin": 2,
+    "trust": 0,
+    "why": "Collection rises fast and you capture most of the missed savings. But outside staff in the rooms after every case adds credentialing and privacy work, and your own teams never build the habit."
+   }
+  ]
+ },
+ {
+  "id": "system-H9-07",
+  "role": "system",
+  "play": "H9",
+  "title": "Reusable trocars and a busy SPD",
+  "situation": "Switching from disposable to reusable trocars (the ports surgeons pass instruments through in keyhole surgery) would save about $180,000 a year. But your sterile processing department (the team that cleans and sterilizes reusable instruments) is already short-staffed at two of your four hospitals.",
+  "options": [
+   {
+    "text": "Switch all four hospitals to reusable at once.",
+    "margin": 2,
+    "trust": -1,
+    "why": "The two short-staffed departments fall behind, trays arrive late and cases are delayed. The surgeons blame the switch."
+   },
+   {
+    "text": "Switch to reprocessed single-use trocars (cleaned and resterilized by an FDA-cleared outside company).",
+    "margin": 1,
+    "trust": 0,
+    "why": "Reprocessing saves less than reusables and needs surgeon buy-in, but it avoids loading your own sterile processing staff."
+   },
+   {
+    "text": "Stay with disposables everywhere.",
+    "margin": 0,
+    "trust": 0,
+    "why": "No risk to turnaround, but you keep paying for single-use items where you have the capacity to reuse."
+   },
+   {
+    "text": "Start with the two hospitals that have the sterile processing capacity, and measure turnaround.",
+    "margin": 1,
+    "trust": 1,
+    "why": "You capture half the saving now without overloading teams, and the results tell you what the other two need."
+   }
+  ]
+ },
+ {
+  "id": "system-H9-08",
+  "role": "system",
+  "play": "H9",
+  "title": "Drapes: price or usage first",
+  "situation": "Finance wants to re-bid surgical drapes for a 6% price cut, worth about $80,000. You find that one hospital uses 40% more drapes per case than the others because teams there double-drape by habit. Fixing that would save about $110,000.",
+  "options": [
+   {
+    "text": "Send a memo to that hospital's operating rooms requiring one drape per case starting Monday.",
+    "margin": 2,
+    "trust": -1,
+    "why": "Some double-draping has a clinical reason. A blanket order without asking the teams creates pushback and quiet workarounds."
+   },
+   {
+    "text": "Re-bid the drapes and leave usage alone.",
+    "margin": 1,
+    "trust": 1,
+    "why": "You win the price cut and no team's routine is disturbed. The larger usage saving stays on the table."
+   },
+   {
+    "text": "Agree with that hospital's teams when double-draping is needed, then re-bid.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Using less first captures the bigger saving, and teams that set the rule follow it. The re-bid still lands on top."
+   }
+  ]
+ },
+ {
+  "id": "system-H10-01",
+  "role": "system",
+  "play": "H10",
+  "title": "Twelve items that stop surgery",
+  "situation": "An audit finds 140 items in your system that come from a single maker with no approved alternative. Twelve of them would cancel surgery if they ran out, including a bone cement and a neurosurgery shunt valve.",
+  "options": [
+   {
+    "text": "Rely on the distributor's promise of supply and cut stock to free cash.",
+    "margin": 1,
+    "trust": -1,
+    "why": "A promise does not help when the maker itself is out. If one of the twelve runs short, surgeries stop."
+   },
+   {
+    "text": "Qualify backups and set safety stock for the twelve, and review the rest yearly.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Effort goes where a shortage stops patient care. The rest can be watched without large stock."
+   },
+   {
+    "text": "Stock six months of all 140 items.",
+    "margin": -2,
+    "trust": 1,
+    "why": "You tie up cash and shelf space on items that can wait or be substituted, and some will expire."
+   },
+   {
+    "text": "Qualify backups for all 140 items over the next year, starting with the easiest to qualify.",
+    "margin": 0,
+    "trust": 1,
+    "why": "Thorough, but the quick wins are rarely the items that stop surgery, and the twelve that matter wait in line."
+   }
+  ]
+ },
+ {
+  "id": "system-H10-02",
+  "role": "system",
+  "play": "H10",
+  "title": "On allocation after a plant closes",
+  "situation": "A sterilization plant closes and your distributor puts you on allocation (you get 70% of your usual orders) for a specific urinary catheter used across all units. Other hospitals in your region are in the same position.",
+  "options": [
+   {
+    "text": "Pool stock across the system, allocate by clinical priority, and approve substitutes with nurses.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Shared stock goes where it is needed most, and nurse-approved substitutes stretch supply. You come out of the shortage with your relationships intact."
+   },
+   {
+    "text": "Order through three other distributors and a broker to get around allocation and keep every unit fully stocked.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Buying around allocation takes product from other hospitals' patients, broker stock may be of unknown origin, and your distributor will remember."
+   },
+   {
+    "text": "Let each hospital manage its own share.",
+    "margin": 0,
+    "trust": -1,
+    "why": "Some hospitals hoard while others run out. Patients at the wrong hospital go without."
+   },
+   {
+    "text": "Ask the distributor to raise your allocation above 70%, citing your system's size and long relationship.",
+    "margin": 1,
+    "trust": 0,
+    "why": "Allocation is usually set from past purchases so every hospital is treated alike. Asking rarely moves it, and pooling your own stock does more."
+   }
+  ]
+ },
+ {
+  "id": "system-H10-03",
+  "role": "system",
+  "play": "H10",
+  "title": "Safety stock that keeps expiring",
+  "situation": "You keep a separate 60-day emergency cache of a single-source external ventricular drain (a tube that relieves pressure in the brain) for neurosurgery. The cache sits outside normal use, the drain has a 12-month shelf life, and last year you threw away $70,000 of expired units. Finance wants the cache cut to 10 days.",
+  "options": [
+   {
+    "text": "Cut to 10 days as finance asks, since the item has not run short in years.",
+    "margin": 2,
+    "trust": -2,
+    "why": "If the single maker has a recall or plant problem, emergency neurosurgery has ten days of cover and no alternative."
+   },
+   {
+    "text": "Keep 60 days and accept the write-offs.",
+    "margin": 0,
+    "trust": 1,
+    "why": "Safe, but you keep paying $70,000 a year for a problem that rotation can fix."
+   },
+   {
+    "text": "Cut to 30 days and start qualifying a second maker for the drain.",
+    "margin": 1,
+    "trust": 1,
+    "why": "A second source is sound protection and the shorter cache cuts write-offs. But qualifying a second neurosurgery device can take a year, and 30 days of single-source cover is a real gap meanwhile."
+   },
+   {
+    "text": "Have the maker hold your 60-day reserve in its own stock and rotate it, for a fee.",
+    "margin": 1,
+    "trust": 2,
+    "why": "The maker sells the oldest units to other hospitals first and keeps your reserve fresh, so nothing expires on your shelf. The fee is far less than the write-offs."
+   }
+  ]
+ },
+ {
+  "id": "system-H10-04",
+  "role": "system",
+  "play": "H10",
+  "title": "CFO wants half the inventory",
+  "situation": "Your CFO wants to cut supply inventory from 30 days to 15 to free about $3 million in cash. Most items have several suppliers, but about 50 are single-source items that stop procedures if they run out.",
+  "options": [
+   {
+    "text": "Cut commodity items to 15 days and keep 30 or more for the 50 critical items.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Most of the cash comes from commodities, so you free nearly all of it while protecting the items that stop procedures."
+   },
+   {
+    "text": "Refuse any cut to inventory and tell the CFO that patient safety comes before freeing cash.",
+    "margin": -1,
+    "trust": 0,
+    "why": "Most items can safely run leaner. Refusing outright makes supply chain look rigid to the CFO."
+   },
+   {
+    "text": "Cut everything to 15 days as asked.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The cash is real, but a single late shipment of a critical item cancels surgeries. One cancelled day costs more than the cash freed."
+   },
+   {
+    "text": "Cut every item to 20 days as a compromise between the CFO's target and the current level.",
+    "margin": 1,
+    "trust": 0,
+    "why": "You free some cash, but the 50 critical items get thinner too, and the commodity items that could safely go to 15 days stop at 20."
+   }
+  ]
+ },
+ {
+  "id": "system-H10-05",
+  "role": "system",
+  "play": "H10",
+  "title": "Paying more for a second source",
+  "situation": "You buy all surgical staplers from one maker. A second maker is qualified but costs 8% more. Moving a slice of volume to it would keep your surgeons trained on both and the supply line open. Total stapler spend is $2 million a year.",
+  "options": [
+   {
+    "text": "Stay 100% with the primary maker for the best price on all $2 million of spend.",
+    "margin": 2,
+    "trust": -1,
+    "why": "If the primary maker has a recall or shortage, your surgeons have no trained alternative and cases stop."
+   },
+   {
+    "text": "Give the second maker a token 2% of volume.",
+    "margin": 2,
+    "trust": 0,
+    "why": "You keep nearly all the primary maker's volume pricing and the backup is on paper. But surgeons rarely touch it, so they are not truly trained on it when a shortage comes."
+   },
+   {
+    "text": "Split 50/50 to spread risk evenly.",
+    "margin": -1,
+    "trust": 1,
+    "why": "You get the safety but pay 8% more on half the spend, and lose volume pricing with the primary maker."
+   },
+   {
+    "text": "Split 85/15 and ask the primary maker to hold its price.",
+    "margin": 1,
+    "trust": 2,
+    "why": "A modest split keeps the backup live and the surgeons current at a small cost. Many primaries hold price to keep the larger share."
+   }
+  ]
+ },
+ {
+  "id": "system-H10-06",
+  "role": "system",
+  "play": "H10",
+  "title": "Guide catheter being discontinued",
+  "situation": "The maker of a guide catheter (the tube cardiologists use to reach heart arteries) that your cardiologists prefer announces it will stop making it in six months. You use about 1,200 a year.",
+  "options": [
+   {
+    "text": "Have cardiologists trial two alternatives now and buy a three-month bridge supply.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Starting now gives cardiologists time to choose, and the bridge covers the switch without large stock."
+   },
+   {
+    "text": "Buy two years' supply before it ends.",
+    "margin": -1,
+    "trust": 0,
+    "why": "You tie up cash, some stock may expire, and you only delay the switch."
+   },
+   {
+    "text": "Wait until the last catheters run out, then switch the cardiologists to whatever guide catheter is on contract.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Cardiologists face an untried catheter mid-procedure. The saving in effort costs you their trust."
+   }
+  ]
+ },
+ {
+  "id": "system-H10-07",
+  "role": "system",
+  "play": "H10",
+  "title": "Surgery centers last in line",
+  "situation": "Your surgery centers get their supplies from the hospital warehouse. In the last shortage, the hospitals took everything and the centers cancelled 40 elective cases. A new shortage of sterile drapes looks likely.",
+  "options": [
+   {
+    "text": "Let each site order directly from the distributor.",
+    "margin": 0,
+    "trust": -1,
+    "why": "Sites compete with each other for the same scarce stock, and the system loses its buying strength."
+   },
+   {
+    "text": "Keep the hospitals first in line for scarce stock, since they treat sicker patients than the centers do.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Some hospital uses are elective too. Centers cancel again, and their surgeons lose trust in the system."
+   },
+   {
+    "text": "Agree an allocation rule by case urgency at any site, with hospital and center leaders.",
+    "margin": 1,
+    "trust": 2,
+    "why": "A rule agreed in calm is followed in a crisis. Urgent cases are protected wherever they happen, and centers can plan."
+   },
+   {
+    "text": "Give each surgery center its own stock of drapes now, before the shortage arrives.",
+    "margin": 0,
+    "trust": 1,
+    "why": "It helps the centers this time, but stock locked at every site cannot move to the most urgent case, and it does not settle who goes first next time."
+   }
+  ]
+ },
+ {
+  "id": "system-H10-08",
+  "role": "system",
+  "play": "H10",
+  "title": "Storm takes out a fixator plant",
+  "situation": "A storm closes the only plant that makes your contracted external fixator (a frame outside the limb that holds broken bones in place). Trauma cases need it within hours. A broker offers stock at a discount but cannot show where it came from or how it was stored.",
+  "options": [
+   {
+    "text": "Buy the broker's stock at a discount.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Without records of storage and sterility, you cannot be sure the devices are safe. If one fails, the hospital carries the blame."
+   },
+   {
+    "text": "Borrow from sister hospitals, fast-track an approved alternative, and put trauma first.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Known-source stock keeps patients safe, and a fast-track review gets a backup in place within days."
+   },
+   {
+    "text": "Pay the maker a premium to air-ship whatever finished stock it still holds in its warehouses, and wait for it to arrive.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Reasonable if any stock is left, but the maker may already have promised it elsewhere, and you pay extra while trauma cases wait."
+   }
+  ]
+ },
+ {
+  "id": "system-H12-01",
+  "role": "system",
+  "play": "H12",
+  "title": "Knee implant against the payment",
+  "situation": "Medicare pays your hospital about $14,000 for a knee replacement stay (a fixed amount meant to cover everything). Implant costs range from $3,900 to $5,900 across your surgeons, so for some cases the implant alone is half the payment.",
+  "options": [
+   {
+    "text": "Stop scheduling Medicare knee patients with the surgeons whose implant costs run highest.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Steering patients away by insurance hurts access and can break Medicare participation rules. Surgeons and patients both lose."
+   },
+   {
+    "text": "Show surgeons implant cost as a share of the Medicare payment and set a target range.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Surgeons see the fixed payment and what is left for everything else. A shared target turns cost into a clinical team goal."
+   },
+   {
+    "text": "Accept the gap since the payment is out of your control.",
+    "margin": -1,
+    "trust": 0,
+    "why": "The payment is fixed, but the implant cost is yours to manage."
+   },
+   {
+    "text": "Ask both implant makers for one price on all knee implants, near the lowest surgeon's cost.",
+    "margin": 1,
+    "trust": 1,
+    "why": "Worth doing, and makers often agree, but without surgeons seeing the numbers the mix drifts back to the costly options."
+   }
+  ]
+ },
+ {
+  "id": "system-H12-02",
+  "role": "system",
+  "play": "H12",
+  "title": "Moving knees to the surgery center",
+  "situation": "Medicare now pays for some knee replacements in surgery centers, but the surgery center payment is lower than the hospital's. Your implant cost stays the same wherever the case happens. Finance wants to move 300 cases a year.",
+  "options": [
+   {
+    "text": "Move all 300 knee cases to the surgery center at once to free up hospital operating rooms.",
+    "margin": 1,
+    "trust": -1,
+    "why": "With full implant costs against a lower payment, some cases lose money, and patients who need hospital care may be moved too."
+   },
+   {
+    "text": "Keep all knee cases in the hospital.",
+    "margin": 0,
+    "trust": 0,
+    "why": "No risk, but you miss a lower-cost setting that suits healthy patients and frees hospital rooms."
+   },
+   {
+    "text": "Move cases where implant cost fits the payment and patients meet safety criteria.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Knowing the device cost against the payment shows which cases work. Patient criteria keep it safe, and makers often give a lower price for center cases."
+   },
+   {
+    "text": "Move the 100 healthiest patients' cases this year without looking at the implant cost.",
+    "margin": 1,
+    "trust": 1,
+    "why": "Safe for patients, but some cases may still lose money at the center, and you skip the chance to get a center implant price."
+   }
+  ]
+ },
+ {
+  "id": "system-H12-03",
+  "role": "system",
+  "play": "H12",
+  "title": "Pass-through payment is ending",
+  "situation": "A drug-coated balloon your cardiologists use in outpatient cases gets pass-through payment (an extra Medicare payment for certain new devices, for two to three years). It ends in January. After that, its $2,000 cost is folded into the normal procedure payment.",
+  "options": [
+   {
+    "text": "Renegotiate the price now, with the end date in hand, and set use criteria.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Makers know when pass-through ends. Talking now gives you a better price and time for cardiologists to set criteria."
+   },
+   {
+    "text": "Wait until January and see what happens.",
+    "margin": -1,
+    "trust": 0,
+    "why": "Each case after January costs you the full $2,000 with no extra payment. You negotiate later from a weaker position."
+   },
+   {
+    "text": "Tell the cardiologists to stop using the balloon in January, when the extra payment ends.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Some patients benefit from the device, and cardiologists lose a tool overnight without review."
+   },
+   {
+    "text": "Ask the maker now for a lower price for when pass-through ends, but leave use to each cardiologist.",
+    "margin": 1,
+    "trust": 1,
+    "why": "The price helps, but without criteria use drifts into cases a plain balloon would handle, and every one of those is unpaid."
+   }
+  ]
+ },
+ {
+  "id": "system-H12-04",
+  "role": "system",
+  "play": "H12",
+  "title": "Generator price above Medicare's assumption",
+  "situation": "Medicare pays your hospital about $11,500 for an outpatient dual-chamber pacemaker generator replacement, and its published rate data assume a device cost of about $6,100 within that. You pay $8,400 for the generator your cardiologists use, so most of the payment goes to the device.",
+  "options": [
+   {
+    "text": "Admit these patients overnight as inpatients so the cases are paid at the higher inpatient rate.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Admitting patients who do not need inpatient care to get a higher payment is a false claim. Medicare audits short stays closely."
+   },
+   {
+    "text": "Take Medicare's device figure and peer prices to the maker and ask for a lower generator price.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The payment tells you what a device should cost for the case to work, and makers know it too. Cardiologists can back a two-maker shortlist if one will not move."
+   },
+   {
+    "text": "Accept the thin margin as part of running a full heart program.",
+    "margin": -1,
+    "trust": 0,
+    "why": "Generator replacements are routine and frequent. Leaving the price alone costs you on every one."
+   },
+   {
+    "text": "Ask the maker for a lower price on replacements only, leaving new implants at the current price.",
+    "margin": 1,
+    "trust": 1,
+    "why": "It helps, but it leaves the larger new-implant volume untouched, and the maker may shift the gap back there."
+   }
+  ]
+ },
+ {
+  "id": "system-H12-05",
+  "role": "system",
+  "play": "H12",
+  "title": "Premium battery on defibrillators",
+  "situation": "Medicare pays the same for an implantable defibrillator (a device that shocks the heart back into rhythm) whichever model is used. Your cardiologists mostly choose a premium model with a longer-lasting battery that costs $4,000 more. The longer battery mainly helps younger patients, who would otherwise face a replacement surgery; many of your patients are in their late seventies.",
+  "options": [
+   {
+    "text": "Make the base model standard, with cardiologist-written criteria for the premium battery.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Criteria keep the long battery for patients likely to outlive a standard one. Cardiologists trust rules they wrote."
+   },
+   {
+    "text": "Buy the base model for every patient, whatever their age, to save the full $4,000 each time.",
+    "margin": 2,
+    "trust": -1,
+    "why": "Younger patients face an earlier replacement surgery, with its infection risk. Cardiologists resent losing the choice."
+   },
+   {
+    "text": "Let cardiologists choose freely as now, since the device decision is clinical.",
+    "margin": -1,
+    "trust": 1,
+    "why": "The same payment covers a device $4,000 more expensive for many patients who will never use the extra battery life."
+   },
+   {
+    "text": "Ask the maker to cut the premium model's price for all patients and leave the choice with cardiologists.",
+    "margin": 1,
+    "trust": 1,
+    "why": "Cardiologists keep their choice and a price cut is worth asking for. Without criteria, though, premium use still grows and the saving shrinks."
+   }
+  ]
+ },
+ {
+  "id": "system-H12-06",
+  "role": "system",
+  "play": "H12",
+  "title": "Bladder stimulators at the surgery center",
+  "situation": "Finance wants to move sacral nerve stimulator implants (a pacemaker-like device for bladder control) to your surgery center. Medicare pays the center less than the hospital, but for device-heavy procedures like this its rate keeps most of the device's share, and the device is not paid separately. Your hospitals pay $17,000 for the device, and the maker has quoted the center $19,500 because it is a separate account.",
+  "options": [
+   {
+    "text": "Move the cases and bill Medicare separately for the device on top of the center's payment, as the rep (the maker's salesperson) suggests.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The device is already paid inside the procedure rate. Billing it again is a false claim."
+   },
+   {
+    "text": "Get the center onto the system device price, then move patients who meet safety criteria.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The move works only if the center pays the system price. Healthy patients do well at centers, and the hospital rooms free up for complex cases."
+   },
+   {
+    "text": "Move the cases now at the maker's $19,500 quote and fix the pricing at the next contract cycle.",
+    "margin": 0,
+    "trust": 0,
+    "why": "The lower payment and higher device price can turn each case into a loss until the price is fixed."
+   },
+   {
+    "text": "Keep every implant in the hospital, since the surgery center has never done them.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Safe, but you miss a lower-cost setting that suits many patients."
+   }
+  ]
+ },
+ {
+  "id": "system-H12-07",
+  "role": "system",
+  "play": "H12",
+  "title": "An add-on payment that ends",
+  "situation": "A new heart valve repair device costs $25,000. For new costly technology, Medicare's new technology add-on payment covers part of the cost above the normal payment for two to three years. Your cardiologists want to adopt it.",
+  "options": [
+   {
+    "text": "Adopt it with use criteria, a negotiated price, and a plan for after the add-on ends.",
+    "margin": 1,
+    "trust": 2,
+    "why": "The add-on gives time to adopt, but the price must work after it ends. Criteria keep use aligned with the evidence."
+   },
+   {
+    "text": "Adopt it, since the add-on payment covers the cost.",
+    "margin": -1,
+    "trust": 1,
+    "why": "The add-on covers only part of the extra cost and ends. Without a negotiated price, each case loses money later."
+   },
+   {
+    "text": "Refuse to adopt it, since each case costs more than Medicare pays once the add-on runs out.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Patients who would benefit go elsewhere, and so do the cardiologists who want to use it."
+   },
+   {
+    "text": "Adopt it with use criteria, and settle the price after a year of cases.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The criteria are right, but a year of cases at list price sets the price you will be held to."
+   }
+  ]
+ },
+ {
+  "id": "system-H12-08",
+  "role": "system",
+  "play": "H12",
+  "title": "Pass-through device billed without its code",
+  "situation": "An audit finds 70 outpatient cases last year where a device with pass-through payment (an extra Medicare payment for certain new devices) was used, but the claim left out its device code, so Medicare paid only the base rate, about $2,500 less each. Forty of the cases are still inside the window for correcting claims.",
+  "options": [
+   {
+    "text": "Correct the 40 claims still inside the window, and link the implant log to the billing system.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Correcting claims for devices you really used is routine. Linking the implant record to the charge stops the next miss."
+   },
+   {
+    "text": "Add the device code to every claim for that procedure from now on, whether or not the device was used.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Billing for a device that was not used is a false claim, and pass-through codes are audited closely."
+   },
+   {
+    "text": "Correct only the ten highest-dollar claims, since reopening all 40 ties up the billing team for weeks.",
+    "margin": 1,
+    "trust": 0,
+    "why": "You recover some money, but leave most of it behind and do nothing to stop the next miss."
+   },
+   {
+    "text": "Leave it, since billing errors are the revenue cycle team's job.",
+    "margin": -1,
+    "trust": 0,
+    "why": "The device record that would have prevented the miss sits in supply chain's systems. About $100,000 is still recoverable."
+   }
+  ]
+ }
+]

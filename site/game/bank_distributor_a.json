@@ -1,0 +1,1622 @@
+[
+ {
+  "id": "distributor-D1-01",
+  "role": "distributor",
+  "play": "D1",
+  "title": "Switching a system's exam gloves",
+  "situation": "A five-hospital system buys a national-brand nitrile exam glove at $9.80 a box, about 400,000 boxes a year. Your private-label glove (one made for you and sold under your own brand) has the same thickness and passes the same tests, and you could sell it at $8.40 while earning more than you do on the brand. The supply chain director is open to it but worries nurses will complain about tearing.",
+  "options": [
+   {
+    "text": "Offer the $8.40 price only if the system switches every unit this quarter with no trial, locked in for three years.",
+    "margin": 2,
+    "trust": -1,
+    "why": "The bigger, faster deal is tempting, but nurses handed a glove nobody tested will log every tear against it. Forced conversions often slide back to the brand within a year, and the director takes the blame."
+   },
+   {
+    "text": "Run a 60-day trial on four units with a tear log, then price at $8.40 with the saving shown line by line.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Trial data answers the nurses' worry before it becomes a complaint, and the director can show finance about $560,000 a year saved. You keep a better margin than on the brand, and the switch sticks because the floor agreed to it."
+   },
+   {
+    "text": "Offer the glove at $7.00 so the director can approve the switch this quarter.",
+    "margin": -1,
+    "trust": 1,
+    "why": "The deep cut wins the deal but gives away most of your private-label margin. It also resets what the director expects from every future conversion."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D1-02",
+  "role": "distributor",
+  "play": "D1",
+  "title": "Surgeons object to your gown",
+  "situation": "A hospital's orthopedic rooms use 3,000 custom procedure trays a year (a pre-assembled kit of drapes, gowns, sponges and basins packed for one type of case). Rebuilding the tray with your own-brand components would cut its price from $142 to $121. Two senior surgeons say your surgical gown runs hot under the lights and want the brand gown kept.",
+  "options": [
+   {
+    "text": "Rebuild the whole tray with your components and tell the surgeons your gown meets the same standard.",
+    "margin": 2,
+    "trust": -1,
+    "why": "The gown may meet the standard, but overriding two senior surgeons turns them into critics of every product you bring later. The hospital's product review committee will likely reverse the change at its next meeting."
+   },
+   {
+    "text": "Drop the conversion and keep the current tray as it is.",
+    "margin": -1,
+    "trust": 1,
+    "why": "You protect the peace but give up a real saving for the hospital and margin for you over one item that could have been carved out."
+   },
+   {
+    "text": "Convert everything except the gown, keep the brand gown, and show the $16 per tray that remains.",
+    "margin": 1,
+    "trust": 2,
+    "why": "About $48,000 a year still moves to the hospital and most of your margin gain survives. The surgeons see you listened, which makes the next conversion easier to propose."
+   },
+   {
+    "text": "Convert the tray and send the two surgeons a free supply of brand gowns for their own cases.",
+    "margin": -1,
+    "trust": -1,
+    "why": "Free product given to individual surgeons to win a purchasing decision looks like an inducement, and it costs you money as well."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D1-03",
+  "role": "distributor",
+  "play": "D1",
+  "title": "Your cheaper pad gets used twice",
+  "situation": "Six months after a hospital switched to your private-label underpads (absorbent pads placed under a patient, made for you and sold under your own brand), your usage data shows its intensive care units now use two pads where they used one. Per pad the hospital saves 18 cents, but per patient day in those units it spends 11 cents more. The hospital has not noticed.",
+  "options": [
+   {
+    "text": "Show the buyer the data and move the intensive care units to your heavier pad.",
+    "margin": 0,
+    "trust": 2,
+    "why": "You give up some volume in a few units, but cost per patient day now favors you everywhere you keep the business. Bringing bad news first is what makes your later savings claims believable."
+   },
+   {
+    "text": "Say nothing, since the agreement was priced per pad, your volume is up and the hospital has not asked.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The extra volume is real money, but the hospital will find the doubling in its own data and ask why you stayed quiet. That question costs you the next conversion and maybe this one."
+   },
+   {
+    "text": "Offer a 5% price cut on the pads without explaining why.",
+    "margin": -1,
+    "trust": 0,
+    "why": "The cut costs margin and does nothing about the double use. An unexplained discount also invites the very question you were avoiding."
+   },
+   {
+    "text": "Show the buyer the data and recommend the intensive care units go back to the brand pad.",
+    "margin": -1,
+    "trust": 2,
+    "why": "Honest, but your heavier pad would fix the double use at a lower cost than the brand. You give up volume you could have kept on better terms."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D1-04",
+  "role": "distributor",
+  "play": "D1",
+  "title": "A conversion that breaks a tier",
+  "situation": "A hospital buys wound dressings and IV start kits from one maker under a contract its GPO (group purchasing organization, which negotiates prices for many hospitals) holds. The hospital earns a better price tier (a discount level for buying a set share) by keeping 80% of its dressing spend with that maker. Converting all dressings to your private label (products made for you under your own brand) saves $90,000 a year but would drop the hospital off the tier and raise its price on the maker's other products by about $70,000.",
+  "options": [
+   {
+    "text": "Present the conversion with the $90,000 headline and leave the tier question for the hospital to find.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The buyer will see the price jump on the maker's other lines within a quarter and trace it back to your pitch. A saving that turns out to be mostly gone damages every number you show afterward."
+   },
+   {
+    "text": "Drop the dressing conversion entirely because of the tier.",
+    "margin": -1,
+    "trust": 1,
+    "why": "You avoid the problem but leave a real saving unexamined. A partial switch was available."
+   },
+   {
+    "text": "Show the full picture, a net saving of $20,000, and let the hospital decide.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Honest and useful, but it frames the choice as all or nothing when a smaller switch keeps the tier and saves more."
+   },
+   {
+    "text": "Convert only as many dressing lines as keep 80% with the maker, since the tier is worth $70,000.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Converting up to the tier line captures most of the dressing saving with no price jump elsewhere. The buyer sees you working the hospital's whole contract position, which earns you the next conversion."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D1-05",
+  "role": "distributor",
+  "play": "D1",
+  "title": "Your factory cost fell",
+  "situation": "Your factory cost for private-label bathing cloths (made for you and sold under your own brand) fell 12% this year after fiber and freight prices dropped. A four-hospital system converted to the cloths two years ago at a price that saved it 15% against the brand, and the agreement calls for a yearly price review. The buyer has not asked about it.",
+  "options": [
+   {
+    "text": "Cut the price by the full 12% your cost fell.",
+    "margin": -2,
+    "trust": 2,
+    "why": "The buyer is pleased, but you give away the margin that pays for the quality testing behind your brand. It also sets an expectation that every cost dip passes straight through."
+   },
+   {
+    "text": "Hold the price at the yearly review and show the buyer the system still saves 15% against the brand.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The review happens as agreed, and the price was set against the brand, which has not moved, so your lower cost is yours to keep. The buyer may grumble, but a documented 15% saving is hard to call unfair."
+   },
+   {
+    "text": "Cut the price about 5% at the yearly review and say it reflects lower input costs.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The buyer is pleased, but you hand back margin nobody asked for on a price that was set against the brand rather than your cost. A gesture is allowed here; nothing required it."
+   },
+   {
+    "text": "Skip the yearly review this time, since nobody asked and the system already saves against the brand.",
+    "margin": 2,
+    "trust": -1,
+    "why": "Skipping a review the agreement calls for breaks your own contract. When the buyer's next audit finds it, you are explaining a missed obligation instead of a price."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D1-06",
+  "role": "distributor",
+  "play": "D1",
+  "title": "No clinical data for your catheter",
+  "situation": "A hospital's value analysis committee (the clinicians and buyers who approve products) is weighing your private-label urinary catheter tray (made for you and sold under your own brand) against its current brand. Your tray would save $38,000 a year, but you have bench test data only, while the brand cites published infection results. A nurse manager asks whether your tray will raise catheter infections.",
+  "options": [
+   {
+    "text": "Withdraw the tray until you have published clinical results of your own.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Waiting costs both sides a real saving when the committee had already left room to decide on evidence you could gather together."
+   },
+   {
+    "text": "Share the bench data openly and propose a three-month trial on two units with infection tracking and a stop rule.",
+    "margin": 1,
+    "trust": 2,
+    "why": "The committee gets a safe way to test the claim, and the nurse manager owns the result. If rates hold steady you win the line with data the hospital trusts."
+   },
+   {
+    "text": "Tell the committee your tray comes off the same production line as the brand, which you believe but cannot document.",
+    "margin": 2,
+    "trust": -2,
+    "why": "An unsupported claim might win the vote, but if anyone checks it you lose credibility on every product you sell this system. Committees remember who gave them answers that did not hold up."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D1-07",
+  "role": "distributor",
+  "play": "D1",
+  "title": "A conversion fee off the books",
+  "situation": "A system will convert 60 items to your private label (products made for you under your own brand) if the deal is worth it. Its supply chain vice president suggests that instead of lower unit prices you pay a $75,000 conversion fee when the switch is done. He asks that it go into a department fund he controls and stay off the invoices.",
+  "options": [
+   {
+    "text": "Decline any conversion incentive and walk away from the deal.",
+    "margin": -2,
+    "trust": 1,
+    "why": "You stay clean but lose a large conversion that could have been structured properly."
+   },
+   {
+    "text": "Pay it as a sponsorship of the system's nursing conference instead.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Relabeling the money does not change why it was paid. A payment tied to a purchasing decision and kept off the invoice still looks like an inducement."
+   },
+   {
+    "text": "Pay the fee into the department fund as asked, since it costs you exactly what the price cut would have.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Off-invoice money to a fund one person controls looks like a kickback, and the hospital cannot report it as a discount. If it surfaces you lose the account and face legal exposure."
+   },
+   {
+    "text": "Offer the same value as a written rebate to the hospital, shown in the agreement as a discount.",
+    "margin": 1,
+    "trust": 2,
+    "why": "A documented rebate to the hospital itself is a normal, reportable discount. The system gets its saving and your compliance team can defend every dollar."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D1-08",
+  "role": "distributor",
+  "play": "D1",
+  "title": "Single-plant items in a big switch",
+  "situation": "A system will convert 40 commodity items to your private label (products made for you under your own brand), saving $1.1 million a year. Its new supply resilience policy asks how many factories make each item it buys. Twelve of the 40 come from a single plant in one country.",
+  "options": [
+   {
+    "text": "Promise to hold 90 days of stock on all 40 items at your own cost.",
+    "margin": -2,
+    "trust": 2,
+    "why": "The promise reassures the system, but carrying that much stock on items with plenty of supply wipes out your gain from the switch."
+   },
+   {
+    "text": "List all 40 items as dual-sourced in the resilience survey, since you could qualify a second plant if the system ever needed one.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The first shortage will reveal the answer was wrong, and the system will treat every later disclosure from you with suspicion. Resilience answers are exactly what buyers check after a crisis."
+   },
+   {
+    "text": "Disclose the twelve single-plant items, convert the other 28 now, and add the twelve once backed up.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Most of the saving starts now and the rest follows on terms the system can defend to its board. You also learn which items need a second source anyway."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D1-09",
+  "role": "distributor",
+  "play": "D1",
+  "title": "A nurse wants your catheter",
+  "situation": "A hospital's GPO (group purchasing organization) contract commits it to buying 90% of its IV catheters from one maker in exchange for a lower price. Your private-label catheter (made for you and sold under your own brand) costs 40 cents less per unit. A nurse educator liked your catheter at a demo and asks you to ship it quietly to her unit.",
+  "options": [
+   {
+    "text": "Ship a few cases to her unit as a small order outside the main supply list, billed to her cost center.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Helping a unit buy around the hospital's commitment puts the hospital's discount at risk and makes you the vendor who undermines its contracts. Supply chain will find the order and remember who placed it."
+   },
+   {
+    "text": "Ship it and promise to cover any penalty the hospital owes the maker.",
+    "margin": -1,
+    "trust": -1,
+    "why": "You pay to break the customer's contract for it, which still undermines the hospital's own decision makers."
+   },
+   {
+    "text": "Explain the commitment and offer to bring the catheter to the hospital's product review committee.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The nurse becomes an advocate inside the hospital's own process, and supply chain sees you respect its contracts. Your catheter gets a fair shot at the next award."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D2-01",
+  "role": "distributor",
+  "play": "D2",
+  "title": "A price cut loaded three weeks late",
+  "situation": "A hospital's GPO (group purchasing organization) cut the contract price for blood pressure cuffs 14%, effective March 1. Your team made the contract price load (entering the new price in your billing system) on March 20, so three weeks of orders billed about $6,200 too high. Because you buy the cuffs from the maker at its higher list price, the maker repays you the gap through chargebacks (claims for the difference between your cost and the contract price), and the lower price means a larger chargeback for those weeks too.",
+  "options": [
+   {
+    "text": "Credit the $6,200, file catch-up chargebacks and fix the load step, since the delay was yours.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The catch-up chargebacks roughly fund the credit, so being right with the customer costs you little. Fixing the load step stops the same miss on the next hundred price changes."
+   },
+   {
+    "text": "File the catch-up chargebacks at the new price and leave the hospital's invoices as billed.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Collecting the larger chargeback while billing the old price means you were paid twice for the same gap. Makers and hospital auditors both look for exactly this, and it reads as deliberate."
+   },
+   {
+    "text": "Credit the hospital only if it raises the overbilling.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Waiting to be caught keeps money you know is owed. Buyers learn that your corrections only come after their audits."
+   },
+   {
+    "text": "Credit the $6,200 plus a 2% goodwill credit on all March cuff orders, and skip the chargeback paperwork.",
+    "margin": -2,
+    "trust": 2,
+    "why": "Generous, but you pay for an error the chargeback system would have covered, and it does nothing to stop the next late load."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D2-02",
+  "role": "distributor",
+  "play": "D2",
+  "title": "Chargebacks rejected for a new site",
+  "situation": "You buy suction tubing from a maker at $3.00 and sell it to a system at its GPO (group purchasing organization) contract price of $2.10, then file a chargeback (a claim asking the maker to repay you the 90-cent gap). The maker has rejected $18,000 of chargebacks because the system's new surgery center was never added to the contract's list of eligible sites. Your rep suggests rebilling the center at the $3.40 list price for the past four months.",
+  "options": [
+   {
+    "text": "Rebill the surgery center at the $3.40 list price for everything it bought in the past four months.",
+    "margin": 2,
+    "trust": -2,
+    "why": "You recover the money, but a surprise rebill lands on the system's finance office for a roster gap that the system, the GPO and you could have fixed together. The center will remember it at renewal."
+   },
+   {
+    "text": "Ask the system to add the center to the GPO roster, then resubmit the chargebacks.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Most makers accept resubmitted chargebacks once eligibility is confirmed, so you recover most of the $18,000. The system sees you fix the root cause, which prevents the same gap at its next new site."
+   },
+   {
+    "text": "Absorb the $18,000 and keep billing the contract price without fixing the roster.",
+    "margin": -2,
+    "trust": 1,
+    "why": "The losses keep growing every month the center buys, and nobody fixes the cause."
+   },
+   {
+    "text": "Start billing the center list price from today and tell the buyer why.",
+    "margin": 1,
+    "trust": 0,
+    "why": "This is honest, but it pushes the cost onto the customer when one roster form would have solved it for everyone."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D2-03",
+  "role": "distributor",
+  "play": "D2",
+  "title": "A recovery auditor overreaches",
+  "situation": "A hospital hires a recovery audit firm, paid a share of whatever it recovers, to review three years of your invoices. The firm flags $240,000 of overcharges. You check and find $60,000 are real errors in entering contract prices; the rest come from the firm using the wrong contract dates.",
+  "options": [
+   {
+    "text": "Credit the full $240,000 to end the dispute quickly.",
+    "margin": -2,
+    "trust": 1,
+    "why": "Paying claims you know are wrong rewards bad audit work and invites the next firm to flag more."
+   },
+   {
+    "text": "Credit the $60,000 now and walk through each disputed line with the contract dates.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Paying what you owe right away earns credibility for the lines you dispute. The buyer sees your records hold up, and the audit firm corrects its dates."
+   },
+   {
+    "text": "Dispute the whole claim in writing and credit nothing at all until the audit firm withdraws its errors.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Holding back money you admit you owe turns a fixable error into a fight. The hospital starts to see you as the problem."
+   },
+   {
+    "text": "Offer a $100,000 settlement without going line by line.",
+    "margin": -1,
+    "trust": 0,
+    "why": "A round number overpays and leaves the hospital unsure what was actually wrong. The real errors may keep happening."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D2-04",
+  "role": "distributor",
+  "play": "D2",
+  "title": "You undercharged by a factor of ten",
+  "situation": "Your team entered a hospital's specimen bags in your billing system at $48 per case, but the price its GPO (group purchasing organization) negotiated is $48 per box of 100, and a case holds ten boxes. For two months the hospital paid $48 for a case worth $480, a shortfall of about $26,000. Your agreement allows either side to correct pricing errors within six months.",
+  "options": [
+   {
+    "text": "Show the buyer the error with the contract price sheet, then bill the $26,000 the following month as the correction clause allows.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The hospital got product it has not paid for, the clause covers exactly this, and a month's warning means no surprise. The buyer has an unplanned bill to explain, so expect some friction."
+   },
+   {
+    "text": "Put the full $26,000 on the next invoice as a price correction with no advance notice.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The contract may allow it, but a surprise back-charge lands on a budget that closed the month. The buyer's boss hears about you for the wrong reason."
+   },
+   {
+    "text": "Absorb the whole shortfall as the cost of your own mistake.",
+    "margin": -1,
+    "trust": 2,
+    "why": "The hospital is happy, but you give up money the contract lets you recover over one data error."
+   },
+   {
+    "text": "Show the buyer the error and recover half the $26,000, absorbing the rest as your mistake.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The buyer appreciates the gesture, but the hospital received $26,000 of bags it never paid for, and the agreement already gives you a fair way to collect it."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D2-05",
+  "role": "distributor",
+  "play": "D2",
+  "title": "An extension letter arrives late",
+  "situation": "A maker's GPO (group purchasing organization) contract for a hospital's skin staplers expired June 30. The extension letter, retroactive to July 1, reached your pricing team on July 12, and for twelve days your system billed list price, $11 more per unit. Under the extension you can file chargebacks (claims asking the maker to repay the gap between your cost and the contract price) for those sales.",
+  "options": [
+   {
+    "text": "Keep the list price billing for those twelve days because the extension letter reached you late.",
+    "margin": 2,
+    "trust": -1,
+    "why": "The hospital paid more for twelve days only because of paperwork timing, and it will see that on its next audit."
+   },
+   {
+    "text": "Credit the difference only if the hospital's audit finds it.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Waiting to be caught on a known error makes every later correction look reluctant."
+   },
+   {
+    "text": "Credit the difference and file the chargebacks under the extension.",
+    "margin": 1,
+    "trust": 2,
+    "why": "The chargebacks restore your normal margin, so the credit costs you little. The buyer sees contract changes flow through cleanly even when paperwork runs late."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D2-06",
+  "role": "distributor",
+  "play": "D2",
+  "title": "What counts as cost",
+  "situation": "Your prime vendor agreement (the main distribution contract, where a system commits most of its supply spend to you) prices most items at cost plus 3% (your cost from the maker plus a 3% markup). The system's auditor asks whether cost includes the 2% discount makers give you for paying within 10 days. The agreement defines cost as invoice cost before any such discount, and you have always billed that way.",
+  "options": [
+   {
+    "text": "Show the auditor the definition and offer to pass half the prompt-pay discount through from now on.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The auditor wins a concession, but you hand over margin the contract gives you, mid-term, to answer a question the written terms already settle."
+   },
+   {
+    "text": "Decline to discuss how cost is defined and refer the auditor to your legal team.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Stonewalling a simple question makes a clean answer look like it has something to hide."
+   },
+   {
+    "text": "Show the auditor the written definition and keep billing as the agreement says.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The agreement defines cost plainly and you have billed by it all along; the prompt-pay discount rewards your own cash management. The auditor may want more, and the system can raise it at renewal."
+   },
+   {
+    "text": "Tell the auditor that cost already reflects every discount and allowance you receive from makers.",
+    "margin": 2,
+    "trust": -2,
+    "why": "A false answer in an audit is the fastest way to lose an account. Auditors often ask makers to confirm terms."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D2-07",
+  "role": "distributor",
+  "play": "D2",
+  "title": "Hundreds of open price disputes",
+  "situation": "You have 340 open price disputes with one system, some nine months old, most under $50. Your team answered most of them with a form reply saying the price matches your file, and never looked further. Your agreement says a dispute counts as settled if the customer does not escalate within 90 days of your written reply, and the buyer says the backlog is why she plans to recommend a competitive bid for the distribution contract next year.",
+  "options": [
+   {
+    "text": "Close every dispute the system did not escalate within 90 days of your form reply, as the agreement allows, and send the buyer the list.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The clause may back you, but closing disputes your team never actually checked confirms the buyer's case for a new bid."
+   },
+   {
+    "text": "Credit all 340 without review to clear the slate.",
+    "margin": -2,
+    "trust": 1,
+    "why": "The backlog disappears, but so does the reason to fix whatever is causing the disputes."
+   },
+   {
+    "text": "Pay disputes under $50 automatically and assign an analyst to the rest, since the form replies never checked them.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Small disputes cost more to research than to pay, and the analyst clears the rest while finding the root causes so the pile does not rebuild."
+   },
+   {
+    "text": "Work through them in order as your staff have time.",
+    "margin": 1,
+    "trust": -1,
+    "why": "The backlog keeps aging and the buyer keeps her reason for a bid."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D2-08",
+  "role": "distributor",
+  "play": "D2",
+  "title": "Contract prices nobody requested",
+  "situation": "Your analysts find 85 items a system buys at your off-contract price (list plus a markup) although each is on a GPO (group purchasing organization) contract the system could join by signing a one-page activation form. You do well on the off-contract price; at contract price the maker's chargebacks (repayments of the gap between your cost and the contract price) would make you whole on cost, but your markup would apply to a much lower price. The switch would cut the system's spend about $140,000 a year, and nobody at the system has asked.",
+  "options": [
+   {
+    "text": "Leave the prices as they are; activating GPO contracts is the customer's job.",
+    "margin": 2,
+    "trust": -1,
+    "why": "Strictly true, and plenty of distributors stop there. But the system's GPO will run the same report, and then the question is why the partner that sees every invoice never mentioned it."
+   },
+   {
+    "text": "Hold the list and present it as a savings idea at renewal next year.",
+    "margin": 1,
+    "trust": -1,
+    "why": "It makes a good renewal slide, but the system loses a year of savings you could have flagged today, and it will see the dates."
+   },
+   {
+    "text": "Ask the GPO to activate the contracts for the system without telling the buyer, to look proactive.",
+    "margin": -1,
+    "trust": 0,
+    "why": "Activations need the member's signature, and changing a customer's contracts behind the buyer's back confuses everyone."
+   },
+   {
+    "text": "Send the buyer the list and the activation forms now, and load each price the day it is approved.",
+    "margin": 0,
+    "trust": 2,
+    "why": "You give up some markup, and the buyer gets proof that you look out for the system's contracts. That is the story you want told at renewal."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D2-09",
+  "role": "distributor",
+  "play": "D2",
+  "title": "A maker pushes an early increase",
+  "situation": "A maker of glucose test strips told you its GPO (group purchasing organization) contract price will rise 8% on April 1. The system's GPO says the contract caps yearly increases at 3% and has not approved any change. Your chargebacks (repayments from the maker for selling at contract price) depend on billing the price the maker recognizes.",
+  "options": [
+   {
+    "text": "Bill the system the 8% increase from April 1, since the maker's notice says that is the new price.",
+    "margin": 2,
+    "trust": -2,
+    "why": "You would be billing above the price the system's GPO agreed. When the cap holds, you face credits, an angry buyer and a GPO that sees you siding with the maker."
+   },
+   {
+    "text": "Bill the contract price on file and flag the conflict to the GPO.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The contract on file is the price until the GPO agrees otherwise. The maker may short-pay your chargebacks for a while, but you hold the claims open and the GPO settles the increase with the maker."
+   },
+   {
+    "text": "Bill a 3% increase now as a compromise without waiting for the GPO.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Guessing at a price nobody approved still puts a wrong number on the invoice."
+   },
+   {
+    "text": "Bill the current contract price and accept the maker's smaller chargebacks without disputing them.",
+    "margin": -2,
+    "trust": 1,
+    "why": "The customer is protected, but you quietly pay for a price fight between the maker and the GPO that you never had to lose."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D3-01",
+  "role": "distributor",
+  "play": "D3",
+  "title": "A small-order fee never switched on",
+  "situation": "Your agreement with a system allows a $35 fee on orders under $250, but your billing team never turned it on. The system's clinics place about 600 such orders a year, which cost you more to pick and deliver than they earn.",
+  "options": [
+   {
+    "text": "Bill the clinics the $35 fee for every qualifying small order they placed over the past year.",
+    "margin": 2,
+    "trust": -2,
+    "why": "A surprise $21,000 back-charge for a fee nobody saw in practice reads as a grab, even if the clause exists."
+   },
+   {
+    "text": "Turn the fee on with the next invoice without notice.",
+    "margin": 1,
+    "trust": -1,
+    "why": "The fee is allowed, but a new line appearing unannounced looks like a hidden charge."
+   },
+   {
+    "text": "Keep the fee off for a year while you help the clinics combine their orders.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The clinics appreciate the help, but you carry 600 money-losing orders for another year and teach the system that the fee clause is optional."
+   },
+   {
+    "text": "Give the system 30 days' written notice, with the order data, that the $35 fee the agreement allows starts next month.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The fee is in a contract the system signed and covers a real cost, and notice with the data lets clinics combine orders if they want to avoid it. A few clinic managers will complain; the buyer has no grounds to."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D3-02",
+  "role": "distributor",
+  "play": "D3",
+  "title": "Diesel costs jump",
+  "situation": "Diesel prices rose sharply and your finance team wants a $4 per delivery fuel surcharge on all hospital accounts. Your agreement with one system has no surcharge clause. You make about 1,500 deliveries a year to that system.",
+  "options": [
+   {
+    "text": "Apply the fuel surcharge listed in the standard terms printed on your invoices, which the system never signed.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Boilerplate on an invoice rarely overrides a signed agreement, and the buyer will say so. You collect for a month or two and then credit it back with an argument attached."
+   },
+   {
+    "text": "Propose a surcharge tied to a published diesel index that falls when prices fall.",
+    "margin": 1,
+    "trust": 2,
+    "why": "An index the buyer can check makes the charge fair and visible. Many systems accept it because it removes the fight from the next price swing."
+   },
+   {
+    "text": "Absorb the cost on this account until renewal.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Reasonable if the amount is small, but you lose the chance to agree a fair mechanism now."
+   },
+   {
+    "text": "Cut the system's deliveries from daily to four a week without telling it.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Quietly cutting service to recover costs shows up as stockouts on the floor and a broken service promise."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D3-03",
+  "role": "distributor",
+  "play": "D3",
+  "title": "Waived rush fees add up",
+  "situation": "A hospital places 30 rush orders a month, each delivered the same day by courier at about $85 to you. Your agreement allows a $60 rush fee, but your rep has waived it for two years. Most rush orders come from one surgical unit that places its daily order late.",
+  "options": [
+   {
+    "text": "Keep waiving the fee to protect the account.",
+    "margin": -2,
+    "trust": 1,
+    "why": "You keep paying about $30,000 a year for a habit nobody has asked the unit to change."
+   },
+   {
+    "text": "Send the unit its late-order data and a letter saying the agreed $60 rush fee applies from next month.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The fee is in the agreement, the data shows why it applies, and a month's notice lets the unit move its order earlier. The rep's waivers were never written down, so ending them is fair, though the unit will not enjoy it."
+   },
+   {
+    "text": "Show the unit its late-order pattern and keep waiving the fee while it tries an earlier cutoff.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The unit likes the help, but with no date for the fee to start you keep paying $85 a run and the late habit still costs it nothing."
+   },
+   {
+    "text": "Stop running same-day couriers for this hospital and tell the unit to wait for the next scheduled truck.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Cutting off rush service saves money, but the first surgical case delayed by a missing item becomes your fault, and the hospital will say so at renewal."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D3-04",
+  "role": "distributor",
+  "play": "D3",
+  "title": "A big return of unopened stock",
+  "situation": "A hospital returns $22,000 of unopened specialty wound dressings ordered for a program that closed. Your agreement allows a 20% restocking fee on returns that are not defective. The dressings have 14 months of shelf life left, so you can resell them.",
+  "options": [
+   {
+    "text": "Accept the return and charge the 20% restocking fee, $4,400, that the agreement sets for returns that are not defective.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Closing the program was the hospital's decision, and the fee it agreed to pays for inspection, restocking and the risk of reselling a specialty item. Taking the return at all keeps the relationship sound; the buyer may wince but cannot call it unfair."
+   },
+   {
+    "text": "Refuse the return of correctly ordered product.",
+    "margin": 1,
+    "trust": -2,
+    "why": "The hospital eats $22,000 of stock you could easily resell, and it will remember who made it do so."
+   },
+   {
+    "text": "Accept it with no fee at all.",
+    "margin": -1,
+    "trust": 2,
+    "why": "Kind, but handling and inspection cost you real money, and waiving fees entirely trains the account to over-order."
+   },
+   {
+    "text": "Accept it with a 5% handling fee.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The hospital is grateful, but 5% barely covers inspecting, relabeling and reshelving $22,000 of specialty stock, and you waive most of a fee it signed for."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D3-05",
+  "role": "distributor",
+  "play": "D3",
+  "title": "Clinics want single boxes",
+  "situation": "A system wants its 40 clinics supplied in low unit of measure (single boxes or eaches instead of full cases), which adds about 6% to your labor cost on those lines. The current agreement prices full cases only. The clinics say they waste stock that expires on their shelves.",
+  "options": [
+   {
+    "text": "Raise your markup on clinic items by a point without announcing it, to cover the extra labor.",
+    "margin": 2,
+    "trust": -2,
+    "why": "A hidden markup change will surface in the first price audit and makes every other price suspect."
+   },
+   {
+    "text": "Provide single boxes at no fee for the first year, with a report on stock the clinics stop wasting.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The clinics love it, but you add 6% labor on those lines for a year and set a price of zero that will be hard to move later."
+   },
+   {
+    "text": "Offer it for a disclosed fee per line, with a report on stock the clinics stop wasting.",
+    "margin": 2,
+    "trust": 1,
+    "why": "A disclosed per-line fee pays for the extra picking, and the waste report shows the clinics what they save in expired stock. The buyer would rather pay nothing, but can see the fee is smaller than the waste it cuts."
+   },
+   {
+    "text": "Refuse and keep supplying full cases, as the agreement provides.",
+    "margin": 0,
+    "trust": -1,
+    "why": "The clinics keep wasting stock and start looking for a distributor that will do it."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D3-06",
+  "role": "distributor",
+  "play": "D3",
+  "title": "A charge nobody agreed to",
+  "situation": "Since a billing system upgrade 14 months ago, your invoices to one hospital have carried a $2.50 order processing charge on electronic orders, though the agreement has no such fee. The hospital's analyst asked what the charge is. It totals $19,000.",
+  "options": [
+   {
+    "text": "Tell the analyst it is a standard processing fee that distributors charge on electronic orders.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The agreement is the standard that matters, and a made-up justification turns an error into a deliberate charge."
+   },
+   {
+    "text": "Refund the $19,000, drop the charge, and check other accounts the upgrade touched.",
+    "margin": -1,
+    "trust": 2,
+    "why": "Owning the error and finding it elsewhere first stops a string of audits across your customer base. The analyst becomes a witness to your honesty."
+   },
+   {
+    "text": "Remove the charge going forward without a refund.",
+    "margin": 1,
+    "trust": -1,
+    "why": "The hospital paid a fee it never agreed to, and it will not forget that you kept the money."
+   },
+   {
+    "text": "Refund this hospital only and wait to see if others ask.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Fair to this hospital, but every other affected customer who finds it later will ask why you knew and stayed quiet."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D3-07",
+  "role": "distributor",
+  "play": "D3",
+  "title": "Refrigerated deliveries cost more",
+  "situation": "A hospital asks you to deliver refrigerated items, such as certain skin substitutes, in temperature-tracked totes. Each tote costs you $18 in packing and monitoring. The buyer would rather not see a new fee line.",
+  "options": [
+   {
+    "text": "Agree a visible per-tote fee near cost, with temperature logs.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The buyer gets temperature logs at your cost, but you take on new handling work and liability for cold items with no return on it."
+   },
+   {
+    "text": "Propose a $25 per-tote fee as an amendment to the agreement, priced like your other special-handling services, with temperature logs.",
+    "margin": 2,
+    "trust": 1,
+    "why": "A priced, agreed fee with a normal margin on a real service is what the fee play allows. The buyer would rather not see the line, but the logs show what it buys."
+   },
+   {
+    "text": "Fold the cost into the markup on those items, with the change written into the agreement.",
+    "margin": 1,
+    "trust": 1,
+    "why": "Written and agreed, so it is above board, but it blurs your markup and makes the next audit harder to read."
+   },
+   {
+    "text": "Start a $25 tote fee in your next price update letter, about $7 above your cost.",
+    "margin": 2,
+    "trust": -1,
+    "why": "A price letter is quick, but the buyer never agreed to the fee, and finding a new line on her invoice unannounced makes her check every special handling charge you bill."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D3-08",
+  "role": "distributor",
+  "play": "D3",
+  "title": "A customer that pays late",
+  "situation": "A system pays your invoices in 75 days on average, though the agreement says 30. The agreement allows a late charge of 1.5% a month, which you have never applied. The system's new finance chief says late payment is a habit she wants to fix.",
+  "options": [
+   {
+    "text": "Write off past late charges and tell the finance chief the 1.5% charge applies to invoices issued from next month.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Forgiving the past while enforcing the clause from here gives the finance chief the lever she wants, and stops the system borrowing from you for free. She may argue about timing, but she cannot argue with terms the system signed."
+   },
+   {
+    "text": "Leave things as they are to avoid friction.",
+    "margin": -1,
+    "trust": 0,
+    "why": "You keep financing the system's cash for free, and the new finance chief's offer to help goes unused."
+   },
+   {
+    "text": "Bill the system the 1.5% monthly late charges it owes for every late invoice in the past year.",
+    "margin": 2,
+    "trust": -2,
+    "why": "A large back-charge on a clause never used will sour the finance chief who just offered to fix the problem."
+   },
+   {
+    "text": "Waive all late charges for two quarters while the finance chief works the system down to 30 days.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The finance chief is grateful, but six more months of 75-day payment is free financing worth more than the goodwill, and the clause stays a dead letter."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D6-01",
+  "role": "distributor",
+  "play": "D6",
+  "title": "A data fee with strings",
+  "situation": "A wound care maker offers you a fee of 3% on its sales through you if you keep a 98% fill rate (the share of ordered lines you ship complete) and send it weekly usage by hospital department, including what each department buys from rival makers. You can meet both targets. Your agreements with two large systems bar sharing their department-level usage or rival purchases with makers without consent.",
+  "options": [
+   {
+    "text": "Accept and send the maker the full department-level report for every account each week.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Makers already see their own sales by hospital through chargebacks, but rival purchases by department is the systems' competitive data. If the maker's rep walks into a department armed with it, those systems will know where it came from."
+   },
+   {
+    "text": "Accept, and send department data only where systems consent.",
+    "margin": 1,
+    "trust": 2,
+    "why": "You earn the fee for performance you really deliver while keeping every customer promise. Many systems consent once they see what is shared and why."
+   },
+   {
+    "text": "Decline the program to avoid any data question.",
+    "margin": -1,
+    "trust": 1,
+    "why": "You give up a legitimate fee when a simple consent step would have solved the problem."
+   },
+   {
+    "text": "Accept and report the fill rate as 98% even in weeks you fall short.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Claiming a fee for performance you did not deliver is a false claim to a business partner, and makers audit these numbers."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D6-02",
+  "role": "distributor",
+  "play": "D6",
+  "title": "A rebate for more glove share",
+  "situation": "A glove maker offers you an extra 2% rebate if its share of the gloves you sell rises from 40% to 55% this year. Many of your hospitals have GPO (group purchasing organization) contracts that commit them to a rival maker's gloves. Others have no glove contract at all.",
+  "options": [
+   {
+    "text": "Turn down the program.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Safe, but you pass up money you could earn honestly at accounts that are free to choose."
+   },
+   {
+    "text": "Default to the maker's gloves whenever a rival glove is backordered, without asking the customer.",
+    "margin": 2,
+    "trust": -1,
+    "why": "Substituting without asking moves share, but customers notice a pattern in which brand always appears, and they stop trusting your substitutions."
+   },
+   {
+    "text": "Chase share only at accounts free to choose, and disclose the rebate.",
+    "margin": 1,
+    "trust": 2,
+    "why": "You earn the rebate where switching breaks no contract, and disclosure lets customers judge your advice. That keeps your reps credible on everything else they recommend."
+   },
+   {
+    "text": "Tell reps to push the maker's gloves at every account, including those committed to the rival.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Steering customers against their own contracts puts their GPO discounts at risk. Once a system finds it, your rep loses access and the renewal is in danger."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D6-03",
+  "role": "distributor",
+  "play": "D6",
+  "title": "Paid placement in your catalog",
+  "situation": "A suture maker offers you $200,000 a year to feature its sutures at the top of your online ordering site for hospitals. Many of your customers have GPO (group purchasing organization) contracts with a different suture maker. Your site currently lists each hospital's contract items first.",
+  "options": [
+   {
+    "text": "Accept and show the featured sutures with no label marking them as paid.",
+    "margin": 2,
+    "trust": -1,
+    "why": "Buyers assume the top of your site reflects their contracts or your judgment. Finding out it was bought makes them doubt every recommendation you make."
+   },
+   {
+    "text": "Accept and show the featured sutures above each hospital's own contract items on every search.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Clinics will order off contract by accident, the hospital loses its contract price, and you become the reason. GPOs treat that as steering."
+   },
+   {
+    "text": "Accept, keep contract items first, and label the maker's sutures as sponsored.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Contract items stay first, so no hospital is steered off its GPO contract, and the label tells buyers what they are looking at. A few customers will dislike seeing ads, but the $200,000 is earned in the open."
+   },
+   {
+    "text": "Decline the offer and keep your site listing contract items first with no sponsors.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Customers keep a neutral site, but you pass up $200,000 for placement that, labeled and kept below contract items, would have misled no one."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D6-04",
+  "role": "distributor",
+  "play": "D6",
+  "title": "A rebate tier just out of reach",
+  "situation": "A glove maker pays you a 1.5% growth rebate, about $600,000, if your purchases from it this year top $40 million. On December 1 you are at $37 million, and normal December demand is $2 million. Your distribution agreement with the maker counts purchases toward the tier only while your stock stays under 45 days of supply.",
+  "options": [
+   {
+    "text": "Buy $3.5 million in December and stack it in the warehouse, since the rebate covers the carrying cost.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Your stock jumps past 70 days of supply, which the maker sees in the inventory reports you send it. Makers claw back rebates for loading the channel, and the buyer-side story is a distributor buying for its rebate, not for demand."
+   },
+   {
+    "text": "Show the maker the gap and ask to pro-rate the rebate or roll the shortfall into the first quarter.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Makers often agree when the growth is real and the stock limit was respected. You keep most of the money and a reputation for clean numbers."
+   },
+   {
+    "text": "Have reps nudge hospitals with no glove contract to stock up in December without saying why.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Some of the volume comes, but hospitals that later learn they filled their storerooms for your rebate stop trusting your reps' advice."
+   },
+   {
+    "text": "Let the rebate go this year.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Clean, but you skip an honest conversation that usually recovers part of the money."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D6-05",
+  "role": "distributor",
+  "play": "D6",
+  "title": "A sales contest for your reps",
+  "situation": "A catheter maker offers to pay your sales reps $15 for every case they sell of its new catheter, as a three-month contest. Hospitals would not be told. Its catheter costs more than the one most of your customers use now.",
+  "options": [
+   {
+    "text": "Run the contest as offered for three months, since the maker pays the reps and it costs you nothing.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Customers expect your reps' advice to be about their needs. A hidden bonus for pushing a pricier catheter, once found, discredits your whole sales force."
+   },
+   {
+    "text": "Decline, and offer a disclosed fee to present it to review committees.",
+    "margin": 1,
+    "trust": 2,
+    "why": "The maker gets a fair hearing with the people who decide, and you earn a fee for real work everyone can see. Your reps stay trusted advisers."
+   },
+   {
+    "text": "Run it but tell reps to mention the contest only if a customer asks.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Disclosure only on request still leaves most customers misled about why the rep is pushing the catheter."
+   },
+   {
+    "text": "Refuse to carry the new catheter at all.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Some customers may want it, and refusing keeps a legitimate product away from them."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D6-06",
+  "role": "distributor",
+  "play": "D6",
+  "title": "Thinner stock for a bigger fee",
+  "situation": "An IV solutions maker offers to raise your distribution fee by 1% if you cut your stock of its products from 30 days of supply to 14. IV fluids run short every few years, and your hospital customers rely on your stock as their buffer. The maker's fluid bags are about a fifth of its sales through you.",
+  "options": [
+   {
+    "text": "Accept for the slower lines and keep 30 days on IV fluid bags.",
+    "margin": 1,
+    "trust": 2,
+    "why": "You earn most of the fee on items where a short gap is harmless, and keep the buffer on the product that stops care when it runs out. Customers count on that buffer."
+   },
+   {
+    "text": "Accept the full cut to 14 days of supply on every product the maker sells through you.",
+    "margin": 2,
+    "trust": -1,
+    "why": "The fee is real, but the next shortage will hit your hospitals first, and they will learn you thinned the buffer for a payment."
+   },
+   {
+    "text": "Refuse the offer.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Safe, but you leave money on the table on items where thin stock carries no real risk."
+   },
+   {
+    "text": "Accept and tell customers to hold more fluids themselves.",
+    "margin": 1,
+    "trust": 0,
+    "why": "Honest, but it shifts your cost onto hospitals with less space and cash than you have."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D6-07",
+  "role": "distributor",
+  "play": "D6",
+  "title": "Chargebacks for an ineligible buyer",
+  "situation": "Your team finds that for two years you filed chargebacks (claims asking a maker to repay the gap between your cost and the contract price) on sales to a nursing home that is not eligible under the GPO (group purchasing organization) contract. The total is $90,000. The maker has not noticed.",
+  "options": [
+   {
+    "text": "Keep filing the nursing home chargebacks as before, since the maker has never objected to them.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Continuing claims you know are ineligible turns a mistake into a deliberate one, and maker audits look back years."
+   },
+   {
+    "text": "Stop filing them going forward and say nothing about the past.",
+    "margin": 1,
+    "trust": -1,
+    "why": "The past claims remain, and if the maker's audit finds them, your silence becomes the story."
+   },
+   {
+    "text": "Repay only the last six months.",
+    "margin": 0,
+    "trust": -1,
+    "why": "A partial repayment of a known error looks like you chose what to admit."
+   },
+   {
+    "text": "Tell the maker, repay the $90,000, and fix the nursing home's price.",
+    "margin": -1,
+    "trust": 2,
+    "why": "Coming forward protects your whole chargeback program with this maker, worth far more than $90,000. The nursing home gets a clear price it can plan around."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D6-08",
+  "role": "distributor",
+  "play": "D6",
+  "title": "A maker wants accounts off contract",
+  "situation": "A compression device maker wants hospitals to leave the GPO (group purchasing organization) contract for its own local agreement, which has higher sleeve prices but includes free pumps. It offers you 2% on the sales of any account that switches. Over three years, the local deal costs most hospitals more than buying pumps outright.",
+  "options": [
+   {
+    "text": "Show customers who ask the three-year total cost of both offers, and disclose your fee.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Customers who would save still switch, and those who would not stay put, so your fee comes only from deals that help them. Disclosure keeps your advice credible."
+   },
+   {
+    "text": "Push your accounts to switch to the local agreement, stressing that the pumps come free of charge.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Free equipment paid for through higher sleeve prices is a known trap, and hospitals that do the math later will blame you."
+   },
+   {
+    "text": "Decline to take part.",
+    "margin": 0,
+    "trust": 1,
+    "why": "Safe, but some customers would have been better off on the local deal."
+   },
+   {
+    "text": "Present the local offer when asked, describing the pumps as free.",
+    "margin": 2,
+    "trust": -1,
+    "why": "Calling the pumps free hides their cost inside the sleeve price, which misleads the buyer."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D8-01",
+  "role": "distributor",
+  "play": "D8",
+  "title": "A rival bids a lower markup",
+  "situation": "Your five-year prime vendor agreement (the main distribution contract, where a system commits most of its supply spend to you for a lower markup) ends in nine months. The system pays cost plus 4.5% (your cost plus a 4.5% markup), and a rival has bid 3.2%. Your fill rate (share of ordered lines shipped complete) runs 98.5% against about 95% for the rival at nearby accounts.",
+  "options": [
+   {
+    "text": "Match the 3.2% to keep the account.",
+    "margin": -2,
+    "trust": 1,
+    "why": "You keep the business but lose most of its profit, and every other customer's renewal will cite the new number."
+   },
+   {
+    "text": "Propose 3.8% with a written fill-rate guarantee and credits.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Putting service on the line in the contract makes the price gap concrete. Many systems pay a little more for fewer stockouts once they see the cost of nurses chasing product."
+   },
+   {
+    "text": "Hold at 4.5% and argue your service record.",
+    "margin": 1,
+    "trust": 0,
+    "why": "Your record is real, but asking for the full gap without any new commitment gives the system little to take to its finance committee."
+   },
+   {
+    "text": "Offer 3.2% on paper and add new fees for small-quantity picks and rush orders in the fine print.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Fees buried in the fine print show up in the first quarterly audit. The system will feel misled at exactly the moment it chose you."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D8-02",
+  "role": "distributor",
+  "play": "D8",
+  "title": "Cut the GPO out of the fee",
+  "situation": "Your customer's GPO (group purchasing organization) has a distribution agreement with you, and you pay it an administrative fee on its members' purchases. A large member system asks you to stop paying the GPO on its volume and give that fee to the system as a price cut instead. Your GPO agreement requires the fee on all member purchases.",
+  "options": [
+   {
+    "text": "Refuse any change to the system's terms.",
+    "margin": 0,
+    "trust": 0,
+    "why": "You stay compliant but give the system no path to what it wants, which sends it toward a rival distributor."
+   },
+   {
+    "text": "Agree, pass the fee to the system as a price cut, and quietly stop reporting its volume to the GPO.",
+    "margin": 1,
+    "trust": -2,
+    "why": "This breaches your GPO agreement, and GPOs reconcile member volume. You risk losing the GPO's whole membership to save one account."
+   },
+   {
+    "text": "Keep paying the GPO, tell it, and offer the system a lower markup for a higher committed share.",
+    "margin": 1,
+    "trust": 2,
+    "why": "The system gets a better price earned through volume, and the GPO sees you working within its agreement. You grow the account without risking the larger relationship."
+   },
+   {
+    "text": "Exit the GPO distribution agreement so you can deal with members directly.",
+    "margin": -2,
+    "trust": -1,
+    "why": "You lose access to dozens of members to please one, and the GPO steers them elsewhere."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D8-03",
+  "role": "distributor",
+  "play": "D8",
+  "title": "Billing errors top the complaint list",
+  "situation": "A system will issue a request for proposal (a formal bid) for its prime vendor contract, the main distribution agreement covering most of its supply spend. Its finance chief lists last year's 900 price discrepancies as the top complaint about you. You have fixed the two errors in entering contract prices that caused most of them.",
+  "options": [
+   {
+    "text": "Offer a signing bonus of $250,000 written into the new agreement.",
+    "margin": -1,
+    "trust": 1,
+    "why": "A documented bonus is legal, but it pays for a problem it does not address. The finance chief still doubts your invoices."
+   },
+   {
+    "text": "Skip the supply chain team running the bid and take the chief executive to dinner to make your case.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Going around the team running the bid tells them you do not respect their process, and they score the bid."
+   },
+   {
+    "text": "Lead the bid with a markup cut.",
+    "margin": -1,
+    "trust": 0,
+    "why": "A lower price does nothing about the complaint the finance chief actually raised."
+   },
+   {
+    "text": "Lead with what caused the discrepancies, what you fixed, and a price accuracy guarantee.",
+    "margin": 1,
+    "trust": 2,
+    "why": "You answer the top complaint directly and back it with a guarantee. Turning your weakest point into a measured promise often wins incumbents the renewal."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D8-04",
+  "role": "distributor",
+  "play": "D8",
+  "title": "Your gown lost the GPO award",
+  "situation": "A system's GPO (group purchasing organization) just awarded its patient gown contract to a single maker. Your private-label gowns (sold under your own brand) are 30% of the system's gown spend. The system's agreement with its GPO allows local exceptions approved by its value analysis committee (the clinicians and buyers who approve products).",
+  "options": [
+   {
+    "text": "Move the system to the awarded gown at once with no discussion.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Compliant, but you give up a product the system may prefer without letting it decide."
+   },
+   {
+    "text": "Keep shipping your gowns as usual and stop mentioning the award unless the buyer brings it up.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The GPO will flag the system's off-contract spend, and the system will learn you kept quiet so you could keep the sale."
+   },
+   {
+    "text": "Cut your gown price below cost to undercut the award.",
+    "margin": -2,
+    "trust": 0,
+    "why": "You lose money on every gown and invite the GPO to treat you as working against its award."
+   },
+   {
+    "text": "Show the buyer your gown's price and quality against the award and follow the system's call.",
+    "margin": 1,
+    "trust": 2,
+    "why": "The system decides with the numbers in front of it, through its own committee. Whatever it chooses, it sees you working with its GPO rather than around it."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D8-05",
+  "role": "distributor",
+  "play": "D8",
+  "title": "A cap on own-brand price increases",
+  "situation": "At renewal of its prime vendor agreement (the main distribution contract), a system asks for a cap on how much prices on your private-label products (made for you and sold under your own brand) can rise each year. Most of those products are plastic, and resin costs swing sharply. Last year resin rose 20%, then fell 10%.",
+  "options": [
+   {
+    "text": "Offer a cap tied to a published resin index, up and down.",
+    "margin": 1,
+    "trust": 2,
+    "why": "The system can check every change, and you are protected in a bad year. Prices that also fall when resin falls make the cap credible."
+   },
+   {
+    "text": "Refuse any cap.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Your margin is safe, but the system reads the refusal as a sign you plan to raise prices, and it starts pricing your rivals."
+   },
+   {
+    "text": "Accept a fixed price for three years.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Generous until resin jumps, then you lose money on every unit or start looking for ways out."
+   },
+   {
+    "text": "Accept a 3% cap and plan to recover any shortfall through new service fees.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Fees used to get around a cap you signed will be spotted and will poison the whole agreement."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D8-06",
+  "role": "distributor",
+  "play": "D8",
+  "title": "What do you pay our GPO?",
+  "situation": "A system's new supply chain vice president asks what you pay its GPO (group purchasing organization) under your distribution agreement, saying the GPO never reports it. Federal rules expect GPOs to report vendor fees to their members in writing each year. Your GPO agreement has a confidentiality clause covering its terms.",
+  "options": [
+   {
+    "text": "Refuse to discuss it.",
+    "margin": 1,
+    "trust": -1,
+    "why": "A flat refusal makes the fee look worse than it is and makes you look like part of the problem."
+   },
+   {
+    "text": "Confirm you pay a fee, note the GPO must report it to members, and ask it to release your terms.",
+    "margin": 0,
+    "trust": 2,
+    "why": "You answer honestly without breaking your confidentiality clause, and you point the vice president to the party required to report it. The system sees you on the side of openness."
+   },
+   {
+    "text": "Offer to cut the system's markup by the fee amount if it buys outside its GPO's distribution agreement.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Using a confidential term to pull a member away from its GPO breaches your agreement with that GPO, and the GPO will hear about it from the member first."
+   },
+   {
+    "text": "Share the exact fee rate and how it is calculated, despite the confidentiality clause in the GPO agreement.",
+    "margin": 0,
+    "trust": -1,
+    "why": "The system gets its answer, but you breach your GPO agreement, which puts a much larger relationship at risk."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D8-07",
+  "role": "distributor",
+  "play": "D8",
+  "title": "A system buys its top items direct",
+  "situation": "At renewal, a large system tells you it will buy its top 400 items directly from makers, delivered on the makers' own trucks, which would cut your volume with it by 35%. It asks you to keep delivering everything else at the current cost plus 2.8% (your cost plus a 2.8% markup). That markup was set assuming the full volume.",
+  "options": [
+   {
+    "text": "Agree to 2.8% with a minimum annual volume and a shortfall charge you expect the system to miss.",
+    "margin": 1,
+    "trust": -1,
+    "why": "The clause is legal and disclosed, but writing in a charge you expect to collect from a shrinking account starts the new term with a fight."
+   },
+   {
+    "text": "Keep 2.8% on the remaining items for the first year while you both study your cost to serve.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The system appreciates the patience, but you run a year at a markup priced for volume you no longer have, and that year becomes the baseline for the next talk."
+   },
+   {
+    "text": "Agree to 2.8%, then quietly cut the system's deliveries to fewer days a week to recover cost.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Hidden service cuts surface as stockouts on the floor, and the system blames you just as it tests whether it still needs you."
+   },
+   {
+    "text": "Show your cost to serve and quote 4.1% on the remaining items, the markup that volume supports.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The 2.8% assumed volume the system is taking away, and showing the cost behind 4.1% makes the new price checkable. The buyer will not like the number, and can still choose to keep the top items with you."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D8-08",
+  "role": "distributor",
+  "play": "D8",
+  "title": "A most-favored-customer request",
+  "situation": "At renewal, a system asks for a most-favored-customer clause, a promise that no similar customer gets a lower markup. You give one larger system, which commits more of its spend and pays faster, a lower markup. The system asking would not qualify for that rate.",
+  "options": [
+   {
+    "text": "Sign it with a written definition of a similar customer.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The system gets its clause, but every later deal you sign becomes a test of whether its terms match, and you have agreed to a price audit at every renewal."
+   },
+   {
+    "text": "Decline the clause and offer the system the lower markup if it matches the larger system's commitment and payment terms.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Price follows commitment and payment speed, and the same rate for the same terms is fair to every customer without tying your hands on future deals. The buyer wanted a promise and gets a path instead."
+   },
+   {
+    "text": "Sign it with no definition and hope no one compares.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The first time the system learns of the lower rate you are in breach, and the clause usually includes a refund of the difference."
+   },
+   {
+    "text": "Sign it, then move the larger system's discount into a rebate so its markup looks the same.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Disguising a price to dodge a clause you signed is the kind of billing surprise that ends contracts."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D12-01",
+  "role": "distributor",
+  "play": "D12",
+  "title": "Fourteen tiny orders a week",
+  "situation": "A small hospital places about 14 orders a week averaging six lines each, and each order gets its own delivery. Your analysis shows the delivery and picking cost exceeds what the markup earns on the account. The hospital's buyer orders whenever a nurse asks for something, and your agreement lets you set delivery days with 30 days' notice.",
+  "options": [
+   {
+    "text": "Give 30 days' notice that deliveries move to three set days a week, each with an order cutoff.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The agreement lets you set delivery days, and three a week with a cutoff covers a small hospital while ending the money-losing runs. The buyer has to change how she orders, which she will not enjoy at first."
+   },
+   {
+    "text": "Raise the markup on this account by a point at the next price update without saying why.",
+    "margin": 1,
+    "trust": -2,
+    "why": "An unexplained price change shows up on audit and makes the hospital doubt every price you bill."
+   },
+   {
+    "text": "Keep daily deliveries and help the buyer set par levels so nurses ask less often.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Par levels help, but you keep losing money on every run while you wait to see whether the buyer's habits change."
+   },
+   {
+    "text": "Cut deliveries to twice a week without telling the hospital.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Nurses will run out before the next truck, and the hospital will learn you cut service quietly."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D12-02",
+  "role": "distributor",
+  "play": "D12",
+  "title": "Returns at three times the average",
+  "situation": "One system returns 6% of what it buys, three times your average, at about $28 in handling per return. Most returns come from items ordered in the wrong unit, such as a case instead of a box, or duplicate orders. Your agreement allows a restocking fee you have never charged.",
+  "options": [
+   {
+    "text": "Absorb the returns and say nothing.",
+    "margin": -1,
+    "trust": 1,
+    "why": "The cost keeps growing and the cause stays in place."
+   },
+   {
+    "text": "Review return reasons with the buyer, fix the item data, and keep taking returns at no charge.",
+    "margin": 0,
+    "trust": 2,
+    "why": "Fixing the data is right, but taking every return free leaves you paying $28 a return for the system's ordering errors while the fix takes hold."
+   },
+   {
+    "text": "Fix the item data with the buyer and start the agreed restocking fee on wrong-unit and duplicate returns in 30 days.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The fee is in the agreement and lands only on returns the system's own ordering causes, while the data fix gives it a way to avoid them. The buyer will not love the fee, but it is hard to call unfair."
+   },
+   {
+    "text": "Refuse returns of anything ordered correctly by item number.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The system gets stuck with stock it cannot use, and it blames your confusing order screens."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D12-03",
+  "role": "distributor",
+  "play": "D12",
+  "title": "A rural hospital loses money",
+  "situation": "A rural hospital that belongs to a larger system is four hours from your nearest warehouse and loses you about $60,000 a year after delivery costs. The system as a whole is profitable for you. The system already runs its own truck from its main hospital to the rural one twice a week.",
+  "options": [
+   {
+    "text": "Ask the system to drop the rural hospital from your agreement.",
+    "margin": 1,
+    "trust": -2,
+    "why": "The system sees you abandoning its smallest, most fragile site, and it will weigh that at renewal."
+   },
+   {
+    "text": "Quietly cut the rural hospital's deliveries from twice a week to once and fill larger orders each time.",
+    "margin": 2,
+    "trust": -2,
+    "why": "A rural site with little storage runs out first, and hidden service cuts are what lose accounts."
+   },
+   {
+    "text": "Keep serving it as is and count on the system's overall profit.",
+    "margin": -1,
+    "trust": 2,
+    "why": "Reasonable, but it leaves a fix on the table that would help both sides."
+   },
+   {
+    "text": "Ship the rural hospital's orders to the main hospital for the system's own truck to carry.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Using a truck the system already runs removes most of your cost, and the rural site still gets regular supply. The system sees you fixing cost with it rather than to it."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D12-04",
+  "role": "distributor",
+  "play": "D12",
+  "title": "Orders still come by fax",
+  "situation": "A hospital sends 40% of its orders by fax and phone, which costs you about $9 an order to key in. Orders by EDI (electronic data interchange, orders sent computer to computer) cost about $1. The hospital's buyers say they never had time to set it up.",
+  "options": [
+   {
+    "text": "Add a $9 manual order fee for every faxed or phoned order to the next invoice.",
+    "margin": 1,
+    "trust": -1,
+    "why": "Charging before offering help punishes the hospital for a setup it never had time to do."
+   },
+   {
+    "text": "Stop accepting faxed orders next month.",
+    "margin": 0,
+    "trust": -2,
+    "why": "Orders get lost or delayed, and patient care units feel it first."
+   },
+   {
+    "text": "Set up EDI free, train the buyers, and agree a fax order fee after a year.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Your cost per order falls sharply and the buyers save time too. A fee agreed in advance for the leftovers is easy to accept."
+   },
+   {
+    "text": "Keep keying in the orders by hand.",
+    "margin": -1,
+    "trust": 1,
+    "why": "Manual entry costs you money and causes the keying errors that become price disputes."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D12-05",
+  "role": "distributor",
+  "play": "D12",
+  "title": "A rep promised two-hour deliveries",
+  "situation": "To win a new surgery center, a sales rep promised deliveries within two hours of any order, though the written agreement says next day. Each such run costs you about $70, and the center buys $300,000 a year at a 6% markup. The center now orders this way several times a week.",
+  "options": [
+   {
+    "text": "Keep the two-hour promise indefinitely.",
+    "margin": -2,
+    "trust": 1,
+    "why": "The account loses money on every week of runs, and other reps learn that promises cost nothing."
+   },
+   {
+    "text": "Apologize for the rep, keep two-hour runs for 30 days, then deliver next day as written, with faster runs available for a rush fee.",
+    "margin": 2,
+    "trust": 1,
+    "why": "You own the rep's mistake with a fair wind-down, then return to the terms both sides signed, and the center can still buy a fast run when it truly needs one. It loses a perk it liked, so some goodwill goes too."
+   },
+   {
+    "text": "Own the rep's promise, keep two-hour runs free for 90 days, then move to daily delivery with four free emergency runs a month.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The center feels well treated, but at $70 a run against about $18,000 a year of margin you give away much of the account's profit for three months and part of it for good."
+   },
+   {
+    "text": "Stop the two-hour deliveries tomorrow and send the center a letter citing the next-day terms in the written agreement.",
+    "margin": 2,
+    "trust": -2,
+    "why": "The contract backs you, but the center was sold on a promise, and ending it overnight looks like bait and switch."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D12-06",
+  "role": "distributor",
+  "play": "D12",
+  "title": "Free delivery to every unit",
+  "situation": "For three years your drivers have carried a hospital's supplies past the loading dock to each nursing unit, though the agreement covers dock delivery only. It began as a favor and now takes about two hours a day of driver time. The hospital's staff assume it is part of the service.",
+  "options": [
+   {
+    "text": "Give 60 days' notice that unit delivery becomes a priced service at your driver-hour rate, with dock delivery still included.",
+    "margin": 2,
+    "trust": 1,
+    "why": "Two hours of driver time a day is a real service the agreement never covered, and notice lets the hospital decide whether to pay for it or move supplies itself. Staff who assumed it was free will grumble."
+   },
+   {
+    "text": "Stop unit delivery next week and deliver to the dock only.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Nurses lose a service they rely on overnight, and the hospital blames you for the gap."
+   },
+   {
+    "text": "Keep unit delivery included and ask the hospital to commit more of its spend at renewal in return.",
+    "margin": 0,
+    "trust": 2,
+    "why": "The nurses keep a service they rely on, but two hours of driver time a day rides on a promise of future spend the hospital may not keep."
+   },
+   {
+    "text": "Write unit delivery into the renewal as included and raise the markup a quarter point to cover it.",
+    "margin": 1,
+    "trust": 1,
+    "why": "Above board and simple, but the cost disappears into the markup, so nobody can see whether the service is worth it or ask for it to be done better."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D12-07",
+  "role": "distributor",
+  "play": "D12",
+  "title": "Your biggest account earns little",
+  "situation": "Your largest system buys $180 million a year at cost plus 1.9% (your cost from the maker plus a 1.9% markup). After its 60-day payment terms, daily deliveries to 22 sites and rejected chargebacks (claims to makers for the gap between your cost and the contract price) that you absorb, the account earns you about 0.3%. Renewal is a year away.",
+  "options": [
+   {
+    "text": "Demand a higher markup now, mid-contract.",
+    "margin": 1,
+    "trust": -2,
+    "why": "Reopening a signed deal to fix your own pricing tells the system your word lasts only until it hurts."
+   },
+   {
+    "text": "Give notice you will not renew.",
+    "margin": -1,
+    "trust": -1,
+    "why": "Walking away loses your biggest volume and the purchasing scale it gives you with makers."
+   },
+   {
+    "text": "Share your cost to serve now and agree fixes before renewal, since renewal is a year away.",
+    "margin": 1,
+    "trust": 2,
+    "why": "Opening the numbers now lets both sides fix what drives your cost while there is time. The system can pick the trades that suit it, and renewal starts from shared facts."
+   },
+   {
+    "text": "Quietly move the system down your allocation list when stock is short, to favor better accounts.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Rationing your largest customer in secret will be noticed at the first shortage, and it breaks your service promise."
+   }
+  ]
+ },
+ {
+  "id": "distributor-D12-08",
+  "role": "distributor",
+  "play": "D12",
+  "title": "Buying only the bulky items",
+  "situation": "A hospital buys its bulky, low-margin items from you, such as IV fluids and paper towels, and the light, higher-margin items directly from makers. Your markup was set assuming you would get 90% of its spend; you now get about 50%. The agreement allows a shortfall charge if the hospital buys less than 90% from you. Bulky items cost you three times as much per dollar to deliver.",
+  "options": [
+   {
+    "text": "Offer a lower markup on everything if the hospital brings back its light items, and leave the shortfall clause unused.",
+    "margin": 0,
+    "trust": 2,
+    "why": "A lower markup might win some spend back, but you give up margin on the bulky items you already carry and drop the clause the agreement gave you for this exact case."
+   },
+   {
+    "text": "Slow your deliveries of IV fluids and towels until the hospital agrees to buy more of its light items from you.",
+    "margin": 2,
+    "trust": -2,
+    "why": "Using a critical product as leverage risks patient care and is the fastest way to lose the account."
+   },
+   {
+    "text": "Show the hospital its share, give written notice under the commitment clause, and apply the agreed shortfall charge at quarter end if it stays below 90%.",
+    "margin": 2,
+    "trust": 1,
+    "why": "The hospital signed for 90% at a markup priced on that share, and notice with a date gives it a fair choice: bring spend back or pay what it agreed. Expect a hard conversation, but a fair one."
+   },
+   {
+    "text": "Accept the mix as it is.",
+    "margin": -2,
+    "trust": 1,
+    "why": "The account keeps losing money on the heaviest items while others pay for it."
+   }
+  ]
+ }
+]

@@ -1,0 +1,1548 @@
+[
+  {
+    "id": "2032-gpo-G1-01",
+    "role": "gpo",
+    "play": "G1",
+    "year": 2032,
+    "trend": 8,
+    "title": "Three glove plants, one owner",
+    "situation": "Your new glove award scores bidders on resilience (number of plants, country mix and reserve stock) as well as price, and members spend about $210 million a year on gloves. The cheapest bidder lists three plants in three countries and wins the resilience score on paper. Your sourcing analyst finds that two of the plants are contract factories that share one raw material supplier, which would stop all three at once.",
+    "options": [
+      {
+        "text": "Award it sole source (the only supplier on contract) on the paper score, which meets the letter of the request.",
+        "margin": 2,
+        "trust": -1,
+        "why": "The fees are the biggest and the form was filled in correctly, but the first raw material disruption will show members that your resilience label meant nothing."
+      },
+      {
+        "text": "Split the award with the runner-up, whose plants buy from other sources.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members pay a little more on the second share and get a backup that fails for different reasons. Checking where the risk really sits is what a resilience score is for."
+      },
+      {
+        "text": "Scrap the resilience score, which bidders can game, and award on price alone.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Simple and cheap, but members asked for resilience after the last shortage, and you just told them it cannot be measured."
+      },
+      {
+        "text": "Delay the award a year to commission a full audit of every glove plant in the world.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Thorough, but members stay on old prices and the same risk while the study runs."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G1-02",
+    "role": "gpo",
+    "play": "G1",
+    "year": 2032,
+    "trend": 12,
+    "title": "A discount that punishes reprocessing",
+    "situation": "Your award for advanced energy devices (the sealing and cutting tools used in laparoscopic surgery) is worth about $140 million a year. The leading maker offers 4 extra points of discount and a higher administrative fee (what suppliers pay you on member purchases) if the contract lets it cancel a member's warranty and price tier when that member uses reprocessed devices (used single-use devices cleaned and recertified by an FDA-cleared reprocessor). Many members save more through reprocessing than the 4 points.",
+    "options": [
+      {
+        "text": "Accept the clause and take the 4 extra points for members.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The fee rises, but members who reprocess lose more than they gain, and they will learn the clause was written to protect the maker's new-unit sales at their expense."
+      },
+      {
+        "text": "Drop the maker and award only the reprocessor and a smaller second maker.",
+        "margin": -1,
+        "trust": 0,
+        "why": "It makes a point, but many surgeons rely on the leading device and will buy it off contract at worse prices."
+      },
+      {
+        "text": "Award without the clause, and add a reprocessor contract beside it.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members keep both savings routes and pick the mix that works for them. A clause barring penalties for reprocessing is worth more to members than a few points of discount."
+      },
+      {
+        "text": "Award without the clause and leave reprocessing to each member's own contracts.",
+        "margin": 1,
+        "trust": 1,
+        "why": "Members keep the right to reprocess, but with no reprocessor on contract each one negotiates alone, and a savings route you could have priced stays thin."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G1-03",
+    "role": "gpo",
+    "play": "G1",
+    "year": 2032,
+    "trend": 18,
+    "title": "Who scrubs the instruments",
+    "situation": "Sterile processing staff (the people who clean and sterilize surgical instruments) are so scarce that members are cancelling cases. You are awarding your first contract for outsourced sterile processing, worth about $90 million a year. One bidder is cheapest but staffs with short-term travelers and has no quality reporting; a second costs 8% more, reports instrument defects by tray, and guarantees turnaround times.",
+    "options": [
+      {
+        "text": "Award both, each bound by the turnaround and defect reporting terms.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Members choose by local need, and both suppliers must report quality the same way. The cheaper one keeps its price edge only if it meets the same standard."
+      },
+      {
+        "text": "Award the cheapest bidder sole source (the only supplier on contract) for the biggest saving.",
+        "margin": 1,
+        "trust": -2,
+        "why": "A dirty or missing tray stops surgery or harms a patient, and members will trace the problem back to your award choice."
+      },
+      {
+        "text": "Award the second bidder sole source and pay members' transition costs from your fees.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Members get the safest service and help moving, but those with strong in-house teams pay 8% more for overflow work, and you pay for the move."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G1-04",
+    "role": "gpo",
+    "play": "G1",
+    "year": 2032,
+    "trend": 17,
+    "title": "A green label on a high-fee bid",
+    "situation": "Emissions scores now count for a small share of your award points. In the surgical drape category, worth about $60 million a year, one supplier offers a fee at your full 3% and claims a low-carbon product line, but its figures are self-reported and unaudited. A rival bids 2% lower on price with a 2% fee and publishes audited emissions data from its European filings.",
+    "options": [
+      {
+        "text": "Give the higher-fee bidder full green points on its own claims and award it the category.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The fee is higher this year, but a green label you did not check is the kind of thing a member's sustainability officer finds and repeats at every meeting."
+      },
+      {
+        "text": "Score both on audited data and award the rival.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members get the lower price and a green score they can defend. Your fee rate is lower on this category, but the award holds up to anyone who looks."
+      },
+      {
+        "text": "Remove the emissions criterion from this award to avoid the argument.",
+        "margin": 0,
+        "trust": 0,
+        "why": "It ends the debate, but members who asked for emissions scoring see you back away the first time it costs you."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G2-01",
+    "role": "gpo",
+    "play": "G2",
+    "year": 2032,
+    "trend": 1,
+    "title": "A knee tier the volume walked away from",
+    "situation": "Three years ago forty members committed 85% of their knee implant spend to one maker for a deep tier. Since then many of their joint cases moved to surgery centers (ASCs, ambulatory surgery centers where patients go home the same day) that buy through other channels, and twelve members now sit at 60%. The maker wants to bill those twelve the difference between the tier price and list for the whole year.",
+    "options": [
+      {
+        "text": "Let the maker bill the shortfall under the commitment the members signed.",
+        "margin": 1,
+        "trust": -2,
+        "why": "The maker stays happy and the fees hold, but members will feel you sold them a commitment you knew they could no longer meet."
+      },
+      {
+        "text": "End the committed program and move everyone back to the base price.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Nobody gets billed, but the members that still hit 85% lose a discount they earned."
+      },
+      {
+        "text": "Count members' joint-venture ASC cases toward the commitment.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members get credit for volume that only changed buildings, and the maker keeps the cases it already had. Committed tiers work only when members can actually hit them."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G2-02",
+    "role": "gpo",
+    "play": "G2",
+    "year": 2032,
+    "trend": 13,
+    "title": "Let the reorder agent keep the promise",
+    "situation": "Most members now run AI reorder agents that place routine orders with a human signing off exceptions. A wound care maker offers 5 more points of discount on a committed program if you configure members' agents through your connector so its products are the default, with the override button hidden two menus deep. Members have asked for help meeting commitments they keep missing.",
+    "options": [
+      {
+        "text": "Make the committed product the default, with a one-click override.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Members hit the commitment because the easy path is the committed one, and clinicians keep control when a patient needs something else. The report shows each member what the program is saving."
+      },
+      {
+        "text": "Take the deal and set the defaults with the override hidden, as the compliance help members asked for.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Commitment numbers jump, but members' clinicians find they cannot easily order what a patient needs, and that looks like you buying the maker's volume with their software."
+      },
+      {
+        "text": "Send members a commitment report and leave agents alone.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Members keep full control and like the report, but commitments keep slipping and the deeper price goes unclaimed."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G2-03",
+    "role": "gpo",
+    "play": "G2",
+    "year": 2032,
+    "trend": 5,
+    "title": "Committing to a construct price",
+    "situation": "Under the national joint replacement bundle (a fixed Medicare payment for the whole episode of a hip or knee replacement), members judge every implant against the episode target. Two makers offer a committed construct price (one price for all the parts of a knee or hip) 15% under the current average if members commit 80% of joint volume to one or both. Some members have surgeons on five brands and cannot reach 80% for at least two years.",
+    "options": [
+      {
+        "text": "Offer the program only at 80% and tell lagging members to bring their surgeons in line.",
+        "margin": 1,
+        "trust": -1,
+        "why": "The price is great for the members already standardized, and the rest feel shut out of the deal they most needed."
+      },
+      {
+        "text": "Add a 60% step with a two-year path to 80% and a surgeon exceptions route.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Every member can join at the level it can deliver, and surgeon-led committees get time to narrow brands. The makers still get a firm volume path."
+      },
+      {
+        "text": "Ask the makers for the 15% with no commitment at all.",
+        "margin": -1,
+        "trust": 0,
+        "why": "The makers decline, and members end up with nothing."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G2-04",
+    "role": "gpo",
+    "play": "G2",
+    "year": 2032,
+    "trend": 8,
+    "title": "Members who paid for the backup",
+    "situation": "Members who opted into your domestic IV fluid program pay a 6% premium for guaranteed supply from a domestic plant. Spot prices from overseas have now fallen, and several opted-in members want to buy cheap imports off contract while keeping their guaranteed allocation. The domestic maker says it cannot run the plant if volume drops below the commitment.",
+    "options": [
+      {
+        "text": "Let members buy imports freely and keep their guarantee, to avoid friction.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Members are pleased for a season, but the plant loses its volume and the guarantee they paid for disappears at the next shortage."
+      },
+      {
+        "text": "Hold members to the commitment, and cut this year's premium to 3% by paying the rest from your fees.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Members are pleased and the plant keeps its volume, but you pay for insurance members chose to buy, and next year they expect the same."
+      },
+      {
+        "text": "Hold members to the commitment and explain what the premium buys.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Some grumble, but the insurance keeps its value, and members remember who kept their fluid flowing last time. A committed program is only as good as the volume behind it."
+      },
+      {
+        "text": "Cancel the program now that prices are low.",
+        "margin": 0,
+        "trust": -1,
+        "why": "The savings are immediate, and the next shortage finds members with no backup and no reason to trust a reserve program again."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G3-01",
+    "role": "gpo",
+    "play": "G3",
+    "year": 2032,
+    "trend": 16,
+    "title": "The new owner wants a bigger fee",
+    "situation": "Since the investment firm took your GPO private, the board wants fee revenue up 10% this year. One proposal is to add a 1% \"marketing services fee\" from suppliers on top of the 3% administrative fee (what suppliers pay you on member purchases), booked through an affiliate and left out of member fee reports. The other proposals are slower.",
+    "options": [
+      {
+        "text": "Grow fees only by winning back off-contract spend and adding categories at disclosed rates.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Every dollar holds up under audit, but it arrives slowly, and the board's 10% target slips a year."
+      },
+      {
+        "text": "Add the marketing fee through the affiliate as proposed.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The revenue arrives fast, but a supplier payment kept out of member disclosures falls outside the safe harbor (the legal exception that protects GPO fees only with written agreements, fees of 3% or less or the amount stated, and disclosure to members), and one supplier deposition would expose it."
+      },
+      {
+        "text": "Raise categories below 3% up to 3%, stated in amended member agreements.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Fees of 3% or less stated in written member agreements and disclosed sit inside the safe harbor. Suppliers may pass some of it into prices and members will ask why, so be ready to show what the fees fund."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G3-02",
+    "role": "gpo",
+    "play": "G3",
+    "year": 2032,
+    "trend": 13,
+    "title": "The AI shows who gets what back",
+    "situation": "A member's AI benchmarking tool has pieced together your share-backs (the part of fees you return to members) from member chatter, and it shows large systems getting back 70% of fees while small hospitals get 25%. A small-hospital coalition asks why. The split was in each member's written agreement, but few read it.",
+    "options": [
+      {
+        "text": "Publish the schedule, explain it, and lift the small-hospital floor.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The coalition stays, but you pay for a higher floor across every small member and change a disclosed, volume-based schedule only because it was noticed. Large members will ask what they get in return."
+      },
+      {
+        "text": "Say the agreements are confidential and decline to discuss the split.",
+        "margin": 1,
+        "trust": -2,
+        "why": "You keep the current split, but the coalition concludes the small hospitals were quietly paying for the big ones, and several start shopping other GPOs."
+      },
+      {
+        "text": "Publish the schedule as is and explain why volume earns more back.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The split was in every agreement and follows the volume suppliers pay fees on. Some small hospitals will stay unhappy, but a rule they can check beats a secret, and your margin holds."
+      },
+      {
+        "text": "Meet the coalition privately and offer only its loudest members a better split.",
+        "margin": 1,
+        "trust": -1,
+        "why": "The loud members quiet down, and the others learn that complaining is how share-backs are set."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G3-03",
+    "role": "gpo",
+    "play": "G3",
+    "year": 2032,
+    "trend": 9,
+    "title": "A data fee from the ablation maker",
+    "situation": "A pulsed field ablation maker (whose catheters treat atrial fibrillation by killing heart tissue with short electrical pulses) offers to pay you $4 million a year for a feed of member purchasing data by procedure. That would sit on top of the 3% administrative fee it already pays on member purchases. Members did not agree to share that data with suppliers.",
+    "options": [
+      {
+        "text": "Take the payment as a data fee outside the fee terms, and leave it out of the fee disclosure.",
+        "margin": 2,
+        "trust": -2,
+        "why": "A supplier payment tied to member purchases that members never saw is exactly what regulators look for, and it hands members' prices to the maker they negotiate with."
+      },
+      {
+        "text": "Decline the data deal and keep reporting only the disclosed administrative fee.",
+        "margin": 0,
+        "trust": 1,
+        "why": "Clean and safe, but you have left the maker's interest in data unused."
+      },
+      {
+        "text": "Offer a disclosed, de-identified market report that members can opt out of.",
+        "margin": 1,
+        "trust": 2,
+        "why": "The data stays anonymous, members can see the deal and say no, and the revenue holds up under audit. You earn from analysis while members keep control of their own prices."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G3-04",
+    "role": "gpo",
+    "play": "G3",
+    "year": 2032,
+    "trend": 7,
+    "title": "Fees earned on a refunded tariff",
+    "situation": "Two years of tariffs on imported syringes raised member prices, and you earned your 2.5% administrative fee (what suppliers pay you on member purchases, part of which you return to members as share-backs) on the higher totals. The tariffs were later struck down, and suppliers have collected refunds. Your finance team notes you received about $1.8 million in fees on the tariff portion, and no member has asked about it.",
+    "options": [
+      {
+        "text": "Keep the fees and say nothing unless a member asks.",
+        "margin": 1,
+        "trust": -1,
+        "why": "No rule forces you to give them back, but when members learn you earned on a duty that was refunded, they ask who else kept their money."
+      },
+      {
+        "text": "Push suppliers to pass refunds on, and tell members you keep the fees earned then.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Members get their refunds, and the fees were earned under disclosed terms on prices members actually paid. Some members will ask for the fees too, but an open answer keeps the question from becoming a grievance."
+      },
+      {
+        "text": "Push suppliers to pass refunds on, and share back your fees on them.",
+        "margin": -1,
+        "trust": 2,
+        "why": "It costs you $1.8 million, and members see a GPO that chased their refund and gave back its own cut."
+      },
+      {
+        "text": "Ask suppliers to pay the refunds to you to distribute, and hold them for a year in your accounts.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The float earns interest for you, but holding members' refunds looks like using their money, and the delay turns a good story into an audit finding."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G3-05",
+    "role": "gpo",
+    "play": "G3",
+    "year": 2032,
+    "trend": 16,
+    "title": "Fee schedule versus the paper",
+    "situation": "A new federal rule requires GPOs to publish each supplier's administrative fee rate and members' share-backs (the part of fees returned to members). Your audit finds that eleven supplier agreements set fees in a side letter at 3.5%, above the 3% your member agreements say. The rule's first filing is due in ninety days.",
+    "options": [
+      {
+        "text": "File only the 3% rates and leave the side letters out of the report.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The filing looks clean, but it is false, and side letters above the disclosed rate fall outside the safe harbor (the legal exception that protects GPO fees only with written agreements, fees of 3% or less or the amount stated, and disclosure to members)."
+      },
+      {
+        "text": "Fix the eleven at 3%, tell members, and credit the excess back.",
+        "margin": -1,
+        "trust": 2,
+        "why": "It costs a year of extra fees and an awkward letter, but your filing matches your paper, and members see you fix it before anyone made you."
+      },
+      {
+        "text": "Amend the member agreements to state 3.5% for those suppliers and file that.",
+        "margin": 1,
+        "trust": -1,
+        "why": "It is legal going forward, since the amount is stated and disclosed, but members see you raise fees on the eve of disclosure without explaining the past."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G4-01",
+    "role": "gpo",
+    "play": "G4",
+    "year": 2032,
+    "trend": 14,
+    "title": "Implant tags show the leak",
+    "situation": "Members now track implants by UDI (the standard code on every device) from dock to patient, often by RFID tags (small radio chips read without scanning). Your compliance team can match every bill-only implant (one a rep brings to the operating room and the hospital is billed for afterward) to the contract price for that item. The match shows $45 million a year in trauma plates billed above contract.",
+    "options": [
+      {
+        "text": "Sell the overbilling report to members as a premium analytics add-on.",
+        "margin": 2,
+        "trust": -1,
+        "why": "It earns fees, but members resent paying you to find out that your contracts were not honored."
+      },
+      {
+        "text": "Ask makers to fix their billing going forward and give them 90 days to credit past lines without penalty.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Makers are relieved and members get some money back, but a grace period lets makers credit only what members chase, and $45 million a year is too much to leave to goodwill."
+      },
+      {
+        "text": "Send members their overbilled lines and demand credits from makers back to the start of each contract.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Members get money back on items they already used, and makers learn the tags catch every line. Makers will push back on the lookback, but the contract price was agreed, and recovered spend lifts your standing at renewal."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G4-02",
+    "role": "gpo",
+    "play": "G4",
+    "year": 2032,
+    "trend": 13,
+    "title": "Local deals counted as leakage",
+    "situation": "You now sell members an AI compliance agent that flags every off-contract purchase. A large member complains that the agent flags its locally negotiated suture deal, which beats your price by 7%, as \"leakage\" in reports to its CFO. Your sales team likes the flag because it pushes spend back to your contract.",
+    "options": [
+      {
+        "text": "Relabel cheaper local deals as \"beats contract\" and renegotiate sutures.",
+        "margin": 1,
+        "trust": 2,
+        "why": "The member trusts the tool, and you learn exactly where your contract is weak. A national price that loses to local deals is a signal for the next negotiation."
+      },
+      {
+        "text": "Keep flagging all off-contract buys as leakage against the contract members joined for.",
+        "margin": 1,
+        "trust": -2,
+        "why": "Spend moves back on contract, but the member's team sees the agent serving your fees first, and it stops trusting every other flag."
+      },
+      {
+        "text": "Remove the member's suture category from the agent entirely.",
+        "margin": 0,
+        "trust": 1,
+        "why": "The complaint stops, but you lose the data that shows your price is behind."
+      },
+      {
+        "text": "Keep the leakage flag but add a note that the local price beats contract.",
+        "margin": 1,
+        "trust": 1,
+        "why": "The CFO sees the context, but the flag still calls a good deal leakage, and the member's team keeps arguing with the tool."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G4-03",
+    "role": "gpo",
+    "play": "G4",
+    "year": 2032,
+    "trend": 3,
+    "title": "Home patients on courier pricing",
+    "situation": "Members' hospital at home programs (acute care delivered in patients' homes, with daily supplies and monitoring kits) now spend about $70 million a year across your membership. Most of it goes through courier firms at catalog prices, outside your contracts, because no one loaded the items into the home program's ordering. Your contracts already cover most of those items.",
+    "options": [
+      {
+        "text": "Require members to route all home supplies through your preferred courier, which pays you a referral fee.",
+        "margin": 2,
+        "trust": -2,
+        "why": "A referral payment for steering members to a vendor, without a written, disclosed arrangement, falls outside the safe harbor (the legal protection for GPO fees, which needs written agreements disclosed to members)."
+      },
+      {
+        "text": "Load the home program items onto existing contracts with the courier.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members save on items they were already buying, and your fees rise on spend that was always eligible. Fixing item data is the cheapest compliance win there is."
+      },
+      {
+        "text": "Wait for home programs to grow before investing in them.",
+        "margin": 0,
+        "trust": 0,
+        "why": "No cost now, but members keep overpaying and get used to buying around you."
+      },
+      {
+        "text": "Load the items onto contracts and leave each member to set up courier ordering itself.",
+        "margin": 1,
+        "trust": 1,
+        "why": "The prices are right, but few home programs have staff to rewire their courier ordering, so much of the spend stays at catalog prices."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G4-04",
+    "role": "gpo",
+    "play": "G4",
+    "year": 2032,
+    "trend": 6,
+    "title": "Clinics buying around the system deal",
+    "situation": "Site-neutral payment (Medicare paying hospital-owned clinics the same lower rate as physician offices) has squeezed members' off-campus clinics. Many clinics now buy supplies through a distributor's physician-office price file at prices above your hospital contracts, because their accounts were set up under a separate tax number. The gap is about $12 million a year.",
+    "options": [
+      {
+        "text": "Leave it; clinic spend was never on your contracts.",
+        "margin": 0,
+        "trust": -1,
+        "why": "Nothing changes, and members keep paying more in the sites where margins are thinnest."
+      },
+      {
+        "text": "Create a separate clinic contract tier with a higher supplier fee to fund the work.",
+        "margin": 1,
+        "trust": -1,
+        "why": "It earns more, but members see you set up a pricier deal for the sites that most needed the hospital price."
+      },
+      {
+        "text": "Link the clinic accounts to members' contracts.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members save where it hurts most, and the spend moves onto your paper. Finding off-contract spend is half the play; making it easy to fix is the other half."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G5-01",
+    "role": "gpo",
+    "play": "G5",
+    "year": 2032,
+    "trend": 10,
+    "title": "A third robot asks for a seat",
+    "situation": "Members can now choose among several soft-tissue surgical robots, and a newer maker wants onto your contract with per-procedure pricing (a fee for each case instead of a large up-front purchase). The leading robot maker, whose instruments make up $300 million of member spend, warns that adding a rival will end its extra tier. The newcomer's clinical data is solid but short.",
+    "options": [
+      {
+        "text": "Add the newcomer with a per-case instrument cap and a one-year review.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members get a real option and a price to compare, and the leader's tier argument loses force once members can walk. Evidence review at a set date keeps the route honest."
+      },
+      {
+        "text": "Keep the newcomer off contract to protect the leader's tier.",
+        "margin": 1,
+        "trust": -1,
+        "why": "The leader's fees stay safe, but members who wanted a second robot negotiate alone and wonder whose interests you serve."
+      },
+      {
+        "text": "Add the newcomer at whatever price it asks to show you favor innovation.",
+        "margin": 0,
+        "trust": 0,
+        "why": "It gets members a choice, but without a per-case cap they bear all the risk of a young product's pricing."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G5-02",
+    "role": "gpo",
+    "play": "G5",
+    "year": 2032,
+    "trend": 11,
+    "title": "Closed-loop stimulators from a startup",
+    "situation": "A startup makes a closed-loop spinal cord stimulator (an implanted device for chronic pain that adjusts its output in real time) and wants a contract for members' surgery centers. Two incumbent makers hold 90% of the category and pay you full fees. The startup's device costs 20% less, but it has only a handful of programming reps (staff who adjust the device after implant).",
+    "options": [
+      {
+        "text": "Award the startup a full national slot right away.",
+        "margin": 0,
+        "trust": -1,
+        "why": "Members like the price, but patients in regions with no programming rep wait weeks for adjustments, and members blame the contract."
+      },
+      {
+        "text": "Start the startup in regions where it can staff programming.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members get the lower price where it can be supported, and the startup earns its way to a national slot. Innovation gets a route without putting patients at risk."
+      },
+      {
+        "text": "Keep the startup off contract because the incumbents pay full fees.",
+        "margin": 1,
+        "trust": -2,
+        "why": "Your fees hold, but keeping a cheaper device off contract to protect fee payers is exactly the conflict critics accuse GPOs of."
+      },
+      {
+        "text": "Offer the startup an innovation contract for any member that asks, with no regional limit.",
+        "margin": 1,
+        "trust": 1,
+        "why": "Members get access sooner, but patients far from its few programming reps wait for device adjustments, and the complaints land on you."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G5-03",
+    "role": "gpo",
+    "play": "G5",
+    "year": 2032,
+    "trend": 12,
+    "title": "Reprocessed ablation catheters",
+    "situation": "An FDA-cleared reprocessor can now supply reprocessed pulsed field ablation catheters at about 40% below new. The two makers that pay you the most in fees ask you not to add the reprocessor, and one hints its next bid will be worse if you do. Members' EP labs (the rooms where heart rhythm procedures are done) have asked for the option.",
+    "options": [
+      {
+        "text": "Stall the reprocessor for a year while you \"study the data.\"",
+        "margin": 1,
+        "trust": -2,
+        "why": "Fees hold for a year, but members can see the reprocessor's clearances and will read the delay as protecting the makers."
+      },
+      {
+        "text": "Add the reprocessor but let makers drop tiers for members who use it.",
+        "margin": 1,
+        "trust": -1,
+        "why": "It looks like a compromise, but members lose the tier on every new catheter and gain little."
+      },
+      {
+        "text": "Add the reprocessor with a clause barring penalties for using it.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members get the savings they asked for, and makers learn that punishing reprocessing will not work on your paper. Fees on new catheters fall, but members stay."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G5-04",
+    "role": "gpo",
+    "play": "G5",
+    "year": 2032,
+    "trend": 13,
+    "title": "A camera that counts the shelves",
+    "situation": "A young company sells camera systems that count supply room stock and trigger reorders, replacing manual counts. Members want a contract, but the company's pricing ties the cameras to a five-year data license that lets it sell anonymized usage data to manufacturers. Your own analytics arm sees it as a competitor.",
+    "options": [
+      {
+        "text": "Contract it with members owning their usage data.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members get labor savings and keep control of their data. The company still sells hardware and service, and you show members you guard their interests even against a rival of your own."
+      },
+      {
+        "text": "Keep it off contract for now to protect the analytics business your owner is counting on.",
+        "margin": 1,
+        "trust": -2,
+        "why": "Your analytics stays alone, but members who want the tool buy it anyway and see you put your business first."
+      },
+      {
+        "text": "Contract it as offered so members can start fast.",
+        "margin": 1,
+        "trust": 0,
+        "why": "Members get the tool quickly, but sign away data that suppliers will use against them in price talks."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G6-01",
+    "role": "gpo",
+    "play": "G6",
+    "year": 2032,
+    "trend": 16,
+    "title": "The owner's kit company bids",
+    "situation": "The investment firm that owns your GPO also owns a company that makes custom surgical kits (prepacked trays of the items for one procedure). It bid on your kit contract at a price in the middle of the field, with average quality scores. Your board chair, who sits on both boards, asks you to \"give it a fair look.\"",
+    "options": [
+      {
+        "text": "Award it the contract; its bid sits within the range of the field.",
+        "margin": 1,
+        "trust": -2,
+        "why": "It fits the range, but awarding a middling bid to your owner's company without disclosure is the conflict members fear most, and it will come out."
+      },
+      {
+        "text": "Disclose the tie, recuse the chair, and score it like any bid.",
+        "margin": 1,
+        "trust": 2,
+        "why": "If the kit company wins on merit, members can see it did. If it loses, the process is clean either way."
+      },
+      {
+        "text": "Exclude the owner's company from bidding at all.",
+        "margin": 0,
+        "trust": 1,
+        "why": "It avoids the conflict, but members lose a bidder and the owner wonders why you refuse even a fair process."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G6-02",
+    "role": "gpo",
+    "play": "G6",
+    "year": 2032,
+    "trend": 1,
+    "title": "Our surgery centers, their data",
+    "situation": "Your GPO now owns a stake in a chain of ASCs (ambulatory surgery centers, where patients go home the same day) that competes with several member hospitals for joint cases. The chain wants access to your benchmarking data, which includes member hospitals' implant prices, to set its own contracts. The chain's results lift your owner's returns.",
+    "options": [
+      {
+        "text": "Give the chain, as an affiliate, the full benchmarking view.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The chain gains an edge, and member hospitals learn their prices were used against them by their own GPO."
+      },
+      {
+        "text": "Sell the stake to remove the conflict.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Clean, but the investment had value, and a firewall would have handled the risk."
+      },
+      {
+        "text": "Give it the standard member benchmark behind a firewall, and disclose the stake.",
+        "margin": 1,
+        "trust": 2,
+        "why": "The chain is treated like any other member, and the firewall and disclosure answer the question before members ask it."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G6-03",
+    "role": "gpo",
+    "play": "G6",
+    "year": 2032,
+    "trend": 13,
+    "title": "Your benchmark ranks your label",
+    "situation": "You sell your own private-label (sold under your own brand) exam gloves and drapes. Your AI benchmarking tool, sold to members, ranks products by \"value score,\" and an engineer finds the score gives a small bonus to products that carry your label, added by a product manager last year. Member buyers lean on the ranking.",
+    "options": [
+      {
+        "text": "Remove the bonus and tell members what changed.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Some of your label slips in the rankings, but members see you found and fixed it yourself."
+      },
+      {
+        "text": "Keep the bonus; your label tests as good value and the bonus only nudges close calls.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Sales hold, but a rigged ranking from a seller of the ranked product is the one thing members will never forgive once found."
+      },
+      {
+        "text": "Remove the bonus and say nothing to members.",
+        "margin": 1,
+        "trust": 0,
+        "why": "The tool is fixed, but members who bought on the old rankings never learn why their choices shifted."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G6-04",
+    "role": "gpo",
+    "play": "G6",
+    "year": 2032,
+    "trend": 8,
+    "title": "A shortage and your own plant",
+    "situation": "Your GPO co-invested in a nearshore glove plant in Mexico, and its output carries your private label (your own brand). A port strike cuts overseas glove supply by half. Your plant can cover about 40% of member demand, and members who never bought your label now want it.",
+    "options": [
+      {
+        "text": "Serve members who signed your private-label commitment first, then the rest by past volume.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Members who committed carried the plant's cost when it was the pricier choice, and the commitment existed for this moment. Members cut short will be unhappy, but the rest still goes out by a rule they can see."
+      },
+      {
+        "text": "Allocate by past glove volume across all members, committed or not, at the normal contract price.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Everyone gets a fair share, but members who committed see their commitment bought nothing in the crisis it was meant for, and fewer will commit next time."
+      },
+      {
+        "text": "Raise the price 30% for members who did not buy your label before.",
+        "margin": 2,
+        "trust": -2,
+        "why": "It pays for the plant, but members see you profit from a shortage you were supposed to protect them from."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G7-01",
+    "role": "gpo",
+    "play": "G7",
+    "year": 2032,
+    "trend": 7,
+    "title": "A tariff surcharge without proof",
+    "situation": "A new permanent tariff on imported syringes took effect this quarter. Your syringe supplier sends a 9% surcharge for members, citing the duty, but will not show its customs entries. Your analysts estimate the real duty cost on its product mix is closer to 5%.",
+    "options": [
+      {
+        "text": "Accept the 9% so supply keeps flowing.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Supply continues, but members pay 4 points for nothing, and your next tariff clause is weaker for it."
+      },
+      {
+        "text": "Refuse any surcharge until it shows customs entries, then pass through only proven duty.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Members pay the real cost, and the supplier learns that proof is the price of a pass-through. It will complain about the delay, but your contract terms get stronger for every tariff that follows."
+      },
+      {
+        "text": "Pass through your own 5% estimate now so supply stays smooth, and true it up once records arrive.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Smooth for everyone, but you have set the duty on your own guess, and the supplier has little reason to send records that would lower it."
+      },
+      {
+        "text": "Threaten to drop the supplier at once unless it eats the whole tariff.",
+        "margin": 0,
+        "trust": 0,
+        "why": "It may work, but if the supplier walks, members lose a main syringe source in the middle of a tariff shock."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G7-02",
+    "role": "gpo",
+    "play": "G7",
+    "year": 2032,
+    "trend": 17,
+    "title": "A sterilizer shuts for a year",
+    "situation": "A contract sterilizer that uses ethylene oxide (a gas many device makers rely on for sterilizing) will close for a year for upgrades. Three of your suppliers of catheters and trays send product there. Supply will fall about 30% for six months while they find other plants.",
+    "options": [
+      {
+        "text": "Announce allocation by past purchases now and find backup sterilizers.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members can plan, and no one gets more than its share. Rules set before the gap opens stop the scramble."
+      },
+      {
+        "text": "Let suppliers allocate to whoever orders first.",
+        "margin": 0,
+        "trust": -1,
+        "why": "The largest and fastest members take most of it, and small hospitals cancel cases."
+      },
+      {
+        "text": "Let suppliers charge a premium for priority supply, with you collecting fees on the premium.",
+        "margin": 2,
+        "trust": -2,
+        "why": "You earn more in a shortage, and members see you profit from it."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G7-03",
+    "role": "gpo",
+    "play": "G7",
+    "year": 2032,
+    "trend": 8,
+    "title": "Reserve stock for those who didn't pay",
+    "situation": "Your IV fluid reserve program holds extra stock at member cost for members who paid in. A storm has hit two plants, and members who declined to join the reserve now ask for access. The reserve holds enough for participants for eight weeks.",
+    "options": [
+      {
+        "text": "Split the reserve evenly among all members, paid or not.",
+        "margin": 0,
+        "trust": -1,
+        "why": "It feels fair today, but participants lose half of what they paid for, and next year nobody joins."
+      },
+      {
+        "text": "Serve participants first and sell any surplus to the others at cost, with a path to join.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The insurance pays out for those who paid, and others get a fair way in at what the stock cost. Members left waiting will be unhappy, but a reserve that rewards free riders will not be funded again."
+      },
+      {
+        "text": "Serve participants first and give any surplus to the others free, paid from your fees.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Generous and widely praised, but you absorb the cost of stock others declined to fund, and next year fewer members see a reason to pay in."
+      },
+      {
+        "text": "Sell the reserve to non-participants at spot prices, with the gain kept by you.",
+        "margin": 2,
+        "trust": -2,
+        "why": "You profit, and participants find out their stock went to the highest bidder."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G7-04",
+    "role": "gpo",
+    "play": "G7",
+    "year": 2032,
+    "trend": 13,
+    "title": "Supplier AI decides who gets stock",
+    "situation": "A catheter maker now uses an AI system to allocate scarce stock, and in the current shortage it sends more to buyers who pay spot premiums. Your members are getting 60% of their contracted volume while non-members paying spot get 90%. Your contract has allocation terms written in plain words but no audit right.",
+    "options": [
+      {
+        "text": "Ask the maker to fix it, and add audit rights and penalties for allocation breaches at the next renewal.",
+        "margin": 1,
+        "trust": 1,
+        "why": "It helps next time, but members short today get nothing now."
+      },
+      {
+        "text": "Let members pay spot premiums through you, with a fee on top.",
+        "margin": 2,
+        "trust": -1,
+        "why": "You earn on the shortage, and members pay twice for supply they already contracted."
+      },
+      {
+        "text": "Demand the allocation data now and show members the shortfall.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members see you fight for their share, and the maker knows its algorithm is being watched. Contract allocation terms only work if someone checks."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G8-01",
+    "role": "gpo",
+    "play": "G8",
+    "year": 2032,
+    "trend": 13,
+    "title": "An independent benchmark with a thumb on it",
+    "situation": "Your AI benchmarking service, sold to members, tells them whether a price is above what similar buyers pay. Your product team proposes a setting where contracts paying you higher fees show a softer \"near benchmark\" label instead of \"above benchmark.\" It would raise compliance on those contracts by an estimated 8%.",
+    "options": [
+      {
+        "text": "Label every contract the same way and publish your method.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members trust the tool, and trust is what they pay for. A benchmark that shows your own contracts above market tells you where to negotiate next."
+      },
+      {
+        "text": "Ship the setting; members still see the price.",
+        "margin": 2,
+        "trust": -2,
+        "why": "It lifts fees, but a benchmark sold as independent that favors your fee payers is the kind of discovery that ends a GPO's credibility."
+      },
+      {
+        "text": "Drop the benchmarking service.",
+        "margin": -1,
+        "trust": 1,
+        "why": "It removes the temptation and also the revenue and the insight."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G8-02",
+    "role": "gpo",
+    "play": "G8",
+    "year": 2032,
+    "trend": 15,
+    "title": "Selling member data to insurers",
+    "situation": "Hospitals now publish what insurers actually pay them for procedures. An insurer offers $6 million a year for your implant cost benchmarks by hospital, so it can push members' knee replacement prices down. Your member agreements allow de-identified research use only.",
+    "options": [
+      {
+        "text": "Sell the data to the insurer as is.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The revenue is large, but members' implant costs become a weapon in their own payer negotiations, and members will not renew."
+      },
+      {
+        "text": "Decline, and give members a tool linking implant cost to their prices.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members can defend their prices and see where implant costs push them high. The data serves the members who own it."
+      },
+      {
+        "text": "Sell only regional averages that do not identify hospitals.",
+        "margin": 1,
+        "trust": 0,
+        "why": "It is within the agreement, but members wonder why their GPO is helping the insurer at all."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G8-03",
+    "role": "gpo",
+    "play": "G8",
+    "year": 2032,
+    "trend": 4,
+    "title": "Episode analytics members already paid for",
+    "situation": "Members in Medicare's joint replacement bundle want analytics on implant cost per episode by surgeon. You can sell a new module for $80,000 a year per hospital. Members point out that their own purchasing data, which already feeds your contract work, is what the module would run on.",
+    "options": [
+      {
+        "text": "Sell the full module at $80,000 a year per hospital as new work your team built.",
+        "margin": 2,
+        "trust": -1,
+        "why": "Revenue rises, but members feel they are paying twice for their own data."
+      },
+      {
+        "text": "Give away the full module free.",
+        "margin": -1,
+        "trust": 2,
+        "why": "Members love it, but you have no way to fund the work, and the module stops improving."
+      },
+      {
+        "text": "Include a basic episode view and sell surgeon coaching as an add-on.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Members see value in what they already pay for, and those who want surgeon detail pay for real extra work. Some will say all of it should be free, but the add-on funds the team."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G8-04",
+    "role": "gpo",
+    "play": "G8",
+    "year": 2032,
+    "trend": 13,
+    "title": "Members build their own benchmark",
+    "situation": "Ten large members pooled their prices into their own AI benchmarking tool and now ask why they pay you for analytics. Your data team says you could slow their tool by restricting their export of contract prices from your portal. Their combined spend is $4 billion.",
+    "options": [
+      {
+        "text": "Keep exports open, cut their analytics fee in half, and include the market view in it.",
+        "margin": 0,
+        "trust": 2,
+        "why": "They stay happy and loyal, but you halve a fee for a market view their own tool cannot match, on spend that was not leaving."
+      },
+      {
+        "text": "Restrict their exports of contract prices, citing supplier confidentiality terms.",
+        "margin": 1,
+        "trust": -2,
+        "why": "Their tool slows, and they learn you will use their own data against them."
+      },
+      {
+        "text": "Ignore it and keep charging the same.",
+        "margin": 0,
+        "trust": 0,
+        "why": "Nothing changes until renewal, when the question comes back louder."
+      },
+      {
+        "text": "Keep exports open, hold the fee, and show them the market view their tool lacks.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Ten members' prices are a narrow sample; your view across the whole market is what they cannot build. They may still press on price, but open data and a clear answer keep them paying."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G8-05",
+    "role": "gpo",
+    "play": "G8",
+    "year": 2032,
+    "trend": 16,
+    "title": "A pricing model for the other side",
+    "situation": "Your new owner proposes licensing an AI pricing model, trained on six years of members' contract prices, to device makers for about $15 million a year. The model predicts the highest price each type of hospital will accept for an implant. Member agreements allow de-identified use of data for \"market research,\" and the deal team argues this fits.",
+    "options": [
+      {
+        "text": "License it to device makers under the market research wording.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The wording may stretch that far, but members' own prices would be used to raise what they pay, and the first member to learn of it will tell the rest at renewal."
+      },
+      {
+        "text": "Sell members a tool showing what each maker will likely accept.",
+        "margin": 1,
+        "trust": 2,
+        "why": "The same data now works for the people who supplied it, and members pay for an edge they can see. Data services earn their keep when members feel the tool is on their side."
+      },
+      {
+        "text": "License it only to smaller device makers, who need help competing with the giants.",
+        "margin": 1,
+        "trust": -1,
+        "why": "It sounds like helping new entrants, but members still lose their prices to the sellers across the table."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G9-01",
+    "role": "gpo",
+    "play": "G9",
+    "year": 2032,
+    "trend": 1,
+    "title": "The surgery center pays less",
+    "situation": "A member hospital's AI price tool found that members running ASCs (ambulatory surgery centers, where patients go home the same day) pay 10% less than it does for the same knee implant on your contract. The gap comes from a surgery center tier you created two years ago to win ASC members, and the hospital's own joint-venture surgery center, half-owned with its surgeons, buys at that lower tier. The hospital renews next quarter and spends $380 million a year through you.",
+    "options": [
+      {
+        "text": "Explain the gap as normal ASC volume pricing and leave the tiers alone.",
+        "margin": 1,
+        "trust": -1,
+        "why": "The ASC members stay put, but the hospital now believes you priced it worse on purpose and starts taking calls from rival GPOs."
+      },
+      {
+        "text": "Raise the ASC tier to match the hospital price.",
+        "margin": 1,
+        "trust": -1,
+        "why": "The hospital is calmed, and the surgery centers, which joined for that tier, leave within a year."
+      },
+      {
+        "text": "Offer the hospital a one-time credit to cover the past gap and say nothing about the tiers.",
+        "margin": 0,
+        "trust": 0,
+        "why": "The credit buys a quiet renewal, but the gap is still there for next year's benchmark to find."
+      },
+      {
+        "text": "Price the tier on combined hospital and ASC volume.",
+        "margin": 1,
+        "trust": 2,
+        "why": "The hospital gets credit for every joint case wherever it happens, and ASC members keep a fair price. Members renew when the pricing logic survives their own benchmarking."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G9-02",
+    "role": "gpo",
+    "play": "G9",
+    "year": 2032,
+    "trend": 13,
+    "title": "Your largest member could go alone",
+    "situation": "Your largest member spends $2 billion a year through you, and its AI benchmarking shows it could beat your price on about 40% of that spend by negotiating directly. A rival GPO is offering it a richer share-back (the part of fees a GPO returns to members). Renewal is in four months, and losing it would cut your fee revenue by about 9%.",
+    "options": [
+      {
+        "text": "Fix your weak contracts with its data, let it go local where you lose, and hold the published share-back.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Every member gains from better national prices, and the largest member sees its findings taken seriously. It may still wave the rival's richer offer, but a share-back on the published schedule keeps your margin and treats members alike."
+      },
+      {
+        "text": "Fix your weak contracts with its data, and match the rival's richer share-back so the account stays with you.",
+        "margin": 0,
+        "trust": 2,
+        "why": "It stays and is pleased, but you pay a richer share-back on spend that is already shrinking, and every large member will ask for the same."
+      },
+      {
+        "text": "Write a large early exit fee into the renewal so it cannot leave mid-term.",
+        "margin": 2,
+        "trust": -2,
+        "why": "It stays on paper, but it signs resentful and spends the term preparing to leave."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G9-03",
+    "role": "gpo",
+    "play": "G9",
+    "year": 2032,
+    "trend": 2,
+    "title": "A cardiology chain wants a better deal",
+    "situation": "A chain of cardiology ASCs (ambulatory surgery centers, where patients go home the same day), co-owned with cardiologists and doing ablations and stent cases, buys devices directly and spends about $160 million a year. It will join you only if you guarantee prices below what your hospital members pay for the same catheters. Its volume would add about $3 million a year in fees.",
+    "options": [
+      {
+        "text": "Guarantee the lower price in a side agreement the hospital members never see.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Fees rise, but every member's AI benchmark will spot the gap within a quarter, and hospitals learn they fund the newcomer's discount."
+      },
+      {
+        "text": "Offer the chain standard tiers on the same rules as everyone, with no price guarantee.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The chain gets a fair price for real volume, and hospital members can see the rule is the same for everyone. The chain may walk, but $3 million in fees is not worth a two-price system every member's AI benchmark would find."
+      },
+      {
+        "text": "Build a new cardiology surgery center tier below hospital prices, open to any center its size.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Open to all and the chain joins happily, but you hand every center of that size a lower price, and your fees on that spend fall well below what the chain adds."
+      },
+      {
+        "text": "Turn the chain away to protect your hospital members.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Hospitals are calm, but you have walked away from the fastest-growing setting in cardiology."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G9-04",
+    "role": "gpo",
+    "play": "G9",
+    "year": 2032,
+    "trend": 16,
+    "title": "Matching a rival's lock-in",
+    "situation": "A rival GPO, also investor-owned, is signing members to five-year agreements with steep exit fees in return for a share-back (the part of fees returned to members) 10 points richer for two years. Your board wants to match it. Your members have always been able to leave on ninety days' notice, and three are wavering.",
+    "options": [
+      {
+        "text": "Match the five-year lock-in to stop the losses.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The three may sign, but members who feel trapped turn every service miss into a grievance, and the lock-in becomes the story at their boards."
+      },
+      {
+        "text": "Offer a three-year term with a modest exit fee as a middle way.",
+        "margin": 1,
+        "trust": 0,
+        "why": "Some sign, but members notice you drifting toward the rival's model."
+      },
+      {
+        "text": "Keep the ninety-day exit, skip the teaser, and show wavering members your savings record.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Members can compare proven savings with a two-year teaser, and your margin stays intact. One of the three may still leave for the richer share-back, but the rest stay because they choose to."
+      },
+      {
+        "text": "Keep the ninety-day exit and add 5 points of share-back for every member who stays three years.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Members feel rewarded, but you pay a richer share-back to every member to keep three, and the board's revenue goal slips further."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G10-01",
+    "role": "gpo",
+    "play": "G10",
+    "year": 2032,
+    "trend": 16,
+    "title": "Called to testify after a shortage",
+    "situation": "After a saline shortage, a congressional committee asks GPOs to testify about whether administrative fees (what suppliers pay GPOs on member purchases) discourage suppliers from adding capacity. A rival has declined, citing confidential contracts. Your fees sit inside the safe harbor (the legal exception that protects GPO fees only with written agreements, fees of 3% or less or the amount stated, and disclosure to members), but you have no data ready on how your contracts treated suppliers that built backup plants.",
+    "options": [
+      {
+        "text": "Testify, show your fees, and publish how awards credit backup plants.",
+        "margin": 0,
+        "trust": 2,
+        "why": "It takes work and gives up some negotiating secrecy, but you become the GPO lawmakers point to as the example."
+      },
+      {
+        "text": "Decline to testify, as the rival did.",
+        "margin": 1,
+        "trust": -2,
+        "why": "You avoid hard questions this week, and lawmakers and members conclude GPOs have something to hide, which makes repeal talk louder."
+      },
+      {
+        "text": "Testify with a prepared statement and send the fee questions to written follow-up.",
+        "margin": 1,
+        "trust": 0,
+        "why": "You showed up, but the hearing clip is of your empty chair on the hard question."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G10-02",
+    "role": "gpo",
+    "play": "G10",
+    "year": 2032,
+    "trend": 5,
+    "title": "A sole joint award under the microscope",
+    "situation": "You are weighing a sole-source award (one maker on contract for everyone) for hip and knee implants to one maker offering 20% off list and a full 3% fee. Members also want construct caps (a ceiling on the price of all the parts of one hip or knee). A senator's office is collecting examples of GPO awards that limit surgeons' choices. Your surgeon panel says the devices perform alike, but members' surgeons use five brands.",
+    "options": [
+      {
+        "text": "Award sole source and defend the price if anyone asks.",
+        "margin": 2,
+        "trust": -1,
+        "why": "The fee is large and the price is real, but you hand the senator's office a fresh example, and members whose surgeons balk buy off contract."
+      },
+      {
+        "text": "Award two makers with construct caps and a surgeon exceptions route.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Most of the price stays, members keep choice, and the record shows a process built around their surgeon-led committees."
+      },
+      {
+        "text": "Pause the joint award until the inquiry is over.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Nothing for the inquiry to find, and nothing for members either while prices sit at the old level."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G10-03",
+    "role": "gpo",
+    "play": "G10",
+    "year": 2032,
+    "trend": 13,
+    "title": "A price pool suppliers can see",
+    "situation": "Your AI benchmarking platform includes a paid supplier view that shows recent price trends by region and category. Counsel warns that showing competing suppliers each other's current prices could help them line up their pricing, which antitrust law forbids. The supplier view brings in $5 million a year.",
+    "options": [
+      {
+        "text": "Keep the feature as it is; no supplier ever sees another supplier's name.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Revenue holds, but regional current prices are easy to decode in small categories, and an antitrust inquiry would land on you and your members."
+      },
+      {
+        "text": "Shut down supplier access entirely.",
+        "margin": -1,
+        "trust": 1,
+        "why": "No risk, but you gave up revenue that could have been kept safely."
+      },
+      {
+        "text": "Show suppliers only aged, pooled data that counsel approves.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Suppliers still see trends, the revenue mostly holds, and you stay inside the line. Scrutiny is easier to answer when you drew the line before anyone asked."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G10-04",
+    "role": "gpo",
+    "play": "G10",
+    "year": 2032,
+    "trend": 16,
+    "title": "A disclosure rule you could fight",
+    "situation": "Regulators have proposed a rule requiring GPOs to publish administrative fees (what suppliers pay GPOs) and share-backs (fees returned to members) for every member each year. Your owner wants you to fund a quiet trade group campaign against it. Members largely support it, and your own fees would hold up to the light.",
+    "options": [
+      {
+        "text": "Back the rule publicly and publish your numbers a year early.",
+        "margin": 0,
+        "trust": 2,
+        "why": "You give up some flexibility in share-back talks, and you become the GPO members trust on fees, which is worth more at renewal."
+      },
+      {
+        "text": "Fund the trade group campaign without public credit, to protect your hand in share-back talks.",
+        "margin": 1,
+        "trust": -2,
+        "why": "It might delay the rule, but trade group funding becomes public, and members learn you paid to keep their own numbers from them."
+      },
+      {
+        "text": "Stay neutral and prepare to comply on the deadline.",
+        "margin": 0,
+        "trust": 1,
+        "why": "Safe and legal, but members see no reason to prefer you when the rule arrives."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G11-01",
+    "role": "gpo",
+    "play": "G11",
+    "year": 2032,
+    "trend": 9,
+    "title": "Free mapping systems with strings",
+    "situation": "Pulsed field ablation is now the standard treatment for atrial fibrillation, and makers bundle catheters with mapping systems (the equipment that shows the heart's electrical activity during the procedure). One maker offers members a free mapping system if they buy 90% of their ablation catheters from it for five years. Members' EP doctors (heart rhythm specialists) use three different systems today.",
+    "options": [
+      {
+        "text": "Make the bundle your national offer; free capital is easy to sell.",
+        "margin": 2,
+        "trust": -1,
+        "why": "Members take the equipment, but the catheter price over five years pays for it several times, and doctors on other systems lose their choice."
+      },
+      {
+        "text": "Price mapping systems separately, cap catheters, and award two makers.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members can see what each part costs and switch makers without losing equipment. That keeps the price fight on the catheters, where the money is."
+      },
+      {
+        "text": "Award every maker at its standard price and let members sort it out.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Doctors keep their systems, and members get no help with the biggest spend in the EP lab."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G11-02",
+    "role": "gpo",
+    "play": "G11",
+    "year": 2032,
+    "trend": 11,
+    "title": "Leadless pacemaker local tiers",
+    "situation": "Leadless pacemakers (devices with no wires, placed inside the heart by catheter) now make up a large share of new pacemakers. Your national price with two makers is solid, but members whose surgeon-led committees narrowed to one maker could win deeper prices locally. Both makers ask you to bar local tiers on top of your national price, and one offers a higher fee if you do.",
+    "options": [
+      {
+        "text": "Bar local tiers and take the higher fee.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Fees rise, and members discover their GPO blocked them from savings their own doctors had earned."
+      },
+      {
+        "text": "Drop pacemakers from your contracts and let members negotiate alone.",
+        "margin": -1,
+        "trust": 0,
+        "why": "No conflict, but small members lose the national price they relied on."
+      },
+      {
+        "text": "Keep the national floor, allow local tiers, and require rep programming support.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members' committees are rewarded for narrowing, and patients keep the follow-up support they depend on. National paper plus local tiers is how preference items are won."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G11-03",
+    "role": "gpo",
+    "play": "G11",
+    "year": 2032,
+    "trend": 5,
+    "title": "A construct cap that makers hate",
+    "situation": "Members in the joint replacement bundle want a national cap on implant construct prices (one price for all the parts of a hip or knee). Three of four makers refuse any national cap, and one says it will go to member systems directly if you insist. A handful of large members have already won caps locally that beat anything you could set nationally.",
+    "options": [
+      {
+        "text": "Cap with the willing maker, publish the others, and give members a cap template.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Members get a benchmark price and the tools to push their own surgeons and makers. The holdouts face caps member by member, which is harder for them than one national fight."
+      },
+      {
+        "text": "Insist on a hard national cap and drop any maker that refuses.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Members like the toughness, but surgeons lose brands overnight, and the makers sign the big systems directly."
+      },
+      {
+        "text": "Drop the idea of caps and leave construct pricing to members.",
+        "margin": 0,
+        "trust": 0,
+        "why": "No fight with makers, and no help for the members who asked."
+      },
+      {
+        "text": "Drop the national cap and pay for local cap negotiations for any member that asks.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Members welcome the help, but you fund work a template would have done, and you give up the one maker ready to cap nationally."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G11-04",
+    "role": "gpo",
+    "play": "G11",
+    "year": 2032,
+    "trend": 2,
+    "title": "Counting volume across hospital and ASC",
+    "situation": "Members that co-own cardiology ASCs (ambulatory surgery centers, where patients go home the same day) with their cardiologists want stent and catheter tiers that count volume across the hospital and the surgery center together. Two makers refuse, preferring to sign each ASC separately at higher prices. Combined, the tiers would move members' spend from $900 million down by about 6%.",
+    "options": [
+      {
+        "text": "Let makers sign ASCs on their own terms and keep the hospital tiers as they are.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Makers are happy and fees on hospital spend hold, but members lose leverage on a growing share of their cardiology cases."
+      },
+      {
+        "text": "Hold out for system-wide tiers and reward the first maker to agree.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Members get leverage across every site they own, and the first maker to agree gains share. Members wait while makers hold out, and some will be impatient, but terms that follow the cases are worth the wait."
+      },
+      {
+        "text": "Count only hospital volume and offer ASCs a separate, smaller contract.",
+        "margin": 0,
+        "trust": 1,
+        "why": "Each site gets a contract, but members' joint volume never earns its real price."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G12-01",
+    "role": "gpo",
+    "play": "G12",
+    "year": 2032,
+    "trend": 3,
+    "title": "A courier that pays for referrals",
+    "situation": "Members' hospital at home programs ship supplies and monitoring kits to patients daily, and late deliveries delay care. You are building a courier contract worth about $50 million a year. One courier offers the best service record and also a 5% \"partner payment\" to you outside the written administrative fee (what suppliers pay you on member purchases) terms, on every member delivery.",
+    "options": [
+      {
+        "text": "Take the partner payment and award the courier sole source (the only one on contract).",
+        "margin": 2,
+        "trust": -2,
+        "why": "A side payment outside a written, disclosed fee agreement falls outside the safe harbor (the legal exception that protects GPO fees only with written agreements, fees of 3% or less or the amount stated, and disclosure to members), and members would see their delivery choices were bought."
+      },
+      {
+        "text": "Award the cheapest courier with no service terms to maximize savings.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Members save on paper, and patients wait on doorsteps for kits."
+      },
+      {
+        "text": "Award the reliable courier on a written, disclosed fee of 3% or less, with late penalties.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Members get the reliable courier, the fee is clean, and missed deliveries cost the courier money. Home care contracts must fit the clinical stakes."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G12-02",
+    "role": "gpo",
+    "play": "G12",
+    "year": 2032,
+    "trend": 2,
+    "title": "Small cardiology centers with no buyers",
+    "situation": "Dozens of small cardiology ASCs (ambulatory surgery centers, where patients go home the same day) now buy ablation catheters and stents worth $4 million to $10 million each a year, with no purchasing staff. They want your contracts, but your cardiology agreements were written for hospitals with value analysis committees (clinician panels that review products before purchase) and annual volume commitments. One maker offers you a richer fee if you give small ASCs an exclusive award to it.",
+    "options": [
+      {
+        "text": "Write an ASC contract with no commitment and simpler tiers.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Small centers get prices they could never reach alone, and the volume flows through your paper. Contracts that fit their size are what keep them."
+      },
+      {
+        "text": "Give small ASCs the exclusive award and take the richer fee.",
+        "margin": 2,
+        "trust": -1,
+        "why": "Fees rise, but the ASCs lose choice and local deals that would have beaten your price."
+      },
+      {
+        "text": "Point them to your hospital contracts as written.",
+        "margin": 0,
+        "trust": 0,
+        "why": "They can join, but the commitments do not fit, so most give up."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G12-03",
+    "role": "gpo",
+    "play": "G12",
+    "year": 2032,
+    "trend": 6,
+    "title": "Independent practices want hospital prices",
+    "situation": "Site-neutral payment (Medicare paying hospital-owned clinics the same lower rate as physician offices) has slowed hospital buying of physician practices, and independent groups are growing again. A network of 300 independent primary care and orthopedic practices wants to join you. A member hospital offers to let the practices order through its accounts at hospital prices, which your supplier contracts reserve for hospitals and the sites they own.",
+    "options": [
+      {
+        "text": "Let the practices order through the member hospital's accounts at hospital prices.",
+        "margin": 2,
+        "trust": -2,
+        "why": "It wins the network fast, but it breaks the class-of-trade terms (who a price is reserved for) in your supplier contracts, and suppliers can claw back the difference from the hospital and from you."
+      },
+      {
+        "text": "Turn the network away; small practices cost a lot to serve for small fees.",
+        "margin": -1,
+        "trust": 1,
+        "why": "You avoid the service load, and a rival GPO signs a growing group of buyers you could have had."
+      },
+      {
+        "text": "Negotiate a practice contract on the network's own volume, with low order minimums.",
+        "margin": 1,
+        "trust": 2,
+        "why": "The practices get prices they could never win alone, suppliers sell on terms they agreed to, and your fees grow in a setting that is gaining patients. Contracts sized for offices bring them in for good."
+      }
+    ]
+  },
+  {
+    "id": "2032-gpo-G12-04",
+    "role": "gpo",
+    "play": "G12",
+    "year": 2032,
+    "trend": 1,
+    "title": "Spine centers and a consulting offer",
+    "situation": "Surgeon-owned ASCs (ambulatory surgery centers, where patients go home the same day) now do many single-level spine fusions, and twenty of them want a spine implant contract with construct prices (one price for all the screws, rods and cages in a fusion), sized for centers with no purchasing staff. One spine maker will offer them prices 12% under your hospital tier, but only if the owning surgeons sign paid \"design consulting\" agreements with the maker. The deal would add about $2 million a year in fees.",
+    "options": [
+      {
+        "text": "Offer spine construct prices open to every maker, with no strings.",
+        "margin": 1,
+        "trust": 2,
+        "why": "The centers get fair prices without strings, and you bring a new kind of member onto clean paper. Contracts that fit small sites grow the business only if they hold up legally."
+      },
+      {
+        "text": "Take the maker's offer and bring the centers on with the consulting agreements attached.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Payments to surgeons tied to which implants their centers buy look like kickbacks under federal law, and a contract built on them puts you and the centers at legal risk."
+      },
+      {
+        "text": "Tell the centers to join under the hospital spine contract as written.",
+        "margin": 0,
+        "trust": 0,
+        "why": "They can, but its volume commitments do not fit a twenty-case-a-month center, so few sign."
+      },
+      {
+        "text": "Pass on the centers until they hire purchasing staff.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Safe, but the makers sign them directly and you lose the setting where spine is growing."
+      }
+    ]
+  }
+]

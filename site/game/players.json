@@ -1,0 +1,71 @@
+{
+  "meters": {
+    "margin": "Money: what this move does to your own margin, this year and next.",
+    "trust": "Trust: what it does to the relationship, to patient care and to your reputation, including staying inside the law. Lose it and the margin goes with it at the next renewal."
+  },
+  "players": [
+    {
+      "id": "system",
+      "name": "Health system",
+      "what": "A group of hospitals and surgery centers under one owner. It buys implants, supplies and services, mostly through contracts a GPO negotiates and products a distributor delivers, and its surgeons choose many of the costliest items by brand.",
+      "example": "a nonprofit system of a dozen hospitals",
+      "goal": "Lower what you spend on supplies per case without hurting patient care, your surgeons' trust or the supplier relationships you depend on.",
+      "plays": [
+        {"id": "H1", "name": "Check invoices and tiers", "summary": "Compare every invoice line with the contract price, collect duplicate payments and unapplied credits, and confirm you are on the price tier you earned."},
+        {"id": "H2", "name": "Contract terms and expiry", "summary": "Track expiry dates so nothing falls back to list price; write in caps on yearly increases, a price no higher than similar buyers get, and shortage terms."},
+        {"id": "H3", "name": "Rebates and device credits", "summary": "Claim volume and conversion rebates on time; claim recall and warranty credits and report credits of half a device's cost or more on the Medicare claim."},
+        {"id": "H4", "name": "Use the GPO well", "summary": "Know and benchmark your share-back, take a committed tier only when the discount pays for the lost flexibility, contract locally where you can beat the GPO, and re-bid the GPO every few years."},
+        {"id": "H5", "name": "Audit the distributor", "summary": "Check cost-plus pricing, fees and service levels against the contract, and compare private-label products on cost per use."},
+        {"id": "H6", "name": "Physician preference items", "summary": "Show surgeons their own cost per case, let a surgeon-led value analysis committee decide, cap price per category, narrow vendors where devices perform alike, and keep a written exceptions route."},
+        {"id": "H7", "name": "New technology intake", "summary": "New devices enter only through value analysis, with a trial period, evidence review and a price agreed before the first case."},
+        {"id": "H8", "name": "Reps, bill-only and consignment", "summary": "Credential reps, ban off-contract devices in the room, audit bill-only invoices against caps, control consigned stock and capture lot and serial numbers."},
+        {"id": "H9", "name": "Use less before paying less", "summary": "Clean up preference cards, track items opened but unused, and standardize commodity products."},
+        {"id": "H10", "name": "Supply resilience", "summary": "Know your single-source items, hold backup suppliers and safety stock for the ones that stop a procedure, and agree allocation rules before a shortage."},
+        {"id": "H11", "name": "Capital and service", "summary": "Price the equipment hidden in disposables, re-bid service contracts, and weigh independent service against the maker's."},
+        {"id": "H12", "name": "Know what Medicare pays", "summary": "Compare what you pay for devices with what Medicare's rates assume, procedure by procedure, and plan moves to surgery centers with the device cost in view."}
+      ]
+    },
+    {
+      "id": "gpo",
+      "name": "Group purchasing organization (GPO)",
+      "what": "A company that negotiates supply contracts on behalf of many member hospitals at once. Suppliers pay it administrative fees on what members buy, commonly 3% or less, and it returns part of those fees to members as share-backs. Federal law protects those fees only with written agreements and disclosure to members.",
+      "example": "national GPOs such as Vizient, Premier or HealthTrust",
+      "goal": "Grow the spend that flows through your contracts and the fees it earns, while members keep trusting that your contracts beat what they could get alone, and while you stay inside the law.",
+      "plays": [
+        {"id": "G1", "name": "Award contracts", "summary": "Choose sole, dual or multi-source awards by category: fewer suppliers win bigger discounts, more suppliers keep members' choice and supply safer."},
+        {"id": "G2", "name": "Committed programs", "summary": "Offer better prices to members who commit a set share of spend, and make sure members can actually deliver the commitment."},
+        {"id": "G3", "name": "Fees and share-backs", "summary": "Set administrative fees and share-backs so members see value, suppliers stay willing, and every fee is disclosed as the law requires."},
+        {"id": "G4", "name": "Member compliance", "summary": "Help members buy on contract: find off-contract spend, fix item data, and show each member what it is leaving on the table."},
+        {"id": "G5", "name": "New entrants and innovation", "summary": "Give promising new suppliers and technologies a route onto contract without unsettling incumbents members rely on."},
+        {"id": "G6", "name": "Own products and conflicts", "summary": "If you sell your own label or own a stake in suppliers, disclose it and keep awards on merit so members never doubt them."},
+        {"id": "G7", "name": "Supply assurance", "summary": "Build shortage response, backup suppliers, domestic or nearby sources and fair allocation into contracts before a crisis."},
+        {"id": "G8", "name": "Data and advisory services", "summary": "Sell benchmarking and consulting that members value, without making members feel they pay twice."},
+        {"id": "G9", "name": "Keep and win members", "summary": "Defend renewals and win new members with proven savings, service and fair terms, not lock-in."},
+        {"id": "G10", "name": "Regulation and scrutiny", "summary": "Stay inside the safe harbor, answer scrutiny from Congress and regulators openly, and keep fee and conflict disclosures current."},
+        {"id": "G11", "name": "Physician preference contracts", "summary": "Contract implants and devices in a way that helps members' surgeon-led committees win, often with local tiers on top of national agreements."},
+        {"id": "G12", "name": "Beyond the hospital", "summary": "Bring surgery centers, physician practices and home care into contracts that fit their size and buying."}
+      ]
+    },
+    {
+      "id": "distributor",
+      "name": "Distributor and logistics provider",
+      "what": "A company that buys products from manufacturers, stores them and delivers them to hospitals, often under a multi-year prime vendor agreement. Many also make their own private-label products, and some run a hospital's warehouse and internal delivery as a third-party logistics provider (3PL). It earns a markup on what it sells, fees for services, and payments from manufacturers.",
+      "example": "distributors such as Medline or Cardinal Health",
+      "goal": "Grow profitable volume and keep customers renewing, without service failures, billing surprises or quality problems that cost you the account.",
+      "plays": [
+        {"id": "D1", "name": "Private-label conversion", "summary": "Move customers to your own-brand products where quality is equal and the cost per use is lower, sharing enough of the saving to make it stick."},
+        {"id": "D2", "name": "Price accuracy", "summary": "Load contract prices correctly and fast, bill what the contract says, and resolve pricing disputes before the customer audits you."},
+        {"id": "D3", "name": "Fees and order terms", "summary": "Charge for real services (small quantities, rush delivery, special handling) on terms the customer agreed to and can see."},
+        {"id": "D4", "name": "Service levels", "summary": "Keep fill rates high and backorders rare, offer substitutes fast, and own the miss when you fail."},
+        {"id": "D5", "name": "Disruption and tariffs", "summary": "Handle shortages, recalls and tariff changes with fair allocation and price changes customers can verify."},
+        {"id": "D6", "name": "Manufacturer programs", "summary": "Earn fees and rebates from manufacturers for performance you actually deliver, without steering customers against their contracts."},
+        {"id": "D7", "name": "Logistics services", "summary": "Win and run warehouse, low-unit-of-measure and in-hospital delivery deals that cut the customer's cost and tie you closer to them."},
+        {"id": "D8", "name": "Renewals and GPO alignment", "summary": "Renew prime vendor agreements on value, and work with the customer's GPO contracts rather than around them."},
+        {"id": "D9", "name": "Surgery centers and home care", "summary": "Grow in fast-moving sites of care with service and pricing built for them."},
+        {"id": "D10", "name": "Inventory and data programs", "summary": "Offer consignment, par-level management and usage data that lower the customer's carrying cost and waste."},
+        {"id": "D11", "name": "Quality and recalls", "summary": "Trace lots, pull recalled product fast and stand behind your own-brand quality."},
+        {"id": "D12", "name": "Cost to serve", "summary": "Know which accounts and orders cost you most to serve and fix them with the customer, not by quietly cutting service."}
+      ]
+    }
+  ]
+}

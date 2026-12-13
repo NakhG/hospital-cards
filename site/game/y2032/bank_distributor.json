@@ -1,0 +1,1542 @@
+[
+  {
+    "id": "2032-distributor-D1-01",
+    "role": "distributor",
+    "play": "D1",
+    "year": 2032,
+    "trend": 8,
+    "title": "A nearshore plant running half empty",
+    "situation": "Your new drape and gown plant across the southern border runs at half capacity, and analysts ask about private-label (your own brand) share on every earnings call. A 12-hospital system buys branded drapes from Asia and lost two weeks of surgery last year to a port delay. Your sales head wants to price own-brand drapes below cost for a year to fill the line.",
+    "options": [
+      {
+        "text": "Offer the drapes at a 10% launch discount for the first year, with the same supply guarantee and nurse test.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The system enjoys the discount, but you give away margin on a product it wants mainly for supply security, and the price will be hard to raise later."
+      },
+      {
+        "text": "Offer the drapes at your standard own-brand price, with a written supply guarantee and a cost-per-use test its nurses run.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Supply security is what the system lost money on last year, and pricing at a normal margin fills the plant without teaching customers your brand is cheap. Some buyers will want a launch discount."
+      },
+      {
+        "text": "Price the drapes below cost for a year to win the volume, then move them to full list price at renewal once the nurses are used to them.",
+        "margin": 1,
+        "trust": -1,
+        "why": "The plant fills up, but the system remembers the jump at renewal as a bait and switch. Your conversion turns into a rebid."
+      },
+      {
+        "text": "Raise the price on the branded drapes you still carry for them so your own brand looks cheap by comparison.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Their price audit tool spots the branded increase within a month. Inflating a rival's price to sell your own is the story that ends main-supplier relationships."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D1-02",
+    "role": "distributor",
+    "play": "D1",
+    "year": 2032,
+    "trend": 13,
+    "title": "Your ordering agent prefers your brand",
+    "situation": "You run the AI ordering agent (software that places routine reorders on its own) for a large system's commodity supplies. An engineer shows that one setting, 'prefer equivalent items', would switch 300 lines to your own brand overnight and add a point of margin on the account. The system's buyers approve exceptions, but they rarely open the substitution log.",
+    "options": [
+      {
+        "text": "Turn the setting on: the products are clinically equivalent, the prices are lower, and the log records every switch for anyone who looks.",
+        "margin": 2,
+        "trust": -2,
+        "why": "A log nobody reads is not consent. When nurses find unfamiliar items on the shelf, the system learns your agent works for you first, and every automated order becomes suspect."
+      },
+      {
+        "text": "Send the 300 lines with cost per use to the system's value analysis committee (its product approval group).",
+        "margin": 1,
+        "trust": 2,
+        "why": "Most lines will likely pass, and each approved switch carries the committee's name. The agent keeps its credibility as a neutral tool."
+      },
+      {
+        "text": "Keep the setting off and never raise your own brand through the agent.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Clean, but you hide real savings from a customer that hired you partly for them."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D1-03",
+    "role": "distributor",
+    "play": "D1",
+    "year": 2032,
+    "trend": 17,
+    "title": "A low-carbon gown on paper",
+    "situation": "A system's request for proposals gives extra points for suppliers that report measured emissions per product. Your plant measured emissions for your own-brand surgical gown last year, but the low figure marketing wants to use comes from a supplier's estimate for a new fabric you have not yet switched to. The rival bid reports nothing.",
+    "options": [
+      {
+        "text": "Submit the low estimate as the gown's measured figure, since the new fabric arrives next year anyway.",
+        "margin": 2,
+        "trust": -2,
+        "why": "You win the points with a number you cannot back up. Green claims on private label are the first thing a competitor or reporter checks, and the gown carries your name."
+      },
+      {
+        "text": "Skip the emissions section entirely to stay safe.",
+        "margin": -1,
+        "trust": 0,
+        "why": "Nobody can fault you, but you give up points you could honestly have earned with the measured figure."
+      },
+      {
+        "text": "Report the measured figure and list the new fabric's estimate, labeled and dated.",
+        "margin": 1,
+        "trust": 2,
+        "why": "You likely still beat a rival that reports nothing, and the dated estimate shows a plan. Buyers learn your sustainability numbers mean what they say."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D1-04",
+    "role": "distributor",
+    "play": "D1",
+    "year": 2032,
+    "trend": 16,
+    "title": "Rep pay tied to own-brand share",
+    "situation": "Since your company listed on the stock market, investors track private-label (own brand) share each quarter. Finance proposes paying sales reps a bonus per line converted to your brand. Last year a few reps pushed own-brand items that cost hospitals more per use because their staff used two where one branded item sufficed.",
+    "options": [
+      {
+        "text": "Pay the bonus on savings the customer signs off, with clawbacks for reversals.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Reps chase conversions that hold, which is the share investors actually want. The customer's sign-off turns your growth number into a trust number."
+      },
+      {
+        "text": "Pay reps a bonus per converted line, as finance proposed, since that is the number investors will see each quarter.",
+        "margin": 2,
+        "trust": -1,
+        "why": "Share climbs this quarter, and so do conversions that cost customers money. Those come back as reversals and audit findings at renewal."
+      },
+      {
+        "text": "Drop own-brand targets from rep pay entirely.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Customers will not complain, but you lose the push behind a business that can lower their cost when done right."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D1-05",
+    "role": "distributor",
+    "play": "D1",
+    "year": 2032,
+    "trend": 12,
+    "title": "Reprocessing eats your sleeve sales",
+    "situation": "A system wants to reprocess compression sleeves (the inflatable leg wraps that prevent blood clots), sending used ones to a reprocessor that cleans and recertifies them at lower cost. Your own-brand new sleeves are a top seller there. Your product team suggests a deeper discount on new sleeves if the system signs a clause promising not to reprocess them.",
+    "options": [
+      {
+        "text": "Offer the discount with the no-reprocessing clause.",
+        "margin": 1,
+        "trust": -1,
+        "why": "You keep the volume for now, but punishing a customer for a legitimate cost saving is exactly what buyers and GPOs write clauses against. It reads as fear of your own product's value."
+      },
+      {
+        "text": "Compete on cost per use and offer to carry the reprocessed sleeves too.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Some volume moves to reprocessed, but you sell both and stay the supplier of record. The customer sees you compete on value."
+      },
+      {
+        "text": "Refuse to stock reprocessed sleeves and leave the system to arrange it alone.",
+        "margin": 0,
+        "trust": -1,
+        "why": "The system arranges it anyway with a different courier. You lose the logistics and look defensive."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D2-01",
+    "role": "distributor",
+    "play": "D2",
+    "year": 2032,
+    "trend": 13,
+    "title": "Their audit agent finds 1,400 lines",
+    "situation": "A system's AI audit tool flags 1,400 invoice lines over 18 months where you billed above contract price. Your team confirms most are real, from contract updates loaded late, and finds another 300 overcharges the tool missed plus some lines where you undercharged. The system asked only about the 1,400.",
+    "options": [
+      {
+        "text": "Refund the 1,400 lines the tool found, which is exactly what the system asked for, and say nothing about the rest.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Their tool will improve and find the other 300 next quarter. Then the question becomes why you knew and stayed quiet."
+      },
+      {
+        "text": "Dispute each line one at a time to slow the refund down.",
+        "margin": 1,
+        "trust": -2,
+        "why": "You hold the cash a little longer and lose the account's patience. Their tool does the arguing for them at no cost."
+      },
+      {
+        "text": "Refund all 1,700 overcharges, waive the undercharges, and show the fix, since the tool will find the rest.",
+        "margin": -1,
+        "trust": 2,
+        "why": "It costs more today and buys credibility you cannot purchase any other way. A customer that sees you audit yourself stops auditing you so hard."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D2-02",
+    "role": "distributor",
+    "play": "D2",
+    "year": 2032,
+    "trend": 6,
+    "title": "Clinics on the wrong price file",
+    "situation": "A system bought 30 outpatient clinics, and those clinics order from you on your physician-office price file, which runs higher than the system's hospital contract. Site-neutral payment rules (Medicare paying hospital-owned clinics the same lower rate as independent offices) have made the system study clinic supply costs. Nobody at the system has asked which price file the clinics use.",
+    "options": [
+      {
+        "text": "Keep the clinics on the office price file; no one at the system has asked to change it and the clinics order happily.",
+        "margin": 1,
+        "trust": -2,
+        "why": "The system's cost review will find the gap, and it will look like you let them pay more on purpose. The refund request will cover every month you knew."
+      },
+      {
+        "text": "Move the clinics to hospital prices quietly but add a new clinic delivery fee to make up the difference.",
+        "margin": 1,
+        "trust": -1,
+        "why": "A new fee timed with a price cut looks like a swap. Fees the customer never agreed to are what audits find first."
+      },
+      {
+        "text": "Tell the system and move clinics to hospital prices where its GPO (contracting group) allows.",
+        "margin": 0,
+        "trust": 2,
+        "why": "You give up some margin on the clinics and gain the account's confidence right as it decides who supplies its outpatient growth."
+      },
+      {
+        "text": "Refund every clinic the full difference back to the acquisition date before the system asks.",
+        "margin": -2,
+        "trust": 2,
+        "why": "Generous, but you pay for months when the hospital contract may not have covered the clinics at all, and nobody asked."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D2-03",
+    "role": "distributor",
+    "play": "D2",
+    "year": 2032,
+    "trend": 1,
+    "title": "Chargebacks for a joint-venture center",
+    "situation": "A system's new surgery center is a joint venture with outside surgeons, and your team loaded it on the system's hospital pricing. You have claimed chargebacks (payments from makers that cover the gap between your cost and the customer's contract price) on its orders for six months. A maker now says the venture is not eligible for the hospital tier and is auditing.",
+    "options": [
+      {
+        "text": "Keep claiming until the maker finishes its audit.",
+        "margin": 1,
+        "trust": -2,
+        "why": "Every new claim after the warning adds to what you will repay with penalties. The maker will also question your other chargebacks."
+      },
+      {
+        "text": "Pause the chargebacks, tell the system, and fix the center's contract.",
+        "margin": 0,
+        "trust": 2,
+        "why": "You likely repay some chargebacks, but the center ends up on a price it can keep. The maker and the system both see you fixed it before being caught."
+      },
+      {
+        "text": "Rebill the surgery center the difference for the past six months without warning.",
+        "margin": 1,
+        "trust": -2,
+        "why": "The center gets a surprise invoice for a mistake your team made. Its surgeon owners remember who sent it."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D2-04",
+    "role": "distributor",
+    "play": "D2",
+    "year": 2032,
+    "trend": 16,
+    "title": "Your own centers get a better price",
+    "situation": "Your company owns a group of surgery centers that buy everything from you at a low price because they commit their whole catalog. Several independent surgery centers you also serve have contracts promising prices no higher than similar customers get. Their AI benchmarking tool hints that someone in town pays less.",
+    "options": [
+      {
+        "text": "Offer the independents the same price for the same whole-catalog commitment, since price follows commitment.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Price follows commitment, so the same price for the same commitment honors the contracts' similar-customer promise. The independents hoped for the price without the commitment and will be disappointed."
+      },
+      {
+        "text": "Lower the independents to your centers' price now without asking for the commitment.",
+        "margin": -1,
+        "trust": 2,
+        "why": "The independents are delighted, but you give up margin on accounts that buy far less of their catalog from you than your own centers do."
+      },
+      {
+        "text": "Book your own centers' purchases as internal transfers so they never count as similar customers under the independents' contracts.",
+        "margin": 1,
+        "trust": -2,
+        "why": "The label hides the comparison until a lawyer reads it. Customers who compete with your centers will read it as you rigging the market."
+      },
+      {
+        "text": "Raise your own centers' price to match the independents.",
+        "margin": 0,
+        "trust": 0,
+        "why": "It removes the conflict but punishes your own centers for a real volume commitment, and nobody outside learns why."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D3-01",
+    "role": "distributor",
+    "play": "D3",
+    "year": 2032,
+    "trend": 3,
+    "title": "Home deliveries run four times forecast",
+    "situation": "You deliver supplies to patients in a system's hospital at home program (acute care given in the patient's own house), priced per delivery with no fee for rush or residential stops. Volume is four times the forecast, and a third of stops are same-day rushes after a doctor changes orders. Your contract's 'special handling' clause could arguably cover a rush fee.",
+    "options": [
+      {
+        "text": "Absorb the cost and keep quiet to protect the relationship.",
+        "margin": -2,
+        "trust": 1,
+        "why": "The program keeps growing and your losses with it. A deal you resent will not get renewed well."
+      },
+      {
+        "text": "Show your cost per stop and add an evening run at your own cost to catch late order changes.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Patients get faster deliveries, but you pay for a whole new run on an account already losing money on rushes."
+      },
+      {
+        "text": "Show your cost per stop and propose a rush fee for same-day stops plus a per-patient-day rate.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Volume is far beyond the forecast the price assumed, and an open repricing with a rush fee puts the cost of late order changes where it arises. The program's leaders will not enjoy a higher bill, but they can see what drives it."
+      },
+      {
+        "text": "Start billing rush and residential fees under the special handling clause next month.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The clause was written for hazardous goods, and the program director learns about the fees from her invoice. Surprise fees on a clinical service end the partnership talk."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D3-02",
+    "role": "distributor",
+    "play": "D3",
+    "year": 2032,
+    "trend": 1,
+    "title": "A minimum order charge for small centers",
+    "situation": "You now serve 60 small surgery centers that each order a few boxes several times a week, and their cost to serve is three times your hospital average. Finance wants a minimum order charge on every surgery center account starting next quarter. Most of those contracts say nothing about order minimums.",
+    "options": [
+      {
+        "text": "Add the minimum order charge to every surgery center invoice next quarter, citing the general fee schedule posted on your website.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Centers with no minimum in their contract will refuse to pay, and the surgeon owners talk to each other. You turn a cost problem into a contract dispute."
+      },
+      {
+        "text": "Offer set delivery days with case-cart kits and no order minimums at all.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The centers like it, but nothing stops the daily few-box orders that make them cost three times your hospital average."
+      },
+      {
+        "text": "Drop the 20 smallest centers at their next renewal.",
+        "margin": 0,
+        "trust": -1,
+        "why": "It fixes cost quickly, but those centers grow into tomorrow's big accounts with someone else."
+      },
+      {
+        "text": "Offer set delivery days with case-cart kits, and write a minimum order charge for daily runs into each contract at renewal.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The charge goes in by agreement at renewal, and set days give every center a way to avoid it. Some centers will balk, but the price now matches what they cost to serve."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D3-03",
+    "role": "distributor",
+    "play": "D3",
+    "year": 2032,
+    "trend": 14,
+    "title": "Tag fees on more than implants",
+    "situation": "A system agreed to pay a per-tag fee for RFID tags (small radio chips read without scanning) that you put on consigned implants (stock you own on its shelves until used). Your warehouse also tagged its sutures and staplers to track your own inventory, and the billing system charged the tag fee on those too for four months.",
+    "options": [
+      {
+        "text": "Keep billing; the tags do help the system track stock.",
+        "margin": 1,
+        "trust": -2,
+        "why": "Help nobody ordered is still a fee nobody agreed to. Their audit tool will flag the jump in tag counts."
+      },
+      {
+        "text": "Stop billing the extra tags from now on without mentioning the past four months.",
+        "margin": 1,
+        "trust": -1,
+        "why": "The charges stop, but the past ones are still on their books. When their audit finds them, the silence looks worse than the error."
+      },
+      {
+        "text": "Credit the four months of extra tag fees and fix the rule.",
+        "margin": -1,
+        "trust": 2,
+        "why": "The credit stings, but the fee schedule matches what the system signed. Your RFID program keeps its reputation as a service customers chose."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D3-04",
+    "role": "distributor",
+    "play": "D3",
+    "year": 2032,
+    "trend": 13,
+    "title": "Their ordering agent splits every order",
+    "situation": "A system's new AI ordering agent sends you dozens of tiny orders a day, one per supply room, where staff used to batch them. Your contract allows a small-order fee, and this month it would add up to more than the account's usual margin. The system's buyers have not noticed the fees building.",
+    "options": [
+      {
+        "text": "Hold the orders on your side and batch them without telling the system.",
+        "margin": 1,
+        "trust": -1,
+        "why": "You save picks, but supply rooms wait for items their agent said were on the way. Changing a customer's orders without telling them damages trust in both systems."
+      },
+      {
+        "text": "Bill this month's fees with the order data, and help the buyers set the agent to batch orders.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The fees are in the contract and cover the real cost of tiny orders, and showing the data with a fix lets the buyers stop them next month. They will not enjoy the bill, but they will see the next one coming."
+      },
+      {
+        "text": "Waive this month's fees and help the buyers set the agent to batch orders.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The buyers are grateful, but you waive fees the contract sets for exactly this cost, in a month when they exceed the account's margin."
+      },
+      {
+        "text": "Bill the fees without raising the pattern, since the contract allows them and their agent keeps sending the orders.",
+        "margin": 2,
+        "trust": -1,
+        "why": "The fees are allowed, but letting them pile up unseen while the agent keeps splitting orders ends in an angry audit and a harder renewal."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D4-01",
+    "role": "distributor",
+    "play": "D4",
+    "year": 2032,
+    "trend": 17,
+    "title": "Sterilizer shutdown hits your kits",
+    "situation": "The ethylene oxide plant (a gas sterilizer used for many disposable products) that sterilizes your own-brand procedure kits is closed for six weeks after an emissions finding. Forty hospitals use those kits. A contract sterilizer offers to run them through a different method that has not been validated for your kit materials.",
+    "options": [
+      {
+        "text": "Ration the remaining kits to the hospitals whose contracts come up for renewal this quarter.",
+        "margin": 1,
+        "trust": -2,
+        "why": "Shortage allocation by sales calendar is the kind of favoritism customers compare notes on. The hospitals you skipped will be renewing next quarter."
+      },
+      {
+        "text": "Tell the hospitals now and ship branded kits, paying the price difference yourself.",
+        "margin": -1,
+        "trust": 2,
+        "why": "You pay for the gap, but no case gets cancelled and no one has to guess. Customers remember who called them first."
+      },
+      {
+        "text": "Put the kits on backorder and let each hospital find its own substitute.",
+        "margin": 0,
+        "trust": -1,
+        "why": "It costs you nothing today, and forty supply teams scramble for kits at once. They will blame the supplier who left them to it."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D4-02",
+    "role": "distributor",
+    "play": "D4",
+    "year": 2032,
+    "trend": 3,
+    "title": "Late antibiotics at a patient's home",
+    "situation": "Your courier partner for a system's hospital at home program (acute care given in the patient's own house) missed the evening window three times this month, and one patient's IV antibiotic supplies arrived four hours late. Your scorecard counts a stop as on time if the driver attempted delivery within the window.",
+    "options": [
+      {
+        "text": "Report the on-time number using attempted stops as the scorecard allows.",
+        "margin": 1,
+        "trust": -2,
+        "why": "A late antibiotic is a clinical event, and the program's nurses log every one. A flattering scorecard next to their logs ends the contract."
+      },
+      {
+        "text": "Offer a guaranteed premium window at an extra charge per stop.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Charging more to deliver what you already promised reads as a penalty for complaining."
+      },
+      {
+        "text": "Own the misses and put your own drivers on the evening route.",
+        "margin": -1,
+        "trust": 2,
+        "why": "It costs money, and it shows you treat a home delivery like a hospital delivery. That is what the system is buying."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D4-03",
+    "role": "distributor",
+    "play": "D4",
+    "year": 2032,
+    "trend": 18,
+    "title": "Cabinets not ready, staff already cut",
+    "situation": "A system cut its supply room technicians because your automated counting cabinets were supposed to track stock on their own. The cabinets miscount about one item in ten, and floors are running out of items the screen shows in stock. Nurses blame your service.",
+    "options": [
+      {
+        "text": "Staff the floors with your own technicians at your cost until the cabinets hit an agreed accuracy target.",
+        "margin": -1,
+        "trust": 2,
+        "why": "You pay for a few months of staff and keep the program alive. A shared target makes the next cut a joint decision."
+      },
+      {
+        "text": "Bill the system for temporary technicians at your standard staffing rate, since cutting its own staff before go-live was its call.",
+        "margin": 1,
+        "trust": -1,
+        "why": "You may be right about the cuts, but the cabinets are yours and they are not working yet. Billing for your own gap feels like profiteering."
+      },
+      {
+        "text": "Send a letter documenting that the staffing cuts caused the stockouts.",
+        "margin": 0,
+        "trust": -2,
+        "why": "The letter protects you on paper and poisons the room. The system remembers who blamed it while patients waited."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D4-04",
+    "role": "distributor",
+    "play": "D4",
+    "year": 2032,
+    "trend": 2,
+    "title": "A missing sheath cancels two ablations",
+    "situation": "A cardiology surgery center doing pulsed field ablations (heart rhythm procedures that use electrical pulses) gets its catheters straight from the maker and the low-cost items from you. Your next-day delivery missed an introducer sheath (the tube the catheter passes through), and two cases were cancelled. Your contract already promises next-day delivery.",
+    "options": [
+      {
+        "text": "Offer a guaranteed-case service tier for an extra monthly fee, with priority picking and a backup courier for every scheduled case.",
+        "margin": 1,
+        "trust": -1,
+        "why": "The center already pays for next-day delivery. Charging more to get what the contract says reads as a penalty for your own miss."
+      },
+      {
+        "text": "Consign a small safety stock (your stock on its shelf, billed when used) of sheaths and drapes at your cost.",
+        "margin": 0,
+        "trust": 2,
+        "why": "A few hundred dollars of stock prevents cancelled cases worth far more to the center. It also makes you the obvious choice when it adds rooms."
+      },
+      {
+        "text": "Point out that the catheter maker's direct shipments cause most of its delays.",
+        "margin": 0,
+        "trust": -1,
+        "why": "True or not, it does not explain your miss. The center wanted an answer about the sheath."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D5-01",
+    "role": "distributor",
+    "play": "D5",
+    "year": 2032,
+    "trend": 7,
+    "title": "A tariff refund lands",
+    "situation": "Years after a court struck down a set of emergency tariffs, your customs broker reports refunds on the duties you paid on imported gloves and syringes. During those months you added a tariff surcharge to hundreds of customers' invoices. Your treasurer notes that you also absorbed some tariff costs you never passed on.",
+    "options": [
+      {
+        "text": "Keep the refunds to offset the tariff costs you absorbed on other products and never billed to anyone.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Customers paid that surcharge, and many have tools that will match their surcharge lines to public refund news. Keeping money billed as a pass-through is the story that ends renewals."
+      },
+      {
+        "text": "Issue store credits that expire in 90 days instead of cash.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Expiring credits keep some of the money with you and make customers read the fine print. They will notice what was missing."
+      },
+      {
+        "text": "Return each customer's share of the surcharge, with a statement.",
+        "margin": -1,
+        "trust": 2,
+        "why": "The money was theirs, and the statement proves it. Next time you add a surcharge, customers will believe it."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D5-02",
+    "role": "distributor",
+    "play": "D5",
+    "year": 2032,
+    "trend": 8,
+    "title": "An outside buyer bids double",
+    "situation": "A drought in a far-off glove-making region has cut supply, and your nearshore plant is running full. Some customers pay an annual premium for assured supply on gloves; the rest buy on normal terms. A system that is not your customer offers twice your price for 30 truckloads.",
+    "options": [
+      {
+        "text": "Fill assured supply customers first, then allocate by past usage.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The assured supply customers paid a premium for exactly this, and allocating the rest by past usage is fair to everyone else. Normal-terms customers get less than they want, but by a rule they can see."
+      },
+      {
+        "text": "Hold back a reserve for any customer that runs out, and fill no new orders until the shortage ends.",
+        "margin": -2,
+        "trust": 2,
+        "why": "Cautious, but the reserve sits idle while customers short-ship surgery today. Fair allocation means shipping."
+      },
+      {
+        "text": "Sell the 30 truckloads to the outside system at double price.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Your own customers come up short while you profit from their shortage. Allocation by price is the move they will cite when they rebid you."
+      },
+      {
+        "text": "Allocate everything by past usage and ignore the assured supply contracts.",
+        "margin": -1,
+        "trust": -1,
+        "why": "It feels even-handed, but you break the promise customers paid for. Next year nobody will buy the premium."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D5-03",
+    "role": "distributor",
+    "play": "D5",
+    "year": 2032,
+    "trend": 16,
+    "title": "Your own home care unit runs short",
+    "situation": "A shortage of IV start kits (prepackaged supplies to place an IV line) has you on allocation (rationing stock by a set rule). Your company owns a home care business and several surgery centers, and their leaders ask for extra kits because they compete for patients with hospitals you supply. Your allocation rule gives each customer a share of its past six months.",
+    "options": [
+      {
+        "text": "Give your own businesses a small extra share, since they are your patients too.",
+        "margin": 1,
+        "trust": -2,
+        "why": "Favoring owned sites in a shortage is the fear every customer had when you bought them. Once found, it colors every allocation after."
+      },
+      {
+        "text": "Apply the same rule to your own businesses and publish it.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Your own units feel the pinch like everyone else, and that is the point. Customers who compete with you can see they are treated the same."
+      },
+      {
+        "text": "Keep your own businesses off the allocation list and let them buy from other distributors.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Fair to customers, but you push your own units to rivals in a crisis and gain nothing from being neutral."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D5-04",
+    "role": "distributor",
+    "play": "D5",
+    "year": 2032,
+    "trend": 7,
+    "title": "Tariff formula beats the actual duty",
+    "situation": "A permanent tariff now applies to certain imported dressings, and your customer contracts let you pass it through with proof. Your pricing team built a surcharge as a percentage of list price, which works out higher than the duty you actually pay on your lower landed cost (what the product costs you delivered). Customers see only the percentage.",
+    "options": [
+      {
+        "text": "Use the list-price formula, which is simple to administer, matches what rivals do, and fits the contracts' pass-through clause.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The contracts allow passing through the duty, and this charges more than the duty. A customer who asks for customs entries will find the gap."
+      },
+      {
+        "text": "Absorb the whole tariff to win share from importers who pass it through.",
+        "margin": -2,
+        "trust": 1,
+        "why": "Customers like it, but you give away margin you were entitled to and cannot keep it up."
+      },
+      {
+        "text": "Charge the duty you actually paid and show customs entries on request, since that is what the contracts allow.",
+        "margin": 1,
+        "trust": 2,
+        "why": "You recover your real cost and keep the pass-through clause credible. Customers stop treating every surcharge as a fight."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D5-05",
+    "role": "distributor",
+    "play": "D5",
+    "year": 2032,
+    "trend": 17,
+    "title": "Limited sterilizer time, two kinds of kit",
+    "situation": "A sterilizer cap leaves you able to process only 70% of your own-brand kits this month. Custom procedure trays (surgeon-specific packs) carry your best margin, and central line kits (supplies to place a large IV in a major vein) carry little margin but stop care if they run out. Your sales team wants trays first.",
+    "options": [
+      {
+        "text": "Run first what customers' clinicians say stops care, and sell tray parts loose meanwhile.",
+        "margin": 1,
+        "trust": 2,
+        "why": "You let the people who know decide what is critical, and you still sell the components for the trays. Customers see you rationing by need."
+      },
+      {
+        "text": "Sterilize the custom trays first, which surgeons asked for by name and which carry the margin that funds the plant.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Hospitals can open individual items for a tray; they cannot place a central line without a kit. Choosing margin over procedure-stopping items is how a shortage becomes a scandal."
+      },
+      {
+        "text": "Split sterilizer time evenly across all kits.",
+        "margin": 0,
+        "trust": 0,
+        "why": "Even feels fair but ignores what matters: central line kits still run short while trays sit on shelves."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D6-01",
+    "role": "distributor",
+    "play": "D6",
+    "year": 2032,
+    "trend": 2,
+    "title": "A marketing fee from an ablation maker",
+    "situation": "You supply 25 cardiology surgery centers, many owned by small cardiology groups with no purchasing staff. An ablation catheter maker offers you a marketing fee if your reps recommend its mapping system (the imaging setup that guides the catheter) when those centers choose equipment. The fee would be a meaningful slice of your cardiology profit.",
+    "options": [
+      {
+        "text": "Take the fee and have reps recommend the maker's system, which is a strong product the centers might well have chosen anyway.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Centers trust your reps as neutral, and the steer would be paid for in secret. When a center learns why its rep pushed one system, you lose every center in that group."
+      },
+      {
+        "text": "Decline the steering fee and sell the maker a disclosed delivery service, since the centers rely on your reps.",
+        "margin": 1,
+        "trust": 2,
+        "why": "You earn from work you actually do, and the centers can see it. That keeps your reps' advice worth something."
+      },
+      {
+        "text": "Decline all money from device makers in cardiology.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Clean, but you turn away real logistics work the centers need and the makers would pay for fairly."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D6-02",
+    "role": "distributor",
+    "play": "D6",
+    "year": 2032,
+    "trend": 12,
+    "title": "Paid to let collection bins sit",
+    "situation": "A large energy device maker pays you rebates on new devices you sell in a region. Its manager suggests a 'program fee' if your crews deprioritize pickups of used devices bound for third-party reprocessing (cleaning and reselling single-use devices) in hospitals that buy its new ones. You run those pickups under contract with the hospitals.",
+    "options": [
+      {
+        "text": "Accept the fee and quietly slow the pickups.",
+        "margin": 2,
+        "trust": -2,
+        "why": "You would be paid to break a contract with your own customer and raise its costs. Hospitals track reprocessing returns, and the drop will point to you."
+      },
+      {
+        "text": "Accept the fee but keep the pickups on schedule, hoping the maker never checks.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Taking money for a promise you plan to break is still a bad promise. The maker will notice, and the hospitals may learn what was offered."
+      },
+      {
+        "text": "Refuse the fee and run the pickups as contracted.",
+        "margin": 0,
+        "trust": 2,
+        "why": "You keep both businesses honest. The maker may grumble, but it still needs your distribution."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D6-03",
+    "role": "distributor",
+    "play": "D6",
+    "year": 2032,
+    "trend": 13,
+    "title": "Paid rank in your ordering agent",
+    "situation": "Your AI ordering agent suggests products when a hospital buyer searches or an item runs out. A suture maker offers to pay for its products to rank first in those suggestions. Today the agent ranks by the customer's contract first, then by price.",
+    "options": [
+      {
+        "text": "Take the payment and rank the maker first without announcing it, since its sutures are on many contracts anyway.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Customers trust the agent because they think it ranks for them. Hidden paid rank pushes them off contract and onto your sponsor's products."
+      },
+      {
+        "text": "Refuse all sponsored placement and keep the agent ranking by contract and price only.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Buyers keep a clean agent, but you turn away money for a labeled placement that would have steered no one off contract."
+      },
+      {
+        "text": "Keep contract items first and show the maker as a labeled sponsor customers can switch off.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Contract items stay first, the sponsor is labeled and can be switched off, and the payment is earned in the open. Some buyers will dislike any paid placement in the agent."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D6-04",
+    "role": "distributor",
+    "play": "D6",
+    "year": 2032,
+    "trend": 8,
+    "title": "An onshoring rebate with strings",
+    "situation": "A maker that just opened a nearshore plant for wound dressings offers you a volume rebate if you hit a target this year. Hitting it means moving accounts that buy a rival dressing under their GPO (the group that negotiates contracts for hospitals) award, which runs two more years. The maker hints the plant's resilience justifies an early switch.",
+    "options": [
+      {
+        "text": "Switch accounts to the new dressing under your own ordering defaults and earn the rebate, citing the plant's resilience as a benefit to all.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Moving customers off their GPO award without asking is steering. The GPO and the hospitals find out from their compliance reports."
+      },
+      {
+        "text": "Offer the new dressing as a backup source within GPO rules and pitch it for the next award.",
+        "margin": 1,
+        "trust": 2,
+        "why": "The rebate grows on real choices, and you help a resilient source earn its way onto contract the right way."
+      },
+      {
+        "text": "Turn the rebate down and never carry the new dressing.",
+        "margin": -1,
+        "trust": 0,
+        "why": "You avoid a conflict and also miss a real backup source your customers might want."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D7-01",
+    "role": "distributor",
+    "play": "D7",
+    "year": 2032,
+    "trend": 18,
+    "title": "Bidding sterile processing for a system",
+    "situation": "A system cannot hire enough sterile processing technicians (staff who clean and sterilize surgical instruments) and asks you to bid to run its department. Your team can win by bidding labor at cost and making money on a markup inside the instrument repair line, which the system rarely reviews.",
+    "options": [
+      {
+        "text": "Bid labor at cost to win, and earn your margin through the instrument repair markup, which is within the contract's terms.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Hidden markups in a service you run are found the first time someone compares repair invoices. Then the whole contract looks rigged."
+      },
+      {
+        "text": "Decline to bid and stay out of staffing, which is outside your expertise.",
+        "margin": 0,
+        "trust": -1,
+        "why": "You avoid risk, but the system was asking for help in a crisis and a rival will give it."
+      },
+      {
+        "text": "Bid an all-in per-tray price with repairs at cost and audited quality targets, since repair markups surface in audits.",
+        "margin": 1,
+        "trust": 2,
+        "why": "The price is higher on paper and honest on every line. A system desperate for staff will pay for a service it can verify."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D7-02",
+    "role": "distributor",
+    "play": "D7",
+    "year": 2032,
+    "trend": 5,
+    "title": "Loaner trays in the joint bundle",
+    "situation": "Under the national joint replacement bundle (Medicare pays a fixed amount for the whole episode of care), hospitals watch every cost, including shipping implant makers' loaner trays (instrument sets lent for each case). You propose a regional hub to receive, clean-check and route trays. Implant makers already pay a shipping fee to whoever moves their trays.",
+    "options": [
+      {
+        "text": "Charge one fee per tray move, split openly between makers and hospitals.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Open, single pricing makes the hub sustainable and keeps both sides comfortable using it."
+      },
+      {
+        "text": "Charge hospitals a hub fee and also collect the makers' shipping fee for the same moves.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Being paid twice for one service is the kind of thing both sides compare notes on. You lose both contracts at once."
+      },
+      {
+        "text": "Charge makers the shipping fee only and offer the hospitals the hub free to win the volume.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Hospitals love it, but you run the hub at a loss and will need to reprice it later."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D7-03",
+    "role": "distributor",
+    "play": "D7",
+    "year": 2032,
+    "trend": 10,
+    "title": "A robot maker wants your schedule data",
+    "situation": "You run instrument logistics for a system that now owns three makes of surgical robot. One robot maker offers you exclusive logistics for its instruments across the region, plus a fee, if you share the system's case schedules so it can see which surgeons use rival robots. The system's contract with you limits use of its data.",
+    "options": [
+      {
+        "text": "Take the deal and share the schedules, since they are just dates and room numbers.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Schedules show which surgeons use which robot, the very thing the system's contract protects. The maker's sales team will use them, and the system will trace it."
+      },
+      {
+        "text": "Bid for the maker's logistics work without the data.",
+        "margin": 1,
+        "trust": 2,
+        "why": "You can win honest work from the maker and keep the system's trust. Being neutral across robots is what makes you valuable to a mixed fleet."
+      },
+      {
+        "text": "Turn the maker away entirely to avoid any appearance of conflict.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Safe, but you give up a logistics contract you could run cleanly."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D7-04",
+    "role": "distributor",
+    "play": "D7",
+    "year": 2032,
+    "trend": 9,
+    "title": "Collecting used ablation catheters",
+    "situation": "A system asks you to add pickups of used pulsed field ablation catheters (heart rhythm catheters that can now be reprocessed and reused) to your daily routes, so a reprocessor can collect them. The catheter maker, a big supplier to your other business, hints that the system's rebates could suffer if it reprocesses.",
+    "options": [
+      {
+        "text": "Quote a deliberately high pickup price so the system drops the idea.",
+        "margin": 1,
+        "trust": -1,
+        "why": "The system will get a second quote and know why yours was so high."
+      },
+      {
+        "text": "Add the pickups at a per-pickup fee with your normal margin.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The work is real and the customer asked for it, so a fee with a fair margin is right, and serving the system beats bending to a supplier's hint. The catheter maker will be cool toward you for a while."
+      },
+      {
+        "text": "Decline the work to keep the maker happy.",
+        "margin": 0,
+        "trust": -1,
+        "why": "The system finds another courier and learns where your loyalty sits."
+      },
+      {
+        "text": "Add the pickups at cost for the first year to show the system you are on its side.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The system appreciates it, but a year of work on your routes for no margin sets a price you will struggle to raise."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D8-01",
+    "role": "distributor",
+    "play": "D8",
+    "year": 2032,
+    "trend": 16,
+    "title": "You bought their rival surgery centers",
+    "situation": "Your company bought an orthopedic surgery center chain in the same city as your biggest hospital customer, which is now up for renewal of its prime vendor agreement (the contract that makes you its main supplier). The system's CEO asks whether her purchasing data will help your centers compete for her surgeons. Your strategy team would like to use the data.",
+    "options": [
+      {
+        "text": "Write a data firewall into the contract with her audit rights.",
+        "margin": 1,
+        "trust": 2,
+        "why": "A clause she can audit answers the question better than reassurance. It also sets the standard for every customer that competes with your centers."
+      },
+      {
+        "text": "Use the hospital's usage data to plan which procedures your centers target.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Using a customer's data to compete with it is the fear she just voiced. Once it surfaces, you lose the renewal and every system watching."
+      },
+      {
+        "text": "Assure her verbally that nothing will change.",
+        "margin": 0,
+        "trust": -1,
+        "why": "She has no way to check, and a verbal promise from a company with a conflict is worth little to her board."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D8-02",
+    "role": "distributor",
+    "play": "D8",
+    "year": 2032,
+    "trend": 13,
+    "title": "A rival bids low markup, high fees",
+    "situation": "A system's AI bid tool compares prime vendor offers (bids to be its main supplier) each year, and a rival has beaten your markup (the percentage you add to product cost) by a point. The rival's fee schedule, though, adds delivery, low quantity and returns charges that the tool does not total. Your team suggests matching the markup and adding similar fees.",
+    "options": [
+      {
+        "text": "Match the markup and recover the money through new delivery, low quantity and returns fees like the rival's, so the bids compare evenly.",
+        "margin": 2,
+        "trust": -2,
+        "why": "You win the bid tool's comparison and lose the customer's trust the first quarter fees appear. Fee creep is what buyers tell each other about."
+      },
+      {
+        "text": "Show total landed cost of both offers on its own order history, since the tool does not total fees.",
+        "margin": 1,
+        "trust": 2,
+        "why": "You help the buyer see the full picture with its own data. If your total is lower, you win on honest numbers."
+      },
+      {
+        "text": "Match the markup with no new fees and accept the lower margin.",
+        "margin": -1,
+        "trust": 1,
+        "why": "You keep the account, but you trained the buyer to value only headline markup."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D8-03",
+    "role": "distributor",
+    "play": "D8",
+    "year": 2032,
+    "trend": 8,
+    "title": "A resilience score you cannot reach",
+    "situation": "A system's GPO (the group that negotiates its contracts) now scores bids on resilience: number of plants, country mix and reserve stock. Your own-brand gloves come from one country, and you would score low. A sales manager notes that one supplier also has a small plant elsewhere that you could list, though it makes almost none of your gloves.",
+    "options": [
+      {
+        "text": "Bid your real plant, plus reserve stock and a dated second-source plan, since GPOs audit resilience claims.",
+        "margin": 1,
+        "trust": 2,
+        "why": "Reserve stock is real resilience today, and the plan is credible. The GPO rewards honesty because it has to defend its own score."
+      },
+      {
+        "text": "List the supplier's second plant so the bid shows two countries, since it could in principle make your gloves in a crunch.",
+        "margin": 2,
+        "trust": -2,
+        "why": "A paper plant counts until the first shortage tests it. Then your bid becomes the example of why resilience scores are checked."
+      },
+      {
+        "text": "Skip the glove category this cycle.",
+        "margin": -1,
+        "trust": 0,
+        "why": "Safe, but you lose a big category for two years without trying."
+      },
+      {
+        "text": "Withdraw your own-brand gloves and bid only branded gloves from two-country makers.",
+        "margin": -2,
+        "trust": 2,
+        "why": "It scores well, but you walk away from your own plant's volume instead of fixing its weak spot."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D8-04",
+    "role": "distributor",
+    "play": "D8",
+    "year": 2032,
+    "trend": 1,
+    "title": "Their surgery centers join the renewal",
+    "situation": "A system moved much of its joint and spine volume to surgery centers it co-owns with surgeons, and hospital volume under your prime vendor agreement (the contract that makes you its main supplier) has fallen. At renewal the system asks to bring those centers into the agreement at the hospital markup. Your surgery center division sells to such centers at a higher markup.",
+    "options": [
+      {
+        "text": "Include the centers at a markup set by their own cost to serve, shown next to the hospital rate.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The system keeps one agreement and can see why the centers' rate differs, and you are paid for smaller, more frequent deliveries. The buyer hoped for the hospital rate everywhere and will push back."
+      },
+      {
+        "text": "Include the centers, with one markup tier on system-wide volume.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The system is pleased, but surgery centers cost more to serve than hospitals, and pricing them at the hospital markup turns a growing share of the account into thin work."
+      },
+      {
+        "text": "Carve the centers out to your surgery center division under a separate contract at its standard higher markup.",
+        "margin": 2,
+        "trust": -1,
+        "why": "You earn more per box, but the centers' volume stops counting toward the system's tier and no cost is shown to justify the gap, so the system feels charged twice for the same business. Its centers will shop around."
+      },
+      {
+        "text": "Refuse to include the centers in the hospital agreement.",
+        "margin": -1,
+        "trust": 0,
+        "why": "The rule is clean, but you hand the fastest growing part of the system to someone else."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D9-01",
+    "role": "distributor",
+    "play": "D9",
+    "year": 2032,
+    "trend": 1,
+    "title": "Spine centers want next-day kits",
+    "situation": "A group of surgery centers now doing single-level spinal fusions asks for next-day case-cart kits (all the supplies for one case, packed together). Your team wants to win with a low opening price and a yearly escalator buried in the terms. The group's buyer is a former nurse with no contract staff.",
+    "options": [
+      {
+        "text": "Win with the low opening price and the yearly escalator written into the standard terms she signs.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The buyer finds the escalator when year two invoices land and tells every center owner she knows."
+      },
+      {
+        "text": "Quote list price, which small centers rarely negotiate.",
+        "margin": 1,
+        "trust": -1,
+        "why": "You may win a few, but you price like someone hoping the buyer does not compare."
+      },
+      {
+        "text": "Price per case at your standard kit margin, with plain volume bands and the yearly increase stated on page one.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The buyer can see the whole price, including how it will rise, and you earn a normal return on the kits. She may have hoped for a cap or a launch discount."
+      },
+      {
+        "text": "Price per case with plain volume bands and a three-year price freeze.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The buyer loves the certainty, but three years of fixed prices on kits whose parts and labor rise each year leaves you carrying all the risk."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D9-02",
+    "role": "distributor",
+    "play": "D9",
+    "year": 2032,
+    "trend": 3,
+    "title": "Your home care arm sees their patients",
+    "situation": "A system hires you to deliver supplies to patients in its hospital at home program (acute care given in the patient's own house). You also own a home care business that competes with the system for post-hospital patients. Your delivery records show names, addresses and diagnoses, and your home care sales team asks for a weekly list.",
+    "options": [
+      {
+        "text": "Share the weekly list with your home care team.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Patient information given to you for delivery belongs to that purpose. Using it to market against your customer breaks privacy rules and the contract."
+      },
+      {
+        "text": "Share only zip code counts with the home care team.",
+        "margin": 1,
+        "trust": -1,
+        "why": "It seems harmless, but it still uses your customer's patients to plan competition against it."
+      },
+      {
+        "text": "Wall the delivery data off and show the system how.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The wall costs you some leads and earns the system's confidence in a business that competes with yours."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D9-03",
+    "role": "distributor",
+    "play": "D9",
+    "year": 2032,
+    "trend": 2,
+    "title": "A cardiology center wants capital financing",
+    "situation": "Cardiologists opening a surgery center ask you to finance their mapping system (the imaging setup that guides heart catheters) and lab equipment in exchange for buying all supplies from you for seven years. Your team could fold the financing cost into a higher supply markup they will not easily see.",
+    "options": [
+      {
+        "text": "Offer a separate market-rate loan and a three-year supply deal.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The doctors get flexibility, but a three-year supply term barely covers the cost of arranging and servicing the loan when they offered you seven."
+      },
+      {
+        "text": "Finance the equipment through a higher markup on supplies, folded into one simple monthly invoice the doctors like.",
+        "margin": 2,
+        "trust": -1,
+        "why": "It wins the deal, but the doctors will benchmark supplies and find the markup. Hidden financing turns into a dispute."
+      },
+      {
+        "text": "Decline financing and sell supplies only.",
+        "margin": 0,
+        "trust": 0,
+        "why": "Safe, but the center goes to a distributor that will finance it."
+      },
+      {
+        "text": "Offer a separate market-rate loan and the seven-year supply deal they proposed, with the markup written out.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The loan is priced openly at market rate, and the seven-year term the doctors offered pays for your risk with volume. They give up some flexibility, but every cost is on paper."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D9-04",
+    "role": "distributor",
+    "play": "D9",
+    "year": 2032,
+    "trend": 6,
+    "title": "Clinics move to your office channel",
+    "situation": "Site-neutral payment (Medicare paying hospital clinics the same lower rate as independent offices) pushes a system to cut clinic supply costs. It asks to move 40 clinics from hospital delivery to your physician-office channel. That channel has higher item prices but lower delivery cost.",
+    "options": [
+      {
+        "text": "Offer the office channel at a low trial price that resets to standard office prices after six months, as the terms note.",
+        "margin": 2,
+        "trust": -2,
+        "why": "The reset arrives just as the system stops comparing. That is a price trick the system will catch at the next audit."
+      },
+      {
+        "text": "Show landed cost per visit (price plus delivery) both ways and let the system pick.",
+        "margin": 1,
+        "trust": 2,
+        "why": "The system will trust a comparison that might lead it away from the higher-margin channel. Clear numbers make the choice durable."
+      },
+      {
+        "text": "Leave clinics on hospital delivery to avoid any change.",
+        "margin": -1,
+        "trust": 0,
+        "why": "Safe, but you fail to help the system with a problem it asked you to solve."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D9-05",
+    "role": "distributor",
+    "play": "D9",
+    "year": 2032,
+    "trend": 1,
+    "title": "A stake in a surgery center",
+    "situation": "Surgeon owners of a busy surgery center offer to sell you a stake at a high price if you sign them to a ten-year exclusive supply contract. The center competes with your largest hospital customer. An outside appraiser values the stake much lower.",
+    "options": [
+      {
+        "text": "Buy only at appraised value with no supply tie and tell the hospital customer.",
+        "margin": 1,
+        "trust": 1,
+        "why": "Buying at fair value with disclosure is lawful, but owning part of a rival to your largest customer strains that relationship more than the stake earns."
+      },
+      {
+        "text": "Decline the stake and offer the center a standard main-supplier contract.",
+        "margin": 2,
+        "trust": 1,
+        "why": "Staying out of a stake priced above appraisal avoids anything that looks like paying for the supply contract, and a standard contract still wins the center's business. The surgeons wanted a richer deal and may shop elsewhere."
+      },
+      {
+        "text": "Decline the stake and offer the center a standard contract with a first-year launch discount to win it.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The surgeons like the discount, but you cut margin on a center that competes with your largest customer, and the first-year price becomes the one it expects."
+      },
+      {
+        "text": "Buy at the high price with the exclusive contract.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Paying surgeon owners above value tied to business you receive invites legal trouble and angers the hospital customer."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D10-01",
+    "role": "distributor",
+    "play": "D10",
+    "year": 2032,
+    "trend": 14,
+    "title": "Usage data held until renewal",
+    "situation": "You run RFID tracking (radio tags read without scanning) on a system's consigned stock (your inventory on its shelves, billed when used), so you hold the best record of what each operating room actually uses. The system is weighing a rival at renewal and asks for a full export of its usage history. Your sales lead suggests the export can wait until after the decision.",
+    "options": [
+      {
+        "text": "Send the full export now, with a summary of the savings.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The records are theirs, and handing them over says you plan to win on service. The savings summary keeps your best argument in front of them."
+      },
+      {
+        "text": "Delay the export until the system signs the renewal.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Holding a customer's own records as leverage is what makes systems wary of every RFID program. Word of it travels faster than any renewal win."
+      },
+      {
+        "text": "Send summary totals only and promise the detail after renewal.",
+        "margin": 1,
+        "trust": -1,
+        "why": "A summary looks cooperative but leaves the system unable to compare bids. Their team will see exactly what was left out."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D10-02",
+    "role": "distributor",
+    "play": "D10",
+    "year": 2032,
+    "trend": 18,
+    "title": "Kits full of unused items",
+    "situation": "You build custom procedure kits for a system that is short of surgical technicians, so the kits save its staff an hour of picking per case. Return data shows a fifth of kit items come back unopened or get thrown away unused. The kits are priced per item, and those items are a tidy share of your margin on the account.",
+    "options": [
+      {
+        "text": "Trim the kits quietly and keep charging the old kit price.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Charging for items no longer in the box is overbilling, and the techs who open kits will notice the lighter contents before finance does."
+      },
+      {
+        "text": "Propose trimmed kits to the surgeons at a lower price.",
+        "margin": -1,
+        "trust": 2,
+        "why": "Revenue per kit falls, but the kits get faster to open and the system sees you cutting its waste unprompted. That is the reason it outsourced kitting."
+      },
+      {
+        "text": "Leave the kits as the surgeons designed them.",
+        "margin": 1,
+        "trust": -1,
+        "why": "You keep the revenue, but you had the data and sat on it. When the system's own audit finds the waste, it will ask why you never said."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D10-03",
+    "role": "distributor",
+    "play": "D10",
+    "year": 2032,
+    "trend": 13,
+    "title": "A hands-off mode for your ordering agent",
+    "situation": "A system wants your AI ordering agent (software that places reorders on its own) to run with no human sign-off at all, to free its two remaining buyers. The agent rarely errs on stable commodity lines but makes more mistakes on items with frequent backorders and substitutions. Your product team prices a 'fully autonomous' tier at a premium fee.",
+    "options": [
+      {
+        "text": "Sell the autonomous tier at its premium fee on stable lines only, and send backorders to the buyers.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The system gets the hands-off mode where the agent is reliable and pays for it, and the buyers still see the risky lines. It wanted every line covered, so expect some disappointment."
+      },
+      {
+        "text": "Sell the autonomous tier for every line, as the system asked; the overall error rate is low.",
+        "margin": 2,
+        "trust": -1,
+        "why": "The average hides the risky lines, and the first wrong substitute on a backordered item lands on a patient floor with no buyer in the loop. The system will remember who sold it the switch."
+      },
+      {
+        "text": "Run stable lines hands-off at no extra fee while you improve the agent on backorders.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The buyers are happy, but you give away a premium feature that took real work to build and carry its error risk for free."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D10-04",
+    "role": "distributor",
+    "play": "D10",
+    "year": 2032,
+    "trend": 4,
+    "title": "Episode savings that flatter your brand",
+    "situation": "Hospitals still judge surgery on cost per episode (everything spent on a patient from operation through recovery), years after the first Medicare episode model ended. Your analytics team built a dashboard that counts every switch to your own brand as savings at the branded list price. Some of those switches actually cost more per use.",
+    "options": [
+      {
+        "text": "Rebuild it on cost per use, losses included, before selling.",
+        "margin": 1,
+        "trust": 2,
+        "why": "A report that admits your losses is one finance can quote to its board. The honest wins still favor you on most lines."
+      },
+      {
+        "text": "Sell the dashboard as built; customers can read the method note.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Finance teams will check the savings against their budgets and find money that never arrived. A report that flatters your products discredits all of them."
+      },
+      {
+        "text": "Drop the savings dashboard and sell only raw usage files.",
+        "margin": -1,
+        "trust": 0,
+        "why": "Nothing misleading goes out, but you give up a service customers asked for and leave the analysis to a rival."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D11-01",
+    "role": "distributor",
+    "play": "D11",
+    "year": 2032,
+    "trend": 14,
+    "title": "A recall and a suspect fourth lot",
+    "situation": "Three lots of your own-brand skin staplers have a firing defect, and RFID tracking (radio tags read without scanning) lets you trace them to the exact operating rooms within hours. A fourth lot came off the same machine the same week. Testing so far shows no defect in it, and adding it doubles the cost of the recall.",
+    "options": [
+      {
+        "text": "Recall only the three confirmed lots.",
+        "margin": 1,
+        "trust": -1,
+        "why": "Defensible on the data you have, but if the fourth lot fails later, you will have to explain why you tracked it and left it in use."
+      },
+      {
+        "text": "Recall all four lots and tell customers why the fourth is included.",
+        "margin": -1,
+        "trust": 2,
+        "why": "The recall costs more and shows you put patients ahead of inventory. Hospitals trust a brand more after a recall done carefully."
+      },
+      {
+        "text": "Recall the three lots and quietly stop shipping the fourth from your warehouse.",
+        "margin": 1,
+        "trust": -2,
+        "why": "You admit the risk to yourself while customers still use the lot on their shelves. A quiet hold found later looks like hiding."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D11-02",
+    "role": "distributor",
+    "play": "D11",
+    "year": 2032,
+    "trend": 8,
+    "title": "New plant gloves fail more often",
+    "situation": "Your new nearshore glove plant has shipped its first lots of own-brand exam gloves. Pinhole failures are within the industry standard but higher than your old overseas supplier, and the line should improve over six months. Marketing has a 'made nearby, always in stock' campaign ready.",
+    "options": [
+      {
+        "text": "Launch the campaign and leave the test results out of it.",
+        "margin": 1,
+        "trust": -1,
+        "why": "The gloves pass, but hospitals that run their own tests will see the change and wonder what else the campaign leaves out."
+      },
+      {
+        "text": "Hold the new gloves back and keep buying overseas until the line improves.",
+        "margin": -2,
+        "trust": 2,
+        "why": "Safe for quality, but the plant sits idle and you lose six months of proving it."
+      },
+      {
+        "text": "Share the results, let customers choose, and swap lots free.",
+        "margin": 0,
+        "trust": 2,
+        "why": "Openness turns a quality dip into proof that your brand backs its products. Most customers will likely accept nearby gloves with that promise."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D11-03",
+    "role": "distributor",
+    "play": "D11",
+    "year": 2032,
+    "trend": 17,
+    "title": "A shorter gas cycle to keep up",
+    "situation": "A contract sterilizer using ethylene oxide (a gas widely used to sterilize disposables) is short of capacity. It proposes cutting the aeration time (the period that lets leftover gas leave the product) on your own-brand kits to keep output up. Its engineer admits residue might exceed limits on some loads.",
+    "options": [
+      {
+        "text": "Keep the validated cycle and buy time at a second sterilizer.",
+        "margin": -1,
+        "trust": 2,
+        "why": "Customers feel the shortage and know your kits are safe. Paying for backup capacity is the price of owning a brand."
+      },
+      {
+        "text": "Accept the shorter cycle to keep kits flowing.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Gas residue on products that touch patients is a safety risk. A recall and the headlines would cost far more than a month of short supply."
+      },
+      {
+        "text": "Accept the shorter cycle only on kits for low-risk procedures.",
+        "margin": 1,
+        "trust": -2,
+        "why": "Low risk procedures still put the product on patients' skin and tissue. An unsafe shortcut does not become safe by picking where it goes."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D11-04",
+    "role": "distributor",
+    "play": "D11",
+    "year": 2032,
+    "trend": 16,
+    "title": "Leak complaints before quarter close",
+    "situation": "Complaints of leaks are rising on your own-brand IV extension sets (short tubes between the IV bag line and the patient). Your public company closes its quarter in two weeks, and a field action (pulling or fixing product in use) would cut earnings. The regulator expects reports on such problems within set deadlines.",
+    "options": [
+      {
+        "text": "Wait until after the quarter closes to file and act.",
+        "margin": 1,
+        "trust": -2,
+        "why": "Delaying a required safety report breaks the law and leaves leaking sets in use. Investors punish a cover-up far harder than a recall."
+      },
+      {
+        "text": "File now and start the field action.",
+        "margin": -1,
+        "trust": 2,
+        "why": "Earnings take a hit, and customers see you act on safety at your own expense. That is the reputation an own-brand business depends on."
+      },
+      {
+        "text": "Investigate quietly for another month before deciding.",
+        "margin": 0,
+        "trust": -1,
+        "why": "It sounds careful, but the deadlines run while you study, and the sets stay on patients."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D12-01",
+    "role": "distributor",
+    "play": "D12",
+    "year": 2032,
+    "trend": 1,
+    "title": "Late cancellations strand case kits",
+    "situation": "You build case-cart kits (all the supplies for one operation, packed together) for a group of surgery centers the night before each case. About one case in ten is cancelled the morning of surgery, and the opened kits come back for a costly rebuild that the contract does not price. Finance wants to bill each returned kit at full kit price.",
+    "options": [
+      {
+        "text": "Bill every returned kit at full price, since the centers cancelled the cases.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Charging full price for a kit you mostly restock is a penalty the contract never mentions. The centers' owners will treat it as a reason to rebid."
+      },
+      {
+        "text": "Absorb the rebuilds and say nothing.",
+        "margin": -1,
+        "trust": 1,
+        "why": "The centers stay happy, but the cost grows with every center you add and the habit never changes."
+      },
+      {
+        "text": "Write a cancellation cutoff into the contract, with kits cancelled after it billed at your rebuild cost plus your normal margin.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The centers control their schedules, so a cutoff with a fee they agree to puts the rebuild cost where it starts. They would prefer no fee, but the rule is clear and avoidable."
+      },
+      {
+        "text": "Agree a cancellation cutoff and rebuild late-cancelled kits at your own cost while the centers adjust.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The centers appreciate the grace period, but you keep paying for rebuilds caused by their schedules with no date for it to end."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D12-02",
+    "role": "distributor",
+    "play": "D12",
+    "year": 2032,
+    "trend": 3,
+    "title": "Rural home patients cost the most",
+    "situation": "In a system's hospital at home program (acute care given in the patient's own house), deliveries to rural patients cost you four times what town deliveries do. The contract prices every delivery the same. Your route planner suggests declaring some far zip codes outside the service area at the next schedule update.",
+    "options": [
+      {
+        "text": "Keep daily rural runs at a loss without raising it.",
+        "margin": -1,
+        "trust": 1,
+        "why": "Patients are covered, but the account slides into a loss and the program becomes one you resent."
+      },
+      {
+        "text": "Show the system your rural cost per stop and propose a rural delivery rate at the next contract update.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The contract priced every stop alike before anyone knew what rural stops would cost, and an open rate change lets the system decide how to serve those patients. It will not welcome a higher bill."
+      },
+      {
+        "text": "Design a weekly rural kit schedule with the system's nurses.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The nurses like the plan, but under per-delivery pricing fewer runs also mean less revenue, and the contract still prices rural stops like town ones."
+      },
+      {
+        "text": "Drop the far zip codes at the schedule update, where the change is buried in a long route list.",
+        "margin": 2,
+        "trust": -2,
+        "why": "Rural patients lose a service the system promised them, and it learns from a missed delivery. You turn a cost talk into a breach."
+      }
+    ]
+  },
+  {
+    "id": "2032-distributor-D12-03",
+    "role": "distributor",
+    "play": "D12",
+    "year": 2032,
+    "trend": 17,
+    "title": "Reusable totes that never come back",
+    "situation": "You switched to reusable delivery totes to cut cardboard waste and cost, and the system advertised it in its sustainability report. One hospital returns only half its totes, and replacing them wipes out the saving on that account. Your contract has no tote clause.",
+    "options": [
+      {
+        "text": "Agree a return point and a lost-tote charge going forward.",
+        "margin": 2,
+        "trust": 1,
+        "why": "The totes are your property, a charge agreed going forward is fair, and a return point makes it easy to avoid. The hospital will feel nagged about totes for a while."
+      },
+      {
+        "text": "Have a driver collect totes from the units each week at your own cost.",
+        "margin": 0,
+        "trust": 2,
+        "why": "The hospital keeps its sustainability story with no effort, but you pay for a weekly collection run to fix a habit that is its to change."
+      },
+      {
+        "text": "Add a tote replacement charge to its invoices without notice, since the totes are your property.",
+        "margin": 1,
+        "trust": -2,
+        "why": "A fee the contract never mentions lands on a hospital that thought this was a joint green project. It reads as a penalty for being your partner."
+      }
+    ]
+  }
+]

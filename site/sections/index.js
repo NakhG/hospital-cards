@@ -22,6 +22,7 @@ import equipment from "./equipment.js";
 import spending from "./spending.js";
 import dollar from "./dollar.js";
 import playbook from "./playbook.js";
+import game from "./game.js";
 
 // Sections with nav: null have no header link; they are reached from another page.
 export default [
@@ -31,6 +32,7 @@ export default [
   buyers,
   makers,
   dollar,
+  game,
   build,
   brief,
   memo,
