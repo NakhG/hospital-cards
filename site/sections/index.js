@@ -1,7 +1,7 @@
 // Section registry. Each domain adds one import and one entry here and a module beside it.
 // A section module exports default: { path, nav, render(app, params) }.
 //   path    first hash segment it owns, e.g. "transplant" for #/transplant/...
-//   nav     label for the header link
+//   nav     unused now; the header menus and page links come from site/nav.js (add every new page there)
 //   render  draws into the <main> element; params are the remaining hash segments
 // Hospital cards (#/<provider number>) and the home page live in app.js.
 import inputs from "./inputs.js";
@@ -23,7 +23,7 @@ import spending from "./spending.js";
 import dollar from "./dollar.js";
 import playbook from "./playbook.js";
 
-// Sections with nav: null have no header link; they are reached from another page.
+// Header menus, the topic line and previous/next links are defined in site/nav.js.
 export default [
   inputs,
   hospitals,

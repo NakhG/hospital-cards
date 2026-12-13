@@ -1,5 +1,6 @@
 // Hospital Supply Spending. Plain ES modules, no build step. Reads the JSON written by export/export_*.py.
 import { $, el, getJSON, titleCase, css, money, unitMoney, pct, signedPct, charts, chart, disposeCharts, scenario, orgName, setScenario, minus, labelWidth, entity340b } from "./lib.js";
+import { renderNav as siteNav, decorate } from "./nav.js";
 import sections from "./sections/index.js";
 import { loadSqueeze, sliders, PRESSURES } from "./sections/squeeze-ui.js";
 import { verdict, VERDICTS, operators, byOwnership } from "./sections/squeeze-math.js";
@@ -774,14 +775,19 @@ function route() {
   disposeCharts();
   const [, first, ...rest] = location.hash.split("/");
   const section = sections.find((x) => x.path === first);
-  if (section) { view.ccn = null; section.render($("#app"), rest); window.scrollTo({ top: 0 }); return; }
+  if (section) {
+    view.ccn = null; window.scrollTo({ top: 0 });
+    const hash = location.hash;
+    Promise.resolve(section.render($("#app"), rest)).then(() => { if (location.hash === hash) decorate($("#app"), hash); });
+    return;
+  }
   if (first) renderCard(first, rest[0]); else { view.ccn = null; renderHome(); }
 }
 
 function renderNav() {
   const nav = $("#nav");
   if (!nav) return;
-  nav.replaceChildren(...sections.filter((x) => x.nav).map((x) => el("a", { href: `#/${x.path}` }, x.nav)));
+  siteNav(nav);
 }
 
 async function start() {
