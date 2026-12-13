@@ -27,7 +27,7 @@ Before stating a finding from a new metric, print its distribution (p1, p5, p25,
 
 ## State files
 - `DATA_QUIRKS.md` (public): traps already found. Add to it whenever a new one turns up.
-- `DECISIONS.md` (public): what was excluded or withdrawn, and why.
+- `DECISIONS.md` (private, in `.git/info/exclude`): what was excluded or withdrawn, and why. The site is a showcase, not a working doc: never surface withdrawn findings or process logs on it or in the public repo.
 - `THESIS_LOG.md` (private, in `.git/info/exclude`): active hypotheses, confidence, falsifiers.
 - `FIX_LIST.md` (private): the December 2026 review and its fixes.
 

@@ -51,6 +51,7 @@ export async function renderAblation(app, switcher) {
   const d = await getJSON("data/dollar/ablation.json");
   const s = d.series[d.code], f0 = s[0], f1 = s[s.length - 1], ch = d.change, mi = d.mirror, L = d.lag, P = d.patient;
   const t0 = d.trend[0], t1 = d.trend[d.trend.length - 1];
+  const prev = s[s.length - 2], gap = L.cost_2025 - L.paid_2025, jump = f1.rate - prev.rate;
   const link = (k, txt = "Source") => el("a", { href: d.sources[k].url, target: "_blank", rel: "noopener" }, txt);
   const split = el("div", { class: "fd-split", role: "img", "aria-label": "Medicare's ablation rate and CMS's device share of it, by rule year" });
   const lag = el("div", { class: "fd-lag", role: "img", "aria-label": "Hospitals' 2025 cost for an ablation against Medicare's 2025 and 2027 rates" });
@@ -58,9 +59,13 @@ export async function renderAblation(app, switcher) {
     switcher,
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, `Follow the dollar · ${d.as_of}`),
-      el("h1", {}, `One heart ablation: devices went from ${pct(f0.pct)} to ${pct(f1.pct)} of Medicare's rate, and in 2025 hospitals' cost ran ${pct(L.ratio - 1)} above Medicare's rate`),
-      el("p", { class: "deck" }, `Catheter ablation treats atrial fibrillation, the most common irregular heartbeat, by scarring the heart tissue that sets it off. Medicare pays a hospital one bundled rate for an outpatient ablation, ${usd(f1.rate)} in 2027. CMS also publishes how much of each rate it counts as device cost. For this procedure that share rose ${pts(ch.share_pts)} in four years; for the typical device-heavy procedure it barely moved.`),
-      el("p", { class: "use" }, el("strong", {}, "Use this to "), "see where a fast-growing procedure's money goes, and why an ablation program's margin has run on its device contracts while Medicare's rate catches up.")),
+      el("h1", {}, `Heart ablation: in 2025 hospitals spent about ${usd(Math.round(gap / 100) * 100)} more per case than Medicare paid them. In 2027 Medicare's rate jumps ${pct(jump / prev.rate)} to catch up.`),
+      el("p", { class: "deck" }, `Catheter ablation is the main procedure for atrial fibrillation, the most common irregular heartbeat and a leading cause of stroke. Outpatient heart ablations for traditional Medicare patients doubled from ${t0.year} to ${t1.year}. Over the same years the devices used in each case (ablation, mapping and imaging catheters) went from ${pct(f0.pct)} to ${pct(f1.pct)} of what Medicare pays. Medicare sets each year's rate from claims two years old, so hospitals carried that cost first.`),
+      el("p", { class: "use" }, el("strong", {}, "Why it matters")),
+      el("ul", { class: "fd-out" },
+        el("li", {}, el("strong", {}, "Hospitals: "), `the 2027 rate, ${usd(f1.rate)}, is about ${usd(Math.round(jump / 100) * 100)} more per case than 2026's. Ablation programs that ran thin on Medicare cases in 2025 get a raise, and their device contracts decide how much of it they keep.`),
+        el("li", {}, el("strong", {}, "Device makers: "), `more than half of every Medicare ablation dollar is now device cost, and Medicare's rate follows device prices up, two years late.`),
+        el("li", {}, el("strong", {}, "Patients: "), `the copayment for one ablation is capped at ${usd(P.copay_cap)}, whatever the devices cost.`))),
     el("div", { class: "ab-tiles" },
       el("div", { class: "ab-tile" }, el("strong", {}, `+${pts(ch.share_pts)}`), el("span", {}, "device share of the rate, 2023 to 2027 rule"), el("em", {}, `typical device-heavy procedure: +${pts(mi.median_pts)}`)),
       el("div", { class: "ab-tile" }, el("strong", {}, `+${pct(L.ratio - 1)}`), el("span", {}, "ablation payment group's 2025 cost above its 2025 rate"), el("em", {}, `typical payment group: +${pct(L.median_ratio - 1)}`)),
