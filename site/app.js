@@ -192,14 +192,14 @@ async function renderHome() {
   const stories = [];
   if (AB) {
     const s = AB.series[AB.code], prev = s[s.length - 2], last = s[s.length - 1];
-    stories.push(story("#/dollar/ablation", r100(AB.lag.cost_2025 - AB.lag.paid_2025), "more per heart ablation than Medicare paid hospitals in 2025, by CMS's own cost estimate", `Medicare's 2027 rate jumps ${pct((last.rate - prev.rate) / prev.rate, 0)} to catch up →`));
+    stories.push(story("#/dollar/ablation", r100(AB.lag.cost_2025 - AB.lag.paid_2025), "more than Medicare's 2025 rate per case in the heart ablation payment group, by CMS's own cost estimate (a typical group ran 10% over; this one 22%)", `Medicare's 2027 rate jumps ${pct((last.rate - prev.rate) / prev.rate, 0)} to catch up →`));
   }
   if (JT) {
     const op = JT.settings[1], asc = JT.settings[2];
-    stories.push(story("#/dollar/joint", r100(asc.rest), `left of Medicare's knee replacement payment to a surgery center after CMS's implant allowance, against ${r100(op.rest)} at a hospital outpatient department`, "Why implant prices decide surgery-center joint programs →"));
+    stories.push(story("#/dollar/joint", r100(asc.rest), `left of Medicare's knee replacement payment to a surgery center after the part CMS counts as implant cost, against ${r100(op.rest)} at a hospital outpatient department`, "Why implant prices decide surgery-center joint programs →"));
   }
-  if (KT) stories.push(story("#/dollar", r100(KT.choice2027.stay_loss), "less per Medicare dose of Keytruda, the cancer immunotherapy, for a 340B hospital that changes nothing in 2027", "What the hospital, Merck and the patient do next →"));
-  const cred = ARC ? el("p", { class: "muted small cred" }, `Built from ${ARC.sources.files_in_used_folders} federal data files through ${ARC.counts.models} dbt models. ${ARC.build.tests.passed} of ${ARC.counts.tests} data tests pass and ${ARC.build.tests.warned} are set to warn; rebuilt ${ARC.generated}. `, el("a", { href: "#/build" }, "How it's built →")) : null;
+  if (KT) stories.push(story("#/dollar", r100(KT.choice2027.stay_loss), "less paid per traditional Medicare dose of Keytruda, the cancer immunotherapy, to a 340B hospital that changes nothing in 2027", "What the hospital, Merck and the patient do next →"));
+  const cred = ARC ? el("p", { class: "muted small cred" }, `Built from ${ARC.sources.files_in_used_folders} federal data files through ${ARC.counts.models} dbt models. ${ARC.build.tests.passed} of ${ARC.counts.tests} data tests pass and ${ARC.build.tests.warned} raise warnings; rebuilt ${ARC.generated}. `, el("a", { href: "#/build" }, "How it's built →")) : null;
   $("#app").replaceChildren(
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Public Medicare data · for hospital supply leaders, device investors and data teams"),

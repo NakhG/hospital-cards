@@ -137,7 +137,7 @@ def scenario(sid, label, allowed, buy, buy_note, medicare=True, note=None, year=
         med_full = allowed - pat
         med = med_full * (1 - SEQ)
         inflow = [dict(id="medicare", label="Medicare", value=r2(med), tier="measured", src="seq"),
-                  dict(id="patient", label="Patient or supplemental plan (20%, capped at $1,736)" if pat >= COINS_CAP else "Patient or supplemental plan (20%)", value=r2(pat), tier="measured", src="cap" if pat >= COINS_CAP else "coins")]
+                  dict(id="patient", label="Patient or supplemental plan (20%, capped at the inpatient deductible)" if pat >= COINS_CAP else "Patient or supplemental plan (20%)", value=r2(pat), tier="measured", src="cap" if pat >= COINS_CAP else "coins")]
         withheld = r2(med_full - med)
     else:
         inflow = [dict(id="insurer", label="Insurer and patient (posted rate)", value=r2(allowed), tier="measured", src="hpt")]
