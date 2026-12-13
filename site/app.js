@@ -196,10 +196,10 @@ async function renderHome() {
   }
   if (JT) {
     const op = JT.settings[1], asc = JT.settings[2];
-    stories.push(story("#/dollar/joint", r100(asc.rest), `left from Medicare's knee replacement payment to a surgery center after the implant, against ${r100(op.rest)} at a hospital outpatient department`, "Why implant prices decide surgery-center joint programs →"));
+    stories.push(story("#/dollar/joint", r100(asc.rest), `left of Medicare's knee replacement payment to a surgery center after CMS's implant allowance, against ${r100(op.rest)} at a hospital outpatient department`, "Why implant prices decide surgery-center joint programs →"));
   }
-  if (KT) stories.push(story("#/dollar", `−${r100(KT.choice2027.stay_loss)}`, "per Medicare dose of Keytruda for a 340B hospital that changes nothing in 2027", "What the hospital, Merck and the patient do next →"));
-  const cred = ARC ? el("p", { class: "muted small cred" }, `Built from ${ARC.sources.files_logged} federal source files, ${ARC.counts.models} dbt models and ${ARC.counts.tests} data tests (${ARC.build.tests.passed} passing, ${ARC.build.tests.failed} failing), rebuilt ${ARC.generated}. `, el("a", { href: "#/build" }, "How it's built →")) : null;
+  if (KT) stories.push(story("#/dollar", r100(KT.choice2027.stay_loss), "less per Medicare dose of Keytruda, the cancer immunotherapy, for a 340B hospital that changes nothing in 2027", "What the hospital, Merck and the patient do next →"));
+  const cred = ARC ? el("p", { class: "muted small cred" }, `Built from ${ARC.sources.files_in_used_folders} federal data files through ${ARC.counts.models} dbt models. ${ARC.build.tests.passed} of ${ARC.counts.tests} data tests pass and ${ARC.build.tests.warned} are set to warn; rebuilt ${ARC.generated}. `, el("a", { href: "#/build" }, "How it's built →")) : null;
   $("#app").replaceChildren(
     el("section", { class: "intro" },
       el("p", { class: "eyebrow" }, "Public Medicare data · for hospital supply leaders, device investors and data teams"),
@@ -224,7 +224,7 @@ async function renderHome() {
     el("h2", {}, "Tools and method"),
     el("div", { class: "findings home" },
       row("#/hospitals", "Hospitals", `One year of a Medicaid cut, supply and drug prices rising faster than revenue, and Medicare's 2027 outpatient rule would push ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals now above zero on total margin below it, ${H.thin_cash} of them with under 90 days of cash. The Medicaid cut does most of it. The chart: how the count grows as prices rise from 0% to 20%.`, miniCurve, "Which hospitals would a Medicaid cut push into losses?"),
-      row("#/build", "How it's built", "One pipeline from 70 federal files to every number here, with a probe behind each claim, and a design for running the same architecture on a health system's own supply chain data.", null, "Can the numbers be trusted?")),
+      row("#/build", "How it's built", `One pipeline from ${ARC ? ARC.sources.files_in_used_folders : "the"} federal data files to every number here, with a probe behind each claim, and a design for running the same architecture on a health system's own supply chain data.`, null, "Can the numbers be trusted?")),
     el("p", { class: "muted small" }, "Dollar figures built from claims cover traditional (fee-for-service) Medicare patients, so the market behind each one is larger. Cost-report figures cover every patient, as hospitals filed them. Gaps mark places to look."));
   requestAnimationFrame(() => minis.forEach(([box, draw]) => draw(box)));
 }

@@ -1,6 +1,6 @@
 """Supply-chain probes: linen, blood, organ acquisition.
 
-Reproduces the figures quoted in SCOPING.md. Read-only.
+Reproduces the published supply figures. Read-only.
 
     python probes/supply_probes.py
 

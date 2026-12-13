@@ -40,6 +40,7 @@ ROWS = DATA / "raw" / "hpt" / "drug_markup_rows.csv"
 WAC_DOSE = 12517.44           # Merck list price per 200 mg dose every 3 weeks, keytruda.com, "current as of September 2026"
 COINS = 0.20                  # Medicare Part B coinsurance
 SEQ = 0.02                    # sequestration: cuts Medicare's share, not the patient's
+COINS_CAP = 1736.0            # OPPS caps coinsurance per service line at the inpatient deductible (Addendum B notes, CY2026-2027)
 R340_2027 = -0.28             # 340B-acquired drugs from January 2027, CY2027 OPPS final rule
 SURVEY_340B = -0.334          # CMS 2026 acquisition cost survey, 340B drugs, aggregate margin to ASP (all drugs)
 SURVEY_NON = 0.027            # same survey, drugs bought outside 340B (reference only)
@@ -52,6 +53,7 @@ SRC = {
     "asp": ("CMS, Medicare Part B drug payment limit files (October 2026)", "https://www.cms.gov/medicare/payment/part-b-drugs/asp-pricing-files"),
     "asp6": ("CMS, average sales price: Part B payment limit is ASP plus 6%", "https://www.cms.gov/medicare/payment/fee-for-service-providers/part-b-drugs/average-drug-sales-price"),
     "coins": ("Medicare.gov, Part B costs: usually 20% coinsurance after the deductible", "https://www.medicare.gov/basics/costs/medicare-costs"),
+    "cap": ("CMS, CY2027 outpatient final rule Addendum B: copayment for one service capped at the inpatient deductible of $1,736", "https://www.cms.gov/medicare/payment/prospective-payment-systems/hospital-outpatient/regulations-notices"),
     "seq": ("American College of Physicians, how the 2% sequestration cut applies (Medicare's share only)", "https://www.acponline.org/running_practice/payment_coding/medicare/sequestration_rules_medicare.htm"),
     "rule2027": ("CMS, CY2027 outpatient payment final rule fact sheet (November 4, 2026)",
                  "https://www.cms.gov/newsroom/fact-sheets/calendar-year-2027-hospital-outpatient-prospective-payment-system-opps-ambulatory-surgical-center-0"),
@@ -131,11 +133,11 @@ def r2(x):
 def scenario(sid, label, allowed, buy, buy_note, medicare=True, note=None, year=2026, allowed_range=None, via="wholesaler"):
     """One dose, one payer. buy is (low, high): what the hospital pays for the drug."""
     if medicare:
-        pat = allowed * COINS
+        pat = min(allowed * COINS, COINS_CAP)
         med_full = allowed - pat
         med = med_full * (1 - SEQ)
         inflow = [dict(id="medicare", label="Medicare", value=r2(med), tier="measured", src="seq"),
-                  dict(id="patient", label="Patient or supplemental plan (20%)", value=r2(pat), tier="measured", src="coins")]
+                  dict(id="patient", label="Patient or supplemental plan (20%, capped at $1,736)" if pat >= COINS_CAP else "Patient or supplemental plan (20%)", value=r2(pat), tier="measured", src="cap" if pat >= COINS_CAP else "coins")]
         withheld = r2(med_full - med)
     else:
         inflow = [dict(id="insurer", label="Insurer and patient (posted rate)", value=r2(allowed), tier="measured", src="hpt")]
