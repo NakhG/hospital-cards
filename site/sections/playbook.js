@@ -77,6 +77,7 @@ export default {
         el("li", {}, link("#/dollar/joint", "Knee replacement"), " and ", link("#/dollar/ablation", "heart ablation"), ": what Medicare assumes the devices cost, the public reference for the fall comparison."),
         el("li", {}, link("#/bundles", "Implants inside Medicare's surgical bundles"), ": implant dollars inside episodes that Medicare now holds hospitals to a target price for. Implant cost moves the hospital's margin, not its bundle settlement."),
         el("li", {}, link("#/inputs", "Supplies and services"), ": hospitals that spend most on supplies for the patients they treat, two years running.")),
-      el("p", { class: "muted small" }, "Contract prices, rebates and surgeon-level choices are not public. They come from a hospital's own invoices, contracts and case-costing system, which is where this routine runs.")));
+      el("p", { class: "muted small" }, "Contract prices, rebates and surgeon-level choices are not public. They come from a hospital's own invoices, contracts and case-costing system, which is where this routine runs."),
+      el("p", {}, el("a", { href: "https://nakhg.github.io/supply-chain-game/", target: "_blank", rel: "noopener" }, "Play the routine as a game, from the hospital's, the purchasing group's or the distributor's side →"))));
   },
 };
