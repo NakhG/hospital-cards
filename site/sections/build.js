@@ -161,7 +161,6 @@ export default {
       el("ul", { class: "ab-quirks" }, ...a.quirks.map((q) => el("li", {}, q))),
       el("h2", {}, "Rules that keep the numbers honest"),
       el("ul", { class: "rules" }, ...RULES.map((r) => el("li", {}, r))),
-      el("p", { class: "muted small" }, "The settled rules, one per decision, are in HANDOFF.md; each finding's numbers and the probe behind it are in SCOPING.md."),
       el("h2", {}, "With a health system's own data: a design"),
       el("p", { class: "notice small" }, "Not built. Public data stops at what each hospital spends per line of its cost report. This is what the same architecture would do with item-level data, layer by layer, and which piece of the public build each layer extends."),
       chain([["Item-level data", "POs, invoices, contracts, stock, cases"], ["One metric layer", "governed definitions"], ["Nightly monitoring", "peer bands, leakage, shortages"],

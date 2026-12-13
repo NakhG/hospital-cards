@@ -106,6 +106,7 @@ async function renderHome() {
     getJSON("data/buyers/summary.json"), getJSON("data/buyers/sales.json"),
     getJSON("data/transplant/insights.json").catch(() => null), getJSON("data/devices/insights.json").catch(() => null), getJSON("data/benchmark.json"),
     opt("data/inputs/site_of_care.json"), opt("data/inputs/bundle_implants.json"), opt("data/inputs/equipment.json"), opt("data/implants.json"), opt("data/drugs/pricing_power.json"), opt("data/inputs/spending_mix.json")]);
+  const [AB, JT, KT, ARC] = await Promise.all(["data/dollar/ablation.json", "data/dollar/joint.json", "data/dollar/keytruda.json", "data/architecture.json"].map(opt));
   const BM = bench.summary;
   if (token !== homeToken || location.hash.split("/")[1]) return;
   const { summary } = sq;
@@ -179,17 +180,33 @@ async function renderHome() {
     const P = EQ.panel, a = P[0], b = P[P.length - 1];
     found.push(["#/equipment", "Equipment buying", `Across ${EQ.panel_n.toLocaleString()} hospitals reporting every year, equipment purchases rose ${pr(b.purchases / a.purchases - 1)} from 2011 to 2024 while operating expense rose ${pr(b.opex / a.opex - 1)}, in current dollars, so equipment fell from ${(a.share * 100).toFixed(1)}% to ${(b.share * 100).toFixed(1)}% of spending. Last year's margin moves purchases only slightly.`]);
   }
-  if (MIX) found.push(["#/spending", "Where hospital spending went", `Drugs rose from ${(MIX.main.drugs.share_a * 100).toFixed(1)}% to ${(MIX.main.drugs.share_b * 100).toFixed(1)}% of hospital operating expense from 2011 to 2024, the largest gain of any input we can name, with ${pr(MIX.drug_top_tenth)} of the increase at one hospital in ten. Salaries, benefits and depreciation lost share; supplies charged to patients held theirs.`]);
-  if (IMP) found.push(["#/implants", "Implant cost inside health systems", `About ${money(IMP.summary.above_system_best, 0)} a year of hospitals' implant cost for Medicare patients sits above each health system's own best quarter, and hospitals keep their place from year to year.`]);
-  found.push(["#/systems", "Scale in purchasing", "Hospitals in nonprofit systems spanning five or more states report about 9% lower operating cost per adjusted discharge than those in single-state nonprofit systems, and the gap is wider on supplies and drugs. An association, not proof that scale causes it."]);
-  found.push(["#/inputs", "Supplies, drugs and services", `${BM.supply_flags} hospitals spent the most on supplies for the patients and services they have, two years running. Hospitals that contracted out housekeeping saw its cost rise about 4% more than peers did.`]);
+  if (MIX) found.push(["#/spending", "Where hospital spending went", `Drugs rose from ${(MIX.main.drugs.share_a * 100).toFixed(1)}% to ${(MIX.main.drugs.share_b * 100).toFixed(1)}% of hospital operating expense from 2011 to 2024, the largest gain of any named input, with ${pr(MIX.drug_top_tenth)} of the increase at one hospital in ten. Only the unnamed remainder (purchased services, IT, insurance and other costs) gained more. Salaries, benefits and depreciation lost share; supplies charged to patients held theirs.`]);
+  if (IMP) found.push(["#/implants", "Implant cost inside health systems", `Up to ${money(IMP.summary.above_system_best, 0)} a year of traditional Medicare implant cost sits above what the lowest-cost quarter of hospitals in the same system already reach, and the same hospitals sit high year after year.`]);
+  found.push(["#/systems", "Multi-state nonprofit systems", "Hospitals in nonprofit systems spanning five or more states report about 9% lower operating cost per adjusted discharge than similar hospitals in single-state nonprofit systems, and about 13% lower clinical cost other than salaries. Linked with lower cost; scale may not be the cause."]);
+  found.push(["#/inputs", "Supplies, drugs and services", `${BM.supply_flags} hospitals were in the costliest quarter on supplies for the patients and services they have, in both 2023 and 2024. Hospitals that contracted out housekeeping saw its cost rise about 4% more than peers did.`]);
   const findingRow = ([href, page, text]) => el("a", { class: "finding homerow", href }, el("p", { class: "eyebrow" }, page), el("p", {}, text));
+  // Follow the dollar: one number per story, each a link.
+  const usd = (v) => "$" + Math.round(v).toLocaleString("en-US");
+  const r100 = (v) => usd(Math.round(v / 100) * 100);
+  const story = (href, big, line, more) => el("a", { class: "ab-tile story", href }, el("strong", {}, big), el("span", {}, line), el("em", {}, more));
+  const stories = [];
+  if (AB) {
+    const s = AB.series[AB.code], prev = s[s.length - 2], last = s[s.length - 1];
+    stories.push(story("#/dollar/ablation", r100(AB.lag.cost_2025 - AB.lag.paid_2025), "more per heart ablation than Medicare paid hospitals in 2025, by CMS's own cost estimate", `Medicare's 2027 rate jumps ${pct((last.rate - prev.rate) / prev.rate, 0)} to catch up →`));
+  }
+  if (JT) {
+    const op = JT.settings[1], asc = JT.settings[2];
+    stories.push(story("#/dollar/joint", r100(asc.rest), `left from Medicare's knee replacement payment to a surgery center after the implant, against ${r100(op.rest)} at a hospital outpatient department`, "Why implant prices decide surgery-center joint programs →"));
+  }
+  if (KT) stories.push(story("#/dollar", `−${r100(KT.choice2027.stay_loss)}`, "per Medicare dose of Keytruda for a 340B hospital that changes nothing in 2027", "What the hospital, Merck and the patient do next →"));
+  const cred = ARC ? el("p", { class: "muted small cred" }, `Built from ${ARC.sources.files_logged} federal source files, ${ARC.counts.models} dbt models and ${ARC.counts.tests} data tests (${ARC.build.tests.passed} passing, ${ARC.build.tests.failed} failing), rebuilt ${ARC.generated}. `, el("a", { href: "#/build" }, "How it's built →")) : null;
   $("#app").replaceChildren(
     el("section", { class: "intro" },
-      el("p", { class: "eyebrow" }, "Hospital input spending, from public Medicare data · for investors and supply leaders"),
-      el("h1", {}, "Where hospital money for implants, supplies, drugs and equipment is moving, and why"),
-      el("p", { class: "deck" }, "Each finding below was tested against rules written before the results were seen, then checked by a methods reviewer and a supply chain practitioner."),
-      el("p", { class: "muted small" }, "Dollar figures built from claims cover traditional (fee-for-service) Medicare patients, so the market behind each one is larger. Cost-report figures, such as equipment and supplies, cover every patient.")),
+      el("p", { class: "eyebrow" }, "Public Medicare data · for hospital supply leaders, device investors and data teams"),
+      el("h1", {}, "Where hospital money for implants, supplies and equipment goes, one procedure at a time")),
+    stories.length ? el("h2", {}, "Follow the dollar") : null,
+    stories.length ? el("div", { class: "ab-tiles stories" }, ...stories) : null,
+    cred,
     el("h2", {}, "Findings"),
     el("div", { class: "findings home" }, ...found.map(findingRow)),
     el("section", { class: "intro" },
@@ -208,7 +225,7 @@ async function renderHome() {
     el("div", { class: "findings home" },
       row("#/hospitals", "Hospitals", `One year of a Medicaid cut, supply and drug prices rising faster than revenue, and Medicare's 2027 outpatient rule would push ${H.turn_negative} of ${H.positive_before.toLocaleString()} hospitals now above zero on total margin below it, ${H.thin_cash} of them with under 90 days of cash. The Medicaid cut does most of it. The chart: how the count grows as prices rise from 0% to 20%.`, miniCurve, "Which hospitals would a Medicaid cut push into losses?"),
       row("#/build", "How it's built", "One pipeline from 70 federal files to every number here, with a probe behind each claim, and a design for running the same architecture on a health system's own supply chain data.", null, "Can the numbers be trusted?")),
-    el("p", { class: "muted small" }, "Every figure is as hospitals filed it. Gaps are where to look, not proof of waste."));
+    el("p", { class: "muted small" }, "Dollar figures built from claims cover traditional (fee-for-service) Medicare patients, so the market behind each one is larger. Cost-report figures cover every patient, as hospitals filed them. Gaps mark places to look."));
   requestAnimationFrame(() => minis.forEach(([box, draw]) => draw(box)));
 }
 

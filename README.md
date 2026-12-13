@@ -55,12 +55,12 @@ The same architecture, designed for item-level data (not built): purchase orders
 | `dbt/` | Models, tests and seeds (cost report cell map, parent companies with sources, scenario assumptions) |
 | `metrics/` | Card metric definitions in Apache Ossie format and the compiler |
 | `export/` | The benchmark engine and the scripts that write the JSON the site reads |
-| `probes/` | Analysis scripts behind each finding, written up in `SCOPING.md` |
+| `probes/` | Analysis scripts behind each finding |
 | `site/` | The static site |
 | `build.sh` | Metric check, dbt build and every export in one command |
 | `scripts/publish_pages.sh` | Publishes `site/` with its data to the `gh-pages` branch |
 
-`SCOPING.md` holds the findings with their numbers, `HANDOFF.md` the settled methodological rules, and `SITE_SUMMARY.md` a page-by-page description of the site.
+`SITE_SUMMARY.md` describes the site page by page.
 
 ## Setup
 
