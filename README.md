@@ -4,6 +4,8 @@ What US hospitals spend on medical inputs and equipment (supplies and implants, 
 
 **Live site: https://nakhg.github.io/hospital-cards/**
 
+Companion game: [Supply Chain](https://nakhg.github.io/supply-chain-game/), where you play a health system, a GPO or a distributor.
+
 ## What it finds
 
 Each finding is tested by the probe named under it.
