@@ -764,3 +764,5 @@ h1 { text-wrap: balance; }
   h1, .memo h1, .intro h1 { font-size: 25px; line-height: 1.2; }
   h2 { font-size: 19px; scroll-margin-top: 12px; }
 }
+footer.site .foot-by { font-size: 12px; margin-top: 10px; }
+footer.site .foot-by a { color: inherit; }

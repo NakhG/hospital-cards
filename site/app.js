@@ -776,7 +776,8 @@ function renderFooter() {
   const cr = m.sources["hcris_hosp10/2024"] || {};
   $("#footer").replaceChildren(
     el("p", {}, "Sources: Medicare hospital cost reports (CMS form 2552-10); organ procurement organization cost reports (CMS form 216-94); Medicare inpatient discharges by hospital and DRG; the CMS Provider of Services file; the HRSA 340B covered entity export; FDA recall and device data. All public."),
-    el("p", {}, `Cost report data retrieved ${cr.retrieved || "n/a"}. Values are as filed and have not been audited or corrected here.`));
+    el("p", {}, `Cost report data retrieved ${cr.retrieved || "n/a"}. Values are as filed and have not been audited or corrected here.`),
+    el("p", { class: "foot-by" }, "Built by ", el("a", { href: "https://nakhg.github.io/" }, "George Nakhleh")));
 }
 
 // ----------------------------------------------------------------- start
