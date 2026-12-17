@@ -98,6 +98,20 @@ function lineage(a, node, readout, picker) {
   pick(null);
 }
 
+// The pitch: what the same architecture would do with a health system's own data.
+const DESIGN = () => el("section", { id: "design" },
+  el("h2", {}, "With a health system's own data: a design"),
+  el("p", { class: "muted small" }, "Not built. Public data stops at what each hospital spends per line of its cost report. This is what the same architecture would do with item-level data, layer by layer, and which piece of the public build each layer extends."),
+  chain([["Item-level data", "POs, invoices, contracts, stock, cases"], ["One metric layer", "governed definitions"], ["Nightly monitoring", "peer bands, leakage, shortages"],
+    ["Root cause agents", "read-only, fixed order of tests"], ["Deterministic re-check", "every number re-run"], ["A person decides", "category manager, CFO"]], true),
+  el("div", { class: "layers" }, ...LAYERS.map(([name, text, from]) => el("section", { class: "panel case" },
+    el("p", { class: "eyebrow" }, name),
+    el("p", {}, text),
+    el("p", { class: "muted small" }, "Extends: ", from)))),
+  el("p", {}, "The point of the design is the order of trust. Deterministic pipelines and tests establish the facts, monitoring decides where to look, agents do the open-ended work of explaining a change, and every claim an agent makes is checked by the same deterministic layer before a person acts on it."),
+  el("p", {}, "The tables the data layer needs, from ERP invoice lines to Epic's implant log and distributor chargebacks, and the joins between them, are laid out with sample reports in ",
+    el("a", { href: "https://nakhg.github.io/supply-chain-game/#model", target: "_blank", rel: "noopener" }, "the companion game's data model"), "."));
+
 export default {
   path: "build",
   nav: "How it's built",
@@ -114,15 +128,19 @@ export default {
       el("section", { class: "intro" },
         el("p", { class: "eyebrow" }, `How it's built · last full build ${b.at.slice(0, 10)}`),
         el("h1", {}, "One pipeline from public files to every number on this site"),
-        el("p", { class: "use" }, el("strong", {}, "Use this to "), "judge whether the numbers here can be trusted, and what the same build would do with a health system's own data."),
+        el("p", { class: "use" }, el("strong", {}, "Use this to "), "judge whether the numbers here can be trusted, and see ",
+          el("a", { href: "#design", onclick: (e) => { e.preventDefault(); document.getElementById("design")?.scrollIntoView({ behavior: "smooth" }); } }, "what the same build would do with a health system's own data"), "."),
         el("p", { class: "deck" }, "The counts, test results and lineage graph on this page are read from the build's own records (dbt's manifest and test results, the metric definitions and the download log) each time the site is built. The explanations around them are written by hand. The code is in the ",
           el("a", { href: REPO, target: "_blank", rel: "noopener" }, "repository"), "."),
         el("p", { class: "byline" }, "Built by ", el("a", { href: "https://nakhg.github.io/", target: "_blank", rel: "noopener" }, "George Nakhleh"), ".")),
-      el("div", { class: "ab-tiles" },
-        tile(`${b.tests.passed} of ${k.tests}`, "data tests passed in the last build", `${b.tests.warned} more are set to warn, not fail, by design; ${a.coverage.tested} of ${a.coverage.tables} tables have a test`),
-        tile(String(k.models), "dbt models", `${k.by_layer.Staging} staging, ${k.by_layer.Intermediate} intermediate, ${k.by_layer.Marts} marts, plus ${k.seeds} seeds`),
-        tile(String(ossieMetrics), "metrics defined once in Ossie", `behind the hospital, device maker and transplant pages`),
-        tile(String(s.files_in_used_folders), "downloaded files logged and hashed", `${gb(s.bytes_in_used_folders)}, in ${s.raw_folders_used - s.raw_unlogged.length} of the ${s.raw_folders_used} source folders the pages use`)),
+      el("div", { class: "ab-tiles says" },
+        tile("Checked on every build", `${b.tests.passed} of ${k.tests} data tests passed in the last build`, `${b.tests.warned} more are set to warn, not fail, by design; ${a.coverage.tested} of ${a.coverage.tables} tables have a test`),
+        tile("Built in layers", `${k.models} dbt models: ${k.by_layer.Staging} staging, ${k.by_layer.Intermediate} intermediate, ${k.by_layer.Marts} marts`, `plus ${k.seeds} hand-kept lookup tables`),
+        tile("Each metric defined once", `${ossieMetrics} metrics written in Ossie and compiled to SQL`, "behind the hospital, device maker and transplant pages"),
+        tile("Downloads logged and hashed", `${s.files_in_used_folders} files, ${gb(s.bytes_in_used_folders)}`, `in ${s.raw_folders_used - s.raw_unlogged.length} of the ${s.raw_folders_used} source folders the pages use`)),
+      DESIGN(),
+      el("h2", {}, "The public half, built and tested"),
+      el("p", {}, "Everything below is running today on public CMS and FDA files."),
       el("h2", {}, "Trace a number back to its source"),
       picker, readout,
       el("p", { class: "muted small ab-swipe" }, "The graph is wider than the screen: swipe sideways to follow it."),
@@ -136,7 +154,7 @@ export default {
             not_null: "required fields are never blank", unique: "keys are unique, one row per hospital-year or item", accepted_values: "codes are from a known list",
             "custom check": "custom checks, such as cost lines adding to their subtotal" }[t] || t))),
           el("p", { class: "small" }, `${a.coverage.on_graph_tested} of the ${a.coverage.on_graph} tables in the graph have at least one test. Not yet tested: ${a.coverage.untested_on_graph.join(", ")}.`),
-          ...b.warns.map((w) => el("p", { class: "notice small" }, el("strong", {}, `Set to warn, ${w.message.match(/\d+/)[0]} rows: `), w.meaning || w.test))),
+          ...b.warns.map((w) => el("p", { class: "muted small" }, el("strong", {}, `Set to warn, ${w.message.match(/\d+/)[0]} rows: `), w.meaning || w.test))),
         el("section", { class: "panel" }, el("p", { class: "eyebrow" }, "Metrics layer (Apache Ossie)"),
           el("ul", { class: "ab-list" }, ...a.ossie.map((o) => el("li", {}, el("b", {}, String(o.metrics)), " ", el("code", {}, o.file), " → ", el("code", {}, o.dbt_model)))),
           el("p", { class: "small" }, "Each metric is written once in YAML, with its unit, plausible range and caveat, validated against the Ossie schema and compiled into a dbt model, so the definition and its SQL cannot drift apart."),
@@ -144,10 +162,10 @@ export default {
         el("section", { class: "panel" }, el("p", { class: "eyebrow" }, `${s.registry_entries} datasets in the source registry`),
           el("ul", { class: "ab-list" }, ...Object.entries(s.by_status).map(([t, n]) => el("li", {}, el("b", {}, String(n)), " ", {
             verified: "verified: downloaded, loaded and reconciled", loaded: "loaded, review not finished", located: "official address confirmed, file not yet opened", unverified: "believed to exist, address not confirmed" }[t] || t))),
-          s.raw_unlogged.length ? el("p", { class: "notice small" }, `Not yet in the download log: ${s.raw_unlogged.join(", ")} (${s.raw_unlogged.length} of ${s.raw_folders_used} raw folders the site uses).`) : null),
+          s.raw_unlogged.length ? el("p", { class: "muted small" }, `Not yet in the download log: ${s.raw_unlogged.join(", ")} (${s.raw_unlogged.length} of ${s.raw_folders_used} raw folders the site uses).`) : null),
         el("section", { class: "panel" }, el("p", { class: "eyebrow" }, `${k.exports} export scripts`),
           el("p", { class: "small" }, `Each writes the JSON for one part of the site. ${k.exports - bypass.length} read the warehouse; ${bypass.length} read raw files directly (${bypass.map((e) => e.script.split("/")[1].replace(/^export_|\.py$/g, "")).join(", ")}).`),
-          outside.length ? el("p", { class: "notice small" }, `${outside.length} site files come from analysis scripts run by hand, outside the build: ${outside.map((e) => e.outputs.join(", ")).join("; ")}.`) : null)),
+          outside.length ? el("p", { class: "muted small" }, `${outside.length} site files come from analysis scripts run by hand, outside the build: ${outside.map((e) => e.outputs.join(", ")).join("; ")}.`) : null)),
       el("h2", {}, "One metric, end to end"),
       el("p", {}, `How "${a.example.site ? a.example.site.label : a.example.metric}" on every hospital card is made. The definition is written once; everything after it is generated or checked.`),
       el("ol", { class: "ab-steps" },
@@ -161,16 +179,7 @@ export default {
         el("a", { href: `${REPO}/blob/main/DATA_QUIRKS.md`, target: "_blank", rel: "noopener" }, "DATA_QUIRKS.md"), `, ${a.quirks.length} sections:`),
       el("ul", { class: "ab-quirks" }, ...a.quirks.map((q) => el("li", {}, q))),
       el("h2", {}, "Rules that keep the numbers honest"),
-      el("ul", { class: "rules" }, ...RULES.map((r) => el("li", {}, r))),
-      el("h2", {}, "With a health system's own data: a design"),
-      el("p", { class: "notice small" }, "Not built. Public data stops at what each hospital spends per line of its cost report. This is what the same architecture would do with item-level data, layer by layer, and which piece of the public build each layer extends."),
-      chain([["Item-level data", "POs, invoices, contracts, stock, cases"], ["One metric layer", "governed definitions"], ["Nightly monitoring", "peer bands, leakage, shortages"],
-        ["Root cause agents", "read-only, fixed order of tests"], ["Deterministic re-check", "every number re-run"], ["A person decides", "category manager, CFO"]], true),
-      el("div", { class: "layers" }, ...LAYERS.map(([name, text, from]) => el("section", { class: "panel case" },
-        el("p", { class: "eyebrow" }, name),
-        el("p", {}, text),
-        el("p", { class: "muted small" }, "Extends: ", from)))),
-      el("p", {}, "The point of the design is the order of trust. Deterministic pipelines and tests establish the facts, monitoring decides where to look, agents do the open-ended work of explaining a change, and every claim an agent makes is checked by the same deterministic layer before a person acts on it."));
+      el("ul", { class: "rules" }, ...RULES.map((r) => el("li", {}, r))));
     lineage(a, graphNode, readout, picker);
   },
 };

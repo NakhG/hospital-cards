@@ -766,3 +766,5 @@ h1 { text-wrap: balance; }
 }
 footer.site .foot-by { font-size: 12px; margin-top: 10px; }
 footer.site .foot-by a { color: inherit; }
+.ab-tiles.says strong { font: 600 17px/1.25 var(--display); }
+.ab-tiles.says span { margin-top: 4px; }
