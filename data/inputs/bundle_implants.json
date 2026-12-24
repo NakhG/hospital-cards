@@ -1,0 +1,225 @@
+{
+ "check": {
+  "aor": 10336869023,
+  "cost_report": 10295346356
+ },
+ "buckets": [
+  "TEAM",
+  "CJR-X",
+  "CJR-X, under 31 joint cases",
+  "Maryland",
+  "Not paid under IPPS"
+ ],
+ "episodes": [
+  {
+   "episode": "Spinal fusion",
+   "setting": "Inpatient",
+   "year": "2024 claims (spinal fusion FY2023)",
+   "cases": 101750,
+   "implant_per_case": 18619,
+   "implant_total": 1894513075,
+   "coverage": 0.76,
+   "split": {
+    "TEAM": 554879015,
+    "CJR-X": 1259276073,
+    "CJR-X, under 31 joint cases": 39497941,
+    "Maryland": 40860047,
+    "Not paid under IPPS": 0
+   },
+   "status": {
+    "team": 554879015,
+    "cjrx": 0,
+    "none": 1339634060
+   }
+  },
+  {
+   "episode": "Hip and knee replacement",
+   "setting": "Inpatient",
+   "year": "2024 claims (spinal fusion FY2023)",
+   "cases": 126603,
+   "implant_per_case": 5562,
+   "implant_total": 704134285,
+   "coverage": 0.842,
+   "split": {
+    "TEAM": 219842664,
+    "CJR-X": 466168741,
+    "CJR-X, under 31 joint cases": 6394516,
+    "Maryland": 11728364,
+    "Not paid under IPPS": 0
+   },
+   "status": {
+    "team": 219842664,
+    "cjrx": 466168741,
+    "none": 18122880
+   }
+  },
+  {
+   "episode": "Hip and thigh fracture repair",
+   "setting": "Inpatient",
+   "year": "2024 claims (spinal fusion FY2023)",
+   "cases": 109726,
+   "implant_per_case": 3424,
+   "implant_total": 375666786,
+   "coverage": 0.828,
+   "split": {
+    "TEAM": 106379838,
+    "CJR-X": 249919871,
+    "CJR-X, under 31 joint cases": 11376786,
+    "Maryland": 7990291,
+    "Not paid under IPPS": 0
+   },
+   "status": {
+    "team": 106379838,
+    "cjrx": 0,
+    "none": 269286948
+   }
+  },
+  {
+   "episode": "Coronary bypass",
+   "setting": "Inpatient",
+   "year": "2024 claims (spinal fusion FY2023)",
+   "cases": 45530,
+   "implant_per_case": 1661,
+   "implant_total": 75646587,
+   "coverage": 0.729,
+   "split": {
+    "TEAM": 20303446,
+    "CJR-X": 47299630,
+    "CJR-X, under 31 joint cases": 3969164,
+    "Maryland": 1234651,
+    "Not paid under IPPS": 0
+   },
+   "status": {
+    "team": 20303446,
+    "cjrx": 0,
+    "none": 55343141
+   }
+  },
+  {
+   "episode": "Major bowel surgery",
+   "setting": "Inpatient",
+   "year": "2024 claims (spinal fusion FY2023)",
+   "cases": 88221,
+   "implant_per_case": 469,
+   "implant_total": 41378815,
+   "coverage": 0.784,
+   "split": {
+    "TEAM": 11535759,
+    "CJR-X": 27746519,
+    "CJR-X, under 31 joint cases": 1041485,
+    "Maryland": 1055052,
+    "Not paid under IPPS": 0
+   },
+   "status": {
+    "team": 11535759,
+    "cjrx": 0,
+    "none": 29843056
+   }
+  },
+  {
+   "episode": "Hip and knee replacement",
+   "setting": "Hospital outpatient",
+   "year": "2025 claims, annualized",
+   "cases": 289347,
+   "implant_per_case": 6188,
+   "implant_total": 1790390020,
+   "coverage": null,
+   "split": {
+    "TEAM": 473639564,
+    "CJR-X": 1291886464,
+    "CJR-X, under 31 joint cases": 23521860,
+    "Maryland": 0,
+    "Not paid under IPPS": 1342133
+   },
+   "status": {
+    "team": 473639564,
+    "cjrx": 1259625267,
+    "none": 57125189
+   }
+  },
+  {
+   "episode": "Spinal fusion",
+   "setting": "Hospital outpatient",
+   "year": "2025 claims, annualized",
+   "cases": 20980,
+   "implant_per_case": 10031,
+   "implant_total": 210447685,
+   "coverage": null,
+   "split": {
+    "TEAM": 59010714,
+    "CJR-X": 141822789,
+    "CJR-X, under 31 joint cases": 4703654,
+    "Maryland": 4910528,
+    "Not paid under IPPS": 0
+   },
+   "status": {
+    "team": 59010714,
+    "cjrx": 0,
+    "none": 151436970
+   }
+  }
+ ],
+ "totals": {
+  "all": 5092177253,
+  "team": 1445591000,
+  "team_lo": 1240644187,
+  "cjrx_joints": 1725794008,
+  "joint_total": 2494524305,
+  "outpatient_share": 0.718,
+  "hospitals_team": 575
+ },
+ "target": [
+  {
+   "drg": "470",
+   "label": "Hip or knee replacement, no major complication",
+   "target": 18523,
+   "implant": 6128,
+   "outpatient_share": 0.82
+  },
+  {
+   "drg": "469",
+   "label": "Hip or knee replacement, major complication",
+   "target": 32358,
+   "implant": 8980,
+   "outpatient_share": 0.0
+  },
+  {
+   "drg": "473",
+   "label": "Neck fusion, no complication",
+   "target": 21068,
+   "implant": 6711,
+   "outpatient_share": 0.64
+  },
+  {
+   "drg": "482",
+   "label": "Hip or thigh fracture repair, no complication",
+   "target": 32580,
+   "implant": 2887,
+   "outpatient_share": 0.0
+  }
+ ],
+ "precedent": {
+  "all": {
+   "n_t": 400,
+   "n_c": 1366,
+   "did": -0.006110997150130599,
+   "lo": -0.05162467844122737,
+   "hi": 0.0411172583590663,
+   "mde": 0.06706735952355886,
+   "pretrend": 0.07644591365940917,
+   "verdict": "inconclusive",
+   "joint_share": 0.5149782449267601
+  },
+  "joints half or more of expected implant cost": {
+   "n_t": 197,
+   "n_c": 610,
+   "did": -0.0003613672193859255,
+   "lo": -0.06987156498034562,
+   "hi": 0.0701850585818252,
+   "mde": 0.10247448248135706,
+   "pretrend": 0.034942982472101966,
+   "verdict": "inconclusive",
+   "joint_share": 0.7199604267275502
+  }
+ }
+}
