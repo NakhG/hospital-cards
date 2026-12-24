@@ -52,6 +52,9 @@ EXTREME_LOW, EXTREME_HIGH = -0.6, 1.5
 HORIZON = 3
 MIN_STRATUM = 30
 
+# Each category names its cost, the volume it is divided by, and which direction is unfavorable. Volume
+# differs on purpose: linen follows patient days, supplies follow discharges. One shared denominator
+# would make some hospitals look costly only because their patients stay longer.
 CATEGORIES = {
     "supplies": dict(label="Supplies and implants", cost="supplies_implants_cost", denom="adjusted_discharges",
                      unit="per adjusted discharge", direction="lower",
@@ -80,6 +83,8 @@ for _r, _states in (("northeast", "CT ME MA NH RI VT NJ NY PA"),
     for _st in _states.split():
         REGION[_st] = _r
 
+# What makes two hospitals comparable. Cost is left out of this list: matching on it would pick peers
+# that already spend the same and hide the gap being measured.
 STRUCT = ["log_beds", "residents_per_bed", "outpatient_share", "medicaid_day_share", "rural"]
 MODES = {"cmi": STRUCT + ["log_cmi"], "basic": STRUCT}
 
@@ -90,6 +95,8 @@ def r4(v):
     return float(f"{v:.4g}")
 
 
+# One array per column, all in the same row order, so every later step can refer to a hospital-year by
+# its row number.
 def load(con):
     cols = ["ccn", "file_year", "facility_type", "is_partial_year", "beds", "residents_per_bed",
             "outpatient_share", "medicaid_day_share", "rural_urban", "case_mix_index",
@@ -134,6 +141,8 @@ def load(con):
     return out
 
 
+# Trim within each year and hospital type. One cutoff for all years would mistake inflation for
+# outliers.
 def trim_by_year(D, types):
     """Mark unit costs outside each year's 1st-99th percentile as unusable."""
     for k in CATEGORIES:
@@ -149,6 +158,8 @@ def trim_by_year(D, types):
         D["ok_" + k] = ok
 
 
+# Scale by median and middle spread, because a few very large hospitals would otherwise set the scale
+# for everyone.
 def robust_scale(X):
     med = np.nanmedian(X, axis=0)
     q75, q25 = np.nanpercentile(X, [75, 25], axis=0)
@@ -156,6 +167,9 @@ def robust_scale(X):
     return np.clip((X - med) / span, -3, 3)
 
 
+# Intent: say what a hospital would spend if it were typical of hospitals like it. Method: find its
+# nearest neighbors on structure, then take the median of their unit costs. A regression would give one
+# national formula; neighbors give a list of named hospitals that a reader can check and argue with.
 def compute(con, types=("STH", "CAH")):
     D = load(con)
     trim_by_year(D, types)
@@ -238,6 +252,8 @@ def gap_pct(D, res, mode, k):
     return D["unit_" + k] / res[mode][k]["peer_med"] - 1
 
 
+# Intent: show whether hospitals that ran high ever came back in line, so a gap reads as something that
+# can move. This describes what happened. It doesn't say what caused it.
 def episodes(D, res, mode, k, latest_year):
     """Hospital-years well on the wrong side of peers, with a result three years later.
 
@@ -265,6 +281,8 @@ def episodes(D, res, mode, k, latest_year):
     return out
 
 
+# Compare each hospital with similar past cases, one per hospital, so a hospital with several bad years
+# can't dominate the rate.
 def turnarounds(D, res, mode, k, query_rows, latest_year, feats, k_eps=40):
     """For each query row, the base rate of closing a similar gap and the closest examples."""
     eps = episodes(D, res, mode, k, latest_year)

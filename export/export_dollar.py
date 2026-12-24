@@ -75,6 +75,7 @@ def payment_limit():
     raise SystemExit(f"{HCPCS} not in {ASP_FILE}")
 
 
+# Count a contract once. Counting every hospital's copy would let the largest system set the median.
 def contracts(rows):
     """One rate per system, payer and plan: a system posts the same contract at each of its hospitals."""
     con = collections.defaultdict(list)
@@ -88,6 +89,8 @@ def q(con):
     return [round(float(x), 3) for x in np.percentile(m, [25, 50, 75])]
 
 
+# The commercial rate, with the median recomputed under six other cleaning choices. The page can then
+# show how far the answer moves when those choices change.
 def commercial():
     rows = [r for r in csv.DictReader(open(ROWS, encoding="utf-8"))
             if r["hc"] == HCPCS and r["ptype"] == "commercial" and "algorithm" not in (r["meth"] + r["plan"]).lower()]
@@ -130,6 +133,8 @@ def r2(x):
     return round(float(x), 2)
 
 
+# One dose, one payer. What a hospital pays is never public, so cost is a low and a high, and margin
+# inherits both ends. A single midpoint would look like a fact.
 def scenario(sid, label, allowed, buy, buy_note, medicare=True, note=None, year=2026, allowed_range=None, via="wholesaler"):
     """One dose, one payer. buy is (low, high): what the hospital pays for the drug."""
     if medicare:
@@ -165,6 +170,8 @@ def main():
                 "through a group purchasing organization (GPO), so doses they buy outside 340B come at about list price, or up to about 2% less with prompt-payment terms (assumed).")
     allowed_com = asp_dose * com["p50"]
     rng = [r2(asp_dose * com["p25"]), r2(asp_dose * com["p75"])]
+    # The same dose under each payer and buying route, side by side, so the only thing that changes
+    # between rows is the rule being shown.
     sc = [
         scenario("medicare", "Medicare, hospital outside 340B", pl_dose, non, non_note),
         scenario("commercial", "Commercial, hospital outside 340B", allowed_com, non, non_note, medicare=False, allowed_range=rng),

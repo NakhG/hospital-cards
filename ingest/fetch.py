@@ -56,6 +56,8 @@ def save_manifest(m):
     MANIFEST.write_text(json.dumps(m, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+# Record the address, size, fingerprint and date of every file. The government reissues files under the
+# same name, and the fingerprint shows when that has happened.
 def download(url, dest):
     """Stream url to dest. Returns manifest metadata for the file."""
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -103,6 +105,8 @@ def fetch_summary():
         save_manifest(manifest)
 
 
+# Convert once to a compact columnar format, keeping codes as text because leading zeros carry meaning.
+# Every later step then reads only the columns it needs.
 def convert_hcris(year, zip_path):
     """Unzip one year and write rpt, nmrc and alpha Parquet files. Returns row counts."""
     out_dir = zip_path.parent

@@ -85,6 +85,8 @@ def deviance(o, e):
     return float(2 * np.sum(np.where(o > 0, o * np.log(np.maximum(o, 1e-9) / e), 0) - (o - e)))
 
 
+# Has a maker's recall rate moved against its peers' rate? Recall counts are small, so the peers' own
+# uncertainty is included. Treating their rate as exact would find changes that aren't there.
 def change_test(o1, x1, P1, X1, o2, x2, P2, X2):
     """Two-sided p for a change in the log ratio of a maker's rate to its peers' rate."""
     if min(x1, x2, X1, X2) <= 0:
@@ -136,6 +138,8 @@ def main():
         return 100 * o / x if x > 0 else np.nan
 
     # ---- peers on specialty mix and size, among established makers
+    # Match makers on what they sell and how much of it, never on recalls. Matching on recalls would
+    # make every maker look normal.
     pool = sorted(established)
     S = np.array([mix[p] / mix[p].sum() for p in pool])
     L = np.log([mix[p].sum() for p in pool])
@@ -151,6 +155,9 @@ def main():
         return 100 * o / x if x > 0 else np.nan
 
     # ---- checks
+    # Does the peer rate predict recalls better than one flat rate for everyone, and does a change in
+    # one period carry into the next? The answers decide what the page may say: direction is described,
+    # never forecast.
     checks = {}
     for lo, hi in [prior, early, late]:
         names = [p for p in pool if win(p, lo, hi)[1] > 0]
@@ -176,6 +183,8 @@ def main():
                                          np.log([win(p, since, last_year)[0] + 0.5 for p in pool]), 1)[0])
 
     # ---- clearance holder check: recalled products citing a 510(k) cleared under the same parent
+    # A maker whose approvals sit under names we failed to match would look small and recall-prone. This
+    # measures that risk, so the ratio can be withheld.
     holder = {r[0]: (r[1], r[2]) for r in q(f"""
         select f.parent, count(*) as n, count(*) filter (where g.parent = f.parent) as same
         from stg_device_recall r
@@ -230,6 +239,8 @@ def main():
     ref_ev = [r for r in ev if r[3] >= since and r[0] in established]
     cause_all = collections.Counter(r[5] for r in ref_ev)
 
+    # Build one card per maker. A ratio needs enough expected recalls, and a direction must hold up
+    # without the largest peer. Otherwise the card makes no claim about direction.
     makers, direction_rows = {}, []
     for p in cards:
         rows = by_parent[p]

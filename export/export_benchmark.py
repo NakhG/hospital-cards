@@ -30,6 +30,9 @@ cols = ["ccn", "year", "adj", "sup", "drg", "beds", "rpb", "ops", "mcd", "rural"
         "p_chemo", "p_burn", "p_oh", "p_trauma", "p_tx", "onc", "impl"]
 H = {(r[0], r[1]): dict(zip(cols, r)) for r in rows}
 
+# Every non-salary clinical cost, as a second measure. Hospitals book supplies on different lines, so a
+# hospital can look costly on the supply line alone. This total doesn't change when a cost moves between
+# those lines.
 N = dict(((c, y), v) for c, y, v in con.sql(f"""
   with raw as (select ccn, fy_begin_date, fy_end_date, max(cast(rpt_rec_num as bigint))::varchar rr
                from stg_hcris_rpt group by 1, 2, 3)
@@ -42,6 +45,9 @@ N = dict(((c, y), v) for c, y, v in con.sql(f"""
   group by 1, 2""").fetchall())
 _cov = ("coverage", {y: f"{sum(1 for k in H if k[1] == y and k in N)}/{sum(1 for k in H if k[1] == y)}" for y in YEARS})
 
+# Service mix is read from Medicare's procedure descriptions: how much of a hospital's work is surgical,
+# and how much uses a device. Implants cost more than most care, so without this an orthopedic hospital
+# would look wasteful.
 SURG = re.compile(r"PROCEDURE|REPLACEMENT|IMPLANT|BYPASS|FUSION|CRANIOTOMY|AMPUTATION|TRANSPLANT|O\.R\.|EXCISION|RESECTION|GRAFT|"
                   r"PACEMAKER|DEFIBRILLATOR|STENT|VALVE|ECMO|TRACHEOSTOMY|SPINAL|LAPAROSCOPIC|CESAREAN|HYSTERECTOMY|MASTECTOMY|"
                   r"PROSTATECTOMY|NEPHRECTOMY|COLECTOMY|APPENDECTOMY|CHOLECYSTECTOMY|AORTIC|CARDIOVERTER|ABLATION")
@@ -68,6 +74,8 @@ ahrq = dict(con.sql("select ccn, ahrq_system_id from stg_ahrq_hospital where ahr
 STATES = sorted({h["state"] for h in H.values() if h["state"]})
 
 
+# Everything that could explain a higher cost for a legitimate reason. What these don't explain is the
+# gap. A hospital with too little Medicare volume to describe is left out.
 def feats(k):
     h, i, o = H[k], ip.get(k), op.get(k)
     if not i or i[0] < 50 or not o or o[0] < 100 or not h["state"]: return None
@@ -83,6 +91,9 @@ def cost(name, k):
     return v if v and v > 0 else None
 
 
+# Method: least squares on log cost, one year at a time, refitted without the most extreme 1% at each
+# end. The nearest-neighbor benchmark in benchmark.py is easier to explain; this one adjusts for far
+# more, which matters when naming hospitals.
 def fit(name, year):
     ks, X, y = [], [], []
     for k in H:

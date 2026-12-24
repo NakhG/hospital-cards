@@ -19,9 +19,12 @@ const EXIT = {
   voluntary_withdrawal: "withdrew voluntarily",
 };
 
+// Two kinds of state: data that has been loaded, which is kept, and what is on screen now, which is
+// replaced with each page.
 const store = { index: null, metrics: null, meta: null, peers: null, insights: null, states: new Map() };
 const view = { ccn: null, card: null, yi: 0, mode: "cmi" };
 
+// Load a state's hospitals the first time one is opened, and reuse the file after that.
 const loadState = (st) => {
   if (!store.states.has(st)) store.states.set(st, getJSON(`data/state/${st}.json`));
   return store.states.get(st);
@@ -42,6 +45,9 @@ const ordinal = (p) => {
 // ------------------------------------------------------------- spend math
 // For card year index i, category k: unit cost, peer median, dollar gap, and gap as a share of peer median.
 // "bad" is the dollar amount on the unfavorable side: spend above peers, or reinvestment below them.
+// Gaps are worked out here from stored costs and peer medians, so switching how peers are chosen needs
+// no new data. Extreme gaps are flagged and kept out of totals, because they usually mean a cost was
+// booked elsewhere.
 function spendAt(card, k, i, mode) {
   const cat = store.metrics.spend_categories.find((c) => c.key === k);
   const s = card.spend, c = s[k];
@@ -55,6 +61,7 @@ function spendAt(card, k, i, mode) {
   const extreme = gapPct < m.extreme_low || gapPct > m.extreme_high;
   return { cat, unit, peer, gap, gapPct, bad: sign * gap, badPct: sign * gapPct, denom, npr: s.net_patient_revenue[i], extreme };
 }
+// Three years back, not one: a single year moves too much with timing and one-off purchases.
 function trendAt(card, k, i, mode) {
   const now = spendAt(card, k, i, mode);
   const j = card.years.indexOf(card.years[i] - 3);
@@ -384,6 +391,8 @@ function squeezePanel(r, summary) {
 }
 
 // Waterfall of patient-care margin: as filed, each pressure, after, and what closing the gap gets back.
+// A bridge from the margin as filed to the margin after pressure. Two bars would show the size of the
+// drop; the steps show which pressure causes it.
 function drawSteps(node, r, a, x) {
   if (!node.isConnected) return;
   const g = a.revenue_growth || 0;
@@ -500,6 +509,8 @@ function drawPosition(node, r) {
 }
 
 // ------------------------------------------------------------------ card
+// Three outcomes are kept apart: measured, not reported, and too extreme to trust. Showing the last two
+// as zero would mislead.
 function spendRow(card, cat, i, mode) {
   const s = spendAt(card, cat.key, i, mode);
   const tr = trendAt(card, cat.key, i, mode);
@@ -542,6 +553,7 @@ function spendRow(card, cat, i, mode) {
   return row;
 }
 
+// Say it in a sentence before showing the table, and call it a position against peers, never a saving.
 function summary(card, i, mode) {
   const cats = store.metrics.spend_categories.filter((c) => c.direction === "lower");
   const rows = cats.map((c) => spendAt(card, c.key, i, mode)).filter((r) => r && !r.extreme);
@@ -660,6 +672,8 @@ function paintCard() {
       el("details", { class: "panel rows" }, el("summary", {}, "Show all measures"), ...groups.flat())));
 }
 
+// The card is assembled from several analyses. Any one of them can be missing for a hospital, and the
+// rest still show.
 async function renderCard(ccn, year) {
   const entry = store.index.find((h) => h.c === ccn);
   if (!entry) { $("#app").replaceChildren(el("p", {}, "No hospital with that number.")); return; }
@@ -781,6 +795,8 @@ function renderFooter() {
 }
 
 // ----------------------------------------------------------------- start
+// The address after the # decides the page: a named section, a hospital number, or home. That makes
+// every view linkable without a server.
 function route() {
   closeDrawer();
   disposeCharts();

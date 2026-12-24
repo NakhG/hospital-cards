@@ -13,7 +13,7 @@ Revenue and every cost other than supplies and drugs are assumed to grow at the 
 Medicare's 2027 outpatient rule applies. Only the excess over revenue growth is a shock.
 
 Formulas (site/sections/squeeze-math.js mirrors these exactly; change both together.
-Parity is checked in the browser: the home page recomputes the headline and
+Parity is checked in the browser: the Hospitals page recomputes the headline and
 curve from hospitals.json at the default assumptions and compares to summary.json.)
   Inputs per hospital, whole dollars as filed:
     npr  net patient revenue          oi  operating income on patient services
@@ -111,6 +111,8 @@ def assumptions():
     return rows
 
 
+# Intent: sort hospitals by what one year of pressure would do to them. The order of the checks matters:
+# a hospital already below zero is reported as that, and never as a casualty of the scenario.
 def verdict(h, a):
     """The formulas in the module docstring. h is a written hospital row (dict)."""
     npr, oi, s, d, m, gp = h["npr"], h["oi"], h["s"], h["d"], h["m"], h["gp"]
@@ -137,6 +139,8 @@ def verdict(h, a):
 TURNS = ("nogap", "lean", "short")
 
 
+# Count only the hospitals that cross from above zero to below it. Counting everyone below zero would
+# credit the scenario with losses that were already there.
 def headline(rows, a):
     vs = [verdict(h, a)[0] for h in rows]
     c = collections.Counter(vs)
@@ -147,6 +151,9 @@ def headline(rows, a):
             "thin_cash": thin}
 
 
+# Intent: check that a health system's hospitals really are alike before saying anything about systems.
+# Method: shuffle the same hospitals into random groups of the same sizes and see how often chance looks
+# as tight.
 def system_test(systems, rows):
     """Are a system's hospitals more alike than random groups of system hospitals?
 
@@ -210,6 +217,8 @@ def spread_test(groups, draws=NULL_DRAWS, seed=0):
             "random": round(float(np.median(sims)), 4), "share_random_as_tight": round(float(np.mean(sims <= real)), 3)}
 
 
+# The same test using a different, independent list of health systems, so the result doesn't rest on how
+# one source defines a system.
 def ownership_facts(hs, ahrq):
     """AHRQ Compendium 2023 systems and ownership (stg_ahrq_hospital).
 
@@ -316,6 +325,8 @@ def _service_rows(con, line, year):
         where b.cost > 0 and s.adjusted_patient_days > 0 and coalesce(a.sal, 0) + coalesce(a.oth, 0) > 0""").fetchall()
 
 
+# Intent: compare running a service in-house with contracting it out, at full cost. Direct cost alone
+# would flatter in-house departments, whose buildings and benefits are booked elsewhere.
 def services_facts(con):
     """Low-tech hospital services, in-house against contracted (probes/purchased_services_probe.py).
 
@@ -388,6 +399,8 @@ def inventory_facts(hs, by_type):
 MAX_INV_DAYS = 365   # a year or more of stock is usually a filing or entity-boundary problem
 
 
+# Intent: put a dollar figure on stock beyond what a typical hospital keeps. Independent hospitals are
+# reported apart, because a system may hold stock somewhere its hospitals' reports don't show.
 def inventory_cash(hs):
     """Cash held in stock beyond what the median hospital keeps.
 
@@ -447,6 +460,8 @@ def below_gap_facts(hs, a):
 OPPS_UPDATE_2027 = 0.023   # annual payment update in the rule; left out so the stress test holds revenue as filed
 
 
+# Use the government's own hospital-by-hospital estimate where one exists. Building one from cost
+# reports was possible, and serves as the cross-check instead.
 def opps_340b_rule(con):
     """Net dollars a year each hospital loses (+) or gains (-) under Medicare's CY2027
     outpatient rule, from CMS's own hospital-level impact file (stg_opps_impact_2027).
@@ -469,6 +484,8 @@ def opps_340b_rule(con):
         from fct_hospital_squeeze q
         left join stg_opps_impact_2027 i on i.ccn = q.ccn
         where q.is_current""").fetchall()
+    # A hospital missing from the government's file stays missing, never zero, so "no estimate" can't be
+    # read as "no effect".
     o340, aff = {}, {}
     for ccn, b340, rsch, p26, p27 in rows:
         if p26 is None or p27 is None or p26 <= 0:
@@ -637,6 +654,8 @@ def main():
     for r in rows:
         if r["sys"] and r["gap_pct"] is not None:
             by_sys[r["sys"]].append(r)
+    # A system's own best-quartile hospital is the comparison here. It answers a different question from
+    # peers: what is already being done somewhere in the same organization.
     systems = []
     for num, members in by_sys.items():
         if len(members) < MIN_SYSTEM:
@@ -686,6 +705,8 @@ def main():
     head_hi = headline([dict(h, s=None if h["s"] is None else h["s"] / SUPPLY_CAPTURE) for h in hs], a)
 
     # sensitivity: price shock alone (supplies and drugs together), 0..20%
+    # Move one assumption across its range. A single scenario would hide how much the answer depends on
+    # the price increase chosen.
     curve = []
     for step in range(0, 21):
         x = step / 100
@@ -696,6 +717,8 @@ def main():
     complete = [h for h in hs if verdict(h, a)[0] != "incomplete"]
     shocks = [verdict(h, a)[1] for h in complete]
     pts = [100 * s / h["npr"] for s, h in zip(shocks, complete)]
+    # Everything the pages quote is computed here and written once, so no page carries its own copy of a
+    # number.
     summary = {
         "data_year": max(h["year"] for h in hs),
         "assumptions": A,

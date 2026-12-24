@@ -125,6 +125,8 @@ def fda_urls():
     return out
 
 
+# Files already on disk are kept unless a refresh is asked for, so a rebuild gives the same answer until
+# someone chooses newer data.
 def fetch(refresh):
     manifest = load_manifest()
     RAW.mkdir(parents=True, exist_ok=True)
@@ -151,6 +153,7 @@ def fetch(refresh):
         print(f"{local}: {meta['bytes']:,} bytes")
 
 
+# Read one record at a time. These files are too large to load whole on a laptop.
 def stream_results(zip_path):
     """Yield each object of the 'results' array in an openFDA bulk zip without loading it whole."""
     dec = json.JSONDecoder()
@@ -197,6 +200,7 @@ def flat(obj, fields):
     return row
 
 
+# Check the number of records read against the number the FDA states, so a file cut short is noticed.
 def convert():
     manifest = load_manifest()
     con = duckdb.connect()

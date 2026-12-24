@@ -71,6 +71,8 @@ def num(s):
         return None
 
 
+# Each year's file has a different format and heading. They are read by column name into one shape, so a
+# reordered column is harmless and a renamed one stops the run.
 def offsets(year):
     """{hcpcs: dict(desc, apc, rate, pct, dev)} from one year's Addendum P offsets table."""
     p = OFFSETS[year]
@@ -147,6 +149,9 @@ def copay_2027(code):
 
 
 def main():
+    # Intent: show whether a higher payment stays with the hospital or passes through to the device.
+    # Method: split each year's payment into device and everything else, using Medicare's own
+    # percentages.
     years = sorted(OFFSETS)
     off = {y: offsets(y) for y in years}
     series = {}
@@ -159,6 +164,8 @@ def main():
 
     # Mirror: change in device share, in points, across device-intensive codes that kept their payment group.
     a, b = off[years[0]], off[years[-1]]
+    # Is this procedure unusual? Compare it with every similar device-heavy procedure that stayed in the
+    # same payment group, so a reclassification isn't read as a change in cost.
     both = [k for k in a.keys() & b.keys() if b[k]["pct"] > 0.3 and b[k]["rate"] > 5000 and a[k]["dev"] > 1000 and a[k]["apc"] == b[k]["apc"]]
     pts = np.array([b[k]["pct"] - a[k]["pct"] for k in both])
     focus_pts = b[FOCUS]["pct"] - a[FOCUS]["pct"]

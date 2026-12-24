@@ -61,12 +61,16 @@ LAYER = {"staging": "Staging", "intermediate": "Intermediate", "marts": "Marts",
          "devices": "Marts", "drugs": "Marts"}
 
 
+# Only name files that are public in the repository. This page describes the project from its own files,
+# so a private one could otherwise be named by accident.
 def tracked():
     """Files git tracks or would track: anything ignored (including .git/info/exclude) is left out."""
     out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     return set(out.split())
 
 
+# The layer comes from the naming convention, so a new model lands in the right column without being
+# registered.
 def layer_of(node):
     if node["resource_type"] == "seed":
         return "Seeds"
@@ -78,6 +82,8 @@ def layer_of(node):
     return "Marts"
 
 
+# Dependencies are read from the code itself. A list kept by hand would be easier to parse and would be
+# wrong after the first change.
 RAW_RE = re.compile(r"""raw/([a-z0-9_]+)|["']raw["']\s*/\s*["']([a-z0-9_]+)["']""")
 DATA_RE = re.compile(r"""site/data/([A-Za-z0-9_]+)|["']site["']\s*/\s*["']data["']\s*/\s*["']([A-Za-z0-9_.]+)["']|DATA_OUT\s*/\s*["']([a-z_]+)""")
 RUN_RE = re.compile(r"""(?:run_path|subprocess\s*\.\s*\w+)\s*\([^\n]*?["']([a-z0-9_]+\.py)["']""")   # probes a script actually runs
@@ -116,6 +122,8 @@ def main():
     names = {v["name"] for v in nodes.values()}
 
     # Lineage edges.
+    # Intent: let any number on the site be traced back to a source file. Method: join dbt's own
+    # dependency record with the tables and files each export script mentions.
     edges, kinds = set(), {}
     for k, v in nodes.items():
         kinds[v["name"]] = layer_of(v)

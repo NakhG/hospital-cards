@@ -94,6 +94,8 @@ def main():
     brow = np.array([bpos.get((c, int(y)), -1) for c, y in zip(ccn, year)])
 
     # ---- percentiles and peer quartiles for context metrics
+    # Percentiles against the same hospital type and year. Partial years and implausible values don't
+    # set the scale, and small groups get no percentile.
     P = np.full((n, nm), np.nan)
     peers_q = {}
     for t in np.unique(ftype):
@@ -112,6 +114,8 @@ def main():
                 P[tgt, j] = 100.0 * (lo + hi) / 2 / len(ref)
 
     # ---- latest full-year benchmark row per hospital, and turnarounds for it
+    # Peers and past turnarounds are worked out once here. Doing it in the browser would mean sending
+    # every hospital to every reader.
     latest_b = {}
     for i in range(len(B["ccn"])):
         if not B["partial"][i]:
@@ -143,6 +147,7 @@ def main():
         first_row.setdefault(ccn[i], i)
         last_row[ccn[i]] = i
 
+    # One file per state, so opening a hospital loads its state and not the whole country.
     states = collections.defaultdict(dict)
     index = []
     for c in sorted(first_row):
@@ -198,6 +203,8 @@ def main():
                       "y": int(year[b]), "x": None if r[11] == "active" else r[11]})
 
     # ---- sector insights
+    # National totals. Extreme gaps are dropped first, since they usually mean a cost was booked
+    # somewhere else.
     ins = {"year": INSIGHT_YEAR, "categories": {}}
     for k, cat in bm.CATEGORIES.items():
         m = (B["type"] == "STH") & (B["year"] == INSIGHT_YEAR) & B["ok_" + k] & np.isfinite(R["cmi"][k]["peer_med"])
@@ -237,6 +244,8 @@ def main():
         }
 
     # ---- definitions
+    # Send each metric's definition to the page with its values, taken from the metric catalog, so the
+    # wording on the page can't drift from the calculation.
     field_by_name = {f["name"]: f for f in ds["fields"]}
     mdefs = []
     for m in ds["metrics"]:
@@ -270,6 +279,7 @@ def main():
                     for k, v in sorted(manifest.items())
                     if k.startswith(("cost_report_summary/2024", "hcris_hosp10/2024", "provider/", "drg/2024"))},
     })
+    # Remove files for states that no longer have hospitals, so an old card can't stay online.
     stale = {p.name for p in (OUT / "state").glob("*.json")} - {f"{s}.json" for s in states}
     for s in stale:
         (OUT / "state" / s).unlink()

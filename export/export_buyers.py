@@ -51,6 +51,8 @@ Y = """y as (select ccn, file_year, fy_begin_date, fy_end_date, facility_type, h
          from fct_hospital_year where not is_partial_year and facility_type in ('STH', 'CAH'))"""
 
 
+# Four warning signs, each with a high bar, because a sale brings ordinary accounting changes. Bills and
+# cash count only when the hospital files without a parent, since a parent often holds both.
 def signals(b, a):
     """Signals between a before report b and an after report a (dicts with npr, oi, ap, cash, hasho)."""
     out = set()
@@ -67,11 +69,13 @@ def signals(b, a):
     return out
 
 
+# Starting margin in four bands, so a struggling hospital is compared with other struggling hospitals.
 def band(b):
     m = b["oi"] / b["npr"] if b["npr"] and b["oi"] is not None else None
     return None if m is None else 0 if m < -0.05 else 1 if m < 0 else 2 if m < 0.05 else 3
 
 
+# A range for the rate that behaves with small counts, where the usual formula can go below zero.
 def wilson(k, n, z=1.96):
     if not n:
         return None, None
@@ -103,6 +107,8 @@ def main():
         xs = [r for r in reps.get(c, []) if f(r)]
         return xs
 
+    # Before and after for each sale. The year of the sale is skipped, because its one-off accounting
+    # would look like trouble.
     sales = []
     for c, buyer, seller, dt in chow:
         before = (pick(c, lambda r: r["fy_end_date"] < dt) or [None])[-1]
@@ -151,6 +157,9 @@ def main():
                 n, w = cells.get(key, (0, 0))
                 cells[key] = (n + 1, w + (len(sig) >= 2))
 
+    # The comparison that matters: how often would hospitals that were never sold show the same signs,
+    # from the same start over the same years? Without it, the rate after a sale has nothing to stand
+    # against.
     counted = [s for s in sales if s["after"] and not s["public"]]
     exp, matched = [], 0
     for s in counted:

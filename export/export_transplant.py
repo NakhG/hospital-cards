@@ -54,6 +54,10 @@ def scale(X):
     return np.clip((X - med) / np.where(q75 > q25, q75 - q25, 1.0), -3, 3)
 
 
+# Intent: separate what a transplant program controls from what comes with its region's organ supplier.
+# Method: remove what volume and organ source explain, then ask how much of the rest is shared by
+# programs with the same supplier. Suppliers with few programs are pulled toward the average, because
+# their figures are mostly noise.
 def opo_effects(D, ok, organ_name, years=(2019, 2024), min_programs=4):
     """How much a program's cost follows its procurement organization.
 
@@ -102,6 +106,8 @@ def opo_effects(D, ok, organ_name, years=(2019, 2024), min_programs=4):
     return {"share": r4(share), "programs": N, "opos": k, "effects": effects}
 
 
+# Two follow-ups: whether a costly supplier shows up in its programs' costs, and how many organs a
+# hospital acquires and then sends on to someone else.
 def opo_costs_and_passed_on(ins):
     """What OPOs spend (fct_opo_cost_year) and organs transplant centers pass on.
 
@@ -220,6 +226,8 @@ def main():
           & (usable >= MIN_ORGANS) & (cost > 0) & np.isfinite(cpu) & np.isfinite(X).all(axis=1))
 
     # ---- peers within organ and year
+    # Compare only within the same organ and year. A heart and a kidney have nothing in common on cost,
+    # and prices rise every year.
     peer_med = np.full(n, np.nan)
     peers = [None] * n
     for o in np.unique(organ):
@@ -238,6 +246,8 @@ def main():
     usable_gap = ok & np.isfinite(gap) & ~extreme
 
     # does the peer median explain cost better than the organ-year median?
+    # Does choosing peers earn its complexity? Compare it with the simplest alternative, the median for
+    # that organ and year, and save both results.
     check = {}
     for o in np.unique(organ):
         m = usable_gap & (organ == o)
@@ -265,6 +275,8 @@ def main():
                 "cpu_from": r4(cpu[i]), "cpu_to": r4(cpu[j])}
 
     # ---- programs
+    # One record per program with every year in it, so a page can draw the history without another
+    # request.
     programs = {}
     by_prog = collections.defaultdict(list)
     for i in range(n):
@@ -351,6 +363,8 @@ def main():
     ins["opo"] = {o: opo_effects(D, ok, o) for o in ("kidney", "liver", "heart", "lung", "pancreas")}
     # Does the federal tier predict cost? Compare tier 1 OPOs with the rest, kidney, permuting tiers across OPOs.
     kid = [e for e in opo_effects(D, ok, "kidney", min_programs=1)["effects"] if e["tier"] is not None]
+    # Does the federal performance tier line up with cost? Shuffle the tiers many times and count how
+    # often chance gives a gap this large.
     if kid:
         rng = np.random.default_rng(3)
         eff = np.log(1 + np.array([e["effect_raw"] for e in kid]))

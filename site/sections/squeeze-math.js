@@ -17,6 +17,8 @@ export const VERDICTS = {
 export const TURNS = ["short", "lean", "nogap"];
 export const turnsNegative = (v) => TURNS.includes(v);
 
+// The same calculation as the Python export, repeated here so the sliders respond at once. The
+// Hospitals page recomputes the published result as a check that the two still agree.
 export function verdict(h, a) {
   const { npr, oi, s, d, m, gp } = h;
   if (npr == null || oi == null || s == null || d == null || m == null || npr <= 0)
@@ -70,6 +72,8 @@ export function rowsOf(table) {
 
 // Health systems (AHRQ Compendium) under the current assumptions: what the pressures take from the
 // combined margin of each system's hospitals, as cost reports show it (hospital books, not company accounts).
+// Add up dollars across a system's hospitals before dividing. Averaging each hospital's percentage
+// would give a small hospital the same weight as a large one.
 export function operators(rows, a, names) {
   const by = new Map();
   for (const h of rows) {

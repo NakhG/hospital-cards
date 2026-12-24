@@ -52,6 +52,9 @@ def money(s):
     return float(re.sub(r"[$,\"\s]", "", s))
 
 
+# The inpatient payment built from its published parts, before local wage adjustment. An average of
+# actual payments would mix in teaching and outlier money and stop being comparable with the other two
+# settings.
 def ipps_2027():
     t1 = open(J / "ipps_t1_2027" / "CMS-1849-F Tables 1A - 1E.txt", encoding="latin-1").read().splitlines()
     i = next(k for k, l in enumerate(t1) if l.startswith('"TABLE 1B'))
@@ -62,6 +65,8 @@ def ipps_2027():
     return dict(weight=w, standardized=round(std, 2), capital=round(cap, 2), payment=round(w * (std + cap), 2))
 
 
+# Surgery centers have their own published device amount, so that is used rather than borrowing the
+# hospital figure.
 def asc_2027():
     f = J / "asc_2027" / "508 Version 2027 FR ASC Addenda" / "2027 FR ASC Addenda AA.csv"
     for r in csv.reader(open(f, encoding="utf-8-sig", errors="replace")):
@@ -74,6 +79,7 @@ def asc_2027():
     raise SystemExit("27447 not in ASC Addendum AA/FF")
 
 
+# Count each operation once: assistants bill for the same surgery, so their rows are left out.
 def volumes():
     out = []
     for y in range(2016, 2025):
@@ -94,6 +100,8 @@ def main():
         o = offsets(y)
         share.append(dict(rule_year=y, claims_year=y - 2, **{k: dict(rate=round(o[c]["rate"], 2), pct=round(o[c]["pct"], 4), device=round(o[c]["dev"], 2))
                                                            for k, c in (("knee", CODE), ("hip", HIP))}))
+    # Intent: the same operation in three places, with the implant separated from what is left for
+    # everything else. What is left matters more to a hospital than the headline payment.
     ip, asc, op = ipps_2027(), asc_2027(), share[-1]["knee"]
     implant = op["device"]
     tt = twotimes()

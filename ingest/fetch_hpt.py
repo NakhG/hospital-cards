@@ -35,6 +35,8 @@ def num(v):
         return None
 
 
+# Keep only the lines the project uses. Whole files are far too large to store for every hospital, and
+# most lines are services that aren't studied here.
 def keep(codes):
     rc = next((str(c).zfill(4) for c, t in codes if t == "RC"), None)
     hc = next((str(c).upper() for c, t in codes if t in ("HCPCS", "CPT")), None)
@@ -76,6 +78,8 @@ def json_items(path):
     return meta, [json.loads(r[0]) for r in con.execute(q).fetchall()]
 
 
+# Try the fast reader first. Hospitals format these files in many ways, so an unusual one falls back to
+# a slower, more forgiving parser.
 def rows_json(fh, base):
     try:
         meta, items = json_items(fh.name)
@@ -128,6 +132,8 @@ def csv_filtered(path):
         yield dict(zip(names, row))
 
 
+# Two layouts are allowed: one row per payer, or one column per payer. Both come out in the same shape,
+# so nothing later needs to know which was used.
 def rows_csv(fh, base):
     text = io.TextIOWrapper(fh, encoding="utf-8-sig", errors="replace", newline="")
     head = next(csv.reader([text.readline()])); vals = next(csv.reader([text.readline()]))
@@ -184,6 +190,8 @@ def index_entries(system):
     return out
 
 
+# One file at a time: download, keep the useful rows, delete the original. Finished files are skipped,
+# so a long run can stop and resume, and failures are logged rather than hidden.
 def main(system, limit=None, reverse=False):
     out_dir = HPT / ("rows_drugs" if MODE == "drugs" else "rows") / system; out_dir.mkdir(parents=True, exist_ok=True)
     seen = set()
